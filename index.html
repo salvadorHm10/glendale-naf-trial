@@ -4245,6 +4245,12 @@
     /* The teams announcement box keeps its dark navy design in every theme,
        so its title must stay light while other panel titles go dark. */
     body.theme-light .teams-announcement-box .panel-title, body.viewer-mode:not(.theme-dark) .teams-announcement-box .panel-title { color: #f1f5f9; }
+    /* In-row supervisor rank-date field only: hide the native calendar
+       picker indicator — it consumed field width without adding function;
+       the field stays focusable/editable and its date text gets the full
+       width. Scoped by data-rankdate-idx; no other date input is touched. */
+    input[data-rankdate-idx]::-webkit-calendar-picker-indicator { display: none; }
+    input[data-rankdate-idx] { min-width: 112px; }
 </style>
   <!-- v1.3.9 (Phase 2): ExcelJS loads LAZILY on first export (see
        ensureExcelJS) — the blocking tag in head is gone, so first
