@@ -4251,6 +4251,11 @@
        width. Scoped by data-rankdate-idx; no other date input is touched. */
     input[data-rankdate-idx]::-webkit-calendar-picker-indicator { display: none; }
     input[data-rankdate-idx] { min-width: 112px; }
+    /* Same in-row rank-date field: center its date text inside the frame —
+       text-align on the field itself plus on the UA date editor
+       (::-webkit-datetime-edit), which is what Chromium actually centers. */
+    input[data-rankdate-idx] { text-align: center; }
+    input[data-rankdate-idx]::-webkit-datetime-edit { text-align: center; }
 </style>
   <!-- v1.3.9 (Phase 2): ExcelJS loads LAZILY on first export (see
        ensureExcelJS) — the blocking tag in head is gone, so first
