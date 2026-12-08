@@ -1,0 +1,32 @@
+name: glendale-naf-trial-ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Secret scan (blueprint §5 patterns)
+        run: |
+          # Exclusions: reference/* contains the scan patterns as documentation text.
+          # index.html contains the Firebase WEB apiKey, which is a public project
+          # identifier by design (access is governed by Firestore security rules),
+          # not a credential. Real credentials must never appear anywhere else.
+          if git grep -nE '(AIza[0-9A-Za-z\-_]{35}|AKIA[0-9A-Z]{16}|-----BEGIN (RSA|EC|OPENSSH|PRIVATE) KEY-----)' -- ':!.env.example' ':!.gitignore' ':!reference/*' ':!index.html'; then
+            echo "ERROR: Potential secret detected. Remove before merging." >&2
+            exit 1
+          fi
+          echo "Secret scan clean."
+      - name: Required files present
+        run: |
+          for f in index.html COVERAGE.md README.md docs/ROLLBACK-RUNBOOK.md; do
+            test -f "$f" || { echo "Missing required file: $f" >&2; exit 1; }
+          done
+      - name: HTML sanity (build stamp + verification meta survive edits)
+        run: |
+          grep -q "google-site-verification" index.html || { echo "GSC verification meta missing" >&2; exit 1; }
+          grep -q "glendale-naf-staging" index.html || { echo "Trial build must point at staging config" >&2; exit 1; }
+          echo "HTML sanity OK."
