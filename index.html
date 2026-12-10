@@ -7861,7 +7861,7 @@
           : found.published;
         openConfirm("استرجاع نسخة احتياطية", "سيتم استبدال بيانات الأسبوع الحالي ببيانات النسخة المختارة. سيتم حفظ نسخة احتياطية من الحالة الحالية أولاً. هل تريد المتابعة؟", () => {
           if (!autoBackup("قبل استرجاع نسخة احتياطية")) { showToast("تعذّرت النسخة الاحتياطية التمهيدية — أُلغي الاسترجاع حمايةً لبياناتك. حرّر مساحة ثم أعد المحاولة."); return; }
-          logAudit("backup_restore", "استرجاع نسخة " + (found.label || found.id));
+          window.__nafBulkIntentAt = Date.now(); logAudit("backup_restore", "استرجاع نسخة " + (found.label || found.id));
           // v1.3.9 (Phase 2): restore through the same normalisation as
           // import (loadState) so a malformed cloud entry can never enter
           // the live state unnormalised.
@@ -8021,7 +8021,7 @@
             try { localStorage.setItem(PUBLISHED_STORAGE_KEY, JSON.stringify(ctx.published)); } catch (_) {}
             publishedSnapshot = loadPublishedSnapshot();
           }
-          logAudit("backup_restore_selective", "استرجاع انتقائي (" + names + ") من " + ctx.label);
+          window.__nafBulkIntentAt = Date.now(); logAudit("backup_restore_selective", "استرجاع انتقائي (" + names + ") من " + ctx.label);
           saveState(false);
           renderAll();
           closeModal("restoreScopeModal");
@@ -8145,6 +8145,10 @@
       // evaluations never touches it.
       function buildPortalPayload() {
         const payload = {
+          // Explicit bulk intent (import/restore/rollover by COL1, marked
+          // within the last 2 minutes) exempts the burst guard in the
+          // cloud module; routine saves never carry this flag.
+          ...(window.__nafBulkIntentAt && Date.now() - window.__nafBulkIntentAt < 120000 ? { __bulkIntent: true } : {}),
           state: appState,
           archive: loadWeeklyArchive(),
           audit: loadAuditLog(),
@@ -12813,6 +12817,7 @@
         if (isFrozen()) { showToast("الموقع مجمّد — التصفير متوقف مؤقتاً."); return; }
         const endingWeek = Number(appState.currentWeek) || 6;
         const nextWeek = endingWeek + 1;
+        window.__nafBulkIntentAt = Date.now();
         openConfirm("تصفير وبدء أسبوع جديد", `سيُؤرشف الأسبوع ${endingWeek} بكل بياناته أولاً، ثم تُصفّر جداول الإشراف والتقييمات وحضور الضباط ويبدأ الأسبوع ${nextWeek}. هل أنت متأكد؟`, () => {
           // savefix: a full safety backup (local + cloud) BEFORE archiving
           // and zeroing — the same guard every other destructive flow uses.
@@ -18812,7 +18817,7 @@ ${cmaOwnOnly ? othersHtml : `
               // v1.3.9 (Phase 2): persist the import through saveState so
               // it reaches Firebase (a local-only import was wiped by the
               // next pull) and is audited.
-              logAudit("import", `استيراد بيانات — الأسبوع ${Number(appState.currentWeek) || 6}`);
+              window.__nafBulkIntentAt = Date.now(); logAudit("import", `استيراد بيانات — الأسبوع ${Number(appState.currentWeek) || 6}`);
               saveState(false);
               renderAll();
               showToast("تم استيراد البيانات وحفظها بنجاح.");
@@ -19815,9 +19820,12 @@ ${cmaOwnOnly ? othersHtml : `
     // have; the diff base still refuses to seed from partial data.
     setTimeout(() => {
       if (!completeDelivered) {
-        completeDelivered = true;
+        // Viewing only: readiness/edit-gate stay closed and pushes still
+        // require a trustworthy complete base — a partial assembly must
+        // never become the diff base (archive mass-deletion risk).
         flushCompletenessWaiters();
         try { deliver(true); } catch (_) {}
+        showSyncAlert("listener", "__incomplete__");
       }
     }, 25000);
     function deliver(force) {
@@ -19951,6 +19959,7 @@ ${cmaOwnOnly ? othersHtml : `
     async function pullAll() {
       if (!db) return { __pullError: true };
       let anyOk = false;
+      let allOk = true;
       const jobs = [
         () => getDoc(doc(db, "published_meta", "current")).then((s) => { store.pubMeta = s.exists() ? s.data() : null; }),
         () => getDocs(colDocs("published_supervisors")).then((s) => { store.pubSupervisors = mapFromSnap(s); }),
@@ -19960,9 +19969,9 @@ ${cmaOwnOnly ? othersHtml : `
           const weeks = [];
           s.forEach((d) => { archiveSlot(d.id).meta = d.data(); weeks.push(d.id); });
           for (const w of weeks) {
-            await getDocs(collection(db, "archive", w, "supervisors")).then((x) => { archiveSlot(w).supervisors = mapFromSnap(x); }).catch(() => {});
-            await getDocs(collection(db, "archive", w, "teams")).then((x) => { archiveSlot(w).teams = mapFromSnap(x); }).catch(() => {});
-            await getDocs(collection(db, "archive", w, "meta_schedule")).then((x) => { x.forEach((d) => { if (d.id === "schedule") archiveSlot(w).schedDoc = d.data(); }); }).catch(() => {});
+            await getDocs(collection(db, "archive", w, "supervisors")).then((x) => { archiveSlot(w).supervisors = mapFromSnap(x); });
+            await getDocs(collection(db, "archive", w, "teams")).then((x) => { archiveSlot(w).teams = mapFromSnap(x); });
+            await getDocs(collection(db, "archive", w, "meta_schedule")).then((x) => { x.forEach((d) => { if (d.id === "schedule") archiveSlot(w).schedDoc = d.data(); }); });
           }
         })
       ];
@@ -19988,16 +19997,18 @@ ${cmaOwnOnly ? othersHtml : `
               const ev = {};
               x.forEach((ed) => { ev[ed.id] = ed.data(); });
               if (store.teams.has(t)) store.teams.get(t).evals = ev;
-            }).catch(() => {});
+            });
           }
         }));
       }
-      for (const j of jobs) { if (await getInto("", j)) anyOk = true; }
+      for (const j of jobs) { if (await getInto("", j)) anyOk = true; else allOk = false; }
       if (!anyOk) return { __pullError: true };
       const assembled = assemble();
-      // A pull fetched every core collection itself, so its assembly is
-      // complete by construction — safe to (re)seed the diff base from it.
-      refreshBase(assembled);
+      if (!allOk) assembled.__partial = true;
+      // Seed the diff base ONLY from a fully successful pull (every job
+      // incl. archive/team subcollections). A partial pull is viewable
+      // but must never become the base a save diffs against.
+      if (allOk) refreshBase(assembled);
       lastDeliveredCanon = canon(assembled);
       return assembled;
     }
@@ -20034,7 +20045,18 @@ ${cmaOwnOnly ? othersHtml : `
       const sets = {}; const dels = [];
       fieldDiff(baseDoc, targetDoc, "", sets, dels);
       if (!Object.keys(sets).length && !dels.length) return;
-      if (pathUnsafe(sets, dels)) { ops.push({ kind: "merge", path, data: clone(targetDoc) }); return; }
+      if (pathUnsafe(sets, dels)) {
+        // Never merge the whole stale document (it could clobber a
+        // concurrent edit to another field): merge only the top-level
+        // keys that actually changed.
+        const roots = new Set();
+        Object.keys(sets).forEach((k) => roots.add(k.split(".")[0]));
+        dels.forEach((k) => roots.add(k.split(".")[0]));
+        const data = {};
+        roots.forEach((k) => { if (k in targetDoc) data[k] = clone(targetDoc[k]); });
+        if (Object.keys(data).length) ops.push({ kind: "merge", path, data });
+        return;
+      }
       const data = { ...sets };
       dels.forEach((p) => { data[p] = deleteField(); });
       ops.push({ kind: "update", path, data });
@@ -20119,7 +20141,19 @@ ${cmaOwnOnly ? othersHtml : `
               wrote = true;
             } catch (e2) {
               if (isPermissionError(e2) && droppable(op)) continue;
-              failures.push(op.path + " :: " + String((e2 && (e2.code || e2.message)) || e2).slice(0, 120));
+              // One automatic retry for network/conflict failures: success
+              // is the database acknowledgement, not the UI click.
+              let retried = false;
+              if (!isPermissionError(e2)) {
+                await new Promise((r) => setTimeout(r, 1500));
+                try {
+                  const b2 = writeBatch(db);
+                  applyOp(b2, op);
+                  await b2.commit();
+                  wrote = true; retried = true;
+                } catch (_) {}
+              }
+              if (!retried) failures.push(op.path + " :: " + String((e2 && (e2.code || e2.message)) || e2).slice(0, 120));
             }
           }
         }
@@ -20175,6 +20209,9 @@ ${cmaOwnOnly ? othersHtml : `
       const prevOff = officersMapOf(prev.state); const nextOff = officersMapOf(next.state);
       nextOff.forEach(({ doc: o, div }, id) => {
         const before = prevOff.get(id);
+        // A stale tab must never resurrect a leader-deleted officer: a
+        // create matching an existing deletion tombstone is dropped.
+        if (!before && store.tombstones && store.tombstones.has(div + "|" + String(o.name || "").trim().toLowerCase())) return;
         docDiffOps(ops, "officers/" + id, before ? { ...before.doc, division: before.div } : null, { ...o, division: div }, !before);
       });
       prevOff.forEach((_, id) => { if (!nextOff.has(id)) ops.push({ kind: "delete", path: "officers/" + id }); });
@@ -20415,31 +20452,82 @@ ${cmaOwnOnly ? othersHtml : `
         // finished, when default seed officers fill an empty division).
         // Drop ONLY those burst create/delete ops, still save the user's
         // actual field edits, and raise the persistent banner.
+        // Archive-week delete guard: deleting a whole archived week is
+        // allowed only with the explicit UI tombstone (a NEW entry in
+        // deletedArchiveIds). A week merely missing from a partial/stale
+        // payload must never delete its documents.
+        const prevDelArch = new Set((prev.state && prev.state.deletedArchiveIds) || []);
+        const nextDelArch = new Set((P.state && P.state.deletedArchiveIds) || []);
+        const archiveDeletes = ops.filter((op) => op.kind === "delete" && op.path.indexOf("archive/") === 0);
+        const refusedArchive = archiveDeletes.filter((op) => {
+          const weekId = op.path.split("/")[1];
+          return !(nextDelArch.has(weekId) && !prevDelArch.has(weekId));
+        });
+        let refusedOps = [];
+        if (refusedArchive.length) {
+          refusedOps = refusedOps.concat(refusedArchive);
+          const keepA = ops.filter((op) => refusedArchive.indexOf(op) < 0);
+          ops.length = 0; keepA.forEach((op) => ops.push(op));
+          try { console.error("[naf-cloud] archive-guard refused " + refusedArchive.length + " archive delete op(s) without explicit UI delete: " + refusedArchive.map((op) => op.path).join(",")); } catch (_) {}
+        }
         const burstOps = ops.filter((op) => (op.kind === "delete" || op.kind === "set") &&
           (op.path.indexOf("officers/") === 0 || op.path.indexOf("supervisors/") === 0));
         let refusedBurst = [];
-        if (burstOps.length > 3) {
+        const bulkExempt = !!(P.__bulkIntent && authRole === "COL1");
+        if (burstOps.length > 3 && !bulkExempt) {
           refusedBurst = burstOps;
           const keep = ops.filter((op) => burstOps.indexOf(op) < 0);
           ops.length = 0; keep.forEach((op) => ops.push(op));
           try { console.error("[naf-cloud] burst-guard refused " + refusedBurst.length + " officer/supervisor create/delete op(s): " + refusedBurst.map((op) => op.kind + " " + op.path).join(",")); } catch (_) {}
-          if (!ops.length) {
-            reportPushFailure("burst-guard: refused " + refusedBurst.length + " officer/supervisor create/delete ops from a stale/partial payload");
-            window.__lastPushWroteChanges = false;
-            return false;
-          }
         }
+        refusedOps = refusedOps.concat(refusedBurst);
+        if (!ops.length && refusedOps.length) {
+          reportPushFailure("guard: refused " + refusedOps.length + " create/delete op(s) from a stale/partial payload");
+          window.__lastPushWroteChanges = false;
+          return false;
+        }
+        if (typeof navigator !== "undefined" && navigator.onLine === false) showSyncAlert("push");
         const res = await commitOps(ops);
         window.__lastPushWroteChanges = res.wrote;
         if (res.ok) {
-          lastLocal = mergePayloadSections(prev, P);
-          if (refusedBurst.length) showSyncAlert("push"); else clearSyncAlert("push");
+          // Never advance the base over refused ops: they stay in the
+          // next diff (retry / explicit action) instead of vanishing.
+          lastLocal = mergePayloadSections(prev, adjustForRefused(prev, P, refusedOps));
+          if (refusedOps.length) showSyncAlert("push"); else clearSyncAlert("push");
         }
         else reportPushFailure(res.detail || "commit-failed");
         return res.ok;
       } finally {
         pushActive--;
       }
+    }
+    function adjustForRefused(prev, P, refused) {
+      if (!refused || !refused.length) return P;
+      const out = clone(P) || {};
+      if (!out.state) return out;
+      const prevOff = officersMapOf(prev.state);
+      const prevSup = supervisorsMapOf(prev.state && prev.state.supervisors);
+      refused.forEach((op) => {
+        const parts = op.path.split("/");
+        if (parts[0] === "officers") {
+          const id = parts[1]; const div = id.slice(0, id.indexOf("_"));
+          if (!out.state.officers) out.state.officers = {};
+          if (!Array.isArray(out.state.officers[div])) out.state.officers[div] = [];
+          const dataId = id.slice(div.length + 1);
+          out.state.officers[div] = out.state.officers[div].filter((o) => o.id !== dataId);
+          if (op.kind === "delete" && prevOff.has(id)) out.state.officers[div].push(clone(prevOff.get(id).doc));
+        } else if (parts[0] === "supervisors") {
+          const sid = parts[1].replace(/^sup_/, "");
+          if (!Array.isArray(out.state.supervisors)) out.state.supervisors = [];
+          out.state.supervisors = out.state.supervisors.filter((x) => String(x.id) !== sid);
+          if (op.kind === "delete" && prevSup.has(parts[1])) out.state.supervisors.push(clone(prevSup.get(parts[1])));
+        } else if (parts[0] === "archive" && Array.isArray(prev.archive)) {
+          const weekId = parts[1];
+          const prevWeek = prev.archive.find((e) => e.id === weekId);
+          if (prevWeek && Array.isArray(out.archive) && !out.archive.some((e) => e.id === weekId)) out.archive.push(clone(prevWeek));
+        }
+      });
+      return out;
     }
     function mergePayloadSections(prev, P) {
       const out = { ...prev };
