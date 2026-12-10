@@ -4245,17 +4245,6 @@
     /* The teams announcement box keeps its dark navy design in every theme,
        so its title must stay light while other panel titles go dark. */
     body.theme-light .teams-announcement-box .panel-title, body.viewer-mode:not(.theme-dark) .teams-announcement-box .panel-title { color: #f1f5f9; }
-    /* In-row supervisor rank-date field only: hide the native calendar
-       picker indicator — it consumed field width without adding function;
-       the field stays focusable/editable and its date text gets the full
-       width. Scoped by data-rankdate-idx; no other date input is touched. */
-    input[data-rankdate-idx]::-webkit-calendar-picker-indicator { display: none; }
-    input[data-rankdate-idx] { min-width: 112px; }
-    /* Same in-row rank-date field: center its date text inside the frame —
-       text-align on the field itself plus on the UA date editor
-       (::-webkit-datetime-edit), which is what Chromium actually centers. */
-    input[data-rankdate-idx] { text-align: center; }
-    input[data-rankdate-idx]::-webkit-datetime-edit { text-align: center; }
 </style>
   <!-- v1.3.9 (Phase 2): ExcelJS loads LAZILY on first export (see
        ensureExcelJS) — the blocking tag in head is gone, so first
@@ -4578,7 +4567,6 @@
             <option value="">بدون صفة</option>
           </select>
           <select id="newSupTeamSelect" class="select"></select>
-          <input id="newSupRankDateInput" type="date" class="input" title="تاريخ الحصول على الرتبة (اختياري)" aria-label="تاريخ الحصول على الرتبة (اختياري)" />
           <button id="addSupervisorBtn" type="button" class="btn btn-sm btn-success">+ إضافة مشرف</button>
         </div>
 
@@ -5799,16 +5787,6 @@
       let clockLastSyncAtMs = 0;
       function getSyncedTimeMs() { return Date.now() + clockOffsetMs; }
       function getSyncedNow() { return new Date(getSyncedTimeMs()); }
-      // Phase 2: today's date (YYYY-MM-DD) on the synced Africa/Algiers clock —
-      // used to stamp a new supervisor's addedAt at add time.
-      function getSyncedDateISO() {
-        try {
-          const parts = new Intl.DateTimeFormat("en-CA", { timeZone: ALGIERS_TZ, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(getSyncedNow());
-          const g = (t) => (parts.find((p) => p.type === t) || {}).value || "";
-          const y = g("year"), mo = g("month"), d = g("day");
-          return y && mo && d ? `${y}-${mo}-${d}` : "";
-        } catch (_) { return ""; }
-      }
 
       function updateLiveClockBadge() {
         const badge = document.getElementById("liveClockBadge");
@@ -6479,9 +6457,6 @@
             taskPerf: clampNum(sup.taskPerf, 0, 5, 0),
             weeklyReport: sup.weeklyReport === "غير منجز" ? "غير منجز" : "منجز"
           };
-          // Phase 2: optional supervisor dates survive normalization.
-          if (typeof sup.addedAt === "string" && sup.addedAt) supObj.addedAt = sup.addedAt.slice(0, 32);
-          if (typeof sup.rankDate === "string" && sup.rankDate) supObj.rankDate = sup.rankDate.slice(0, 32);
           const m = calcSupervisorMetrics(supObj);
           supObj.note = getAutoEvaluationAndNote(m.pct, m.totalAbs, supObj).noteText;
           return supObj;
@@ -6815,8 +6790,6 @@
             dailyReports: clampNum(s.dailyReports, 0, 6, 0),
             taskPerf: clampNum(s.taskPerf, 0, 5, 0),
             weeklyReport: s.weeklyReport || "منجز",
-            addedAt: typeof s.addedAt === "string" ? s.addedAt : "",
-            rankDate: typeof s.rankDate === "string" ? s.rankDate : "",
             absence: metrics.totalAbs,
             pct: metrics.pct,
             gradeLabel: auto.evalLabel,
@@ -8613,9 +8586,6 @@
                   taskPerf: clampNum(s.taskPerf, 0, 5, 0),
                   weeklyReport: s.weeklyReport === "غير منجز" ? "غير منجز" : "منجز"
                 };
-                // Phase 2: optional supervisor dates survive normalization.
-                if (typeof s.addedAt === "string" && s.addedAt) supObj.addedAt = s.addedAt.slice(0, 32);
-                if (typeof s.rankDate === "string" && s.rankDate) supObj.rankDate = s.rankDate.slice(0, 32);
                 const m = calcSupervisorMetrics(supObj);
                 supObj.note = getAutoEvaluationAndNote(m.pct, m.totalAbs, supObj).noteText;
                 return supObj;
@@ -14546,22 +14516,6 @@
                     style="width:104px;min-width:96px;max-width:116px;padding:4px 6px;min-height:30px;font-size:0.76rem;font-weight:800;"
                   />
                 ` : escapeHtml(row.name)}
-                ${(row.addedAt || row.rankDate) ? `
-                  <div style="font-size:0.64rem;color:var(--text-muted);margin-top:3px;line-height:1.6;font-weight:600;">
-                    ${row.rankDate ? `<div>تاريخ الرتبة: ${escapeHtml(row.rankDate)}</div>` : ""}
-                    ${row.addedAt ? `<div>تاريخ الإضافة: ${escapeHtml(row.addedAt)}</div>` : ""}
-                  </div>
-                ` : ""}
-                ${editable ? `
-                  <input
-                    type="date"
-                    class="input"
-                    data-rankdate-idx="${row.origIdx}" data-sup-id="${escapeAttr(row.id)}"
-                    value="${/^\d{4}-\d{2}-\d{2}$/.test(row.rankDate || "") ? escapeAttr(row.rankDate) : ""}"
-                    title="تاريخ الحصول على الرتبة"
-                    style="display:block;width:100%;max-width:100%;box-sizing:border-box;padding:3px 5px;min-height:28px;font-size:0.68rem;margin-top:3px;"
-                  />
-                ` : ""}
               </td>
               <td>${teamTransferSelect}</td>
               ${periodCells}
@@ -17458,7 +17412,6 @@ ${cmaOwnOnly ? othersHtml : `
           const nameEl = document.getElementById("newSupNameInput");
           const rankEl = document.getElementById("newSupRankSelect");
           const teamEl = document.getElementById("newSupTeamSelect");
-          const dateEl = document.getElementById("newSupRankDateInput");
           const nameVal = cleanTextInput(nameEl?.value, MAX_TEXT_LEN);
           if (!nameVal) {
             showToast("يرجى إدخال اسم المشرف أولاً.");
@@ -17478,17 +17431,10 @@ ${cmaOwnOnly ? othersHtml : `
             // in the table itself when it arrives.
             weeklyReport: "غير منجز"
           };
-          // Phase 2: stamp the addition date from the synced Algiers clock;
-          // the optional quick-add date becomes the rank-obtained date.
-          const addedStamp = getSyncedDateISO();
-          if (addedStamp) newSup.addedAt = addedStamp;
-          const rankDateVal = typeof dateEl?.value === "string" ? dateEl.value.trim() : "";
-          if (rankDateVal) newSup.rankDate = rankDateVal;
           const m = calcSupervisorMetrics(newSup);
           newSup.note = getAutoEvaluationAndNote(m.pct, m.totalAbs, newSup).noteText;
           appState.supervisors.push(newSup);
           if (nameEl) nameEl.value = "";
-          if (dateEl) dateEl.value = "";
           logAudit("supervisor_add", `${nameVal} (${newSup.team})`);
           markDirty();
           renderAll();
@@ -18276,12 +18222,7 @@ ${cmaOwnOnly ? othersHtml : `
           if (Date.now() - _last < 1500) return;
           if (_form) _form.dataset.lastSubmit = String(Date.now());
           const roleSel = document.getElementById("loginRoleSelect")?.value || "COL1";
-          // D1 fix (owner decision 2026-12-07): the code goes to Firebase
-          // Auth exactly as typed/pasted — trim only, NO uppercasing. The
-          // role codes are mixed-case and were issued to the leaders as-is
-          // (they copy/paste them); V1's normalizeCodeInput() uppercasing
-          // made every Auth sign-in fail (QA step 7, defect D1).
-          const codeVal = (document.getElementById("loginCodeInput")?.value || "").trim();
+          const codeVal = normalizeCodeInput(document.getElementById("loginCodeInput")?.value || "");
           const errEl = document.getElementById("loginError");
 
           // v16.3.17: login-attempt limit — 3 failures lock login for 60s.
@@ -18296,10 +18237,10 @@ ${cmaOwnOnly ? othersHtml : `
           }
 
           // V2: real sign-in — the typed code is the password of the
-          // role's Firebase Auth account (<role>@glendale-naf.app), sent
-          // verbatim per the D1 note above: no case folding and no
-          // character substitution, so the issued mixed-case codes work
-          // exactly as the leaders received them.
+          // role's Firebase Auth account (<role>@glendale-naf.app). The
+          // input is normalised exactly as before (letter case, lookalike
+          // dashes, Arabic-Indic digits), so the same codes keep working
+          // the same way for the person typing them.
           let authOk = false;
           try {
             authOk = !!(window.__nafAuth && typeof window.__nafAuth.signIn === "function" && await window.__nafAuth.signIn(roleSel, codeVal));
@@ -18400,9 +18341,7 @@ ${cmaOwnOnly ? othersHtml : `
         // then run the pending sensitive action.
         document.getElementById("reauthConfirmBtn")?.addEventListener("click", async () => {
           try {
-            // D1 fix: same verbatim rule as the login form — the raw
-            // code (trim only) goes to Firebase Auth, never uppercased.
-            const codeVal = (document.getElementById("reauthCodeInput")?.value || "").trim();
+            const codeVal = normalizeCodeInput(document.getElementById("reauthCodeInput")?.value || "");
             const errEl = document.getElementById("reauthError");
             // V2: re-authentication verifies the code against the
             // current role's Firebase Auth account (a fresh sign-in).
@@ -19022,7 +18961,6 @@ ${cmaOwnOnly ? othersHtml : `
               : target.hasAttribute("data-weekly-idx") ? "data-weekly-idx"
               : target.hasAttribute("data-rank-idx") ? "data-rank-idx"
               : target.hasAttribute("data-name-idx") ? "data-name-idx"
-              : target.hasAttribute("data-rankdate-idx") ? "data-rankdate-idx"
               : target.hasAttribute("data-transfer-team-idx") ? "data-transfer-team-idx" : null;
             if (!idxAttr) return;
             const sup = appState.supervisors[supIndexById(target.getAttribute("data-sup-id"), target.getAttribute(idxAttr))];
@@ -19053,11 +18991,6 @@ ${cmaOwnOnly ? othersHtml : `
                 markDirty();
                 renderSupervisionTable();
               }
-            } else if (target.hasAttribute("data-rankdate-idx")) {
-              const rdVal = typeof target.value === "string" ? target.value.trim() : "";
-              if (rdVal) sup.rankDate = rdVal; else delete sup.rankDate;
-              markDirty();
-              renderSupervisionTable();
             } else if (target.hasAttribute("data-transfer-team-idx")) {
               const nextTeam = target.value;
               if (ALL_TEAMS_IN_SHEET.includes(nextTeam)) {
@@ -19666,7 +19599,7 @@ ${cmaOwnOnly ? othersHtml : `
         teamEvaluations: signedIn ? liveTeamEvaluations() : (published ? published.teamEvaluations : {}),
         schedule: signedIn ? (Array.isArray(schedDoc.schedule) ? schedDoc.schedule : [])
           : (pubSched ? pubSched.schedule : (published ? published.schedule : [])),
-        officers: groupOfficers(store.officers),
+        officers: groupOfficers(signedIn ? store.officers : store.pubOfficers),
         officerAudit: signedIn ? store.officerAudit.slice(0, 200) : [],
         officerMeetingDays: cfg.officerMeetingDays || {},
         lastRolloverWeek: cfg.lastRolloverWeek != null ? cfg.lastRolloverWeek : 0,
@@ -19700,10 +19633,10 @@ ${cmaOwnOnly ? othersHtml : `
       };
     }
     function baseComplete() {
-      const pub = ["officers", "pubMeta", "pubSupervisors", "pubTeams", "pubOfficers", "archive"];
+      const pub = ["pubMeta", "pubSupervisors", "pubTeams", "pubOfficers", "archive"];
       for (const n of pub) if (!readyOnce.has(n)) return false;
       if (!signedIn) return true;
-      const priv = ["config", "scheduleDoc", "supervisors", "tombstones", "teams"];
+      const priv = ["officers", "config", "scheduleDoc", "supervisors", "tombstones", "teams"];
       for (const n of priv) if (!readyOnce.has(n)) return false;
       for (const bare of store.teams.keys()) if (!readyOnce.has("evals:" + bare)) return false;
       for (const weekId of store.archive.keys()) {
@@ -19821,7 +19754,6 @@ ${cmaOwnOnly ? othersHtml : `
       });
     }
     function attachPublic() {
-      attach("officers", colDocs("officers"), (s) => { store.officers = mapFromSnap(s); });
       attach("pubMeta", doc(db, "published_meta", "current"), (s) => { store.pubMeta = s.exists() ? s.data() : null; });
       attach("pubSupervisors", colDocs("published_supervisors"), (s) => { store.pubSupervisors = mapFromSnap(s); });
       attach("pubTeams", colDocs("published_teams"), (s) => { store.pubTeams = mapFromSnap(s); });
@@ -19838,6 +19770,7 @@ ${cmaOwnOnly ? othersHtml : `
       });
     }
     function attachSignedIn() {
+      attach("officers", colDocs("officers"), (s) => { store.officers = mapFromSnap(s); });
       attach("config", doc(db, "meta", "config"), (s) => { store.config = s.exists() ? s.data() : {}; });
       attach("scheduleDoc", doc(db, "meta", "schedule"), (s) => { store.scheduleDoc = s.exists() ? s.data() : {}; });
       attach("supervisors", colDocs("supervisors"), (s) => { store.supervisors = mapFromSnap(s); });
@@ -19878,12 +19811,13 @@ ${cmaOwnOnly ? othersHtml : `
       }
     }
     function detachSignedIn() {
-      ["config", "scheduleDoc", "supervisors", "tombstones", "teams", "officerAudit", "audit"].forEach(detach);
+      ["officers", "config", "scheduleDoc", "supervisors", "tombstones", "teams", "officerAudit", "audit"].forEach(detach);
       // Their snapshots are gone with the session: the diff base must not
       // count as complete again until fresh ones arrive after re-sign-in.
-      ["config", "scheduleDoc", "supervisors", "tombstones", "teams", "officerAudit", "audit"].forEach((n) => readyOnce.delete(n));
+      ["officers", "config", "scheduleDoc", "supervisors", "tombstones", "teams", "officerAudit", "audit"].forEach((n) => readyOnce.delete(n));
       Array.from(readyOnce).forEach((k) => { if (k.indexOf("evals:") === 0) readyOnce.delete(k); });
       Array.from(unsubs.keys()).forEach((k) => { if (k.indexOf("evals:") === 0) detach(k); });
+      store.officers = new Map();
       store.config = null; store.scheduleDoc = null;
       store.supervisors = new Map(); store.teams = new Map();
       store.tombstones = new Set(); store.officerAudit = []; store.audit = [];
@@ -19895,7 +19829,6 @@ ${cmaOwnOnly ? othersHtml : `
       if (!db) return { __pullError: true };
       let anyOk = false;
       const jobs = [
-        () => getDocs(colDocs("officers")).then((s) => { store.officers = mapFromSnap(s); }),
         () => getDoc(doc(db, "published_meta", "current")).then((s) => { store.pubMeta = s.exists() ? s.data() : null; }),
         () => getDocs(colDocs("published_supervisors")).then((s) => { store.pubSupervisors = mapFromSnap(s); }),
         () => getDocs(colDocs("published_teams")).then((s) => { store.pubTeams = mapFromSnap(s); }),
@@ -19911,6 +19844,7 @@ ${cmaOwnOnly ? othersHtml : `
         })
       ];
       if (auth.currentUser) {
+        jobs.push(() => getDocs(colDocs("officers")).then((s) => { store.officers = mapFromSnap(s); }));
         jobs.push(() => getDoc(doc(db, "meta", "config")).then((s) => { store.config = s.exists() ? s.data() : {}; }));
         jobs.push(() => getDoc(doc(db, "meta", "schedule")).then((s) => { store.scheduleDoc = s.exists() ? s.data() : {}; }));
         jobs.push(() => getDocs(colDocs("supervisors")).then((s) => { store.supervisors = mapFromSnap(s); }));
