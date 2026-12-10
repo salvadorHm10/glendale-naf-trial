@@ -4567,6 +4567,7 @@
             <option value="">بدون صفة</option>
           </select>
           <select id="newSupTeamSelect" class="select"></select>
+          <input id="newSupRankDateInput" type="date" class="input" title="تاريخ الرتبة (اختياري)" aria-label="تاريخ الرتبة (اختياري)" />
           <button id="addSupervisorBtn" type="button" class="btn btn-sm btn-success">+ إضافة مشرف</button>
         </div>
 
@@ -5787,6 +5788,10 @@
       let clockLastSyncAtMs = 0;
       function getSyncedTimeMs() { return Date.now() + clockOffsetMs; }
       function getSyncedNow() { return new Date(getSyncedTimeMs()); }
+      function getSyncedDateISO() {
+        try { return new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Algiers", year: "numeric", month: "2-digit", day: "2-digit" }).format(getSyncedNow()); }
+        catch (_) { return getSyncedNow().toISOString().slice(0, 10); }
+      }
 
       function updateLiveClockBadge() {
         const badge = document.getElementById("liveClockBadge");
@@ -6455,7 +6460,9 @@
             periods,
             dailyReports: clampNum(sup.dailyReports, 0, 6, 0),
             taskPerf: clampNum(sup.taskPerf, 0, 5, 0),
-            weeklyReport: sup.weeklyReport === "غير منجز" ? "غير منجز" : "منجز"
+            weeklyReport: sup.weeklyReport === "غير منجز" ? "غير منجز" : "منجز",
+            ...(sup.addedAt ? { addedAt: String(sup.addedAt).slice(0, 32) } : {}),
+            ...(sup.rankDate ? { rankDate: String(sup.rankDate).slice(0, 32) } : {})
           };
           const m = calcSupervisorMetrics(supObj);
           supObj.note = getAutoEvaluationAndNote(m.pct, m.totalAbs, supObj).noteText;
@@ -6790,6 +6797,8 @@
             dailyReports: clampNum(s.dailyReports, 0, 6, 0),
             taskPerf: clampNum(s.taskPerf, 0, 5, 0),
             weeklyReport: s.weeklyReport || "منجز",
+            ...(s.addedAt ? { addedAt: String(s.addedAt).slice(0, 32) } : {}),
+            ...(s.rankDate ? { rankDate: String(s.rankDate).slice(0, 32) } : {}),
             absence: metrics.totalAbs,
             pct: metrics.pct,
             gradeLabel: auto.evalLabel,
@@ -8264,8 +8273,10 @@
           .replace(/[\u2010\u2011\u2012\u2013\u2014\u2212]/g, "-")
           .replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
           .replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
-          .trim()
-          .toUpperCase();
+          .trim();
+          // V2: role codes are mixed-case exactly as issued and are the
+          // Firebase Auth passwords — uppercasing here (a V1 hash-era
+          // convenience) made every correct code fail sign-in.
       }
       const SESSION_ROLE_KEY = "glendale_active_role";
       const SESSION_TAB_KEY = "glendale_active_tab";
@@ -8584,7 +8595,9 @@
                   periods,
                   dailyReports: clampNum(s.dailyReports, 0, 6, 0),
                   taskPerf: clampNum(s.taskPerf, 0, 5, 0),
-                  weeklyReport: s.weeklyReport === "غير منجز" ? "غير منجز" : "منجز"
+                  weeklyReport: s.weeklyReport === "غير منجز" ? "غير منجز" : "منجز",
+                  ...(s.addedAt ? { addedAt: String(s.addedAt).slice(0, 32) } : {}),
+                  ...(s.rankDate ? { rankDate: String(s.rankDate).slice(0, 32) } : {})
                 };
                 const m = calcSupervisorMetrics(supObj);
                 supObj.note = getAutoEvaluationAndNote(m.pct, m.totalAbs, supObj).noteText;
@@ -8705,6 +8718,7 @@
           return;
         }
         pendingCloudSync = true;
+        const _genAtPush = window.__nafSaveGen || 0;
         if (badge) badge.textContent = "جاري المزامنة...";
         let p;
         // v1.3.9 (Phase 3, A15): remember which keys this push carries —
@@ -8723,13 +8737,16 @@
         }
         Promise.resolve(p)
           .then((ok) => {
-            pendingCloudSync = false;
+            // A newer edit saved while this push was in flight is not
+            // covered by it: keep the shield up until its own push lands,
+            // or a remote assembly could adopt over it and lose it.
+            pendingCloudSync = (window.__nafSaveGen || 0) !== _genAtPush;
             if (ok !== false) {
               firebaseHasState = true; firebaseSyncError = false;
               // v1.3.9 (Phase 3, A15): this push carried the keys above —
               // later edits (saved mid-flight) stay dirty.
               try { if (typeof window.__clearDirtyTopLevelKeys === "function") window.__clearDirtyTopLevelKeys(_dirtyAtPush); } catch (_) {}
-              hasUnsyncedChanges = false; pushFailed = false;
+              hasUnsyncedChanges = (window.__nafSaveGen || 0) !== _genAtPush; pushFailed = false;
               // v1.3.7: backup on every successful save (append-only node).
               try {
                 const meta = getUserLocalTimeMeta(new Date());
@@ -8787,7 +8804,7 @@
         }
         pendingCloudSync = true;
         if (pendingFirebasePush) clearTimeout(pendingFirebasePush);
-        pendingFirebasePush = setTimeout(() => { pendingFirebasePush = null; pushStateToFirebaseNow(); }, 600);
+        pendingFirebasePush = setTimeout(() => { pendingFirebasePush = null; pushStateToFirebaseNow(); }, 150);
       }
 
       // v17.4: save-health — the app now SHOWS whether the work is really
@@ -8930,10 +8947,12 @@
       }
 
       function saveState(showToastMsg = true) {
+        try { if (window.__nafAutosaveTimer) { clearTimeout(window.__nafAutosaveTimer); window.__nafAutosaveTimer = null; } } catch (_) {}
         if (stateCorruptionDetected) { showToast("تم اكتشاف تلف في البيانات المحلية — الحفظ متوقف لحمايتها. استرجع نسخة احتياطية أو استورد ملفاً أو أعد الضبط لاستعادة العمل."); return; }
         // v1.3.9 (Phase 2): freeze blocks a save entirely — not even a
         // local save, so a frozen site can never silently queue edits.
         if (isFrozen()) { showToast("الموقع مجمّد — الحفظ متوقف مؤقتاً."); return; }
+        try { window.__nafSaveGen = (window.__nafSaveGen || 0) + 1; } catch (_) {}
         try {
           // v16.3.4: normalise the schedule before persisting so category/typeLabel
           // survive in localStorage and in every Firebase push.
@@ -9027,13 +9046,44 @@
       function markDirty() {
         isDirty = true;
         updateSaveBadge();
+        // V2 instant autosave: every edit persists by itself within a
+        // fraction of a second — nobody has to press "حفظ" for work to
+        // be safe. The short debounce only coalesces keystrokes.
+        try {
+          if (window.__nafAutosaveTimer) clearTimeout(window.__nafAutosaveTimer);
+          window.__nafAutosaveTimer = setTimeout(() => {
+            window.__nafAutosaveTimer = null;
+            if (currentRole === "VIEWER" || isFrozen() || stateCorruptionDetected) return;
+            if (isDirty) saveState(false);
+          }, 250);
+        } catch (_) {}
       }
+      // Bridge for the cloud module's three-way diff: while this tab has
+      // an unsaved/unsynced edit, the diff base must not advance to a
+      // newer server assembly (that would revert other people's edits).
+      window.__nafAppDirty = function () { try { return !!(isDirty || hasUnsyncedChanges); } catch (_) { return false; } };
+      // Edit gate: until the cloud module delivers the first COMPLETE
+      // signed-in assembly, the tables on screen may still be the seed /
+      // published snapshot. Editing them would lose work, so editing
+      // controls are held (with a clear toast) until ready.
+      ["click", "change", "input"].forEach((__ev) => document.addEventListener(__ev, (e) => {
+        try {
+          if (currentRole === "VIEWER" || window.__nafCloudReady !== false) return;
+          const t = e.target;
+          if (!t || !t.closest) return;
+          if (t.closest("#loginModal, #reauthModal, header, .drawer, .mobile-nav, #logoutBtn, #headerLogoutBtn")) return;
+          if (t.closest("[data-off-att], [data-period-idx], [data-team-eval], [data-schedule-idx], [data-daily-idx], [data-task-idx], [data-weekly-idx], [data-rank-idx], [data-name-idx], [data-rankdate-idx], [data-transfer-team-idx], [data-off-name], [data-off-joined], #addSupervisorBtn, #publishResultsBtn, #hideResultsBtn")) {
+            e.preventDefault(); e.stopImmediatePropagation();
+            showToast("جارٍ تحميل أحدث البيانات من السحابة — انتظر لحظة ثم عدّل، حتى لا يضيع عملك.");
+          }
+        } catch (_) {}
+      }, true));
 
       // v6.3.0: one always-visible, human-language save/sync status for
       // every editor (the V6 slim bar hid the old badges in the drawer).
       function syncStatusInfo() {
         if (stateCorruptionDetected) return { state: "error", text: "البيانات المحلية تالفة — الحفظ متوقف" };
-        if (isDirty) return { state: "dirty", text: "• مسودة غير محفوظة — اضغط «حفظ التغييرات»" };
+        if (isDirty) return { state: "dirty", text: "• جارٍ الحفظ التلقائي…" };
         if (typeof pendingCloudSync !== "undefined" && pendingCloudSync) return { state: "pending", text: "تعديلات غير مرفوعة — محفوظة على هذا الهاتف فقط", retry: true };
         const badge = document.getElementById("cloudSyncBadge");
         const bt = badge ? badge.textContent : "";
@@ -9078,7 +9128,7 @@
         const badge = document.getElementById("saveBadge");
         if (!badge) return;
         if (isDirty) {
-          badge.textContent = "• مسودة غير محفوظة";
+          badge.textContent = "• جارٍ الحفظ التلقائي…";
           badge.classList.remove("badge-save");
           badge.classList.add("badge-save", "dirty");
         } else {
@@ -13946,7 +13996,7 @@
         });
       }
       function xsEnhance(sel) {
-        if (!sel || sel.dataset.xsDone) return;
+        if (!sel || sel.dataset.xsDone || !sel.parentNode) return;
         sel.dataset.xsDone = "1";
         const wrap = document.createElement("span");
         wrap.className = "xs-wrap";
@@ -14516,6 +14566,9 @@
                     style="width:104px;min-width:96px;max-width:116px;padding:4px 6px;min-height:30px;font-size:0.76rem;font-weight:800;"
                   />
                 ` : escapeHtml(row.name)}
+                ${row.rankDate ? `<div style="font-size:0.66rem;color:var(--text-muted);font-weight:600;">تاريخ الرتبة: ${escapeHtml(row.rankDate)}</div>` : ""}
+                ${row.addedAt ? `<div style="font-size:0.66rem;color:var(--text-muted);font-weight:600;">تاريخ الإضافة: ${escapeHtml(row.addedAt)}</div>` : ""}
+                ${editable ? `<input type="date" class="input" data-rankdate-idx="${row.origIdx}" data-sup-id="${escapeAttr(row.id)}" value="${/^\d{4}-\d{2}-\d{2}$/.test(row.rankDate || "") ? escapeAttr(row.rankDate) : ""}" title="تاريخ الرتبة" aria-label="تاريخ الرتبة" style="width:118px;padding:2px 4px;min-height:26px;font-size:0.68rem;" />` : ""}
               </td>
               <td>${teamTransferSelect}</td>
               ${periodCells}
@@ -17429,12 +17482,16 @@ ${cmaOwnOnly ? othersHtml : `
             // v16.3.14: no weekly-report choice when adding a person — a new
             // supervisor has not submitted a report yet; COL marks it done
             // in the table itself when it arrives.
-            weeklyReport: "غير منجز"
+            weeklyReport: "غير منجز",
+            addedAt: getSyncedDateISO()
           };
+          const _rankDateVal = document.getElementById("newSupRankDateInput")?.value || "";
+          if (_rankDateVal) newSup.rankDate = _rankDateVal;
           const m = calcSupervisorMetrics(newSup);
           newSup.note = getAutoEvaluationAndNote(m.pct, m.totalAbs, newSup).noteText;
           appState.supervisors.push(newSup);
           if (nameEl) nameEl.value = "";
+          const _rdEl = document.getElementById("newSupRankDateInput"); if (_rdEl) _rdEl.value = "";
           logAudit("supervisor_add", `${nameVal} (${newSup.team})`);
           markDirty();
           renderAll();
@@ -17621,7 +17678,7 @@ ${cmaOwnOnly ? othersHtml : `
           );
         });
 
-        document.getElementById("scheduleCardsContainer")?.addEventListener("change", (e) => {
+        ["change", "input"].forEach((__ev) => document.getElementById("scheduleCardsContainer")?.addEventListener(__ev, (e) => {
           if (!isColRole(currentRole)) return;
           const target = e.target;
           if (!target.hasAttribute("data-schedule-idx")) return;
@@ -17639,8 +17696,8 @@ ${cmaOwnOnly ? othersHtml : `
           markDirty();
           autoPublishSchedule();
           saveState(false);
-          showToast("تم تحديث جدول المواعيد والتدريبات.");
-        });
+          if (e.type === "change") showToast("تم تحديث جدول المواعيد والتدريبات.");
+        }));
 
         document.getElementById("tabSupervision")?.addEventListener("click", () => {
           activeTab = "supervision";
@@ -17751,7 +17808,7 @@ ${cmaOwnOnly ? othersHtml : `
           markDirty();
           autoPublishSchedule();
           saveState(false);
-          showToast("تم تحديث جدول المواعيد والتدريبات.");
+          if (e.type === "change") showToast("تم تحديث جدول المواعيد والتدريبات.");
         });
 
         document.getElementById("dedicatedScheduleCardsContainer")?.addEventListener("input", (e) => {
@@ -17768,6 +17825,7 @@ ${cmaOwnOnly ? othersHtml : `
           if (!SCHEDULE_FIELD_WHITELIST.includes(field)) return;
           if (field === "category" && !SCHEDULE_CATEGORIES[target.value]) return;
           appState.schedule[idx][field] = cleanTextInput(target.value, field === "notes" ? MAX_NOTE_LEN : MAX_TEXT_LEN);
+          autoPublishSchedule();
           markDirty();
         });
 
@@ -18002,7 +18060,7 @@ ${cmaOwnOnly ? othersHtml : `
               return;
             }
           });
-          officerTbody.addEventListener("change", (e) => {
+          ["change", "input"].forEach((__ev) => officerTbody.addEventListener(__ev, (e) => {
             const div = activeOfficerDiv;
             if (!canEditOfficers(div) || isViewingArchive()) return;
             const officers = appState.officers[div] || [];
@@ -18014,11 +18072,11 @@ ${cmaOwnOnly ? othersHtml : `
               const newName = cleanTextInput(nameInput.value, MAX_TEXT_LEN);
               if (!newName) { nameInput.value = target.name; return; }
               if (newName !== target.name) {
-                logOfficerAudit({ division: div, type: "edit", officer: target.name, field: "الاسم", oldValue: target.name, newValue: newName });
+                if (e.type === "change") logOfficerAudit({ division: div, type: "edit", officer: target.name, field: "الاسم", oldValue: target.name, newValue: newName });
                 target.name = newName;
                 markDirty();
                 saveState(false);
-                renderAll();
+                if (e.type === "change") renderAll();
               }
               return;
             }
@@ -18031,17 +18089,17 @@ ${cmaOwnOnly ? othersHtml : `
               // v2.3: the edited local time is stored as an Algiers wall time.
               const newValAlgiers = localDatetimeToAlgiersWall(newVal);
               if (newValAlgiers !== (target.joinedAt || "")) {
-                logOfficerAudit({ division: div, type: "edit", officer: target.name, field: "تاريخ الانضمام", oldValue: target.joinedAt ? formatJoinedAt(target.joinedAt) : "—", newValue: newValAlgiers ? formatJoinedAt(newValAlgiers) : "—" });
+                if (e.type === "change") logOfficerAudit({ division: div, type: "edit", officer: target.name, field: "تاريخ الانضمام", oldValue: target.joinedAt ? formatJoinedAt(target.joinedAt) : "—", newValue: newValAlgiers ? formatJoinedAt(newValAlgiers) : "—" });
                 target.joinedAt = newValAlgiers;
                 // v2.2: the join-day rule follows the new time (14:00/22:00).
                 target.countJoinDay = officerJoinDayCounts(newValAlgiers, true);
                 markDirty();
                 saveState(false);
-                renderAll();
+                if (e.type === "change") renderAll();
               }
               return;
             }
-          });
+          }));
         }
 
         // v17.6: officer sub-tabs, toolbar, audit filter (delegated — the
@@ -18951,7 +19009,7 @@ ${cmaOwnOnly ? othersHtml : `
           if (e.target.closest && e.target.closest("[data-period-idx], [data-off-att]")) e.preventDefault();
         });
 
-          supTbody.addEventListener("change", (e) => {
+          ["change", "input"].forEach((__ev) => supTbody.addEventListener(__ev, (e) => {
             if (!canEditSupervision() || isViewingArchive()) return;
             const target = e.target;
             // v1.3.8 (F18): the record is the one with this stable id, not
@@ -18961,6 +19019,7 @@ ${cmaOwnOnly ? othersHtml : `
               : target.hasAttribute("data-weekly-idx") ? "data-weekly-idx"
               : target.hasAttribute("data-rank-idx") ? "data-rank-idx"
               : target.hasAttribute("data-name-idx") ? "data-name-idx"
+              : target.hasAttribute("data-rankdate-idx") ? "data-rankdate-idx"
               : target.hasAttribute("data-transfer-team-idx") ? "data-transfer-team-idx" : null;
             if (!idxAttr) return;
             const sup = appState.supervisors[supIndexById(target.getAttribute("data-sup-id"), target.getAttribute(idxAttr))];
@@ -18970,37 +19029,41 @@ ${cmaOwnOnly ? othersHtml : `
               const val = clampNum(target.value, 0, 6, 0);
               sup.dailyReports = val;
               markDirty();
-              renderSupervisionTable();
+              if (e.type === "change") renderSupervisionTable();
             } else if (target.hasAttribute("data-task-idx")) {
               const val = clampNum(target.value, 0, 5, 0);
               sup.taskPerf = val;
               markDirty();
-              renderSupervisionTable();
+              if (e.type === "change") renderSupervisionTable();
             } else if (target.hasAttribute("data-weekly-idx")) {
               sup.weeklyReport = target.value === "غير منجز" ? "غير منجز" : "منجز";
               markDirty();
-              renderSupervisionTable();
+              if (e.type === "change") renderSupervisionTable();
             } else if (target.hasAttribute("data-rank-idx")) {
               sup.rank = SUP_RANK_WHITELIST.includes(target.value) ? target.value : "";
               markDirty();
-              renderAll();
+              if (e.type === "change") renderAll();
             } else if (target.hasAttribute("data-name-idx")) {
               const cleanName = cleanTextInput(target.value, MAX_TEXT_LEN);
               if (cleanName) {
                 sup.name = cleanName;
                 markDirty();
-                renderSupervisionTable();
+                if (e.type === "change") renderSupervisionTable();
               }
+            } else if (target.hasAttribute("data-rankdate-idx")) {
+              if (target.value) sup.rankDate = target.value; else delete sup.rankDate;
+              markDirty();
+              if (e.type === "change") renderSupervisionTable();
             } else if (target.hasAttribute("data-transfer-team-idx")) {
               const nextTeam = target.value;
               if (ALL_TEAMS_IN_SHEET.includes(nextTeam)) {
                 sup.team = nextTeam;
                 markDirty();
-                renderSupervisionTable();
-                showToast(`تم نقل (${sup.name}) إلى ${nextTeam}.`);
+                if (e.type === "change") renderSupervisionTable();
+                if (e.type === "change") showToast(`تم نقل (${sup.name}) إلى ${nextTeam}.`);
               }
             }
-          });
+          }));
         }
 
         const teamsContainer = document.getElementById("teamsContainer");
@@ -19049,7 +19112,7 @@ ${cmaOwnOnly ? othersHtml : `
             foldBtn.setAttribute("aria-expanded", nowHidden ? "false" : "true");
           });
 
-          teamsContainer.addEventListener("change", (e) => {
+          ["change", "input"].forEach((__ev) => teamsContainer.addEventListener(__ev, (e) => {
             if (isViewingArchive()) return;
             const target = e.target;
             if (!target.hasAttribute("data-team-eval")) return;
@@ -19063,28 +19126,28 @@ ${cmaOwnOnly ? othersHtml : `
               if (field === "discipline" || field === "interaction" || field === "tasks") {
                 tData.col[field] = clampNum(target.value, 0, 100, 0);
                 markDirty();
-                renderTeamsEvaluation();
+                if (e.type === "change") renderTeamsEvaluation();
               } else if (field === "opinion1" || field === "opinion2") {
                 tData.col[field] = cleanTextInput(target.value, MAX_NOTE_LEN);
                 markDirty();
-                renderTeamsEvaluation();
+                if (e.type === "change") renderTeamsEvaluation();
               }
             } else if (actor === "COL2" && currentRole === "COL2") {
               if (!tData.col2) tData.col2 = { discipline: 0, interaction: 0, tasks: 0, opinion1: "", opinion2: "", included: false };
               if (field === "discipline" || field === "interaction" || field === "tasks") {
                 tData.col2[field] = clampNum(target.value, 0, 100, 0);
                 markDirty();
-                renderTeamsEvaluation();
+                if (e.type === "change") renderTeamsEvaluation();
               } else if (field === "opinion1" || field === "opinion2") {
                 tData.col2[field] = cleanTextInput(target.value, MAX_NOTE_LEN);
                 markDirty();
-                renderTeamsEvaluation();
+                if (e.type === "change") renderTeamsEvaluation();
               }
             } else if (actor === "GEN" && isColRole(currentRole)) {
               if (field === "generalNote") {
                 tData.generalNote = cleanTextInput(target.value, MAX_NOTE_LEN);
                 markDirty();
-                renderTeamsEvaluation();
+                if (e.type === "change") renderTeamsEvaluation();
               }
             } else if (["CMA1", "CMA2"].includes(actor) && canEditAdvisor(actor)) {
               const adv = tData.advisors[actor];
@@ -19092,14 +19155,14 @@ ${cmaOwnOnly ? othersHtml : `
               if (field === "discipline" || field === "interaction" || field === "tasks") {
                 adv[field] = clampNum(target.value, 0, 100, 0);
                 markDirty();
-                renderTeamsEvaluation();
+                if (e.type === "change") renderTeamsEvaluation();
               } else if (field === "opinion") {
                 adv.opinion = cleanTextInput(target.value, MAX_NOTE_LEN);
                 markDirty();
-                renderTeamsEvaluation();
+                if (e.type === "change") renderTeamsEvaluation();
               }
             }
-          });
+          }));
         }
       }
 
@@ -19160,7 +19223,12 @@ ${cmaOwnOnly ? othersHtml : `
         });
         // v17.3: if the tab closes mid-burst, fire any pending debounced push.
         window.addEventListener("pagehide", () => {
-          try { if (pendingFirebasePush) { clearTimeout(pendingFirebasePush); pendingFirebasePush = null; pushStateToFirebaseNow(); } } catch (_) {}
+          // Flush a pending autosave first so closing/reloading the tab
+          // mid-edit can never drop the last keystrokes.
+          try {
+            if (window.__nafAutosaveTimer) { clearTimeout(window.__nafAutosaveTimer); window.__nafAutosaveTimer = null; if (isDirty && currentRole !== "VIEWER" && !isFrozen()) saveState(false); }
+            if (pendingFirebasePush) { clearTimeout(pendingFirebasePush); pendingFirebasePush = null; pushStateToFirebaseNow(); }
+          } catch (_) {}
         });
         bindEvents();
         bindTabsKeyboard();
@@ -19470,6 +19538,48 @@ ${cmaOwnOnly ? othersHtml : `
       return "{" + Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + canon(v[k])).join(",") + "}";
     }
 
+    // Persistent sync alert: a stale tab, a denied listener, or a failed
+    // save must NEVER look successful or hang silently. The banner stays
+    // until the failing path actually succeeds again (or the user reloads).
+    const failedListeners = new Set();
+    let pushAlertActive = false;
+    function renderSyncAlert() {
+      try {
+        let el = document.getElementById("nafSyncAlertBanner");
+        if (!failedListeners.size && !pushAlertActive) { if (el) el.remove(); return; }
+        if (!document.body) { document.addEventListener("DOMContentLoaded", renderSyncAlert, { once: true }); return; }
+        if (!el) {
+          el = document.createElement("div");
+          el.id = "nafSyncAlertBanner";
+          el.setAttribute("role", "alert");
+          el.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:99999;background:#7f1d1d;color:#fff;padding:12px 14px;font-size:15px;line-height:1.7;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.35)";
+          const msg = document.createElement("span");
+          msg.id = "nafSyncAlertText";
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = "إعادة تحميل الصفحة الآن";
+          btn.style.cssText = "margin-inline-start:10px;background:#fff;color:#7f1d1d;border:0;border-radius:10px;padding:6px 14px;font-weight:800;cursor:pointer";
+          btn.addEventListener("click", () => location.reload());
+          el.appendChild(msg); el.appendChild(btn);
+          document.body.appendChild(el);
+        }
+        const msg = document.getElementById("nafSyncAlertText");
+        if (msg) msg.textContent = pushAlertActive
+          ? "تنبيه: لم يُحفظ آخر تعديل في السحابة بعد — لا تغلق الصفحة، تحقق من الاتصال ثم أعد التحميل إن استمر التنبيه."
+          : "تنبيه: هذه النسخة قديمة أو تعذّرت مزامنتها — قد لا تظهر أحدث البيانات ولن تُحفظ التعديلات بأمان. أعد تحميل الصفحة قبل أي تعديل.";
+      } catch (_) {}
+    }
+    function showSyncAlert(kind, name) {
+      if (kind === "push") pushAlertActive = true;
+      else if (name) failedListeners.add(name);
+      renderSyncAlert();
+    }
+    function clearSyncAlert(kind, name) {
+      if (kind === "push") pushAlertActive = false;
+      else if (name) failedListeners.delete(name);
+      renderSyncAlert();
+    }
+
     // Team-key bracket mapping, identical semantics to the V1 module: the
     // app keys teamEvaluations by [FBI]/[SOF]/... while Firestore document
     // ids are bare. Only `teamEvaluations` objects are remapped.
@@ -19500,7 +19610,7 @@ ${cmaOwnOnly ? othersHtml : `
     async function syncClockViaHttpDate() {
       try {
         const t0 = Date.now();
-        const resp = await fetch("https://firestore.googleapis.com/v1/projects/glendale-naf/databases/(default)", { method: "GET", cache: "no-store" });
+        const resp = await fetch("https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(firebaseConfig.projectId) + "/databases/(default)", { method: "GET", cache: "no-store" });
         const t1 = Date.now();
         const hdr = resp && resp.headers ? resp.headers.get("date") : null;
         if (hdr) {
@@ -19537,6 +19647,11 @@ ${cmaOwnOnly ? othersHtml : `
         if (!out[div]) out[div] = [];
         const o = { ...data };
         delete o.division;
+        // Match the app's adoption filter: an officer whose name carries
+        // a deletion tombstone is hidden in the UI. Filtering here too
+        // keeps base and payload identical for that record, so a routine
+        // save can never diff it as a deletion of the stored document.
+        if (store.tombstones && store.tombstones.has(div + "|" + String(o.name || "").trim().toLowerCase())) return;
         out[div].push(o);
       });
       return out;
@@ -19661,6 +19776,12 @@ ${cmaOwnOnly ? othersHtml : `
     }
     function maybeRefreshBase(assembled) {
       if (pushActive > 0) return; // a push is diffing against the base right now
+      // Three-way diff integrity: while this tab holds an unsaved/unsynced
+      // local edit, the base must stay at the snapshot the app last
+      // adopted. Refreshing it to a newer server assembly would make the
+      // next push diff the stale local payload against other people's
+      // newer edits and revert them (the historic stripping bug).
+      try { if (typeof window.__nafAppDirty === "function" && window.__nafAppDirty()) return; } catch (_) {}
       if (!baseComplete()) return; // never seed/refresh from a partial assembly
       if (!signedIn && lastLocal) return; // signed-out assemblies are published-shaped
       refreshBase(assembled);
@@ -19673,6 +19794,7 @@ ${cmaOwnOnly ? othersHtml : `
     // fired in the first seconds after login diffs a fully-adopted
     // payload, never a half-adopted one.
     let completeDelivered = false;
+    window.__nafCloudReady = false;
     const completenessWaiters = [];
     function flushCompletenessWaiters() {
       while (completenessWaiters.length) { const w = completenessWaiters.shift(); try { w.resolve(true); } catch (_) {} }
@@ -19706,6 +19828,7 @@ ${cmaOwnOnly ? othersHtml : `
         if (!completeDelivered) {
           if (!baseComplete()) return; // hold partial assemblies back
           completeDelivered = true;
+          window.__nafCloudReady = true;
           flushCompletenessWaiters();
         }
         if (!force && c === lastDeliveredCanon) return;
@@ -19725,10 +19848,10 @@ ${cmaOwnOnly ? othersHtml : `
     function attach(name, ref, onNext) {
       if (!db || unsubs.has(name)) return;
       try {
-        const un = onSnapshot(ref, (snap) => { readyOnce.add(name); try { onNext(snap); } catch (_) {} scheduleDeliver(false); },
-          () => { detach(name); try { if (typeof window.__reportPullFailure === "function") window.__reportPullFailure(); } catch (_) {} });
+        const un = onSnapshot(ref, (snap) => { readyOnce.add(name); clearSyncAlert("listener", name); try { onNext(snap); } catch (_) {} scheduleDeliver(false); },
+          (err) => { detach(name); showSyncAlert("listener", name); try { console.error("[naf-cloud] listener failed:", name, String((err && (err.code || err.message)) || err).slice(0, 160)); } catch (_) {} try { if (typeof window.__reportPullFailure === "function") window.__reportPullFailure(); } catch (_) {} });
         unsubs.set(name, un);
-      } catch (_) {}
+      } catch (_) { showSyncAlert("listener", name); }
     }
     function detach(name) {
       const un = unsubs.get(name);
@@ -19971,6 +20094,7 @@ ${cmaOwnOnly ? othersHtml : `
       const msg = String(detail || "").slice(0, 300);
       try { console.error("[naf-cloud] push failed:", msg); } catch (_) {}
       try { window.__pushRefusalReason = "write-error: " + msg.slice(0, 120); } catch (_) {}
+      showSyncAlert("push");
       try { if (typeof window.__reportSyncFailure === "function") window.__reportSyncFailure("push", msg); } catch (_) {}
     }
     async function commitOps(ops) {
@@ -20268,14 +20392,49 @@ ${cmaOwnOnly ? othersHtml : `
           window.__lastPushWroteChanges = false;
           return false;
         }
-        if (!ops.length) {
+        // Scope filter BEFORE anything is sent: a division leader's save
+        // may only ever touch his own division's documents (plus his own
+        // append-only audit entries); an advisor only his own eval doc.
+        // Out-of-scope diff noise from a stale payload is dropped here,
+        // never sent to Firestore at all.
+        const scopedOps = ops.filter((op) => !droppable(op));
+        if (scopedOps.length !== ops.length) {
+          try { console.warn("[naf-cloud] dropped " + (ops.length - scopedOps.length) + " out-of-scope op(s) for role " + authRole); } catch (_) {}
+        }
+        if (!scopedOps.length) {
           window.__lastPushWroteChanges = false;
-          lastLocal = mergePayloadSections(prev, P);
+          if (!ops.length) lastLocal = mergePayloadSections(prev, P);
           return true;
+        }
+        ops.length = 0; scopedOps.forEach((op) => ops.push(op));
+        // Zero-deletion / anti-stripping guard: a routine save may create
+        // or delete only the record(s) the user explicitly added/deleted
+        // (one at a time; a promotion is delete+create = 2). A burst of
+        // officer/supervisor creates/deletes can only mean a partial or
+        // stale assembly (e.g. editing before the first complete adoption
+        // finished, when default seed officers fill an empty division).
+        // Drop ONLY those burst create/delete ops, still save the user's
+        // actual field edits, and raise the persistent banner.
+        const burstOps = ops.filter((op) => (op.kind === "delete" || op.kind === "set") &&
+          (op.path.indexOf("officers/") === 0 || op.path.indexOf("supervisors/") === 0));
+        let refusedBurst = [];
+        if (burstOps.length > 3) {
+          refusedBurst = burstOps;
+          const keep = ops.filter((op) => burstOps.indexOf(op) < 0);
+          ops.length = 0; keep.forEach((op) => ops.push(op));
+          try { console.error("[naf-cloud] burst-guard refused " + refusedBurst.length + " officer/supervisor create/delete op(s): " + refusedBurst.map((op) => op.kind + " " + op.path).join(",")); } catch (_) {}
+          if (!ops.length) {
+            reportPushFailure("burst-guard: refused " + refusedBurst.length + " officer/supervisor create/delete ops from a stale/partial payload");
+            window.__lastPushWroteChanges = false;
+            return false;
+          }
         }
         const res = await commitOps(ops);
         window.__lastPushWroteChanges = res.wrote;
-        if (res.ok) lastLocal = mergePayloadSections(prev, P);
+        if (res.ok) {
+          lastLocal = mergePayloadSections(prev, P);
+          if (refusedBurst.length) showSyncAlert("push"); else clearSyncAlert("push");
+        }
         else reportPushFailure(res.detail || "commit-failed");
         return res.ok;
       } finally {
@@ -20318,7 +20477,11 @@ ${cmaOwnOnly ? othersHtml : `
         await setDoc(doc(db, coll, String(id)), clone(entry));
         if (coll === "audit") appendedAuditKeys.add(auditKeyOf(entry));
         return true;
-      } catch (_) { return false; }
+      } catch (e) {
+        // A failed backup/audit append must not pass silently.
+        if (auth.currentUser) reportPushFailure("append " + coll + ": " + String((e && (e.code || e.message)) || e).slice(0, 140));
+        return false;
+      }
     }
     async function fetchNode(nodeName) {
       const coll = NODE_TO_COLLECTION[nodeName];
@@ -20364,7 +20527,8 @@ ${cmaOwnOnly ? othersHtml : `
       ops.push({ kind: "delete", path: "published_meta/current" });
       ops.push({ kind: "merge", path: "meta/config", data: { publishedWeek: null } });
       const res = await commitOps(ops);
-      if (res.ok && lastLocal) lastLocal.published = null;
+      if (res.ok) { clearSyncAlert("push"); if (lastLocal) lastLocal.published = null; }
+      else reportPushFailure("clearPublished: " + (res.detail || "commit-failed"));
       return res.ok;
     }
     async function clearPublishedSchedule() {
@@ -20374,7 +20538,8 @@ ${cmaOwnOnly ? othersHtml : `
         { kind: "merge", path: "published_meta/current", data: { publishedSchedule: null } }
       ];
       const res = await commitOps(ops);
-      if (res.ok && lastLocal) lastLocal.publishedSchedule = null;
+      if (res.ok) { clearSyncAlert("push"); if (lastLocal) lastLocal.publishedSchedule = null; }
+      else reportPushFailure("clearPublishedSchedule: " + (res.detail || "commit-failed"));
       return res.ok;
     }
 
@@ -20397,6 +20562,13 @@ ${cmaOwnOnly ? othersHtml : `
       role() { return (auth.currentUser && EMAIL_TO_ROLE[auth.currentUser.email || ""]) || ""; }
     };
     onAuthStateChanged(auth, (user) => {
+      // A sign-in/out changes which collections must be complete before
+      // the app may edit: signed-out completeness must never carry over
+      // into a signed-in session (editing the seed/published table while
+      // the live table is still loading loses work).
+      completeDelivered = false;
+      window.__nafCloudReady = false;
+      ["officers", "config", "scheduleDoc", "supervisors", "tombstones", "teams", "officerAudit", "audit"].forEach((n) => readyOnce.delete(n));
       signedIn = !!user;
       authRole = user ? (EMAIL_TO_ROLE[user.email || ""] || "") : "";
       if (user) attachSignedIn(); else detachSignedIn();
@@ -20425,6 +20597,21 @@ ${cmaOwnOnly ? othersHtml : `
     });
 
     // ---------------- bootstrap --------------------------------------------
+    // Network-first service worker: a bookmarked/saved copy always fetches
+    // the newest page when online, so fixes reach every device without the
+    // user hunting for a new link. Cache is only an offline fallback.
+    try {
+      if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+        navigator.serviceWorker.register("sw.js").then((reg) => {
+          try { reg.update(); } catch (_) {}
+          // Cache this exact page URL too, so an offline reload works
+          // even on the very first visit (before the SW controls it).
+          try {
+            if (window.caches) caches.open("glendale-naf-v2-netfirst-1").then((c) => c.add(location.pathname)).catch(() => {});
+          } catch (_) {}
+        }).catch(() => {});
+      }
+    } catch (_) {}
     attachPublic();
     syncClockViaHttpDate();
     setInterval(syncClockViaHttpDate, 60000);
