@@ -4249,6 +4249,20 @@
   <!-- v1.3.9 (Phase 2): ExcelJS loads LAZILY on first export (see
        ensureExcelJS) — the blocking tag in head is gone, so first
        paint no longer waits ~948 KB. Same CDN + SRI. -->
+<style>
+/* stage 8: tab/previous-week titles as clear text in light and dark */
+body .tabs-group .tab-btn { color: #e8edf5; white-space: normal; line-height: 1.3; }
+body.viewer-mode:not(.theme-dark) .tabs-group .tab-btn, body.theme-light .tabs-group .tab-btn { color: #1b365d; }
+body .tabs-group .tab-btn.active { color: #ffffff; }
+body.viewer-mode:not(.theme-dark) .tabs-group .tab-btn.active, body.theme-light .tabs-group .tab-btn.active { color: #ffffff; }
+body .ntp-tile span, body .mobile-bottom-nav .mbn-item span { white-space: normal; line-height: 1.3; }
+#weekNumberBadge { width: auto !important; min-width: 124px; max-width: none; overflow: visible; text-overflow: clip; white-space: nowrap; }
+#currentWeekSelect { min-width: 150px; }
+body.results-stopped-viewer #kpiSection, body.results-stopped-viewer #honorBoardSection,
+body.results-stopped-viewer #top3SupervisionSection, body.results-stopped-viewer #top3TeamsSection,
+body.results-stopped-viewer #viewerAllSupervisionSection, body.results-stopped-viewer #viewerAllTeamsSection,
+body.results-stopped-viewer #top3Last3WeeksTeams, body.results-stopped-viewer #top3Last3WeeksSup { display: none !important; }
+</style>
 </head>
 <body>
     <!-- Splash screen (v16.3.22) — loading screen like the OneState promo page -->
@@ -4325,6 +4339,7 @@
         <button id="printBtn" type="button" class="btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> طباعة</button>
         <button id="publishResultsBtn" type="button" class="btn btn-cyan hidden">نشر النتائج الآن</button>
         <button id="hideResultsBtn" type="button" class="btn btn-amber hidden">إخفاء النتائج</button>
+        <button id="stopResultsBtn" type="button" class="btn btn-danger hidden">إيقاف عرض النتائج عن المشاهد</button>
         <button id="saveWeekArchiveBtn" type="button" class="btn btn-primary hidden">أرشفة الأسبوع الحالي</button>
         <button id="archiveBtn" type="button" class="btn hidden">الأرشيف والتحميل</button>
         <button id="exportBtn" type="button" class="btn hidden">تصدير JSON</button>
@@ -4445,6 +4460,7 @@
       <nav class="drawer-nav">
         <button type="button" class="drawer-item hidden" data-mirror="publishResultsBtn" data-col-only="1"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg> نشر النتائج الآن</button>
         <button type="button" class="drawer-item hidden" data-mirror="hideResultsBtn" data-col-only="1"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 10 8 10 8a13.16 13.16 0 0 1-1.67 2.68M6.61 6.61A13.53 13.53 0 0 0 2 12s3 8 10 8a9.74 9.74 0 0 0 5.39-1.61M2 2l20 20M9.88 9.88a3 3 0 1 0 4.24 4.24"/></svg> إخفاء النتائج</button>
+        <button type="button" class="drawer-item hidden" data-mirror="stopResultsBtn" data-col-only="1"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 8h8v8H8z"/></svg> <span id="drawerStopResultsLabel">إيقاف عرض النتائج عن المشاهد</span></button>
         <button type="button" class="drawer-item hidden" data-mirror="saveWeekArchiveBtn" data-col-only="1"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></svg> أرشفة الأسبوع الحالي</button>
       </nav>
       <div class="drawer-sep"></div>
@@ -6427,6 +6443,7 @@
         return {
           weekNumber: 6,
           publishedAt: "",
+          resultsStopped: null,
           supervisors: null,
           teamEvaluations: null,
           schedule: []
@@ -6505,6 +6522,7 @@
         return {
           weekNumber: Number(parsed.weekNumber) || 6,
           publishedAt: typeof parsed.publishedAt === "string" ? parsed.publishedAt : "",
+          resultsStopped: (parsed.resultsStopped && typeof parsed.resultsStopped === "object" && parsed.resultsStopped.by) ? parsed.resultsStopped : null,
           supervisors,
           teamEvaluations,
           schedule: Array.isArray(parsed.schedule) ? normalizeScheduleItems(parsed.schedule) : []
@@ -7301,6 +7319,7 @@
             publishedAt: timeMeta.iso,
             publishedAtFormatted: timeMeta.formatted,
             timezone: timeMeta.timezone,
+            resultsStopped: null,
             supervisors: JSON.parse(JSON.stringify(appState.supervisors)),
             teamEvaluations: JSON.parse(JSON.stringify(appState.teamEvaluations)),
             schedule: JSON.parse(JSON.stringify(normalizeScheduleItems(appState.schedule || [])))
@@ -7387,6 +7406,30 @@
           showToast("تم إخفاء النتائج؛ التعديلات في الجدول محفوظة كمسودة لك وحدك.");
         } catch (_) {
           showToast("تعذر إخفاء النتائج.");
+        }
+      }
+
+      function toggleResultsStop() {
+        try {
+          if (currentRole !== "COL1") { showToast("إيقاف عرض النتائج بيد COL1 فقط."); return; }
+          if (!hasPublishedResults()) { showToast("لا توجد نتائج منشورة لإيقاف عرضها بعد."); return; }
+          const stopping = !resultsStoppedNow();
+          publishedSnapshot.resultsStopped = stopping
+            ? { by: "COL1", at: new Date(getSyncedTimeMs()).toISOString() }
+            : null;
+          window.__nafResultsStopped = publishedSnapshot.resultsStopped;
+          try { localStorage.setItem(PUBLISHED_STORAGE_KEY, JSON.stringify(publishedSnapshot)); } catch (_) {}
+          if (typeof window.__nafCloud?.pushDiff === "function") {
+            window.__nafCloud.pushDiff(buildPortalPayload());
+          }
+          logAudit(stopping ? "results_stop" : "results_unstop", `الأسبوع ${Number(publishedSnapshot.weekNumber) || 6}`);
+          updatePublishBadge();
+          renderAll();
+          showToast(stopping
+            ? "تم إيقاف عرض النتائج عن المشاهد — المواعيد تبقى ظاهرة."
+            : "تم إلغاء الإيقاف — نتائج الأسبوع المنشور ظاهرة للمشاهد مجدداً.");
+        } catch (_) {
+          showToast("تعذر تنفيذ إيقاف/إلغاء عرض النتائج.");
         }
       }
 
@@ -8504,7 +8547,20 @@
       // live. A week with no archive entry shows the "no data" state.
       let viewingWeek = null;
       function getViewWeekNumber() {
-        return viewingWeek != null ? viewingWeek : (Number(appState.currentWeek) || 6);
+        if (viewingWeek != null) return viewingWeek;
+        if (currentRole === "VIEWER" && hasPublishedResults()) return Number(publishedSnapshot.weekNumber) || 6;
+        if (currentRole === "VIEWER" && window.__nafPublishedWeek != null) return Number(window.__nafPublishedWeek) || 6;
+        return Number(appState.currentWeek) || 6;
+      }
+      function resultsStoppedNow() {
+        return !!((publishedSnapshot && publishedSnapshot.resultsStopped && publishedSnapshot.resultsStopped.by)
+          || (window.__nafResultsStopped && window.__nafResultsStopped.by));
+      }
+      function normalizeSearchText(v) {
+        return String(v ?? "").toLowerCase()
+          .replace(/[\u064B-\u065F\u0670]/g, "")
+          .replace(/[\u0625\u0623\u0622]/g, "\u0627").replace(/\u0629/g, "\u0647").replace(/\u0649/g, "\u064A")
+          .replace(/\u0624/g, "\u0648").replace(/\u0626/g, "\u064A").trim();
       }
       function isViewingArchive() { return viewingWeek != null; }
       function getViewArchiveEntry() {
@@ -8513,6 +8569,16 @@
       }
       function getViewData() {
         if (viewingWeek == null) {
+          if (currentRole === "VIEWER") {
+            const stopped = resultsStoppedNow() || !hasPublishedResults();
+            return {
+              weekNumber: getViewWeekNumber(),
+              supervisors: stopped ? [] : (publishedSnapshot.supervisors || []),
+              teamEvaluations: stopped ? {} : (publishedSnapshot.teamEvaluations || {}),
+              schedule: hasPublishedSchedule() ? (publishedSchedule.schedule || []) : [],
+              officers: {}, officerMeetingDays: {}, readOnly: true, hasData: true
+            };
+          }
           return { weekNumber: Number(appState.currentWeek) || 6, supervisors: appState.supervisors || [], teamEvaluations: appState.teamEvaluations || {}, schedule: appState.schedule || [], officers: appState.officers || {}, officerMeetingDays: appState.officerMeetingDays || {}, readOnly: false, hasData: true };
         }
         const entry = getViewArchiveEntry();
@@ -8872,6 +8938,10 @@
           if (db) db.addEventListener("click", () => { try { window.__staleRevPrompt = false; } catch (_) {} renderSaveHealth(); });
           return;
         }
+        if (window.__nafSyncAlert && window.__nafSyncAlert.active) {
+          box.innerHTML = '<div style="background:rgba(239,68,68,.10);border:1px solid rgba(239,68,68,.5);color:#fecaca;border-radius:12px;padding:10px 12px;font-size:.9rem;">' + escapeHtml(window.__nafSyncAlert.text) + '</div>';
+          return;
+        }
         if (firebaseSyncError) {
           // v1.3.1: keep the retry button here too — the REST fallback can
           // succeed even when the SDK connection is down, so the user can
@@ -8923,6 +8993,17 @@
         try {
           firebaseSyncError = true;
           renderSaveHealth();
+        } catch (_) {}
+      };
+      window.__nafSyncRecovered = function () {
+        try {
+          firebaseSyncError = false;
+          if (!isDirty && !hasUnsyncedChanges) {
+            const badge = document.getElementById("cloudSyncBadge");
+            if (badge && !isFrozen()) badge.textContent = "Firebase: متزامن";
+          }
+          renderSaveHealth();
+          renderSyncStatusBar();
         } catch (_) {}
       };
       async function forceRestoreToFirebase() {
@@ -9087,6 +9168,9 @@
       // every editor (the V6 slim bar hid the old badges in the drawer).
       function syncStatusInfo() {
         if (stateCorruptionDetected) return { state: "error", text: "البيانات المحلية تالفة — الحفظ متوقف" };
+        if (window.__nafSyncAlert && window.__nafSyncAlert.active) {
+          return { state: "error", text: window.__nafSyncAlert.text, retry: true };
+        }
         if (isDirty) return { state: "dirty", text: "• جارٍ الحفظ التلقائي…" };
         if (typeof pendingCloudSync !== "undefined" && pendingCloudSync) return { state: "pending", text: "تعديلات غير مرفوعة — محفوظة على هذا الهاتف فقط", retry: true };
         const badge = document.getElementById("cloudSyncBadge");
@@ -9146,7 +9230,11 @@
       function updatePublishBadge() {
         const badge = document.getElementById("publishBadge");
         if (!badge) return;
-        if (hasPublishedResults()) {
+        document.body.classList.toggle("results-stopped-viewer", currentRole === "VIEWER" && resultsStoppedNow());
+        if (resultsStoppedNow()) {
+          badge.textContent = "النتائج متوقفة مؤقتاً بقرار القيادة — المواعيد ظاهرة";
+          badge.classList.remove("published");
+        } else if (hasPublishedResults()) {
           const w = Number(publishedSnapshot.weekNumber) || Number(appState.currentWeek) || 6;
           badge.textContent = `نتائج الأسبوع ${w} منشورة`;
           badge.classList.add("published");
@@ -12880,7 +12968,9 @@
         const heading = document.getElementById("supTableHeading");
         const sel = document.getElementById("currentWeekSelect");
 
-        if (badge) badge.textContent = `الأسبوع ${wNum}${isViewingArchive() ? " (أرشيف)" : ""} ▾`;
+        if (badge) badge.textContent = currentRole === "VIEWER" && !isViewingArchive()
+          ? `نتائج الأسبوع ${wNum} المنشورة ▾`
+          : `الأسبوع ${wNum}${isViewingArchive() ? " (أرشيف)" : ""} ▾`;
         if (heading) heading.textContent = `جدول متابعة مهام رتب الإشراف — الأسبوع ${wNum}`;
         if (sel) {
           // v1.3.9 (Phase 3, A28): options are availableWeeks ∪ archive
@@ -13277,6 +13367,14 @@
         if (logoutBtn) logoutBtn.classList.toggle("hidden", isViewer);
         if (publishResultsBtn) publishResultsBtn.classList.toggle("hidden", !isCol);
         if (hideResultsBtn) hideResultsBtn.classList.toggle("hidden", !isCol || !published);
+        const stopResultsBtn = document.getElementById("stopResultsBtn");
+        if (stopResultsBtn) {
+          stopResultsBtn.classList.toggle("hidden", !isCol1);
+          const stopLabel = resultsStoppedNow() ? "إلغاء إيقاف عرض النتائج" : "إيقاف عرض النتائج عن المشاهد";
+          stopResultsBtn.textContent = stopLabel;
+          const drawerStopLabel = document.getElementById("drawerStopResultsLabel");
+          if (drawerStopLabel) drawerStopLabel.textContent = stopLabel;
+        }
         if (saveWeekArchiveBtn) saveWeekArchiveBtn.classList.toggle("hidden", !isCol);
         if (archiveBtn) archiveBtn.classList.toggle("hidden", !isCol);
         if (exportBtn) exportBtn.classList.toggle("hidden", !isCol);
@@ -13501,7 +13599,7 @@
         const heroChip = document.getElementById("heroChipText");
         if (heroChip) {
           const tabNames = { schedule: "المواعيد والتدريبات", supervision: "رتب الإشراف", teams: "تقييم الفرق", officers: "متابعة الضباط" };
-          const wNum = Number(appState?.currentWeek) || 6;
+          const wNum = getViewWeekNumber();
           heroChip.textContent = `الأسبوع ${wNum} • ${tabNames[activeTab] || tabNames.schedule}`;
         }
       }
@@ -14427,7 +14525,7 @@
         if (!tbody) return;
         updateSupervisionDayDates();
 
-        const q = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
+        const q = normalizeSearchText(document.getElementById("searchInput")?.value || "");
         const teamVal = document.getElementById("teamFilter")?.value || "ALL";
         const roleVal = document.getElementById("roleFilter")?.value || "ALL";
         const alertVal = document.getElementById("alertFilter")?.value || "ALL";
@@ -14466,14 +14564,14 @@
 
         if (q) {
           rows = rows.filter((r) =>
-            r.name.toLowerCase().includes(q) ||
-            r.team.toLowerCase().includes(q) ||
-            (r.rank || "").toLowerCase().includes(q)
+            normalizeSearchText(r.name).includes(q) ||
+            normalizeSearchText(r.team).includes(q) ||
+            normalizeSearchText(r.rank).includes(q)
           );
         }
 
         if (teamVal !== "ALL") {
-          rows = rows.filter((r) => r.team === teamVal);
+          rows = rows.filter((r) => normalizeSearchText(r.team) === normalizeSearchText(teamVal));
         }
 
         if (roleVal !== "ALL") {
@@ -14805,7 +14903,7 @@
 
           const activeCatBtn = document.querySelector("#schedCategoryPills .sched-pill-btn.active");
           const catFilter = activeCatBtn ? activeCatBtn.getAttribute("data-sched-cat") : "ALL"; // v1.9.5: the ALL pill is back and is the default
-          const qSched = (document.getElementById("schedSearchInput")?.value || "").trim().toLowerCase();
+          const qSched = normalizeSearchText(document.getElementById("schedSearchInput")?.value || "");
           const dayFilter = document.getElementById("schedDayFilter")?.value || "ALL";
           const squadFilter = document.getElementById("schedSquadFilter")?.value || "ALL";
 
@@ -14823,7 +14921,7 @@
             if (squadFilter !== "ALL" && !meta.squads.includes(squadFilter)) return false;
             if (qSched) {
               const hay = `${sc.title || ""} ${sc.dayTime || ""} ${sc.notes || ""} ${sc.category || ""} ${sc.typeLabel || ""}`.toLowerCase();
-              if (!hay.includes(qSched)) return false;
+              if (!normalizeSearchText(hay).includes(qSched)) return false;
             }
             return true;
           });
@@ -16238,9 +16336,9 @@ ${cmaOwnOnly ? othersHtml : `
         const div = activeOfficerDiv;
         const editable = canEditOfficers(div);
         const officers = (appState.officers && appState.officers[div]) ? appState.officers[div] : [];
-        const q = officerSearchQuery.trim().toLowerCase();
+        const q = normalizeSearchText(officerSearchQuery);
         const rows = officers.map((o, idx) => ({ o, idx })).filter(({ o }) =>
-          !q || o.name.toLowerCase().includes(q) || (o.rank || "").toLowerCase().includes(q)
+          !q || normalizeSearchText(o.name).includes(q) || normalizeSearchText(o.rank).includes(q)
         );
         if (!rows.length) {
           tbody.innerHTML = `<tr><td colspan="26" style="padding:24px;color:var(--text-muted);font-weight:700;">لا يوجد ضباط مطابقون.</td></tr>`;
@@ -17294,7 +17392,7 @@ ${cmaOwnOnly ? othersHtml : `
         if (!inp || !box || inp.dataset.bound) return;
         inp.dataset.bound = "1";
         const render = () => {
-          const q = inp.value.trim().toLowerCase();
+          const q = normalizeSearchText(inp.value);
           if (q.length < 2) { box.classList.add("hidden"); box.innerHTML = ""; return; }
           const items = [];
           // v2.1.0: results follow the searcher's role — CMA and the
@@ -17303,16 +17401,16 @@ ${cmaOwnOnly ? othersHtml : `
           // the role may view.
           const canSeeSupSearch = !isLeaderRole(currentRole);
           if (canSeeSupSearch) (appState.supervisors || []).forEach((x) => {
-            if ((x.name || "").toLowerCase().includes(q)) items.push({ kind: "sup", label: x.name, sub: (x.rank || "") + " • " + (x.team || ""), id: x.id });
+            if (normalizeSearchText(x.name).includes(q) || normalizeSearchText(x.team).includes(q)) items.push({ kind: "sup", label: x.name, sub: (x.rank || "") + " • " + (x.team || ""), id: x.id });
           });
           Object.keys(appState.officers || {}).forEach((div) => {
             if (!canViewOfficers(div)) return;
             (appState.officers[div] || []).forEach((o) => {
-              if ((o.name || "").toLowerCase().includes(q)) items.push({ kind: "off", label: o.name, sub: "ضابط • " + div, id: o.id, div });
+              if (normalizeSearchText(o.name).includes(q)) items.push({ kind: "off", label: o.name, sub: "ضابط • " + div, id: o.id, div });
             });
           });
           if (!isLeaderRole(currentRole)) (typeof ALL_TEAMS_IN_SHEET !== "undefined" ? ALL_TEAMS_IN_SHEET : []).forEach((t) => {
-            if (String(t).toLowerCase().includes(q)) items.push({ kind: "team", label: t, sub: "فريق" });
+            if (normalizeSearchText(t).includes(q)) items.push({ kind: "team", label: t, sub: "فريق" });
           });
           if (!items.length) {
             box.innerHTML = '<div class="hsr-empty">لا نتائج مطابقة</div>';
@@ -18492,6 +18590,14 @@ ${cmaOwnOnly ? othersHtml : `
           });
         });
 
+        document.getElementById("stopResultsBtn")?.addEventListener("click", (ev) => {
+          if (currentRole !== "COL1") return;
+          if (!withButtonCooldown(ev.currentTarget, 3000)) return;
+          requireReAuth(resultsStoppedNow() ? "إلغاء إيقاف عرض النتائج" : "إيقاف عرض النتائج عن المشاهد", () => {
+            toggleResultsStop();
+          });
+        });
+
         document.getElementById("hideResultsBtn")?.addEventListener("click", (ev) => {
           if (!canPublishResults()) return;
           if (!withButtonCooldown(ev.currentTarget, 3000)) return;
@@ -19273,6 +19379,14 @@ ${cmaOwnOnly ? othersHtml : `
         }
 
         window.onRemoteFirebaseUpdate = function (remoteData) {
+          try {
+            const prevStop = JSON.stringify(window.__nafResultsStopped || null);
+            window.__nafResultsStopped = (remoteData && remoteData.resultsStopped) || null;
+            window.__nafPublishedWeek = remoteData ? remoteData.publishedWeek : null;
+            if (JSON.stringify(window.__nafResultsStopped || null) !== prevStop) {
+              setTimeout(() => { try { updatePublishBadge(); renderAll(); } catch (_) {} }, 0);
+            }
+          } catch (_) {}
           // v17.4: record whether Firebase actually holds a state — the
           // save-health box reads this (set even when we do not adopt).
           firebaseHasState = !!(remoteData && remoteData.state && Array.isArray(remoteData.state.supervisors));
@@ -19548,16 +19662,30 @@ ${cmaOwnOnly ? othersHtml : `
     // until the failing path actually succeeds again (or the user reloads).
     const failedListeners = new Set();
     let pushAlertActive = false;
+    // Single sync-message source: every surface (this banner, the app
+    // badge, the status bar, the save-health box) reads this state, so
+    // no two messages can contradict the actual Firebase state.
+    window.__nafSyncAlert = { active: false, kind: "", text: "" };
     function renderSyncAlert() {
       try {
         let el = document.getElementById("nafSyncAlertBanner");
-        if (!failedListeners.size && !pushAlertActive) { if (el) el.remove(); return; }
+        if (!failedListeners.size && !pushAlertActive) {
+          if (el) el.remove();
+          if (window.__nafSyncAlert.active) {
+            window.__nafSyncAlert = { active: false, kind: "", text: "" };
+            try { if (typeof window.__nafSyncRecovered === "function") window.__nafSyncRecovered(); } catch (_) {}
+          }
+          return;
+        }
         if (!document.body) { document.addEventListener("DOMContentLoaded", renderSyncAlert, { once: true }); return; }
         if (!el) {
           el = document.createElement("div");
           el.id = "nafSyncAlertBanner";
           el.setAttribute("role", "alert");
-          el.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:99999;background:#7f1d1d;color:#fff;padding:12px 14px;font-size:15px;line-height:1.7;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.35)";
+          // In-flow sticky banner: it pushes content down instead of
+          // overlaying the header, so the week/role/logout/theme
+          // controls are never covered or made unclickable.
+          el.style.cssText = "position:sticky;top:8px;z-index:60;background:#7f1d1d;color:#fff;padding:12px 14px;margin:8px 0;font-size:15px;line-height:1.7;text-align:center;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.35)";
           const msg = document.createElement("span");
           msg.id = "nafSyncAlertText";
           const btn = document.createElement("button");
@@ -19566,12 +19694,17 @@ ${cmaOwnOnly ? othersHtml : `
           btn.style.cssText = "margin-inline-start:10px;background:#fff;color:#7f1d1d;border:0;border-radius:10px;padding:6px 14px;font-weight:800;cursor:pointer";
           btn.addEventListener("click", () => location.reload());
           el.appendChild(msg); el.appendChild(btn);
-          document.body.appendChild(el);
+          const host = document.querySelector(".container") || document.body;
+          const header = host.querySelector ? host.querySelector("header.top-header") : null;
+          if (header && header.parentNode === host) host.insertBefore(el, header);
+          else host.insertBefore(el, host.firstChild);
         }
         const msg = document.getElementById("nafSyncAlertText");
-        if (msg) msg.textContent = pushAlertActive
-          ? "تنبيه: لم يُحفظ آخر تعديل في السحابة بعد — لا تغلق الصفحة، تحقق من الاتصال ثم أعد التحميل إن استمر التنبيه."
+        const alertText = pushAlertActive
+          ? "تنبيه: لم يُحفظ آخر تعديل في السحابة بعد — تعديلاتك محفوظة على هذا الجهاز وستُرحَّل تلقائياً عند عودة الاتصال."
           : "تنبيه: هذه النسخة قديمة أو تعذّرت مزامنتها — قد لا تظهر أحدث البيانات ولن تُحفظ التعديلات بأمان. أعد تحميل الصفحة قبل أي تعديل.";
+        if (msg) msg.textContent = alertText;
+        window.__nafSyncAlert = { active: true, kind: pushAlertActive ? "push" : "listener", text: alertText };
       } catch (_) {}
     }
     function showSyncAlert(kind, name) {
@@ -19685,11 +19818,19 @@ ${cmaOwnOnly ? othersHtml : `
         ? schedDoc.publishedSchedule
         : (store.pubMeta && store.pubMeta.publishedSchedule && Array.isArray(store.pubMeta.publishedSchedule.schedule))
           ? store.pubMeta.publishedSchedule : null;
+      const resultsStopped = (store.pubMeta && store.pubMeta.resultsStopped && store.pubMeta.resultsStopped.by)
+        ? clone(store.pubMeta.resultsStopped) : null;
+      // Manual stop (COL1): a signed-out viewer gets NO results data at
+      // all (supervision/evaluations/officers/counters) while stopped;
+      // the published schedule stays visible. Signed-in roles keep the
+      // full published snapshot plus the stop flag.
+      const viewerStopped = !signedIn && !!resultsStopped;
       let published = null;
-      if (store.pubMeta && store.pubMeta.weekNumber != null) {
+      if (store.pubMeta && store.pubMeta.weekNumber != null && !viewerStopped) {
         published = {
           weekNumber: store.pubMeta.weekNumber,
           publishedAt: store.pubMeta.publishedAt || "",
+          resultsStopped,
           supervisors: sortedSupervisors(store.pubSupervisors),
           teamEvaluations: publishedTeamEvaluations(),
           schedule: Array.isArray(store.pubMeta.schedule) ? store.pubMeta.schedule : []
@@ -19712,14 +19853,21 @@ ${cmaOwnOnly ? othersHtml : `
       const frozen = (cfg.frozenState && cfg.frozenState.by) ? cfg.frozenState
         : (store.pubMeta && store.pubMeta.frozenState && store.pubMeta.frozenState.by) ? store.pubMeta.frozenState
         : (cfg.frozen === true ? { by: "COL1", at: "", note: "" } : null);
+      // Viewer week rule: a signed-out viewer is always labelled with
+      // the last officially published week (never the working week),
+      // however late the next publish is.
+      const publishedWeek = (store.pubMeta && store.pubMeta.weekNumber != null) ? store.pubMeta.weekNumber : null;
+      const archiveWeeks = Array.from(store.archive.values()).map((a) => Number(a.meta && a.meta.weekNumber)).filter((w) => Number.isFinite(w) && w >= 1);
       const state = {
-        currentWeek: cfg.currentWeek != null ? cfg.currentWeek : 6,
-        availableWeeks: Array.isArray(cfg.availableWeeks) ? cfg.availableWeeks : [5, 6],
+        currentWeek: signedIn ? (cfg.currentWeek != null ? cfg.currentWeek : 6)
+          : (publishedWeek != null ? publishedWeek : (cfg.currentWeek != null ? cfg.currentWeek : 6)),
+        availableWeeks: signedIn ? (Array.isArray(cfg.availableWeeks) ? cfg.availableWeeks : [5, 6])
+          : Array.from(new Set([...archiveWeeks, ...(publishedWeek != null ? [publishedWeek] : [5, 6])])).sort((a, b) => a - b),
         supervisors: signedIn ? sortedSupervisors(store.supervisors) : (published ? published.supervisors : []),
         teamEvaluations: signedIn ? liveTeamEvaluations() : (published ? published.teamEvaluations : {}),
         schedule: signedIn ? (Array.isArray(schedDoc.schedule) ? schedDoc.schedule : [])
           : (pubSched ? pubSched.schedule : (published ? published.schedule : [])),
-        officers: groupOfficers(signedIn ? store.officers : store.pubOfficers),
+        officers: viewerStopped ? groupOfficers(new Map()) : groupOfficers(signedIn ? store.officers : store.pubOfficers),
         officerAudit: signedIn ? store.officerAudit.slice(0, 200) : [],
         officerMeetingDays: cfg.officerMeetingDays || {},
         lastRolloverWeek: cfg.lastRolloverWeek != null ? cfg.lastRolloverWeek : 0,
@@ -19730,6 +19878,7 @@ ${cmaOwnOnly ? othersHtml : `
       return {
         state, published, publishedSchedule: pubSched, archive,
         audit: store.audit.slice(0, 100), frozen,
+        resultsStopped, publishedWeek,
         updatedAt: new Date().toISOString()
       };
     }
@@ -19839,9 +19988,26 @@ ${cmaOwnOnly ? othersHtml : `
           window.__nafCloudReady = true;
           flushCompletenessWaiters();
         }
+        maybeBackfillScheduleMirror();
         if (!force && c === lastDeliveredCanon) return;
         lastDeliveredCanon = c;
         if (typeof window.onRemoteFirebaseUpdate === "function") window.onRemoteFirebaseUpdate(assembled);
+      } catch (_) {}
+    }
+    // One-time public-mirror backfill: signed-out viewers cannot read
+    // meta/schedule, so publishedSchedule must also live in
+    // published_meta. A COL session repairs a missing mirror on load
+    // (additive merge; never overwrites an existing mirror).
+    let mirrorBackfillTried = false;
+    function maybeBackfillScheduleMirror() {
+      try {
+        if (mirrorBackfillTried || !signedIn) return;
+        if (authRole !== "COL1" && authRole !== "COL2") return;
+        if (!store.pubMeta || store.pubMeta.publishedSchedule) return;
+        const ps = store.scheduleDoc && store.scheduleDoc.publishedSchedule;
+        if (!ps || !Array.isArray(ps.schedule) || !ps.schedule.length) return;
+        mirrorBackfillTried = true;
+        setDoc(doc(db, "published_meta", "current"), { publishedSchedule: clone(ps) }, { merge: true }).catch(() => { mirrorBackfillTried = false; });
       } catch (_) {}
     }
     let deliverTimer = null;
@@ -20282,6 +20448,11 @@ ${cmaOwnOnly ? othersHtml : `
       if ("publishedSchedule" in next && canon(prev.publishedSchedule || null) !== canon(next.publishedSchedule || null)) {
         schedData.publishedSchedule = next.publishedSchedule ? clone(next.publishedSchedule) : {};
         ops.push({ kind: "merge", path: "published_meta/current", data: { publishedSchedule: next.publishedSchedule ? clone(next.publishedSchedule) : null } });
+      } else if ("publishedSchedule" in next && next.publishedSchedule
+          && !(store.pubMeta && store.pubMeta.publishedSchedule)) {
+        // Backfill: the public mirror must exist for signed-out viewers
+        // (schedule stays visible even while results are stopped).
+        ops.push({ kind: "merge", path: "published_meta/current", data: { publishedSchedule: clone(next.publishedSchedule) } });
       }
       if (Object.keys(schedData).length) ops.push({ kind: "merge", path: "meta/schedule", data: schedData });
     }
@@ -20297,6 +20468,7 @@ ${cmaOwnOnly ? othersHtml : `
       }
       const metaTarget = {
         weekNumber: n.weekNumber != null ? n.weekNumber : null,
+        resultsStopped: n.resultsStopped ? clone(n.resultsStopped) : null,
         publishedAt: n.publishedAt || null,
         publishedAtFormatted: n.publishedAtFormatted != null ? n.publishedAtFormatted : null,
         timezone: n.timezone != null ? n.timezone : null,
@@ -20304,6 +20476,7 @@ ${cmaOwnOnly ? othersHtml : `
       };
       const metaBase = p ? {
         weekNumber: p.weekNumber != null ? p.weekNumber : null,
+        resultsStopped: p.resultsStopped ? clone(p.resultsStopped) : null,
         publishedAt: p.publishedAt || null,
         publishedAtFormatted: p.publishedAtFormatted != null ? p.publishedAtFormatted : null,
         timezone: p.timezone != null ? p.timezone : null,
@@ -20322,7 +20495,11 @@ ${cmaOwnOnly ? othersHtml : `
       // live table legitimately differs from the published snapshot.
       // Published docs carry no `division` field (COL-only collection;
       // the migrated shape is kept byte-for-byte).
-      if (canon(p || null) !== canon(n || null)) {
+      // Only an actual publish (new week / new publish stamp) rewrites
+      // published_officers from the live table. A stop-flag toggle must
+      // never leak draft officers into the published snapshot.
+      const isPublishEvent = !p || p.weekNumber !== n.weekNumber || (p.publishedAt || "") !== (n.publishedAt || "");
+      if (isPublishEvent) {
         const srcState = next.state || prev.state;
         const nextOff = officersMapOf(srcState);
         nextOff.forEach(({ doc: o }, id) => {
@@ -20439,6 +20616,7 @@ ${cmaOwnOnly ? othersHtml : `
           try { console.warn("[naf-cloud] dropped " + (ops.length - scopedOps.length) + " out-of-scope op(s) for role " + authRole); } catch (_) {}
         }
         if (!scopedOps.length) {
+          lastPushRefusedCount = 0;
           window.__lastPushWroteChanges = false;
           if (!ops.length) lastLocal = mergePayloadSections(prev, P);
           return true;
@@ -20490,6 +20668,7 @@ ${cmaOwnOnly ? othersHtml : `
         const res = await commitOps(ops);
         window.__lastPushWroteChanges = res.wrote;
         if (res.ok) {
+          lastPushRefusedCount = refusedOps.length;
           // Never advance the base over refused ops: they stay in the
           // next diff (retry / explicit action) instead of vanishing.
           lastLocal = mergePayloadSections(prev, adjustForRefused(prev, P, refusedOps));
@@ -20536,6 +20715,7 @@ ${cmaOwnOnly ? othersHtml : `
       });
       return out;
     }
+    let lastPushRefusedCount = 0;
     function pushDiff(payload) {
       const run = () => pushDiffInner(payload).catch((e) => { reportPushFailure("push: " + String((e && (e.code || e.message)) || e).slice(0, 200)); return false; });
       const p = pushChain.then(run, run);
@@ -20679,7 +20859,9 @@ ${cmaOwnOnly ? othersHtml : `
 
     // Retry stranded writes when the device comes back (the Firestore SDK
     // queue also flushes by itself; this re-runs the app's save path).
-    window.addEventListener("online", () => { try { if (typeof window.__retryPendingPush === "function") window.__retryPendingPush(); } catch (_) {} });
+    window.addEventListener("online", () => {
+      try { if (typeof window.__retryPendingPush === "function") window.__retryPendingPush(); } catch (_) {}
+    });
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) { try { if (typeof window.__retryPendingPush === "function") window.__retryPendingPush(); } catch (_) {} }
     });
