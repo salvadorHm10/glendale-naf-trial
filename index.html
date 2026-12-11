@@ -5581,6 +5581,27 @@ body.s27-immersive #viewMedia .reel-rail,#viewMedia .reel-rail{bottom:calc(26px 
 .s27-saved-row button{background:#fff;color:#d92d20;border:1px solid #eee}
 #viewMedia .reel-action.is-saved{color:#ffd60a}
 #viewMedia .reel-action.is-saved svg{color:#ffd60a;fill:#ffd60a}
+
+/* ===== stage 27 rev.13 (owner 2026-12-11 22:10): rail inside fullscreen.
+   Fullscreen element is the reel container (never the video alone), so
+   the whole TikTok rail stays rendered above the video and tappable in
+   landscape and portrait; it never auto-hides. Short landscape heights
+   get a compact rail that fits between the top edge and the seek bar. */
+#viewMedia .reel:fullscreen{width:100%;height:100%}
+#viewMedia .reel:fullscreen video{position:absolute;inset:0;width:100%;height:100%}
+#viewMedia .reel:fullscreen .reel-rail{z-index:30;pointer-events:auto;opacity:1;visibility:visible;bottom:calc(72px + env(safe-area-inset-bottom)) !important;max-height:calc(100% - 96px)}
+#viewMedia .reel:fullscreen .reel-rail .reel-action,
+#viewMedia .reel:fullscreen .reel-rail .reel-rail-avatar{pointer-events:auto;opacity:1;visibility:visible;flex:0 0 auto}
+#viewMedia .reel:fullscreen .reel-meta{z-index:20;bottom:calc(58px + env(safe-area-inset-bottom));inset-inline-end:76px}
+#viewMedia .reel:fullscreen .reel-fs-controls{z-index:25;pointer-events:auto}
+@media (max-height:500px){
+  #viewMedia .reel:fullscreen .reel-rail{gap:5px;bottom:calc(60px + env(safe-area-inset-bottom)) !important}
+  #viewMedia .reel:fullscreen .reel-rail-avatar{width:36px;height:36px;margin-bottom:2px}
+  #viewMedia .reel:fullscreen .reel-action .reel-ico{width:30px;height:30px}
+  #viewMedia .reel:fullscreen .reel-action svg{width:27px !important;height:27px !important}
+  #viewMedia .reel:fullscreen .reel-action .reel-action-label{font-size:10px;line-height:1.1}
+  #viewMedia .reel:fullscreen .reel-meta{bottom:calc(50px + env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body>
@@ -23665,13 +23686,20 @@ function bindForms() {
       }
       const avatarBtn = e.target.closest("[data-reel-avatar]");
       if (avatarBtn) {
-        if (canPublish()) { const t = $("mediaPublishToggle"); if (t) t.click(); }
+        if (canPublish()) {
+          /* publish panel lives outside the fullscreen reel: exit first */
+          if (document.fullscreenElement) { try { await document.exitFullscreen(); } catch (_) {} }
+          const t = $("mediaPublishToggle"); if (t) t.click();
+        }
         return;
       }
       const likeBtn = e.target.closest("[data-reel-like]");
       if (likeBtn) { s27ToggleLike(likeBtn.dataset.reelLike, likeBtn); return; }
       const commentsBtn = e.target.closest("[data-reel-comments]");
       if (commentsBtn) {
+        /* comments sheet lives outside the fullscreen reel: exit first
+           so the sheet is actually visible (rev.13) */
+        if (document.fullscreenElement) { try { await document.exitFullscreen(); } catch (_) {} }
         s27OpenComments({ id: commentsBtn.dataset.reelComments, title: commentsBtn.dataset.reelTitle, createdBy: commentsBtn.dataset.reelBy });
         return;
       }
@@ -24058,7 +24086,11 @@ function s27RenderSaved() {
 }
 async function s27ToggleSave(btn) {
   const clipId = btn.dataset.reelSave;
-  if (!s27Account()) { s27OpenAuth("signup"); return; }
+  if (!s27Account()) {
+    /* auth sheet lives outside the fullscreen reel: exit first (rev.13) */
+    if (document.fullscreenElement) { try { await document.exitFullscreen(); } catch (_) {} }
+    s27OpenAuth("signup"); return;
+  }
   const uid = (s27User && s27User.uid) || ("role_" + s27Role);
   const was = s27Saved.has(clipId);
   if (was) s27Saved.delete(clipId); else s27Saved.add(clipId);
