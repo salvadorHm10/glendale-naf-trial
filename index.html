@@ -5521,6 +5521,23 @@ body.s27-immersive #viewMedia .reel-rail{bottom:calc(84px + env(safe-area-inset-
 .s27-comment-send{background:#fe2c55}
 .s27-login-invite{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 2px;font-weight:700;color:#333}
 .s27-login-invite button{flex:0 0 auto;padding:10px 22px;border-radius:999px;border:0;background:#fe2c55;color:#fff;font:inherit;font-weight:900;cursor:pointer}
+
+/* ===== stage 27 rev.10 (owner 2026-12-11 21:49): TikTok rail polish.
+   Compact lower-half rail: avatar directly above the heart, even tight
+   spacing, uniform 36px filled white icons, counts only under
+   heart/comment; fullscreen pill (wide) and rail icon (portrait)
+   never appear together. */
+body.s27-immersive #viewMedia .reel-rail,#viewMedia .reel-rail{bottom:calc(26px + env(safe-area-inset-bottom));gap:13px;inset-inline-end:8px;width:56px}
+#viewMedia .reel-action{gap:2px;min-width:52px;color:#fff}
+#viewMedia .reel-action .reel-ico{display:grid;place-items:center;width:40px;height:40px}
+#viewMedia .reel-action svg{width:36px;height:36px;color:#fff;filter:drop-shadow(0 1px 5px rgba(0,0,0,.55))}
+#viewMedia .reel-action .reel-action-label{font-size:.75rem;line-height:1.15;font-weight:800;color:#fff;text-shadow:0 1px 5px rgba(0,0,0,.7)}
+#viewMedia .reel-action.is-liked{color:#fe2c55}
+#viewMedia .reel-action.is-liked svg{color:#fe2c55;fill:#fe2c55}
+#viewMedia .reel-rail-avatar{width:46px;height:46px;margin-bottom:7px;flex:0 0 auto}
+#viewMedia .reel-action[data-reel-fullscreen]{display:none}
+#viewMedia .reel.is-portrait .reel-action[data-reel-fullscreen]{display:flex}
+#viewMedia .reel:fullscreen .reel-rail{bottom:calc(88px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -22949,15 +22966,15 @@ const PPU_RANKS = [["r2", "رتبة 2"], ["r3", "رتبة 3"], ["r4", "رتبة 
 const ICON_DL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>';
 const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>';
 const ICON_PLAY_SOLID = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
-const ICON_SOUND_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
-const ICON_SOUND_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6M21 9l-5 6"/></svg>';
+const ICON_SOUND_ON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9.5v5h3.6L12 19V5L6.6 9.5H3z"/><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" d="M15.2 9.2a4 4 0 0 1 0 5.6M17.8 6.7a7.5 7.5 0 0 1 0 10.6"/></svg>';
+const ICON_SOUND_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9.5v5h3.6L12 19V5L6.6 9.5H3z"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="m15.5 9.5 5 5m0-5-5 5"/></svg>';
 const ICON_SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13"/><path d="m7 8 5-5 5 5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>';
-const ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg>';
-const ICON_HEART = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.9-9.8-9.2C.6 8.6 2.4 5 5.8 5c2 0 3.4 1.1 4.2 2.4h4C14.8 6.1 16.2 5 18.2 5c3.4 0 5.2 3.6 3.6 6.8C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg>';
+const ICON_TRASH = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2zm-3.2 6h12.4l-.9 11a2 2 0 0 1-2 1.8H8.7a2 2 0 0 1-2-1.8L5.8 9z"/></svg>';
+const ICON_HEART = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
 const ICON_HEART_BIG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.5 12.6 12 20l-7.5-7.4A5 5 0 1 1 12 6.2a5 5 0 1 1 7.5 6.4z"/></svg>';
-const ICON_BOOKMARK = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.2L5 21V4a1 1 0 0 1 1-1z"/></svg>';
-const ICON_SHARE_SOLID = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 5.5V3l8 7-8 7v-2.5c-5 0-8.5 1.6-11 5 1-6.5 4-11 11-14z"/></svg>';
-const ICON_COMMENT_SOLID = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a9 9 0 0 1 9 9 9 9 0 0 1-9 9c-1.5 0-3-.37-4.3-1.05L3 21l1.13-4.4A9 9 0 1 1 12 3z"/><circle cx="8" cy="12" r="1.3" fill="#000" opacity=".55"/><circle cx="12" cy="12" r="1.3" fill="#000" opacity=".55"/><circle cx="16" cy="12" r="1.3" fill="#000" opacity=".55"/></svg>';
+const ICON_BOOKMARK = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 3H7a2 2 0 0 0-2 2v16l7-3.2L19 21V5a2 2 0 0 0-2-2z"/></svg>';
+const ICON_SHARE_SOLID = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 4.2V2.6c0-.8.9-1.3 1.6-.9l6.2 4.9c.6.5.6 1.4 0 1.9l-6.2 4.9c-.7.5-1.6 0-1.6-.9v-1.7c-4.8.2-8 2-10.3 5.7-.4.7-1.5.4-1.5-.5C2.6 8.9 6.7 4.6 14 4.2z" transform="translate(-1.2 3.4) scale(.96)"/></svg>';
+const ICON_COMMENT_SOLID = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8a9.2 9.2 0 0 1 9.2 9.2 9.2 9.2 0 0 1-9.2 9.2c-1.5 0-3-.36-4.3-1.02L2.8 21.2l1.15-4.5A9.2 9.2 0 1 1 12 2.8z"/><circle cx="7.8" cy="12" r="1.45" fill="#111"/><circle cx="12" cy="12" r="1.45" fill="#111"/><circle cx="16.2" cy="12" r="1.45" fill="#111"/></svg>';
 const ICON_FULLSCREEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
 const ICON_COMMENT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>';
 
@@ -23061,14 +23078,13 @@ function setupReels() {
   }, { root: feed, threshold: [0, 0.35, 0.6, 0.9] });
   videos.forEach((v) => s27ReelObserver.observe(v));
 }
-function syncSoundButtons() {
-  document.querySelectorAll("[data-reel-sound] .reel-ico").forEach((ico) => {
-    ico.innerHTML = s27Muted ? ICON_SOUND_OFF : ICON_SOUND_ON;
-  });
-  document.querySelectorAll("[data-reel-sound] .reel-action-label").forEach((label) => {
-    label.textContent = s27Muted ? "الصوت" : "كتم";
-  });
-}
+/* owner 21:51: no sound button in the rail. Autoplay stays muted
+   (browser policy); the first touch inside the clips page unmutes. */
+document.addEventListener("pointerdown", (e) => {
+  if (!s27Muted || !e.target.closest || !e.target.closest("#viewMedia")) return;
+  s27Muted = false;
+  document.querySelectorAll("#viewMedia .reel video").forEach((v) => { v.muted = false; });
+}, true);
 /* ===== rev.7 likes + comments (device-id based, no viewer account).
    Counts load lazily the first time the clips page is actually shown;
    comments load only when the sheet opens — zero cost on site open. */
@@ -23259,7 +23275,6 @@ function renderGallery() {
           '<button type="button" class="reel-action" data-reel-comments="' + esc(c.id) + '" data-reel-title="' + esc(c.title || "مقطع إعلامي") + '" data-reel-by="' + esc(c.createdBy || "") + '" aria-label="التعليقات"><span class="reel-ico">' + ICON_COMMENT_SOLID + '</span><span class="reel-action-label">' + s27FmtCount(s27CommentCounts[c.id]) + "</span></button>" +
           '<a class="reel-action" href="' + esc(c.url) + '" download target="_blank" rel="noopener" aria-label="حفظ وتحميل المقطع الأصلي"><span class="reel-ico">' + ICON_BOOKMARK + "</span></a>" +
           '<button type="button" class="reel-action" data-reel-share="' + esc(c.url) + '" data-reel-title="' + esc(c.title || "مقطع إعلامي") + '" aria-label="مشاركة المقطع"><span class="reel-ico">' + ICON_SHARE_SOLID + "</span></button>" +
-          '<button type="button" class="reel-action" data-reel-sound aria-label="تشغيل أو كتم الصوت"><span class="reel-ico">' + (s27Muted ? ICON_SOUND_OFF : ICON_SOUND_ON) + "</span></button>" +
           '<button type="button" class="reel-action" data-reel-fullscreen aria-label="ملء الشاشة وتدوير"><span class="reel-ico">' + ICON_FULLSCREEN + "</span></button>" +
           (mine ? '<button type="button" class="reel-action" data-media-delete="' + esc(c.id) + '" aria-label="حذف المقطع"><span class="reel-ico">' + ICON_TRASH + "</span></button>" : "") +
         "</div>" +
@@ -23581,15 +23596,6 @@ function bindForms() {
             video.webkitEnterFullscreen();
           }
         } catch (_) { /* unsupported: immersive feed already fills the page */ }
-        return;
-      }
-      const soundBtn = e.target.closest("[data-reel-sound]");
-      if (soundBtn) {
-        s27Muted = !s27Muted;
-        gallery.querySelectorAll(".reel video").forEach((v) => { v.muted = s27Muted; });
-        syncSoundButtons();
-        const video = soundBtn.closest(".reel")?.querySelector("video");
-        if (video && video.paused) { delete video.dataset.userPaused; playReel(video); }
         return;
       }
       const shareBtn = e.target.closest("[data-reel-share]");
