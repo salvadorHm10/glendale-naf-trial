@@ -5622,6 +5622,39 @@ body.s27-immersive #viewMedia .reel-rail,#viewMedia .reel-rail{bottom:calc(26px 
   #viewMedia .reel:fullscreen .reel-action .reel-action-label{font-size:10px;line-height:1.1}
   #viewMedia .reel:fullscreen .reel-meta{bottom:calc(50px + env(safe-area-inset-bottom))}
 }
+
+/* ===== stage 27 rev.15 (owner 2026-12-11 22:44 «صحح هذه»): rail MUST
+   show in landscape fullscreen on his phone. Fullscreen is always the
+   reel container; native video fullscreen is never used. If the
+   Fullscreen API is unavailable or rejects, a CSS fake-fullscreen
+   (rotated 90deg for wide clips in a portrait viewport) carries the
+   whole rail with it. Same rail/meta/controls rules as :fullscreen. */
+#viewMedia .reel-fs-close{position:absolute;top:calc(12px + env(safe-area-inset-top));inset-inline-start:12px;z-index:40;width:42px;height:42px;border-radius:50%;border:0;display:none;place-items:center;background:rgba(0,0,0,.45);color:#fff;font-size:20px;font-weight:900;cursor:pointer}
+#viewMedia .reel:fullscreen .reel-fs-close,#viewMedia .reel.s27-fake-fs .reel-fs-close{display:grid}
+#viewMedia .reel.s27-fake-fs{position:fixed;inset:0;z-index:2500;width:100dvw;height:100dvh;background:#000}
+#viewMedia .reel.s27-fake-fs.s27-fake-rot{inset:auto;left:50%;top:50%;width:100dvh;height:100dvw;transform:translate(-50%,-50%) rotate(90deg)}
+#viewMedia .reel.s27-fake-fs video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#viewMedia .reel.s27-fake-fs .reel-fs-pill{display:none !important}
+#viewMedia .reel.s27-fake-fs .reel-rail{z-index:30;pointer-events:auto;opacity:1;visibility:visible;bottom:calc(72px + env(safe-area-inset-bottom)) !important;max-height:calc(100% - 96px)}
+#viewMedia .reel.s27-fake-fs .reel-rail .reel-action,
+#viewMedia .reel.s27-fake-fs .reel-rail .reel-rail-avatar{pointer-events:auto;opacity:1;visibility:visible;flex:0 0 auto}
+#viewMedia .reel.s27-fake-fs .reel-meta{z-index:20;bottom:calc(58px + env(safe-area-inset-bottom));inset-inline-end:76px}
+#viewMedia .reel.s27-fake-fs .reel-fs-controls{display:flex;z-index:25;pointer-events:auto}
+@media (max-height:500px){
+  #viewMedia .reel.s27-fake-fs .reel-rail{gap:5px;bottom:calc(60px + env(safe-area-inset-bottom)) !important}
+  #viewMedia .reel.s27-fake-fs .reel-rail-avatar{width:36px;height:36px;margin-bottom:2px}
+  #viewMedia .reel.s27-fake-fs .reel-action .reel-ico{width:30px;height:30px}
+  #viewMedia .reel.s27-fake-fs .reel-action svg{width:27px !important;height:27px !important}
+  #viewMedia .reel.s27-fake-fs .reel-action .reel-action-label{font-size:10px;line-height:1.1}
+  #viewMedia .reel.s27-fake-fs .reel-meta{bottom:calc(50px + env(safe-area-inset-bottom))}
+}
+/* rotated fake-fs: the reel box itself is landscape, compact rail */
+#viewMedia .reel.s27-fake-fs.s27-fake-rot .reel-rail{gap:5px;bottom:60px !important}
+#viewMedia .reel.s27-fake-fs.s27-fake-rot .reel-rail-avatar{width:36px;height:36px;margin-bottom:2px}
+#viewMedia .reel.s27-fake-fs.s27-fake-rot .reel-action .reel-ico{width:30px;height:30px}
+#viewMedia .reel.s27-fake-fs.s27-fake-rot .reel-action svg{width:27px !important;height:27px !important}
+#viewMedia .reel.s27-fake-fs.s27-fake-rot .reel-action .reel-action-label{font-size:10px;line-height:1.1}
+#viewMedia .reel.s27-fake-fs.s27-fake-rot .reel-meta{bottom:50px}
 </style>
 </head>
 <body>
@@ -23075,6 +23108,28 @@ let s27PanelsMode = false;
 let s27ActiveVideo = null;
 let s27FsVideo = null;
 let s27FsWasPlaying = false;
+/* rev.15: force a service-worker update check so a fresh build reaches
+   the phone immediately instead of a cached copy */
+try { if (navigator.serviceWorker) navigator.serviceWorker.getRegistration().then((r) => { if (r) r.update(); }).catch(() => {}); } catch (_) {}
+function s27FakeFsReel() { return document.querySelector(".reel.s27-fake-fs"); }
+function s27EnterFakeFs(reel, video) {
+  const wide = !!(video && video.videoWidth > video.videoHeight);
+  reel.classList.add("s27-fake-fs");
+  reel.classList.toggle("s27-fake-rot", wide && window.innerHeight > window.innerWidth);
+  document.body.style.overflow = "hidden";
+}
+function s27ExitFakeFs() {
+  const reel = s27FakeFsReel();
+  if (reel) reel.classList.remove("s27-fake-fs", "s27-fake-rot");
+  document.body.style.overflow = "";
+  const v = s27FsVideo;
+  if (v) { s27StopOthers(v, true); if (s27FsWasPlaying && !v.dataset.userPaused && v.paused) playReel(v); else pauseReel(v); }
+  s27FsVideo = null; s27FsWasPlaying = false;
+}
+async function s27ExitAnyFs() {
+  if (s27FakeFsReel()) s27ExitFakeFs();
+  if (document.fullscreenElement) { try { await document.exitFullscreen(); } catch (_) {} }
+}
 let s27User = null;          /* viewer account (email not a leadership role) */
 let s27ProfileName = "";
 let s27ProfilePhoto = "";
@@ -23407,7 +23462,7 @@ function renderGallery() {
       const mine = !c.sample && canPublish() && (isCol() || c.createdBy === s27Role);
       const date = c.createdAt ? new Date(Number(c.createdAt)).toLocaleDateString("ar-DZ") : "";
       return '<article class="reel is-paused" data-reel-id="' + esc(c.id) + '">' +
-        '<video loop muted playsinline preload="none" data-src="' + esc(c.url) + '" aria-label="' + esc(c.title || "مقطع إعلامي") + '"></video>' +
+        '<video loop muted playsinline disablepictureinpicture preload="none" data-src="' + esc(c.url) + '" aria-label="' + esc(c.title || "مقطع إعلامي") + '"></video>' +
         '<div class="reel-topshade"></div><div class="reel-shade"></div>' +
         '<div class="reel-playbadge" aria-hidden="true">' + ICON_PLAY_SOLID + "</div>" +
         '<div class="reel-meta">' +
@@ -23416,6 +23471,7 @@ function renderGallery() {
           ((date || c.sample) ? '<div class="reel-date">' + esc([date, c.sample ? "تجريبي" : ""].filter(Boolean).join(" • ")) + "</div>" : "") +
         "</div>" +
         '<button type="button" class="reel-fs-pill" data-reel-fullscreen aria-label="شاشة كاملة">شاشة كاملة ' + ICON_FULLSCREEN + "</button>" +
+        '<button type="button" class="reel-fs-close" data-reel-fs-close aria-label="خروج من ملء الشاشة">✕</button>' +
         '<div class="reel-rail">' +
           '<button type="button" class="reel-rail-avatar" data-reel-avatar aria-label="' + (canPublish() ? "نشر مقطع" : "فريق الإعلام") + '"><img class="reel-avatar" alt="" aria-hidden="true">' + (canPublish() ? '<span class="reel-rail-plus" aria-hidden="true">+</span>' : "") + "</button>" +
           '<button type="button" class="reel-action' + (s27Liked.has(c.id) ? " is-liked" : "") + '" data-reel-like="' + esc(c.id) + '" aria-label="إعجاب"><span class="reel-ico">' + ICON_HEART + '</span><span class="reel-action-label">' + s27FmtCount(s27LikeCounts[c.id]) + "</span></button>" +
@@ -23688,7 +23744,7 @@ function bindForms() {
   if (backBtn && !backBtn.dataset.s27Bound) {
     backBtn.dataset.s27Bound = "1";
     backBtn.addEventListener("click", () => {
-      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      s27ExitAnyFs();
       s27PanelsMode = false;
       const tab = $(s27Viewer ? "tabHome" : "tabSchedule");
       if (tab) tab.click();
@@ -23718,7 +23774,7 @@ function bindForms() {
       if (avatarBtn) {
         if (canPublish()) {
           /* publish panel lives outside the fullscreen reel: exit first */
-          if (document.fullscreenElement) { try { await document.exitFullscreen(); } catch (_) {} }
+          await s27ExitAnyFs();
           const t = $("mediaPublishToggle"); if (t) t.click();
         }
         return;
@@ -23729,38 +23785,45 @@ function bindForms() {
       if (commentsBtn) {
         /* comments sheet lives outside the fullscreen reel: exit first
            so the sheet is actually visible (rev.13) */
-        if (document.fullscreenElement) { try { await document.exitFullscreen(); } catch (_) {} }
+        await s27ExitAnyFs();
         s27OpenComments({ id: commentsBtn.dataset.reelComments, title: commentsBtn.dataset.reelTitle, createdBy: commentsBtn.dataset.reelBy });
         return;
       }
+      const fsCloseBtn = e.target.closest("[data-reel-fs-close]");
+      if (fsCloseBtn) { await s27ExitAnyFs(); return; }
       const fsBtn = e.target.closest("[data-reel-fullscreen]");
       if (fsBtn) {
         const reel = fsBtn.closest(".reel");
         const video = reel && reel.querySelector("video");
         window.__s27FsCalled = (window.__s27FsCalled || 0) + 1;
-        try {
-          if (document.fullscreenElement) {
-            await document.exitFullscreen();
-          } else if (reel && reel.requestFullscreen) {
-            /* rev.11: hard-stop + unload every other clip BEFORE
-               entering fullscreen so nothing plays behind it */
-            s27FsVideo = video;
-            s27FsWasPlaying = !!(video && !video.dataset.userPaused);
-            s27StopOthers(video, true);
-            await reel.requestFullscreen({ navigationUI: "hide" }).catch(() => reel.requestFullscreen());
-            s27StopOthers(video, true);
-            if (video && s27FsWasPlaying && video.paused) playReel(video);
-            const wide = video && video.videoWidth > video.videoHeight;
-            if (screen.orientation && screen.orientation.lock) {
-              await screen.orientation.lock(wide ? "landscape" : "portrait").catch(() => {});
-            }
-          } else if (video && video.webkitEnterFullscreen) {
-            s27FsVideo = video;
-            s27FsWasPlaying = !video.dataset.userPaused;
-            s27StopOthers(video, true);
-            video.webkitEnterFullscreen();
+        /* rev.15: fullscreen is ALWAYS the reel container (rail rides
+           with it) — native video fullscreen is never used, because it
+           hides the like/comment/save/share rail. If the API is
+           missing or rejects, CSS fake-fullscreen (rotated for wide
+           clips) carries the rail instead. */
+        if (s27FakeFsReel() || document.fullscreenElement) { await s27ExitAnyFs(); return; }
+        s27FsVideo = video;
+        s27FsWasPlaying = !!(video && !video.dataset.userPaused);
+        s27StopOthers(video, true);
+        let entered = false;
+        if (reel && reel.requestFullscreen) {
+          try { await reel.requestFullscreen({ navigationUI: "hide" }); entered = true; }
+          catch (_) {
+            try { await reel.requestFullscreen(); entered = true; } catch (_) { entered = false; }
           }
-        } catch (_) { /* unsupported: immersive feed already fills the page */ }
+        }
+        if (entered) {
+          s27StopOthers(video, true);
+          if (video && s27FsWasPlaying && video.paused) playReel(video);
+          const wide = video && video.videoWidth > video.videoHeight;
+          if (screen.orientation && screen.orientation.lock) {
+            try { await screen.orientation.lock(wide ? "landscape" : "portrait"); } catch (_) {}
+          }
+        } else {
+          s27EnterFakeFs(reel, video);
+          s27StopOthers(video, true);
+          if (video && s27FsWasPlaying && video.paused) playReel(video);
+        }
         return;
       }
       const saveBtn = e.target.closest("[data-reel-save]");
@@ -24287,7 +24350,7 @@ async function s27ToggleSave(btn) {
   const clipId = btn.dataset.reelSave;
   if (!s27Account()) {
     /* auth sheet lives outside the fullscreen reel: exit first (rev.13) */
-    if (document.fullscreenElement) { try { await document.exitFullscreen(); } catch (_) {} }
+    await s27ExitAnyFs();
     s27OpenAuth("signup"); return;
   }
   const uid = (s27User && s27User.uid) || ("role_" + s27Role);
@@ -24370,6 +24433,7 @@ document.addEventListener("click", (e) => {
     setTimeout(s27SyncImmersive, 60);
   }
 });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && s27FakeFsReel()) s27ExitFakeFs(); });
 document.addEventListener("fullscreenchange", () => {
   const fsEl = document.fullscreenElement;
   if (fsEl) {
