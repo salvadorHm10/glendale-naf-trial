@@ -5450,6 +5450,37 @@ body.theme-light #viewHome .home-rank,body.viewer-mode:not(.theme-dark) #viewHom
 .s27-comment-row input{flex:1 1 auto;min-width:0}
 .s27-comment-send{flex:0 0 auto;padding:11px 22px;border-radius:999px;border:0;background:#6d4aff;color:#fff;font:inherit;font-weight:800;cursor:pointer}
 .s27-sheet-status{font-size:.88rem;font-weight:700;color:var(--text-sub,#666);min-height:1.3em}
+
+/* ===== stage 27 rev.8 (owner 2026-12-11 21:13): immersive Reels —
+   the reel owns the whole page like Instagram/TikTok: site header and
+   bottom nav hidden, video edge-to-edge with no margins/radius/section
+   title, true aspect (contain on black, never distorted crop),
+   icon-only rail with counts under heart/comment only. Panels mode
+   (publish form / PPU via drawer) exits immersion so forms stay usable. */
+body.s27-immersive{overflow:hidden;padding-bottom:0 !important}
+body.s27-immersive .top-header,
+body.s27-immersive .nav-bar,
+body.s27-immersive .mobile-bottom-nav,
+body.s27-immersive #heroCard,
+body.s27-immersive #kpiSection,
+body.s27-immersive #honorBoardSection,
+body.s27-immersive #syncStatusBar,
+body.s27-immersive #statusBar,
+body.s27-immersive #nafComplaintFab,
+body.s27-immersive #nafTopBtn{display:none !important}
+body.s27-immersive #viewMedia{position:fixed;inset:0;z-index:950;width:100dvw;height:100dvh;max-width:none;margin:0;padding:0;background:#000}
+body.s27-immersive #viewMedia .reels-shell{max-width:none;height:100%}
+body.s27-immersive #viewMedia .reels-feed{height:100dvh;min-height:0;max-height:none;border-radius:0}
+#viewMedia .reel video{object-fit:contain}
+#viewMedia .reels-topbar{padding:calc(12px + env(safe-area-inset-top)) 14px 12px}
+#viewMedia .reels-back{pointer-events:auto;width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(0,0,0,.35);color:#fff;cursor:pointer;filter:drop-shadow(0 2px 8px rgba(0,0,0,.6))}
+#viewMedia .reels-back svg{width:24px;height:24px}
+#viewMedia .reels-publish-toggle{width:44px;height:44px;padding:0;border-radius:50%;justify-content:center;background:rgba(109,74,255,.92)}
+#viewMedia .reels-publish-toggle svg{width:20px;height:20px}
+body.s27-immersive #viewMedia .reel-meta{bottom:calc(24px + env(safe-area-inset-bottom))}
+body.s27-immersive #viewMedia .reel-rail{bottom:calc(84px + env(safe-area-inset-bottom))}
+#viewMedia .reel:fullscreen{background:#000}
+#viewMedia .reel:fullscreen video{object-fit:contain}
 </style>
 </head>
 <body>
@@ -5920,10 +5951,11 @@ body.theme-light #viewHome .home-rank,body.viewer-mode:not(.theme-dark) #viewHom
 <section id="viewMedia" class="hidden" aria-label="المقاطع">
   <div class="reels-shell">
     <div class="reels-topbar">
-      <span class="reels-title">المقاطع</span>
-      <button type="button" id="mediaPublishToggle" class="reels-publish-toggle hidden" aria-expanded="false">
+      <button type="button" id="reelsBackBtn" class="reels-back" aria-label="رجوع">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
+      </button>
+      <button type="button" id="mediaPublishToggle" class="reels-publish-toggle hidden" aria-expanded="false" aria-label="نشر مقطع" title="نشر مقطع">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        نشر مقطع
       </button>
     </div>
     <div id="mediaGallery" class="reels-feed" aria-live="polite"></div>
@@ -22882,6 +22914,7 @@ const ICON_SOUND_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColo
 const ICON_SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13"/><path d="m7 8 5-5 5 5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>';
 const ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg>';
 const ICON_HEART = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12.6 12 20l-7.5-7.4A5 5 0 1 1 12 6.2a5 5 0 1 1 7.5 6.4z"/></svg>';
+const ICON_FULLSCREEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
 const ICON_COMMENT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>';
 
 let s27Role = "";
@@ -22893,6 +22926,12 @@ let s27PpuTimer = null;
 let s27GalleryError = false;
 let s27PublishOpen = false;
 let s27Muted = true;
+let s27PanelsMode = false;
+function s27SyncImmersive() {
+  const view = $("viewMedia");
+  const on = !!(view && !view.classList.contains("hidden") && !s27PublishOpen && !s27PanelsMode);
+  document.body.classList.toggle("s27-immersive", on);
+}
 let s27ReelObserver = null;
 const s27ReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -23146,10 +23185,11 @@ function renderGallery() {
         '<div class="reel-rail">' +
           '<button type="button" class="reel-action' + (s27Liked.has(c.id) ? " is-liked" : "") + '" data-reel-like="' + esc(c.id) + '" aria-label="إعجاب"><span class="reel-ico">' + ICON_HEART + '</span><span class="reel-action-label">' + s27FmtCount(s27LikeCounts[c.id]) + "</span></button>" +
           '<button type="button" class="reel-action" data-reel-comments="' + esc(c.id) + '" data-reel-title="' + esc(c.title || "مقطع إعلامي") + '" data-reel-by="' + esc(c.createdBy || "") + '" aria-label="التعليقات"><span class="reel-ico">' + ICON_COMMENT + '</span><span class="reel-action-label">' + s27FmtCount(s27CommentCounts[c.id]) + "</span></button>" +
-          '<button type="button" class="reel-action" data-reel-share="' + esc(c.url) + '" data-reel-title="' + esc(c.title || "مقطع إعلامي") + '" aria-label="مشاركة المقطع"><span class="reel-ico">' + ICON_SHARE + "</span><span class=\"reel-action-label\">مشاركة</span></button>" +
-          '<a class="reel-action" href="' + esc(c.url) + '" download target="_blank" rel="noopener" aria-label="تحميل المقطع الأصلي"><span class="reel-ico">' + ICON_DL + "</span><span class=\"reel-action-label\">تحميل</span></a>" +
-          '<button type="button" class="reel-action" data-reel-sound aria-label="تشغيل أو كتم الصوت"><span class="reel-ico">' + (s27Muted ? ICON_SOUND_OFF : ICON_SOUND_ON) + "</span><span class=\"reel-action-label\">" + (s27Muted ? "الصوت" : "كتم") + "</span></button>" +
-          (mine ? '<button type="button" class="reel-action" data-media-delete="' + esc(c.id) + '" aria-label="حذف المقطع"><span class="reel-ico">' + ICON_TRASH + "</span><span class=\"reel-action-label\">حذف</span></button>" : "") +
+          '<button type="button" class="reel-action" data-reel-share="' + esc(c.url) + '" data-reel-title="' + esc(c.title || "مقطع إعلامي") + '" aria-label="مشاركة المقطع"><span class="reel-ico">' + ICON_SHARE + "</span></button>" +
+          '<a class="reel-action" href="' + esc(c.url) + '" download target="_blank" rel="noopener" aria-label="تحميل المقطع الأصلي"><span class="reel-ico">' + ICON_DL + "</span></a>" +
+          '<button type="button" class="reel-action" data-reel-sound aria-label="تشغيل أو كتم الصوت"><span class="reel-ico">' + (s27Muted ? ICON_SOUND_OFF : ICON_SOUND_ON) + "</span></button>" +
+          '<button type="button" class="reel-action" data-reel-fullscreen aria-label="ملء الشاشة وتدوير"><span class="reel-ico">' + ICON_FULLSCREEN + "</span></button>" +
+          (mine ? '<button type="button" class="reel-action" data-media-delete="' + esc(c.id) + '" aria-label="حذف المقطع"><span class="reel-ico">' + ICON_TRASH + "</span></button>" : "") +
         "</div>" +
         '<div class="reel-progress" aria-hidden="true"><i></i></div>' +
         "</article>";
@@ -23186,6 +23226,8 @@ function renderPanels() {
   document.body.classList.toggle("s27-media-only", isMedia());
   const pub = $("mediaPublishPanel"), cfg = $("mediaConfigPanel"), ppu = $("ppuPanel"), notice = $("mediaSetupNotice");
   if (pub) pub.classList.toggle("hidden", !(canPublish() && s27PublishOpen));
+  const backBtn = $("reelsBackBtn");
+  if (backBtn) backBtn.classList.toggle("hidden", isMedia());
   const pubToggle = $("mediaPublishToggle");
   if (pubToggle) {
     pubToggle.classList.toggle("hidden", !canPublish());
@@ -23208,6 +23250,7 @@ function renderPanels() {
   document.querySelectorAll("#ppuGrid input").forEach((inp) => { inp.disabled = !canEditPpu() || s27Week == null; });
   updatePpuTotals();
   renderGallery();
+  s27SyncImmersive();
 }
 
 function buildPpuGrid() {
@@ -23302,6 +23345,7 @@ function bindForms() {
     pubToggle.addEventListener("click", () => {
       if (!canPublish()) return;
       s27PublishOpen = !s27PublishOpen;
+      s27PanelsMode = s27PublishOpen;
       renderPanels();
       if (s27PublishOpen) {
         setTimeout(() => { const p = $("mediaPublishPanel"); if (p) p.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
@@ -23336,6 +23380,7 @@ function bindForms() {
         pubForm.reset();
         st.textContent = "تم نشر المقطع ✓";
         s27PublishOpen = false;
+        s27PanelsMode = false;
         const feed = $("mediaGallery");
         if (feed) feed.scrollTop = 0;
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -23393,9 +23438,22 @@ function bindForms() {
       if (!canViewPpu()) return;
       const tab = $("tabMedia");
       if (tab) tab.click();
+      s27PanelsMode = true;
+      s27SyncImmersive();
       const close = $("drawerCloseBtn");
       if (close) close.click();
       setTimeout(() => { const p = $("ppuPanel"); if (p) p.scrollIntoView({ behavior: "smooth", block: "start" }); }, 350);
+    });
+  }
+  const backBtn = $("reelsBackBtn");
+  if (backBtn && !backBtn.dataset.s27Bound) {
+    backBtn.dataset.s27Bound = "1";
+    backBtn.addEventListener("click", () => {
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      s27PanelsMode = false;
+      const tab = $(s27Viewer ? "tabHome" : "tabSchedule");
+      if (tab) tab.click();
+      s27SyncImmersive();
     });
   }
   const gallery = $("mediaGallery");
@@ -23407,6 +23465,26 @@ function bindForms() {
       const commentsBtn = e.target.closest("[data-reel-comments]");
       if (commentsBtn) {
         s27OpenComments({ id: commentsBtn.dataset.reelComments, title: commentsBtn.dataset.reelTitle, createdBy: commentsBtn.dataset.reelBy });
+        return;
+      }
+      const fsBtn = e.target.closest("[data-reel-fullscreen]");
+      if (fsBtn) {
+        const reel = fsBtn.closest(".reel");
+        const video = reel && reel.querySelector("video");
+        window.__s27FsCalled = (window.__s27FsCalled || 0) + 1;
+        try {
+          if (document.fullscreenElement) {
+            await document.exitFullscreen();
+          } else if (reel && reel.requestFullscreen) {
+            await reel.requestFullscreen({ navigationUI: "hide" }).catch(() => reel.requestFullscreen());
+            const wide = video && video.videoWidth > video.videoHeight;
+            if (screen.orientation && screen.orientation.lock) {
+              await screen.orientation.lock(wide ? "landscape" : "portrait").catch(() => {});
+            }
+          } else if (video && video.webkitEnterFullscreen) {
+            video.webkitEnterFullscreen();
+          }
+        } catch (_) { /* unsupported: immersive feed already fills the page */ }
         return;
       }
       const soundBtn = e.target.closest("[data-reel-sound]");
@@ -23619,7 +23697,19 @@ document.addEventListener("click", (e) => {
     if (tab) tab.click();
   }
 }, true);
+document.addEventListener("click", (e) => {
+  if (e.target.closest && e.target.closest('#tabMedia,[data-goto-tab="media"]')) {
+    if (!s27PublishOpen) s27PanelsMode = false;
+    setTimeout(s27SyncImmersive, 60);
+  }
+});
+document.addEventListener("fullscreenchange", () => {
+  if (!document.fullscreenElement && screen.orientation && screen.orientation.unlock) {
+    try { screen.orientation.unlock(); } catch (_) {}
+  }
+});
 setInterval(() => {
+  s27SyncImmersive();
   const view = $("viewMedia");
   if (view && view.classList.contains("hidden")) {
     view.querySelectorAll(".reel video").forEach((v) => { if (!v.paused) pauseReel(v); });
