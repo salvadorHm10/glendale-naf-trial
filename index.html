@@ -5538,6 +5538,25 @@ body.s27-immersive #viewMedia .reel-rail,#viewMedia .reel-rail{bottom:calc(26px 
 #viewMedia .reel-action[data-reel-fullscreen]{display:none}
 #viewMedia .reel.is-portrait .reel-action[data-reel-fullscreen]{display:flex}
 #viewMedia .reel:fullscreen .reel-rail{bottom:calc(88px + env(safe-area-inset-bottom))}
+
+/* ===== stage 27 rev.11 (owner 2026-12-11 21:59): single-playing-video
+   fix + TikTok-size rail icons that never inflate in fullscreen/rotate.
+   Fixed px sizes (no rem/vw) so zoom/rotation cannot blow them up. */
+#viewMedia .reel-rail{width:52px;gap:12px;bottom:calc(64px + env(safe-area-inset-bottom)) !important}
+#viewMedia .reel-action{min-width:48px;gap:1px}
+#viewMedia .reel-action .reel-ico{width:38px;height:38px;flex:0 0 auto}
+#viewMedia .reel-action svg{width:34px !important;height:34px !important;flex:0 0 auto}
+#viewMedia .reel-action .reel-action-label{font-size:12px;line-height:1.2}
+#viewMedia .reel-rail-avatar{width:44px;height:44px;margin-bottom:6px}
+#viewMedia .reel:fullscreen .reel-action svg{width:34px !important;height:34px !important}
+#viewMedia .reel:fullscreen .reel-rail{gap:10px;bottom:calc(84px + env(safe-area-inset-bottom)) !important}
+@media (max-height:500px){
+  #viewMedia .reel-rail{gap:7px;bottom:calc(54px + env(safe-area-inset-bottom))}
+  #viewMedia .reel-action .reel-ico{width:34px;height:34px}
+  #viewMedia .reel-action svg{width:30px !important;height:30px !important}
+  #viewMedia .reel-rail-avatar{width:38px;height:38px;margin-bottom:3px}
+  #viewMedia .reel-action .reel-action-label{font-size:11px}
+}
 </style>
 </head>
 <body>
@@ -22973,8 +22992,8 @@ const ICON_TRASH = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="tr
 const ICON_HEART = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
 const ICON_HEART_BIG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.5 12.6 12 20l-7.5-7.4A5 5 0 1 1 12 6.2a5 5 0 1 1 7.5 6.4z"/></svg>';
 const ICON_BOOKMARK = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 3H7a2 2 0 0 0-2 2v16l7-3.2L19 21V5a2 2 0 0 0-2-2z"/></svg>';
-const ICON_SHARE_SOLID = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 4.2V2.6c0-.8.9-1.3 1.6-.9l6.2 4.9c.6.5.6 1.4 0 1.9l-6.2 4.9c-.7.5-1.6 0-1.6-.9v-1.7c-4.8.2-8 2-10.3 5.7-.4.7-1.5.4-1.5-.5C2.6 8.9 6.7 4.6 14 4.2z" transform="translate(-1.2 3.4) scale(.96)"/></svg>';
-const ICON_COMMENT_SOLID = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8a9.2 9.2 0 0 1 9.2 9.2 9.2 9.2 0 0 1-9.2 9.2c-1.5 0-3-.36-4.3-1.02L2.8 21.2l1.15-4.5A9.2 9.2 0 1 1 12 2.8z"/><circle cx="7.8" cy="12" r="1.45" fill="#111"/><circle cx="12" cy="12" r="1.45" fill="#111"/><circle cx="16.2" cy="12" r="1.45" fill="#111"/></svg>';
+const ICON_SHARE_SOLID = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.2 5.1V3.4c0-.7.8-1.1 1.4-.7l6.4 4.6c.5.4.5 1.1 0 1.5l-6.4 4.6c-.6.4-1.4 0-1.4-.7V11c-4.3.2-7.2 1.9-9.4 5.2-.3.5-1.1.3-1.1-.3.2-5.9 3.8-10.2 10.5-10.8z"/></svg>';
+const ICON_COMMENT_SOLID = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.2c5 0 9 3.6 9 8.1s-4 8.1-9 8.1c-.9 0-1.8-.1-2.6-.4L4.6 20.6c-.5.2-1-.2-.9-.7l.7-3.4C3.5 15.2 3 13.3 3 11.3 3 6.8 7 3.2 12 3.2z"/><circle cx="8" cy="11.3" r="1.35" fill="#111"/><circle cx="12" cy="11.3" r="1.35" fill="#111"/><circle cx="16" cy="11.3" r="1.35" fill="#111"/></svg>';
 const ICON_FULLSCREEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
 const ICON_COMMENT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>';
 
@@ -22988,6 +23007,9 @@ let s27GalleryError = false;
 let s27PublishOpen = false;
 let s27Muted = true;
 let s27PanelsMode = false;
+let s27ActiveVideo = null;
+let s27FsVideo = null;
+let s27FsWasPlaying = false;
 function s27SyncImmersive() {
   const view = $("viewMedia");
   const on = !!(view && !view.classList.contains("hidden") && !s27PublishOpen && !s27PanelsMode);
@@ -23017,7 +23039,30 @@ function pauseReel(video) {
   if (!video.paused) video.pause();
   reelVideoState(video, false);
 }
+/* rev.11 single-active-video manager (owner 21:59: another clip kept
+   playing behind fullscreen). EVERY play path goes through playReel,
+   which hard-stops every other <video> on the page (reels + home
+   featured/thumbs): pause + mute, and unload non-active reels so no
+   background audio/decoder survives. A capture-phase 'play' guard
+   below catches native-controls plays too. */
+function s27StopVideo(video, unload) {
+  try { if (!video.paused) video.pause(); } catch (_) {}
+  video.muted = true;
+  if (unload && video.closest && video.closest(".reel") && video.getAttribute("src")) {
+    if (!video.dataset.src) video.dataset.src = video.getAttribute("src");
+    video.removeAttribute("src");
+    try { video.load(); } catch (_) {}
+  }
+  if (video.closest && video.closest(".reel")) reelVideoState(video, false);
+}
+function s27StopOthers(keep, unload) {
+  document.querySelectorAll("video").forEach((v) => {
+    if (v !== keep) s27StopVideo(v, unload);
+  });
+}
 function playReel(video) {
+  s27StopOthers(video, true);
+  s27ActiveVideo = video;
   if (!video.getAttribute("src") && video.dataset.src) {
     video.setAttribute("src", video.dataset.src);
     video.preload = "auto";
@@ -23027,6 +23072,14 @@ function playReel(video) {
   if (p && p.catch) p.catch(() => reelVideoState(video, false));
   reelVideoState(video, true);
 }
+/* Native controls / any other play(): the newly playing video becomes
+   the only one; everything else is hard-stopped immediately. */
+document.addEventListener("play", (e) => {
+  const v = e.target;
+  if (!v || v.tagName !== "VIDEO") return;
+  s27ActiveVideo = v;
+  s27StopOthers(v, true);
+}, true);
 function setupReels() {
   const feed = $("mediaGallery");
   if (!feed) return;
@@ -23066,9 +23119,17 @@ function setupReels() {
       const video = entry.target;
       const view = $("viewMedia");
       const viewVisible = view && !view.classList.contains("hidden");
+      const fsEl = document.fullscreenElement;
+      const sheetOpen = !!document.querySelector("#s27Sheet.open");
       if (entry.intersectionRatio >= 0.6 && viewVisible) {
-        videos.forEach((v) => { if (v !== video) { pauseReel(v); delete v.dataset.userPaused; } });
-        if (!s27ReducedMotion && !video.dataset.userPaused) playReel(video);
+        /* In fullscreen only the fullscreen reel may play; the feed
+           observer must never start a background clip. Same while
+           publish/comments panels are open: keep at most the current. */
+        if (fsEl && !fsEl.contains(video)) { s27StopVideo(video, true); return; }
+        if ((s27PublishOpen || s27PanelsMode) && video !== s27ActiveVideo) { s27StopVideo(video, true); return; }
+        if (sheetOpen && s27ActiveVideo && video !== s27ActiveVideo) { s27StopVideo(video, true); return; }
+        videos.forEach((v) => { if (v !== video) { s27StopVideo(v, true); delete v.dataset.userPaused; } });
+        if (!s27ReducedMotion && !video.dataset.userPaused && !s27PublishOpen && !s27PanelsMode) playReel(video);
         else reelVideoState(video, !video.paused);
       } else if (entry.intersectionRatio < 0.35) {
         pauseReel(video);
@@ -23083,7 +23144,9 @@ function setupReels() {
 document.addEventListener("pointerdown", (e) => {
   if (!s27Muted || !e.target.closest || !e.target.closest("#viewMedia")) return;
   s27Muted = false;
-  document.querySelectorAll("#viewMedia .reel video").forEach((v) => { v.muted = false; });
+  /* unmute ONLY the active clip — never every reel (rev.11) */
+  const cur = s27FsVideo || s27ActiveVideo;
+  if (cur && !cur.paused) cur.muted = false;
 }, true);
 /* ===== rev.7 likes + comments (device-id based, no viewer account).
    Counts load lazily the first time the clips page is actually shown;
@@ -23210,6 +23273,10 @@ function s27EnsureSheet() {
 }
 async function s27OpenComments(clip, keepOpen) {
   if (!clip) return;
+  /* rev.11: opening comments never leaves two clips playing */
+  const keepV = document.querySelector('.reel[data-reel-id="' + clip.id + '"] video') || s27ActiveVideo;
+  if (keepV) s27ActiveVideo = keepV;
+  s27StopOthers(keepV, true);
   s27SheetClip = clip;
   s27EnsureSheet();
   $("s27Sheet").classList.add("open");
@@ -23437,6 +23504,7 @@ function bindForms() {
       if (!canPublish()) return;
       s27PublishOpen = !s27PublishOpen;
       s27PanelsMode = s27PublishOpen;
+      if (s27PublishOpen) { s27StopOthers(s27ActiveVideo, true); if (s27ActiveVideo) pauseReel(s27ActiveVideo); }
       renderPanels();
       if (s27PublishOpen) {
         setTimeout(() => { const p = $("mediaPublishPanel"); if (p) p.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
@@ -23587,12 +23655,22 @@ function bindForms() {
           if (document.fullscreenElement) {
             await document.exitFullscreen();
           } else if (reel && reel.requestFullscreen) {
+            /* rev.11: hard-stop + unload every other clip BEFORE
+               entering fullscreen so nothing plays behind it */
+            s27FsVideo = video;
+            s27FsWasPlaying = !!(video && !video.dataset.userPaused);
+            s27StopOthers(video, true);
             await reel.requestFullscreen({ navigationUI: "hide" }).catch(() => reel.requestFullscreen());
+            s27StopOthers(video, true);
+            if (video && s27FsWasPlaying && video.paused) playReel(video);
             const wide = video && video.videoWidth > video.videoHeight;
             if (screen.orientation && screen.orientation.lock) {
               await screen.orientation.lock(wide ? "landscape" : "portrait").catch(() => {});
             }
           } else if (video && video.webkitEnterFullscreen) {
+            s27FsVideo = video;
+            s27FsWasPlaying = !video.dataset.userPaused;
+            s27StopOthers(video, true);
             video.webkitEnterFullscreen();
           }
         } catch (_) { /* unsupported: immersive feed already fills the page */ }
@@ -23832,12 +23910,48 @@ document.addEventListener("click", (e) => {
   }
 });
 document.addEventListener("fullscreenchange", () => {
-  if (!document.fullscreenElement && screen.orientation && screen.orientation.unlock) {
-    try { screen.orientation.unlock(); } catch (_) {}
+  const fsEl = document.fullscreenElement;
+  if (fsEl) {
+    const v = fsEl.querySelector ? fsEl.querySelector("video") : null;
+    if (v) { s27FsVideo = v; s27ActiveVideo = v; }
+    s27StopOthers(s27FsVideo, true);
+    if (s27FsVideo && s27FsWasPlaying && s27FsVideo.paused) playReel(s27FsVideo);
+  } else {
+    if (screen.orientation && screen.orientation.unlock) {
+      try { screen.orientation.unlock(); } catch (_) {}
+    }
+    /* exiting: nothing resumes except the fullscreen clip itself,
+       and only if it was playing; others stay stopped/unloaded
+       until scrolled into view */
+    const v = s27FsVideo;
+    s27StopOthers(v, true);
+    if (v && s27FsWasPlaying && !v.dataset.userPaused && v.paused) playReel(v);
+    else if (v) pauseReel(v);
+    s27FsVideo = null;
+    s27FsWasPlaying = false;
   }
 });
+document.addEventListener("webkitbeginfullscreen", (e) => {
+  if (e.target && e.target.tagName === "VIDEO") {
+    s27FsVideo = e.target; s27ActiveVideo = e.target;
+    s27StopOthers(e.target, true);
+  }
+}, true);
+document.addEventListener("webkitendfullscreen", (e) => {
+  const v = s27FsVideo;
+  s27StopOthers(v, true);
+  if (v && s27FsWasPlaying && !v.dataset.userPaused && v.paused) playReel(v);
+  else if (v) pauseReel(v);
+  s27FsVideo = null; s27FsWasPlaying = false;
+}, true);
 setInterval(() => {
   s27SyncImmersive();
+  /* rev.11 watchdog: at most ONE unpaused video on the whole page */
+  const playing = [...document.querySelectorAll("video")].filter((v) => !v.paused && !v.ended);
+  if (playing.length > 1) {
+    const keep = (document.fullscreenElement && s27FsVideo) || s27ActiveVideo || playing[0];
+    playing.forEach((v) => { if (v !== keep) s27StopVideo(v, true); });
+  }
   const view = $("viewMedia");
   if (view && view.classList.contains("hidden")) {
     view.querySelectorAll(".reel video").forEach((v) => { if (!v.paused) pauseReel(v); });
