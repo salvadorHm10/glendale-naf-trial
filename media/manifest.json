@@ -1,0 +1,10 @@
+[
+  {
+    "id": "__sample",
+    "title": "مقطع تجريبي — Police Glendale NAF",
+    "url": "media/sample.mp4",
+    "createdBy": "MEDIA1",
+    "sample": true,
+    "note": "Demo clip only. Real clips are stored on Cloudinary and listed from Firestore media_clips."
+  }
+]

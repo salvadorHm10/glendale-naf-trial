@@ -5266,6 +5266,27 @@ body.theme-light .naf-exciting, body.viewer-mode:not(.theme-dark) .naf-exciting 
   body .sched-sub-row .select { font-size:.8rem; padding-inline:6px; }
 }
 </style>
+
+<style id="media-ppu-v27">
+/* ===== stage 27 (trial): media gallery + PPU counts ===== */
+#viewMedia .media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:16px}
+#viewMedia .media-card{background:var(--bg-card,#1c1b24);border:1px solid var(--border,rgba(140,130,200,.25));border-radius:16px;overflow:hidden;min-width:0}
+#viewMedia .media-card video{display:block;width:100%;aspect-ratio:16/9;background:#000;object-fit:contain}
+#viewMedia .media-card-body{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+#viewMedia .media-card-title{font-weight:800;overflow-wrap:anywhere}
+#viewMedia .media-card-meta{font-size:.82rem;opacity:.75}
+#viewMedia .media-actions{display:flex;gap:8px;flex-wrap:wrap}
+#viewMedia .media-form{display:grid;gap:10px}
+#viewMedia .media-form label{display:grid;gap:6px;font-weight:700;font-size:.92rem}
+#viewMedia .media-form input{width:100%;max-width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1px solid var(--border,rgba(140,130,200,.35));background:var(--bg-elevated,transparent);color:inherit;font:inherit}
+#viewMedia .media-notice{border:1px dashed var(--border,rgba(140,130,200,.45));border-radius:12px;padding:12px 14px;line-height:1.8}
+#viewMedia .ppu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px}
+#viewMedia .ppu-day{display:grid;gap:6px;text-align:center;font-weight:800}
+#viewMedia .ppu-day input{width:100%;box-sizing:border-box;text-align:center;padding:12px 6px;border-radius:12px;border:1px solid var(--border,rgba(140,130,200,.35));background:var(--bg-elevated,transparent);color:inherit;font:inherit;font-size:1.15rem;font-weight:800}
+#viewMedia .ppu-day input:disabled{opacity:.55}
+#viewMedia .media-status{font-size:.9rem;min-height:1.4em}
+@media (max-width:480px){#viewMedia .media-grid{grid-template-columns:minmax(0,1fr)}}
+</style>
 </head>
 <body>
     <!-- Splash screen (v16.3.22) — loading screen like the OneState promo page -->
@@ -5424,6 +5445,7 @@ body.theme-light .naf-exciting, body.viewer-mode:not(.theme-dark) .naf-exciting 
         <button id="tabSupervision" type="button" class="tab-btn" role="tab" aria-selected="false">رتب الإشراف</button>
         <button id="tabTeams" type="button" class="tab-btn" role="tab" aria-selected="false">تقييم الفرق</button>
         <button id="tabOfficers" type="button" class="tab-btn" role="tab" aria-selected="false">متابعة الضباط</button>
+        <button id="tabMedia" type="button" class="tab-btn" role="tab" aria-selected="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>الإعلام</button>
       </div>
     </div>
 
@@ -5688,6 +5710,68 @@ body.theme-light .naf-exciting, body.viewer-mode:not(.theme-dark) .naf-exciting 
     </main>
 
     <!-- View 2: Teams Evaluation -->
+    
+<section id="viewMedia" class="hidden" aria-label="الإعلام">
+  <div class="panel" style="margin-bottom:16px">
+    <div class="panel-header"><div>
+      <h2 class="panel-title">الإعلام</h2>
+      <p class="panel-subtitle">مقاطع فريق الإعلام بجودتها الأصلية كما نُشرت.</p>
+    </div></div>
+    <div id="mediaGallery" class="media-grid" aria-live="polite"></div>
+    <p id="mediaGalleryStatus" class="media-status"></p>
+  </div>
+
+  <div id="mediaPublishPanel" class="panel hidden" style="margin-bottom:16px">
+    <div class="panel-header"><div>
+      <h2 class="panel-title">نشر مقطع</h2>
+      <p class="panel-subtitle">لأعضاء فريق الإعلام والقيادة فقط.</p>
+    </div></div>
+    <div id="mediaSetupNotice" class="media-notice hidden">
+      رفع الملفات مباشرة غير مفعّل بعد: يحتاج ربط حساب Cloudinary مرة واحدة من إعدادات القيادة بالأسفل.
+      حتى يتم الربط، يمكن نشر مقطع بلصق رابط فيديو مباشر (mp4) في حقل الرابط.
+    </div>
+    <form id="mediaPublishForm" class="media-form">
+      <label>عنوان المقطع
+        <input id="mediaTitleInput" type="text" maxlength="120" required placeholder="مثال: تدريب الفرق — الأسبوع الحالي">
+      </label>
+      <label>رفع ملف فيديو من الجهاز (Cloudinary)
+        <input id="mediaFileInput" type="file" accept="video/*">
+      </label>
+      <label>أو رابط فيديو مباشر
+        <input id="mediaUrlInput" type="url" dir="ltr" placeholder="https://…/clip.mp4">
+      </label>
+      <button type="submit" class="btn" id="mediaPublishBtn">نشر المقطع</button>
+      <p id="mediaPublishStatus" class="media-status" aria-live="polite"></p>
+    </form>
+  </div>
+
+  <div id="mediaConfigPanel" class="panel hidden" style="margin-bottom:16px">
+    <div class="panel-header"><div>
+      <h2 class="panel-title">إعدادات Cloudinary</h2>
+      <p class="panel-subtitle">للعقيد فقط — تُضبط مرة واحدة. لا تُدخل أي مفتاح سري هنا.</p>
+    </div></div>
+    <form id="mediaConfigForm" class="media-form">
+      <label>Cloud name
+        <input id="mediaCloudNameInput" type="text" dir="ltr" autocomplete="off" placeholder="مثال: glendale-naf">
+      </label>
+      <label>Unsigned upload preset
+        <input id="mediaPresetInput" type="text" dir="ltr" autocomplete="off" placeholder="مثال: glendale_media_unsigned">
+      </label>
+      <button type="submit" class="btn">حفظ الإعدادات</button>
+      <p id="mediaConfigStatus" class="media-status" aria-live="polite"></p>
+    </form>
+  </div>
+
+  <div id="ppuPanel" class="panel hidden" style="margin-bottom:16px">
+    <div class="panel-header"><div>
+      <h2 class="panel-title">PPU — عدد الضباط</h2>
+      <p class="panel-subtitle">تدوين العدد فقط لكل يوم من الأسبوع الحالي، بدون أسماء. الحفظ فوري.</p>
+    </div></div>
+    <div class="ppu-grid" id="ppuGrid"></div>
+    <p id="ppuStatus" class="media-status" aria-live="polite"></p>
+  </div>
+</section>
+
     <section id="viewTeams" class="hidden" aria-label="تقييم الفرق">
       <!-- Top 3 Teams Announcement -->
       <div id="top3TeamsSection" class="panel" style="margin-bottom: 16px;">
@@ -5962,7 +6046,7 @@ body.theme-light .naf-exciting, body.viewer-mode:not(.theme-dark) .naf-exciting 
               <option value="SWAT1">قائد SWAT (SWAT1)</option>
               <option value="SWAT2">نائب SWAT (SWAT2)</option>
               <option value="FTO1">قائد FTO (FTO1)</option>
-              <option value="FTO2">نائب FTO (FTO2)</option>
+              <option value="FTO2">نائب FTO (FTO2)</option><option value="MEDIA1">مسؤول الإعلام 1 (MEDIA1)</option><option value="MEDIA2">مسؤول الإعلام 2 (MEDIA2)</option><option value="PPU1">قائد PPU (PPU1)</option><option value="PPU2">نائب PPU (PPU2)</option>
             </optgroup>
           </select>
         </div>
@@ -9349,8 +9433,8 @@ body.theme-light .naf-exciting, body.viewer-mode:not(.theme-dark) .naf-exciting 
       const REMEMBERED_SESSION_KEY = "glendale_remembered_session_v1";
       const SESSION_REMEMBERED_KEY = "glendale_active_remembered";
       const REMEMBER_MAX_AGE_MS = 30 * 24 * 3600 * 1000;
-      const ALLOWED_ROLES = new Set(["COL1", "COL2", "CMA1", "CMA2", "FBI1", "FBI2", "SOF1", "SOF2", "SWAT1", "SWAT2", "FTO1", "FTO2"]);
-      const ALLOWED_TABS = new Set(["supervision", "teams", "schedule", "officers"]);
+      const ALLOWED_ROLES = new Set(["COL1", "COL2", "CMA1", "CMA2", "FBI1", "FBI2", "SOF1", "SOF2", "SWAT1", "SWAT2", "FTO1", "FTO2", "MEDIA1", "MEDIA2", "PPU1", "PPU2"]);
+      const ALLOWED_TABS = new Set(["supervision", "teams", "schedule", "officers", "media"]);
 
       // v16.3.8: the stored role alone is NOT trusted. A session token binds
       // the role to the role's hash + a per-session random salt, so writing a
@@ -14213,6 +14297,14 @@ body.theme-light .naf-exciting, body.viewer-mode:not(.theme-dark) .naf-exciting 
             return "قائد FTO (FTO1)";
           case "FTO2":
             return "نائب FTO (FTO2)";
+          case "MEDIA1":
+            return "مسؤول الإعلام 1 (MEDIA1)";
+          case "MEDIA2":
+            return "مسؤول الإعلام 2 (MEDIA2)";
+          case "PPU1":
+            return "قائد PPU (PPU1)";
+          case "PPU2":
+            return "نائب PPU (PPU2)";
           default:
             return "المشاهد";
         }
@@ -14253,7 +14345,11 @@ body.theme-light .naf-exciting, body.viewer-mode:not(.theme-dark) .naf-exciting 
           { value: "SWAT1", label: "قائد SWAT (SWAT1)" },
           { value: "SWAT2", label: "نائب SWAT (SWAT2)" },
           { value: "FTO1", label: "قائد FTO (FTO1)" },
-          { value: "FTO2", label: "نائب FTO (FTO2)" }
+          { value: "FTO2", label: "نائب FTO (FTO2)" },
+          { value: "MEDIA1", label: "مسؤول الإعلام 1 (MEDIA1)" },
+          { value: "MEDIA2", label: "مسؤول الإعلام 2 (MEDIA2)" },
+          { value: "PPU1", label: "قائد PPU (PPU1)" },
+          { value: "PPU2", label: "نائب PPU (PPU2)" }
         ]
       };
       let loginCategory = "leadership";
@@ -14524,10 +14620,12 @@ body.theme-light .naf-exciting, body.viewer-mode:not(.theme-dark) .naf-exciting 
         const tabTeams = document.getElementById("tabTeams");
         const tabSchedule = document.getElementById("tabSchedule");
         const tabOfficers = document.getElementById("tabOfficers");
+        const tabMedia = document.getElementById("tabMedia");
         const viewSup = document.getElementById("viewSupervision");
         const viewTeams = document.getElementById("viewTeams");
         const viewSchedule = document.getElementById("viewSchedule");
         const viewOfficers = document.getElementById("viewOfficers");
+        const viewMedia = document.getElementById("viewMedia");
         const kpiSection = document.getElementById("kpiSection");
         const adminPublishAndShareSection = document.getElementById("adminPublishAndShareSection");
 
@@ -14535,6 +14633,7 @@ body.theme-light .naf-exciting, body.viewer-mode:not(.theme-dark) .naf-exciting 
         const isTeams = activeTab === "teams";
         const isSchedule = activeTab === "schedule";
         const isOfficers = activeTab === "officers";
+        const isMedia = activeTab === "media";
         const hideOtherTabs = isLeaderRole(currentRole);
 
         if (tabSup) {
@@ -14555,7 +14654,7 @@ body.theme-light .naf-exciting, body.viewer-mode:not(.theme-dark) .naf-exciting 
         if (tabOfficers) {
           tabOfficers.classList.toggle("active", isOfficers);
           tabOfficers.setAttribute("aria-selected", String(isOfficers));
-          tabOfficers.classList.toggle("hidden", currentRole === "VIEWER");
+          tabOfficers.classList.toggle("hidden", currentRole === "VIEWER" || ["MEDIA1", "MEDIA2", "PPU1", "PPU2"].indexOf(currentRole) >= 0);
         }
         // v1.4.0: the mobile bottom bar and the drawer highlight the same
         // active section as the top tabs.
@@ -14606,11 +14705,13 @@ body.theme-light .naf-exciting, body.viewer-mode:not(.theme-dark) .naf-exciting 
         if (viewTeams) viewTeams.classList.toggle("hidden", !isTeams);
         if (viewSchedule) viewSchedule.classList.toggle("hidden", !isSchedule);
         if (viewOfficers) viewOfficers.classList.toggle("hidden", !isOfficers);
+        if (tabMedia) { tabMedia.classList.toggle("active", isMedia); tabMedia.setAttribute("aria-selected", String(isMedia)); }
+        if (viewMedia) viewMedia.classList.toggle("hidden", !isMedia);
         if (kpiSection) kpiSection.classList.toggle("hidden", !isSup); // v1.9.3: supervisors stats live on the supervision page only (was a global strip in v4.0.1)
         // v2.1: the publish box is visible on every tab (incl. schedule)
         // for COL/CMA and division leaders; the week comparison stays
         // leadership-only.
-        if (adminPublishAndShareSection) adminPublishAndShareSection.classList.toggle("hidden", currentRole === "VIEWER");
+        if (adminPublishAndShareSection) adminPublishAndShareSection.classList.toggle("hidden", currentRole === "VIEWER" || ["MEDIA1", "MEDIA2", "PPU1", "PPU2"].indexOf(currentRole) >= 0);
         const publishCompareBar2 = document.getElementById("publishCompareBar");
         const publishCompareGrid2 = document.getElementById("twoWeeksCompareContainer");
         // v2.3: the two-week comparison is for COL/CMA only, and only on
@@ -19016,6 +19117,12 @@ ${cmaOwnOnly ? othersHtml : `
           renderOfficers();
         });
 
+        document.getElementById("tabMedia")?.addEventListener("click", () => {
+          activeTab = "media";
+          saveSessionTab(activeTab);
+          renderTabs();
+        });
+
         document.getElementById("dedicatedAddScheduleBtn")?.addEventListener("click", () => {
           if (!isColRole(currentRole)) return;
           openScheduleTypePicker();
@@ -20808,7 +20915,9 @@ ${cmaOwnOnly ? othersHtml : `
       "fbi1@glendale-naf.app": "FBI1", "fbi2@glendale-naf.app": "FBI2",
       "sof1@glendale-naf.app": "SOF1", "sof2@glendale-naf.app": "SOF2",
       "swat1@glendale-naf.app": "SWAT1", "swat2@glendale-naf.app": "SWAT2",
-      "fto1@glendale-naf.app": "FTO1", "fto2@glendale-naf.app": "FTO2"
+      "fto1@glendale-naf.app": "FTO1", "fto2@glendale-naf.app": "FTO2",
+      "media1@glendale-naf.app": "MEDIA1", "media2@glendale-naf.app": "MEDIA2",
+      "ppu1@glendale-naf.app": "PPU1", "ppu2@glendale-naf.app": "PPU2"
     };
     const DIVISIONS = ["FBI", "SOF", "SWAT", "FTO"];
     const BRACKET_TEAMS = ["FBI", "SOF", "SWAT", "FTO", "PPU"];
@@ -21887,6 +21996,7 @@ ${cmaOwnOnly ? othersHtml : `
     }
     let lastPushRefusedCount = 0;
     function pushDiff(payload) {
+      if (["MEDIA1", "MEDIA2", "PPU1", "PPU2"].indexOf(authRole) >= 0) return Promise.resolve(true);
       const run = () => pushDiffInner(payload).catch((e) => { reportPushFailure("push: " + String((e && (e.code || e.message)) || e).slice(0, 200)); return false; });
       const p = pushChain.then(run, run);
       pushChain = p.then(() => {}, () => {});
@@ -21896,6 +22006,7 @@ ${cmaOwnOnly ? othersHtml : `
     // ---------------- append-only nodes (audit log / backups) -------------
     const NODE_TO_COLLECTION = { audit_log_v1: "audit", backups_v1: "backups" };
     async function appendEntry(nodeName, id, entry) {
+      if (["MEDIA1", "MEDIA2", "PPU1", "PPU2"].indexOf(authRole) >= 0) return true;
       const coll = NODE_TO_COLLECTION[nodeName];
       if (!db || !coll || !entry) return false;
       try {
@@ -22007,9 +22118,9 @@ ${cmaOwnOnly ? othersHtml : `
       completeDelivered = false;
       window.__nafCloudReady = false;
       ["officers", "config", "scheduleDoc", "supervisors", "tombstones", "teams", "officerAudit", "audit"].forEach((n) => readyOnce.delete(n));
-      signedIn = !!user;
+      signedIn = !!user && ["MEDIA1", "MEDIA2", "PPU1", "PPU2"].indexOf(EMAIL_TO_ROLE[(user && user.email) || ""] || "") < 0;
       authRole = user ? (EMAIL_TO_ROLE[user.email || ""] || "") : "";
-      if (user) attachSignedIn(); else detachSignedIn();
+      if (signedIn) attachSignedIn(); else detachSignedIn();
       try {
         if (typeof window.__nafAuthStateChanged === "function") {
           window.__nafAuthStateChanged(user ? (authRole || null) : null);
@@ -22516,5 +22627,284 @@ document.addEventListener('click',(e)=>{
   else start();
 })();
 </script>
+
+<script type="module">
+/* ===== stage 27 (trial only): media gallery + PPU counts =====
+   Additive module: reads/writes ONLY media_clips, ppu_counts and
+   meta/media_config (+ meta/config read for the current week).
+   It never touches officers/supervisors/teams/evals data. */
+import { getApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore, collection, doc, onSnapshot, addDoc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+const S27_ROLE = {
+  "col1@glendale-naf.app": "COL1", "col2@glendale-naf.app": "COL2",
+  "cma1@glendale-naf.app": "CMA1", "cma2@glendale-naf.app": "CMA2",
+  "fbi1@glendale-naf.app": "FBI1", "fbi2@glendale-naf.app": "FBI2",
+  "sof1@glendale-naf.app": "SOF1", "sof2@glendale-naf.app": "SOF2",
+  "swat1@glendale-naf.app": "SWAT1", "swat2@glendale-naf.app": "SWAT2",
+  "fto1@glendale-naf.app": "FTO1", "fto2@glendale-naf.app": "FTO2",
+  "media1@glendale-naf.app": "MEDIA1", "media2@glendale-naf.app": "MEDIA2",
+  "ppu1@glendale-naf.app": "PPU1", "ppu2@glendale-naf.app": "PPU2"
+};
+const SAMPLE_CLIPS = [
+  { id: "__sample", title: "مقطع تجريبي — Police Glendale NAF", url: "media/sample.mp4", createdBy: "MEDIA1", createdAt: 0, sample: true }
+];
+const PPU_DAYS = [["sat", "السبت"], ["sun", "الأحد"], ["mon", "الاثنين"], ["tue", "الثلاثاء"], ["wed", "الأربعاء"], ["thu", "الخميس"]];
+
+let s27Role = "";
+let s27Config = null;
+let s27Clips = [];
+let s27Week = null;
+let s27PpuUnsub = null;
+let s27PpuTimer = null;
+
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const isCol = () => s27Role === "COL1" || s27Role === "COL2";
+const isMedia = () => s27Role === "MEDIA1" || s27Role === "MEDIA2";
+const isPpu = () => s27Role === "PPU1" || s27Role === "PPU2";
+const canPublish = () => isMedia() || isCol();
+
+let db = null;
+try { db = getFirestore(getApp()); } catch (_) { db = null; }
+
+function renderGallery() {
+  const host = $("mediaGallery");
+  if (!host) return;
+  const seen = new Set();
+  const all = [];
+  for (const c of [...s27Clips, ...SAMPLE_CLIPS]) {
+    if (!c || !c.url || seen.has(c.url)) continue;
+    seen.add(c.url); all.push(c);
+  }
+  all.sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+  if (!all.length) {
+    host.innerHTML = '<p class="media-notice">لا توجد مقاطع منشورة بعد.</p>';
+    return;
+  }
+  host.innerHTML = all.map((c) => {
+    const mine = !c.sample && canPublish() && (isCol() || c.createdBy === s27Role);
+    const date = c.createdAt ? new Date(Number(c.createdAt)).toLocaleDateString("ar-DZ") : "";
+    return '<article class="media-card">' +
+      '<video controls preload="metadata" playsinline src="' + esc(c.url) + '"></video>' +
+      '<div class="media-card-body">' +
+        '<div class="media-card-title">' + esc(c.title || "مقطع إعلامي") + "</div>" +
+        '<div class="media-card-meta">' + esc(c.createdBy || "") + (date ? " • " + esc(date) : "") + (c.sample ? " • تجريبي" : "") + "</div>" +
+        '<div class="media-actions">' +
+          '<a class="btn" href="' + esc(c.url) + '" download target="_blank" rel="noopener">تحميل المقطع</a>' +
+          (mine ? '<button type="button" class="btn" data-media-delete="' + esc(c.id) + '">حذف</button>' : "") +
+        "</div>" +
+      "</div></article>";
+  }).join("");
+}
+
+function renderPanels() {
+  const pub = $("mediaPublishPanel"), cfg = $("mediaConfigPanel"), ppu = $("ppuPanel"), notice = $("mediaSetupNotice");
+  if (pub) pub.classList.toggle("hidden", !canPublish());
+  if (cfg) cfg.classList.toggle("hidden", !isCol());
+  if (ppu) ppu.classList.toggle("hidden", !s27Role);
+  const configured = !!(s27Config && s27Config.cloudName && s27Config.uploadPreset);
+  if (notice) notice.classList.toggle("hidden", configured);
+  const file = $("mediaFileInput");
+  if (file) file.disabled = !configured;
+  if (s27Config) {
+    if ($("mediaCloudNameInput") && document.activeElement !== $("mediaCloudNameInput")) $("mediaCloudNameInput").value = s27Config.cloudName || "";
+    if ($("mediaPresetInput") && document.activeElement !== $("mediaPresetInput")) $("mediaPresetInput").value = s27Config.uploadPreset || "";
+  }
+  document.querySelectorAll("#ppuGrid input").forEach((inp) => { inp.disabled = !(isPpu() || isCol()) || s27Week == null; });
+  renderGallery();
+}
+
+function buildPpuGrid() {
+  const grid = $("ppuGrid");
+  if (!grid || grid.children.length) return;
+  grid.innerHTML = PPU_DAYS.map(([key, label]) =>
+    '<label class="ppu-day">' + label +
+    '<input type="number" inputmode="numeric" min="0" max="999" step="1" data-ppu-day="' + key + '" placeholder="0" disabled></label>'
+  ).join("");
+  grid.querySelectorAll("input").forEach((inp) => {
+    inp.addEventListener("input", () => {
+      if (!(isPpu() || isCol()) || s27Week == null || !db) return;
+      clearTimeout(s27PpuTimer);
+      s27PpuTimer = setTimeout(savePpu, 600);
+    });
+  });
+}
+
+async function savePpu() {
+  const status = $("ppuStatus");
+  const counts = {};
+  document.querySelectorAll("#ppuGrid input").forEach((inp) => {
+    const v = inp.value.trim();
+    counts[inp.dataset.ppuDay] = v === "" ? null : Math.max(0, Math.min(999, Number(v) || 0));
+  });
+  try {
+    await setDoc(doc(db, "ppu_counts", "week_" + s27Week),
+      { week: s27Week, counts, updatedBy: s27Role, updatedAt: Date.now() }, { merge: true });
+    if (status) status.textContent = "تم الحفظ ✓";
+  } catch (e) {
+    if (status) status.textContent = "تعذّر الحفظ — تحقق من الاتصال أو الصلاحيات.";
+  }
+}
+
+function watchPpu() {
+  if (!db || s27Week == null) return;
+  if (s27PpuUnsub) { s27PpuUnsub(); s27PpuUnsub = null; }
+  s27PpuUnsub = onSnapshot(doc(db, "ppu_counts", "week_" + s27Week), (snap) => {
+    const counts = (snap.exists() && snap.data().counts) || {};
+    document.querySelectorAll("#ppuGrid input").forEach((inp) => {
+      if (document.activeElement === inp) return;
+      const v = counts[inp.dataset.ppuDay];
+      inp.value = (v == null ? "" : String(v));
+    });
+  }, () => {
+    const status = $("ppuStatus");
+    if (status) status.textContent = "تعذّرت قراءة أعداد PPU حالياً.";
+  });
+}
+
+function uploadToCloudinary(file) {
+  return new Promise((resolve, reject) => {
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("upload_preset", s27Config.uploadPreset);
+    fd.append("folder", "glendale-naf-media");
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", "https://api.cloudinary.com/v1_1/" + encodeURIComponent(s27Config.cloudName) + "/video/upload");
+    xhr.upload.onprogress = (e) => {
+      const st = $("mediaPublishStatus");
+      if (st && e.lengthComputable) st.textContent = "جارٍ الرفع… " + Math.round((e.loaded / e.total) * 100) + "%";
+    };
+    xhr.onload = () => {
+      try {
+        const r = JSON.parse(xhr.responseText || "{}");
+        if (xhr.status >= 200 && xhr.status < 300 && r.secure_url) resolve(r);
+        else reject(new Error((r.error && r.error.message) || ("HTTP " + xhr.status)));
+      } catch (err) { reject(err); }
+    };
+    xhr.onerror = () => reject(new Error("network"));
+    xhr.send(fd);
+  });
+}
+
+function bindForms() {
+  const pubForm = $("mediaPublishForm");
+  if (pubForm && !pubForm.dataset.s27Bound) {
+    pubForm.dataset.s27Bound = "1";
+    pubForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const st = $("mediaPublishStatus");
+      const title = $("mediaTitleInput").value.trim();
+      const url = $("mediaUrlInput").value.trim();
+      const file = $("mediaFileInput").files && $("mediaFileInput").files[0];
+      if (!canPublish() || !db) return;
+      if (!title) { st.textContent = "اكتب عنوان المقطع أولاً."; return; }
+      if (!file && !url) { st.textContent = "اختر ملفاً أو الصق رابط فيديو مباشر."; return; }
+      if (url && !/^https:\/\//i.test(url)) { st.textContent = "الرابط يجب أن يبدأ بـ https://"; return; }
+      $("mediaPublishBtn").disabled = true;
+      try {
+        let finalUrl = url, publicId = "", source = "url";
+        if (file) {
+          if (!s27Config || !s27Config.cloudName || !s27Config.uploadPreset) throw new Error("not-configured");
+          const r = await uploadToCloudinary(file);
+          finalUrl = r.secure_url; publicId = r.public_id || ""; source = "cloudinary";
+        }
+        await addDoc(collection(db, "media_clips"), {
+          title, url: finalUrl, publicId, source,
+          createdBy: s27Role, createdAt: Date.now()
+        });
+        pubForm.reset();
+        st.textContent = "تم نشر المقطع ✓";
+      } catch (err) {
+        st.textContent = String(err && err.message) === "not-configured"
+          ? "الرفع المباشر غير مفعّل بعد — اربط Cloudinary من إعدادات القيادة، أو انشر برابط مباشر."
+          : "تعذّر النشر — تحقق من الاتصال والصلاحيات ثم أعد المحاولة.";
+      } finally {
+        $("mediaPublishBtn").disabled = false;
+        renderPanels();
+      }
+    });
+  }
+  const cfgForm = $("mediaConfigForm");
+  if (cfgForm && !cfgForm.dataset.s27Bound) {
+    cfgForm.dataset.s27Bound = "1";
+    cfgForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const st = $("mediaConfigStatus");
+      if (!isCol() || !db) return;
+      try {
+        await setDoc(doc(db, "meta", "media_config"), {
+          cloudName: $("mediaCloudNameInput").value.trim(),
+          uploadPreset: $("mediaPresetInput").value.trim(),
+          updatedBy: s27Role, updatedAt: Date.now()
+        }, { merge: true });
+        st.textContent = "تم حفظ الإعدادات ✓";
+      } catch (_) {
+        st.textContent = "تعذّر حفظ الإعدادات — تحقق من الصلاحيات.";
+      }
+    });
+  }
+  const gallery = $("mediaGallery");
+  if (gallery && !gallery.dataset.s27Bound) {
+    gallery.dataset.s27Bound = "1";
+    gallery.addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-media-delete]");
+      if (!btn || !db) return;
+      if (!window.confirm("حذف هذا المقطع من المعرض؟")) return;
+      try { await deleteDoc(doc(db, "media_clips", btn.dataset.mediaDelete)); }
+      catch (_) { const st = $("mediaGalleryStatus"); if (st) st.textContent = "تعذّر حذف المقطع."; }
+    });
+  }
+}
+
+buildPpuGrid();
+bindForms();
+renderPanels();
+
+if (db) {
+  onSnapshot(collection(db, "media_clips"), (snap) => {
+    s27Clips = [];
+    snap.forEach((d) => s27Clips.push({ id: d.id, ...(d.data() || {}) }));
+    const st = $("mediaGalleryStatus");
+    if (st) st.textContent = "";
+    renderGallery();
+  }, () => {
+    const st = $("mediaGalleryStatus");
+    if (st) st.textContent = "تعذّرت قراءة المقاطع المنشورة حالياً — يظهر المقطع التجريبي فقط.";
+    renderGallery();
+  });
+}
+
+try {
+  onAuthStateChanged(getAuth(getApp()), (user) => {
+    s27Role = user ? (S27_ROLE[user.email || ""] || "") : "";
+    renderPanels();
+    if (db && s27Role) {
+      onSnapshot(doc(db, "meta", "media_config"), (snap) => {
+        s27Config = snap.exists() ? snap.data() : null;
+        renderPanels();
+      }, () => { s27Config = null; renderPanels(); });
+      onSnapshot(doc(db, "meta", "config"), (snap) => {
+        const w = snap.exists() ? snap.data().currentWeek : null;
+        const next = (w == null ? 6 : Number(w));
+        if (next !== s27Week) { s27Week = next; watchPpu(); }
+        renderPanels();
+      }, () => {
+        if (s27Week == null) { s27Week = 6; watchPpu(); }
+        renderPanels();
+      });
+      if (isMedia() || isPpu()) {
+        const tab = $("tabMedia");
+        if (tab && !window.__s27Landed) { window.__s27Landed = true; setTimeout(() => tab.click(), 350); }
+      }
+    } else {
+      s27Config = null;
+      renderPanels();
+    }
+  });
+} catch (_) {}
+</script>
+
 </body>
 </html>
