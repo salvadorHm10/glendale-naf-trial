@@ -5655,6 +5655,57 @@ body.s27-immersive #viewMedia .reel-rail,#viewMedia .reel-rail{bottom:calc(26px 
 #viewMedia .reel.s27-fake-fs.s27-fake-rot .reel-action svg{width:27px !important;height:27px !important}
 #viewMedia .reel.s27-fake-fs.s27-fake-rot .reel-action .reel-action-label{font-size:10px;line-height:1.1}
 #viewMedia .reel.s27-fake-fs.s27-fake-rot .reel-meta{bottom:50px}
+
+/* ===== stage 27 rev.17 (owner 2026-12-11 23:03): media cockpit
+   «قمرة قيادة الإعلاميين» — inside the clips space only. MEDIA lands
+   on it; COL opens it from the reels topbar and sees every clip.
+   No leadership page is reachable from here. */
+#viewMedia .reels-cockpit-toggle{pointer-events:auto;width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(0,0,0,.45);color:#fff;cursor:pointer;filter:drop-shadow(0 2px 8px rgba(0,0,0,.6))}
+#viewMedia .reels-cockpit-toggle svg{width:23px;height:23px}
+#viewMedia .reels-top-actions{display:flex;gap:10px;align-items:center}
+#mediaCockpit{max-width:780px;margin:0 auto;padding:4px 2px 20px}
+#mediaCockpit:not(.hidden) ~ .reels-shell{display:none}
+#mediaCockpit .ck-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:8px 0 16px}
+#mediaCockpit .ck-title{margin:0;font-size:1.55rem;font-weight:900;color:var(--text-main)}
+#mediaCockpit .ck-sub{margin:2px 0 0;color:var(--text-sub);font-weight:700;font-size:.92rem}
+#mediaCockpit .ck-actions{display:flex;gap:8px;flex-wrap:wrap}
+#mediaCockpit .ck-publish{padding:12px 26px;border-radius:999px;border:0;background:linear-gradient(135deg,#6d4aff,#fe2c55);color:#fff;font:inherit;font-weight:900;font-size:1rem;cursor:pointer;box-shadow:0 8px 22px rgba(109,74,255,.35)}
+#mediaCockpit .ck-ghost{padding:12px 22px;border-radius:999px;border:1px solid var(--border);background:var(--bg-surface);color:var(--text-main);font:inherit;font-weight:900;cursor:pointer}
+#mediaCockpit .ck-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:22px}
+@media (min-width:640px){#mediaCockpit .ck-stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#mediaCockpit .ck-stat{border:1px solid var(--border);background:var(--bg-surface);border-radius:20px;padding:16px 14px;min-width:0}
+#mediaCockpit .ck-stat b{display:block;font-size:1.7rem;font-weight:900;color:var(--text-main);font-variant-numeric:tabular-nums;line-height:1.2;overflow-wrap:anywhere}
+#mediaCockpit .ck-stat span{color:var(--text-sub);font-weight:800;font-size:.86rem}
+#mediaCockpit .ck-stat.ck-latest b{font-size:1rem;line-height:1.55}
+#mediaCockpit .ck-sec{margin:0 0 12px;font-size:1.18rem;font-weight:900;color:var(--text-main)}
+#mediaCockpit .ck-tools{display:flex;gap:8px;margin-bottom:12px}
+#mediaCockpit .ck-tools input{flex:1 1 auto;min-width:0;box-sizing:border-box;padding:11px 16px;border-radius:999px;border:1px solid var(--border);background:var(--bg-surface);color:var(--text-main);font:inherit}
+#mediaCockpit .ck-tools select{flex:0 1 auto;max-width:46%;box-sizing:border-box;padding:11px 12px;border-radius:999px;border:1px solid var(--border);background:var(--bg-surface);color:var(--text-main);font:inherit;font-weight:800}
+#mediaCockpit .ck-list{display:grid;gap:10px;margin-bottom:26px}
+#mediaCockpit .ck-row{display:flex;gap:12px;align-items:center;border:1px solid var(--border);background:var(--bg-surface);border-radius:18px;padding:10px;min-width:0}
+#mediaCockpit .ck-thumb{flex:0 0 auto;width:112px;height:70px;border-radius:13px;background:#000;object-fit:cover}
+@media (max-width:380px){#mediaCockpit .ck-thumb{width:88px;height:62px}}
+#mediaCockpit .ck-row-main{flex:1 1 auto;min-width:0}
+#mediaCockpit .ck-row-title{font-weight:900;color:var(--text-main);line-height:1.55;overflow-wrap:anywhere}
+#mediaCockpit .ck-row-meta{color:var(--text-sub);font-weight:700;font-size:.85rem;line-height:1.7}
+#mediaCockpit .ck-row-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+#mediaCockpit .ck-mini{padding:7px 16px;border-radius:999px;border:1px solid var(--border);background:var(--bg-surface);color:var(--text-main);font:inherit;font-weight:900;font-size:.85rem;cursor:pointer}
+#mediaCockpit .ck-mini.danger{color:#d92d20}
+#mediaCockpit .ck-edit{display:flex;gap:6px;margin-top:8px}
+#mediaCockpit .ck-edit input{flex:1 1 auto;min-width:0;box-sizing:border-box;padding:9px 14px;border-radius:999px;border:1px solid var(--border);background:var(--bg-surface);color:var(--text-main);font:inherit}
+#mediaCockpit .ck-empty{color:var(--text-sub);font-weight:700;line-height:1.9;padding:8px 2px}
+#mediaCockpit .ck-comments{display:grid;gap:10px}
+#mediaCockpit .ck-comment{border:1px solid var(--border);background:var(--bg-surface);border-radius:16px;padding:12px 14px}
+#mediaCockpit .ck-comment-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+#mediaCockpit .ck-comment-name{font-weight:900;color:var(--text-main)}
+#mediaCockpit .ck-comment-when{color:var(--text-sub);font-weight:700;font-size:.8rem;white-space:nowrap}
+#mediaCockpit .ck-comment-text{color:var(--text-main);line-height:1.75;overflow-wrap:anywhere;margin-top:2px}
+#mediaCockpit .ck-comment-clip{color:var(--text-sub);font-weight:700;font-size:.84rem;margin-top:4px;overflow-wrap:anywhere}
+#mediaCockpit .ck-status{font-size:.9rem;font-weight:800;color:var(--text-sub);min-height:1.4em;margin:4px 0 10px}
+#viewMedia .media-form textarea{width:100%;max-width:100%;box-sizing:border-box;padding:11px 16px;border-radius:16px;border:1px solid var(--border);background:var(--bg-surface);color:var(--text-main);font:inherit;resize:vertical}
+#viewMedia .media-preview video{display:block;width:100%;max-height:340px;background:#000;object-fit:contain;border-radius:16px}
+#viewMedia .media-progress{height:10px;border-radius:999px;background:var(--border);overflow:hidden}
+#viewMedia .media-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6d4aff,#fe2c55);transition:width .25s ease}
 </style>
 </head>
 <body>
@@ -6123,14 +6174,45 @@ body.s27-immersive #viewMedia .reel-rail,#viewMedia .reel-rail{bottom:calc(26px 
   </div>
 </section>
 <section id="viewMedia" class="hidden" aria-label="المقاطع">
+  <div id="mediaCockpit" class="hidden" aria-label="قمرة قيادة الإعلاميين">
+    <div class="ck-head">
+      <div>
+        <h2 class="ck-title">قمرة قيادة الإعلاميين</h2>
+        <p class="ck-sub" id="cockpitSub">مقاطعك وتفاعل الجمهور في مكان واحد.</p>
+      </div>
+      <div class="ck-actions">
+        <button type="button" class="ck-publish" id="cockpitPublishBtn">+ نشر مقطع</button>
+        <button type="button" class="ck-ghost" id="cockpitReelsBtn">المقاطع</button>
+      </div>
+    </div>
+    <div class="ck-stats" id="cockpitStats"></div>
+    <h3 class="ck-sec" id="cockpitClipsTitle">مقاطعي</h3>
+    <div class="ck-tools">
+      <input id="cockpitSearch" type="search" placeholder="ابحث في العناوين…" aria-label="بحث في المقاطع">
+      <select id="cockpitSort" aria-label="فرز المقاطع">
+        <option value="new">الأحدث</option>
+        <option value="likes">الأكثر إعجاباً</option>
+        <option value="comments">الأكثر تعليقاً</option>
+      </select>
+    </div>
+    <div class="ck-list" id="cockpitList"></div>
+    <h3 class="ck-sec">أحدث التعليقات على مقاطعي</h3>
+    <p class="ck-status" id="cockpitStatus" aria-live="polite"></p>
+    <div class="ck-comments" id="cockpitComments"></div>
+  </div>
   <div class="reels-shell">
     <div class="reels-topbar">
       <button type="button" id="reelsBackBtn" class="reels-back" aria-label="رجوع">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
       </button>
+      <div class="reels-top-actions">
+      <button type="button" id="mediaCockpitToggle" class="reels-cockpit-toggle hidden" aria-label="قمرة قيادة الإعلاميين" title="قمرة القيادة">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+      </button>
       <button type="button" id="mediaPublishToggle" class="reels-publish-toggle hidden" aria-expanded="false" aria-label="نشر مقطع" title="نشر مقطع">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
       </button>
+      </div>
     </div>
     <div id="mediaGallery" class="reels-feed" aria-live="polite"></div>
     <p id="mediaGalleryStatus" class="media-status"></p>
@@ -6149,12 +6231,19 @@ body.s27-immersive #viewMedia .reel-rail,#viewMedia .reel-rail{bottom:calc(26px 
       <label>عنوان المقطع
         <input id="mediaTitleInput" type="text" maxlength="120" required placeholder="مثال: تدريب الفرق — الأسبوع الحالي">
       </label>
+      <label>وصف قصير (اختياري)
+        <textarea id="mediaDescInput" maxlength="300" rows="2" placeholder="سطر أو سطران عن المقطع…"></textarea>
+      </label>
+      <div class="media-preview hidden" id="mediaPreviewWrap">
+        <video id="mediaPreview" controls muted playsinline preload="metadata" aria-label="معاينة المقطع قبل النشر"></video>
+      </div>
       <label>رفع ملف فيديو من الجهاز (Cloudinary)
         <input id="mediaFileInput" type="file" accept="video/*">
       </label>
       <label>أو رابط فيديو مباشر
         <input id="mediaUrlInput" type="url" dir="ltr" placeholder="https://…/clip.mp4">
       </label>
+      <div class="media-progress hidden" id="mediaProgressWrap" aria-hidden="true"><i id="mediaProgressBar"></i></div>
       <button type="submit" class="media-submit" id="mediaPublishBtn">نشر المقطع</button>
       <p id="mediaPublishStatus" class="media-status" aria-live="polite"></p>
     </form>
@@ -23063,7 +23152,7 @@ document.addEventListener('click',(e)=>{
    edit = PPU1/PPU2 + COL1 (full, incl. clear). */
 import { getApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-import { getFirestore, collection, doc, onSnapshot, addDoc, setDoc, deleteDoc, getDoc, getDocs, getCountFromServer, query, where } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import { getFirestore, collection, doc, onSnapshot, addDoc, setDoc, deleteDoc, getDoc, getDocs, getCountFromServer, query, where, updateDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
 const S27_ROLE = {
   "col1@glendale-naf.app": "COL1", "col2@glendale-naf.app": "COL2",
@@ -23103,6 +23192,12 @@ let s27PpuUnsub = null;
 let s27PpuTimer = null;
 let s27GalleryError = false;
 let s27PublishOpen = false;
+let s27CockpitOpen = false;
+let s27CockpitSort = "new";
+let s27CockpitQuery = "";
+let s27CockpitComments = null;
+let s27CockpitSig = "";
+let s27PreviewObjectUrl = "";
 let s27Muted = true;
 let s27PanelsMode = false;
 let s27ActiveVideo = null;
@@ -23503,6 +23598,132 @@ function renderGallery() {
     ? "تعذّرت قراءة المقاطع المنشورة حالياً — يظهر المقطع التجريبي فقط." : "";
 }
 
+
+/* ===== rev.17 media cockpit «قمرة قيادة الإعلاميين» (owner 23:03).
+   Inside the clips space only: MEDIA sees own clips, COL sees all.
+   Reads media_clips (already loaded) + media_likes/media_comments
+   counts; writes only title edits / clip+comment deletes the rules
+   already allow for the owner or COL. */
+const canCockpit = () => canPublish();
+function cockpitClips() {
+  return s27Clips.filter((c) => c && c.url && (isCol() || c.createdBy === s27Role))
+    .slice().sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+}
+function cockpitDate(ts) {
+  return ts ? new Date(Number(ts)).toLocaleDateString("ar-DZ", { dateStyle: "medium" }) : "";
+}
+function renderCockpit() {
+  const panel = $("mediaCockpit");
+  if (!panel || panel.classList.contains("hidden") || !canCockpit()) return;
+  const clips = cockpitClips();
+  const likes = clips.reduce((s, c) => s + (s27LikeCounts[c.id] || 0), 0);
+  const comments = clips.reduce((s, c) => s + (s27CommentCounts[c.id] || 0), 0);
+  const latest = clips[0] || null;
+  const sub = $("cockpitSub");
+  if (sub) sub.textContent = isCol()
+    ? "كل مقاطع فريق الإعلام وتفاعل الجمهور في مكان واحد — " + s27Role
+    : "مقاطعك وتفاعل الجمهور في مكان واحد — " + s27Role;
+  const clipsTitle = $("cockpitClipsTitle");
+  if (clipsTitle) clipsTitle.textContent = isCol() ? "كل المقاطع" : "مقاطعي";
+  const stats = $("cockpitStats");
+  if (stats) stats.innerHTML =
+    '<div class="ck-stat"><b>' + clips.length + '</b><span>' + (isCol() ? "مقطع منشور" : "مقاطعي") + "</span></div>" +
+    '<div class="ck-stat"><b>' + s27FmtCount(likes) + '</b><span>مجموع الإعجابات</span></div>' +
+    '<div class="ck-stat"><b>' + s27FmtCount(comments) + '</b><span>مجموع التعليقات</span></div>' +
+    '<div class="ck-stat ck-latest"><b>' + esc(latest ? (latest.title || "مقطع إعلامي") : "لا مقاطع بعد") + '</b><span>أحدث مقطع' +
+      (latest && latest.createdAt ? " • " + esc(cockpitDate(latest.createdAt)) : "") + "</span></div>";
+  const sig = [s27Role, s27CockpitSort, s27CockpitQuery,
+    clips.map((c) => [c.id, c.title, s27LikeCounts[c.id] || 0, s27CommentCounts[c.id] || 0].join(":")).join("|"),
+    (s27CockpitComments || []).map((c) => c.id).join("|")].join("~");
+  if (sig === s27CockpitSig) return;
+  s27CockpitSig = sig;
+  const q = s27CockpitQuery.trim().toLowerCase();
+  let rows = clips.filter((c) => !q || String(c.title || "").toLowerCase().includes(q));
+  if (s27CockpitSort === "likes") rows = rows.slice().sort((a, b) => (s27LikeCounts[b.id] || 0) - (s27LikeCounts[a.id] || 0));
+  else if (s27CockpitSort === "comments") rows = rows.slice().sort((a, b) => (s27CommentCounts[b.id] || 0) - (s27CommentCounts[a.id] || 0));
+  const list = $("cockpitList");
+  if (list) list.innerHTML = rows.length ? rows.map((c) =>
+    '<div class="ck-row" data-ck-row="' + esc(c.id) + '">' +
+      '<video class="ck-thumb" muted playsinline preload="metadata" src="' + esc(c.url) + '" aria-label="' + esc(c.title || "مقطع إعلامي") + '"></video>' +
+      '<div class="ck-row-main">' +
+        '<div class="ck-row-title">' + esc(c.title || "مقطع إعلامي") + "</div>" +
+        '<div class="ck-row-meta">' + esc([cockpitDate(c.createdAt), isCol() && c.createdBy ? c.createdBy : "",
+          "♥ " + s27FmtCount(s27LikeCounts[c.id]), "تعليقات " + s27FmtCount(s27CommentCounts[c.id])].filter(Boolean).join(" • ")) + "</div>" +
+        (c.description ? '<div class="ck-row-meta">' + esc(c.description) + "</div>" : "") +
+        '<div class="ck-row-btns">' +
+          '<button type="button" class="ck-mini" data-ck-edit="' + esc(c.id) + '">تعديل العنوان</button>' +
+          '<button type="button" class="ck-mini danger" data-ck-delete="' + esc(c.id) + '">حذف</button>' +
+        "</div>" +
+        '<div class="ck-edit hidden" data-ck-editbox="' + esc(c.id) + '">' +
+          '<input type="text" maxlength="120" value="' + esc(c.title || "") + '" data-ck-editinput="' + esc(c.id) + '" aria-label="العنوان الجديد">' +
+          '<button type="button" class="ck-mini" data-ck-save="' + esc(c.id) + '">حفظ</button>' +
+          '<button type="button" class="ck-mini" data-ck-cancel="' + esc(c.id) + '">إلغاء</button>' +
+        "</div>" +
+      "</div></div>").join("")
+    : '<div class="ck-empty">' + (clips.length ? "لا مقاطع مطابقة لبحثك." : "لا مقاطع منشورة بعد — انشر أول مقطع من الزر بالأعلى.") + "</div>";
+  const host = $("cockpitComments");
+  if (host) {
+    if (s27CockpitComments == null) host.innerHTML = '<div class="ck-empty">جارٍ تحميل التعليقات…</div>';
+    else if (!s27CockpitComments.length) host.innerHTML = '<div class="ck-empty">لا تعليقات بعد على ' + (isCol() ? "المقاطع" : "مقاطعك") + ".</div>";
+    else host.innerHTML = s27CockpitComments.map((c) =>
+      '<div class="ck-comment"><div class="ck-comment-head">' +
+        '<span class="ck-comment-name">' + esc(c.name || "") + "</span>" +
+        '<span class="ck-comment-when">' + esc(c.createdAt ? new Date(Number(c.createdAt)).toLocaleString("ar-DZ", { dateStyle: "medium", timeStyle: "short" }) : "") + "</span></div>" +
+        '<div class="ck-comment-text">' + esc(c.text || "") + "</div>" +
+        '<div class="ck-comment-clip">على: ' + esc(c.clipTitle || "مقطع إعلامي") + "</div>" +
+        '<div class="ck-row-btns"><button type="button" class="ck-mini danger" data-ck-comment-delete="' + esc(c.id) + '">حذف التعليق</button></div>' +
+      "</div>").join("");
+  }
+}
+async function loadCockpitComments() {
+  if (!db || !canCockpit()) return;
+  const st = $("cockpitStatus");
+  try {
+    const snap = await getDocs(collection(db, "media_comments"));
+    const scope = new Map(cockpitClips().map((c) => [c.id, c]));
+    const counts = {};
+    const rows = [];
+    snap.forEach((d) => {
+      const v = { id: d.id, ...(d.data() || {}) };
+      if (!v.clipId) return;
+      counts[v.clipId] = (counts[v.clipId] || 0) + 1;
+      if (scope.has(v.clipId)) rows.push({ ...v, clipTitle: scope.get(v.clipId).title || "مقطع إعلامي" });
+    });
+    Object.assign(s27CommentCounts, counts);
+    rows.sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+    s27CockpitComments = rows.slice(0, 20);
+    if (st) st.textContent = "";
+  } catch (_) {
+    s27CockpitComments = [];
+    if (st) st.textContent = "تعذّرت قراءة التعليقات حالياً — قد تكون الحصة مستنفدة مؤقتاً.";
+  }
+  s27CockpitSig = "";
+  renderCockpit();
+}
+function s27SetCockpit(open) {
+  if (open && !canCockpit()) return;
+  s27CockpitOpen = !!open;
+  if (open) {
+    s27PublishOpen = false;
+    s27PanelsMode = true;
+    s27StopOthers(s27ActiveVideo, true);
+    if (s27ActiveVideo) pauseReel(s27ActiveVideo);
+    document.querySelectorAll("#viewMedia .reel video").forEach((v) => pauseReel(v));
+  } else if (!s27PublishOpen) s27PanelsMode = false;
+  renderPanels();
+  if (open) {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    s27LoadSocial(cockpitClips().map((c) => c.id)).then(() => { s27CockpitSig = ""; renderCockpit(); });
+    loadCockpitComments();
+  }
+}
+function s27SetPreview(src) {
+  const wrap = $("mediaPreviewWrap"), video = $("mediaPreview");
+  if (!wrap || !video) return;
+  if (src) { video.src = src; wrap.classList.remove("hidden"); }
+  else { video.removeAttribute("src"); try { video.load(); } catch (_) {} wrap.classList.add("hidden"); }
+}
+
 function updatePpuTotals() {
   PPU_DAYS.forEach(([day]) => {
     let total = 0;
@@ -23522,6 +23743,10 @@ function renderPanels() {
   if (pub) pub.classList.toggle("hidden", !(canPublish() && s27PublishOpen));
   const backBtn = $("reelsBackBtn");
   if (backBtn) backBtn.classList.toggle("hidden", isMedia());
+  const cockpit = $("mediaCockpit");
+  if (cockpit) cockpit.classList.toggle("hidden", !(canCockpit() && s27CockpitOpen));
+  const ckToggle = $("mediaCockpitToggle");
+  if (ckToggle) ckToggle.classList.toggle("hidden", !canCockpit());
   const pubToggle = $("mediaPublishToggle");
   if (pubToggle) {
     pubToggle.classList.toggle("hidden", !canPublish());
@@ -23544,6 +23769,7 @@ function renderPanels() {
   document.querySelectorAll("#ppuGrid input").forEach((inp) => { inp.disabled = !canEditPpu() || s27Week == null; });
   updatePpuTotals();
   renderGallery();
+  renderCockpit();
   s27SyncImmersive();
 }
 
@@ -23618,7 +23844,13 @@ function uploadToCloudinary(file) {
     xhr.open("POST", "https://api.cloudinary.com/v1_1/" + encodeURIComponent(s27Config.cloudName) + "/video/upload");
     xhr.upload.onprogress = (e) => {
       const st = $("mediaPublishStatus");
-      if (st && e.lengthComputable) st.textContent = "جارٍ الرفع… " + Math.round((e.loaded / e.total) * 100) + "%";
+      if (e.lengthComputable) {
+        const pct = Math.round((e.loaded / e.total) * 100);
+        if (st) st.textContent = "جارٍ الرفع إلى Cloudinary… " + pct + "%";
+        const wrap = $("mediaProgressWrap"), bar = $("mediaProgressBar");
+        if (wrap) wrap.classList.remove("hidden");
+        if (bar) bar.style.width = pct + "%";
+      }
     };
     xhr.onload = () => {
       try {
@@ -23639,6 +23871,7 @@ function bindForms() {
     pubToggle.addEventListener("click", () => {
       if (!canPublish()) return;
       s27PublishOpen = !s27PublishOpen;
+      if (s27PublishOpen) s27CockpitOpen = false;
       s27PanelsMode = s27PublishOpen;
       if (s27PublishOpen) { s27StopOthers(s27ActiveVideo, true); if (s27ActiveVideo) pauseReel(s27ActiveVideo); }
       renderPanels();
@@ -23654,6 +23887,7 @@ function bindForms() {
       e.preventDefault();
       const st = $("mediaPublishStatus");
       const title = $("mediaTitleInput").value.trim();
+      const description = ($("mediaDescInput") ? $("mediaDescInput").value.trim() : "");
       const url = $("mediaUrlInput").value.trim();
       const file = $("mediaFileInput").files && $("mediaFileInput").files[0];
       if (!canPublish() || !db) return;
@@ -23669,10 +23903,15 @@ function bindForms() {
           finalUrl = r.secure_url; publicId = r.public_id || ""; source = "cloudinary";
         }
         await addDoc(collection(db, "media_clips"), {
-          title, url: finalUrl, publicId, source,
+          title, description, url: finalUrl, publicId, source,
           createdBy: s27Role, createdAt: Date.now()
         });
         pubForm.reset();
+        if (s27PreviewObjectUrl) { URL.revokeObjectURL(s27PreviewObjectUrl); s27PreviewObjectUrl = ""; }
+        s27SetPreview("");
+        const pw = $("mediaProgressWrap"), pb = $("mediaProgressBar");
+        if (pw) pw.classList.add("hidden");
+        if (pb) pb.style.width = "0";
         st.textContent = "تم نشر المقطع ✓";
         s27PublishOpen = false;
         s27PanelsMode = false;
@@ -23745,10 +23984,107 @@ function bindForms() {
     backBtn.dataset.s27Bound = "1";
     backBtn.addEventListener("click", () => {
       s27ExitAnyFs();
+      s27CockpitOpen = false;
       s27PanelsMode = false;
       const tab = $(s27Viewer ? "tabHome" : "tabSchedule");
       if (tab) tab.click();
       s27SyncImmersive();
+    });
+  }
+
+  const ckToggle = $("mediaCockpitToggle");
+  if (ckToggle && !ckToggle.dataset.s27Bound) {
+    ckToggle.dataset.s27Bound = "1";
+    ckToggle.addEventListener("click", async () => { await s27ExitAnyFs(); s27SetCockpit(true); });
+  }
+  const ckPublish = $("cockpitPublishBtn");
+  if (ckPublish && !ckPublish.dataset.s27Bound) {
+    ckPublish.dataset.s27Bound = "1";
+    ckPublish.addEventListener("click", () => { const t = $("mediaPublishToggle"); if (t) t.click(); });
+  }
+  const ckReels = $("cockpitReelsBtn");
+  if (ckReels && !ckReels.dataset.s27Bound) {
+    ckReels.dataset.s27Bound = "1";
+    ckReels.addEventListener("click", () => s27SetCockpit(false));
+  }
+  const ckSearch = $("cockpitSearch");
+  if (ckSearch && !ckSearch.dataset.s27Bound) {
+    ckSearch.dataset.s27Bound = "1";
+    ckSearch.addEventListener("input", () => { s27CockpitQuery = ckSearch.value; renderCockpit(); });
+  }
+  const ckSort = $("cockpitSort");
+  if (ckSort && !ckSort.dataset.s27Bound) {
+    ckSort.dataset.s27Bound = "1";
+    ckSort.addEventListener("change", () => { s27CockpitSort = ckSort.value; renderCockpit(); });
+  }
+  const cockpitPanel = $("mediaCockpit");
+  if (cockpitPanel && !cockpitPanel.dataset.s27Bound) {
+    cockpitPanel.dataset.s27Bound = "1";
+    cockpitPanel.addEventListener("click", async (e) => {
+      const st = $("cockpitStatus");
+      const editBtn = e.target.closest("[data-ck-edit]");
+      if (editBtn) {
+        const box = cockpitPanel.querySelector('[data-ck-editbox="' + editBtn.dataset.ckEdit + '"]');
+        if (box) { box.classList.toggle("hidden"); const inp = box.querySelector("input"); if (inp && !box.classList.contains("hidden")) inp.focus(); }
+        return;
+      }
+      const cancelBtn = e.target.closest("[data-ck-cancel]");
+      if (cancelBtn) {
+        const box = cockpitPanel.querySelector('[data-ck-editbox="' + cancelBtn.dataset.ckCancel + '"]');
+        if (box) box.classList.add("hidden");
+        return;
+      }
+      const saveBtn = e.target.closest("[data-ck-save]");
+      if (saveBtn) {
+        const inp = cockpitPanel.querySelector('[data-ck-editinput="' + saveBtn.dataset.ckSave + '"]');
+        const title = inp ? inp.value.trim() : "";
+        if (!title) { if (st) st.textContent = "العنوان لا يمكن أن يكون فارغاً."; return; }
+        if (!db) return;
+        saveBtn.disabled = true;
+        try {
+          await updateDoc(doc(db, "media_clips", saveBtn.dataset.ckSave), { title: title.slice(0, 120) });
+          if (st) st.textContent = "تم حفظ العنوان ✓";
+        } catch (_) { if (st) st.textContent = "تعذّر حفظ العنوان — تحقق من الصلاحيات."; }
+        saveBtn.disabled = false;
+        return;
+      }
+      const delBtn = e.target.closest("[data-ck-delete]");
+      if (delBtn) {
+        if (!db) return;
+        if (!window.confirm("حذف هذا المقطع من المعرض نهائياً؟")) return;
+        try { await deleteDoc(doc(db, "media_clips", delBtn.dataset.ckDelete)); if (st) st.textContent = "تم حذف المقطع ✓"; }
+        catch (_) { if (st) st.textContent = "تعذّر حذف المقطع."; }
+        return;
+      }
+      const cDel = e.target.closest("[data-ck-comment-delete]");
+      if (cDel) {
+        if (!db) return;
+        if (!window.confirm("حذف هذا التعليق؟")) return;
+        try {
+          await deleteDoc(doc(db, "media_comments", cDel.dataset.ckCommentDelete));
+          if (st) st.textContent = "تم حذف التعليق ✓";
+          loadCockpitComments();
+        } catch (_) { if (st) st.textContent = "تعذّر حذف التعليق."; }
+      }
+    });
+  }
+  const fileInput = $("mediaFileInput");
+  if (fileInput && !fileInput.dataset.s27Bound) {
+    fileInput.dataset.s27Bound = "1";
+    fileInput.addEventListener("change", () => {
+      const f = fileInput.files && fileInput.files[0];
+      if (s27PreviewObjectUrl) { URL.revokeObjectURL(s27PreviewObjectUrl); s27PreviewObjectUrl = ""; }
+      if (f) { s27PreviewObjectUrl = URL.createObjectURL(f); s27SetPreview(s27PreviewObjectUrl); }
+      else s27SetPreview("");
+    });
+  }
+  const urlInput = $("mediaUrlInput");
+  if (urlInput && !urlInput.dataset.s27Bound) {
+    urlInput.dataset.s27Bound = "1";
+    urlInput.addEventListener("input", () => {
+      const v = urlInput.value.trim();
+      if (/^https:\/\//i.test(v)) s27SetPreview(v);
+      else if (!s27PreviewObjectUrl) s27SetPreview("");
     });
   }
   const gallery = $("mediaGallery");
@@ -24429,7 +24765,7 @@ document.addEventListener("click", (e) => {
 }, true);
 document.addEventListener("click", (e) => {
   if (e.target.closest && e.target.closest('#tabMedia,[data-goto-tab="media"]')) {
-    if (!s27PublishOpen) s27PanelsMode = false;
+    if (!s27PublishOpen && !s27CockpitOpen) s27PanelsMode = false;
     setTimeout(s27SyncImmersive, 60);
   }
 });
@@ -24497,6 +24833,7 @@ if (db) {
     snap.forEach((d) => s27Clips.push({ id: d.id, ...(d.data() || {}) }));
     s27GalleryError = false;
     renderGallery();
+    renderCockpit();
     renderHome();
   }, () => {
     s27GalleryError = true;
@@ -24536,6 +24873,7 @@ if (db) {
 try {
   onAuthStateChanged(getAuth(getApp()), (user) => {
     s27Role = user ? (S27_ROLE[user.email || ""] || "") : "";
+    if (!canPublish()) { s27CockpitOpen = false; s27CockpitComments = null; s27CockpitSig = ""; }
     s27User = (user && !s27Role) ? user : null;
     if (s27User && s27User.displayName) s27ProfileName = s27User.displayName;
     if (!s27User) { s27Saved = new Set(); s27ProfilePhoto = ""; s27ProfileCreated = 0; if (!s27Role) s27ProfileName = ""; }
@@ -24570,9 +24908,12 @@ try {
         renderPanels();
       });
       if (isMedia()) {
-        /* rev.3: media always lands on the clips page */
+        /* rev.3: media always lands on the clips page;
+           rev.17: and on its cockpit inside that page */
+        s27CockpitOpen = true;
+        s27PanelsMode = true;
         const tab = $("tabMedia");
-        if (tab) setTimeout(() => tab.click(), 150);
+        if (tab) setTimeout(() => { tab.click(); s27SetCockpit(true); }, 150);
       } else if (isPpu()) {
         const tab = $("tabMedia");
         if (tab && !window.__s27Landed) { window.__s27Landed = true; setTimeout(() => tab.click(), 350); }
