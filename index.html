@@ -5481,6 +5481,46 @@ body.s27-immersive #viewMedia .reel-meta{bottom:calc(24px + env(safe-area-inset-
 body.s27-immersive #viewMedia .reel-rail{bottom:calc(84px + env(safe-area-inset-bottom))}
 #viewMedia .reel:fullscreen{background:#000}
 #viewMedia .reel:fullscreen video{object-fit:contain}
+
+/* ===== stage 27 rev.9 (owner 2026-12-11 21:41): TikTok-exact reels.
+   Wide clips: true-aspect letterbox band centred on black + «شاشة كاملة»
+   pill under the band (rotates to landscape fullscreen). Portrait clips
+   fill the screen. Filled white rail icons, avatar with red + (publish,
+   media/COL only), double-tap heart burst, white comments sheet. */
+#viewMedia .reel{background:#000}
+#viewMedia .reel video{object-fit:contain}
+#viewMedia .reel.is-portrait video{object-fit:cover}
+#viewMedia .reel-fs-pill{position:absolute;left:50%;top:calc(50% + var(--reel-band-half,28vw) + 16px);transform:translateX(-50%);z-index:5;display:none;align-items:center;gap:8px;padding:9px 20px;border-radius:999px;border:0;background:rgba(40,40,40,.88);color:#fff;font:inherit;font-weight:800;font-size:.92rem;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.5)}
+#viewMedia .reel.is-wide .reel-fs-pill{display:inline-flex}
+#viewMedia .reel:fullscreen .reel-fs-pill{display:none !important}
+#viewMedia .reel-fs-pill svg{width:18px;height:18px}
+#viewMedia .reel-rail{bottom:calc(76px + env(safe-area-inset-bottom));gap:20px;inset-inline-end:10px}
+#viewMedia .reel-action svg{width:34px;height:34px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.65))}
+#viewMedia .reel-action .reel-action-label{font-size:.82rem;font-weight:800}
+#viewMedia .reel-rail-avatar{position:relative;display:block;width:48px;height:48px;border-radius:50%;border:2px solid #fff;background:#000;padding:0;cursor:pointer}
+#viewMedia .reel-rail-avatar img{width:100%;height:100%;border-radius:50%;object-fit:contain;padding:4px;box-sizing:border-box}
+#viewMedia .reel-rail-plus{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);width:20px;height:20px;border-radius:50%;background:#fe2c55;color:#fff;display:grid;place-items:center;font-size:15px;font-weight:900;line-height:1;border:2px solid #000}
+#viewMedia .reel-heart-burst{position:absolute;z-index:6;width:110px;height:110px;margin:-55px 0 0 -55px;color:#fe2c55;pointer-events:none;filter:drop-shadow(0 6px 18px rgba(0,0,0,.55));animation:s27HeartBurst .8s ease-out forwards}
+#viewMedia .reel-heart-burst svg{width:100%;height:100%}
+@keyframes s27HeartBurst{0%{transform:scale(.3) rotate(-12deg);opacity:0}25%{transform:scale(1.15) rotate(4deg);opacity:1}45%{transform:scale(.95) rotate(0)}70%{transform:scale(1.05);opacity:1}100%{transform:scale(1.25) translateY(-46px);opacity:0}}
+#viewMedia .reel-fs-controls{position:absolute;inset-inline:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:7;display:none;align-items:center;gap:12px;color:#fff;font-weight:800;font-size:.85rem;font-variant-numeric:tabular-nums}
+#viewMedia .reel:fullscreen .reel-fs-controls{display:flex}
+#viewMedia .reel:fullscreen .reel-rail{bottom:calc(96px + env(safe-area-inset-bottom))}
+#viewMedia .reel-seek{flex:1 1 auto;accent-color:#fe2c55;height:4px;cursor:pointer}
+#viewMedia .reel-speed{flex:0 0 auto;padding:6px 14px;border-radius:999px;border:0;background:rgba(40,40,40,.85);color:#fff;font:inherit;font-weight:900;cursor:pointer}
+.s27-sheet{background:#fff;color:#111;border-radius:18px 18px 0 0;max-height:78dvh;transform:translateY(105%);transition:transform .32s cubic-bezier(.32,.72,.24,1)}
+.s27-sheet.open{display:flex;transform:translateY(0)}
+.s27-sheet-head{justify-content:center;position:relative;padding:16px 18px 10px;font-size:1rem}
+.s27-sheet-close{position:absolute;inset-inline-end:12px;top:10px;font-size:1.35rem;color:#111}
+.s27-comments{gap:18px}
+.s27-comment-avatar{background:#f1f1f2;color:#111}
+.s27-comment-name{color:#555;font-size:.88rem}
+.s27-comment-time{color:#999}
+.s27-comment-form{background:#fff;border-top:1px solid #eee}
+.s27-comment-form input{background:#f1f1f2;border:0;color:#111}
+.s27-comment-send{background:#fe2c55}
+.s27-login-invite{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 2px;font-weight:700;color:#333}
+.s27-login-invite button{flex:0 0 auto;padding:10px 22px;border-radius:999px;border:0;background:#fe2c55;color:#fff;font:inherit;font-weight:900;cursor:pointer}
 </style>
 </head>
 <body>
@@ -22913,7 +22953,11 @@ const ICON_SOUND_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor
 const ICON_SOUND_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6M21 9l-5 6"/></svg>';
 const ICON_SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13"/><path d="m7 8 5-5 5 5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>';
 const ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg>';
-const ICON_HEART = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12.6 12 20l-7.5-7.4A5 5 0 1 1 12 6.2a5 5 0 1 1 7.5 6.4z"/></svg>';
+const ICON_HEART = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.9-9.8-9.2C.6 8.6 2.4 5 5.8 5c2 0 3.4 1.1 4.2 2.4h4C14.8 6.1 16.2 5 18.2 5c3.4 0 5.2 3.6 3.6 6.8C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg>';
+const ICON_HEART_BIG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.5 12.6 12 20l-7.5-7.4A5 5 0 1 1 12 6.2a5 5 0 1 1 7.5 6.4z"/></svg>';
+const ICON_BOOKMARK = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.2L5 21V4a1 1 0 0 1 1-1z"/></svg>';
+const ICON_SHARE_SOLID = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 5.5V3l8 7-8 7v-2.5c-5 0-8.5 1.6-11 5 1-6.5 4-11 11-14z"/></svg>';
+const ICON_COMMENT_SOLID = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a9 9 0 0 1 9 9 9 9 0 0 1-9 9c-1.5 0-3-.37-4.3-1.05L3 21l1.13-4.4A9 9 0 1 1 12 3z"/><circle cx="8" cy="12" r="1.3" fill="#000" opacity=".55"/><circle cx="12" cy="12" r="1.3" fill="#000" opacity=".55"/><circle cx="16" cy="12" r="1.3" fill="#000" opacity=".55"/></svg>';
 const ICON_FULLSCREEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
 const ICON_COMMENT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>';
 
@@ -22973,9 +23017,28 @@ function setupReels() {
   const videos = [...feed.querySelectorAll(".reel video")];
   videos.forEach((video) => {
     video.muted = s27Muted;
+    const classify = () => {
+      const reel = video.closest(".reel");
+      if (!reel || !video.videoWidth || !video.videoHeight) return;
+      const wide = video.videoWidth > video.videoHeight * 1.05;
+      reel.classList.toggle("is-wide", wide);
+      reel.classList.toggle("is-portrait", !wide);
+      const bandHalf = (reel.clientWidth * video.videoHeight / video.videoWidth) / 2;
+      reel.style.setProperty("--reel-band-half", Math.round(bandHalf) + "px");
+    };
+    video.addEventListener("loadedmetadata", classify);
+    if (video.readyState >= 1) classify();
     video.addEventListener("timeupdate", () => {
-      const bar = video.closest(".reel")?.querySelector(".reel-progress i");
+      const reel = video.closest(".reel");
+      const bar = reel?.querySelector(".reel-progress i");
       if (bar && video.duration > 0) bar.style.width = ((video.currentTime / video.duration) * 100) + "%";
+      const seek = reel?.querySelector(".reel-seek");
+      const cur = reel?.querySelector(".reel-time-cur");
+      const dur = reel?.querySelector(".reel-time-dur");
+      const fmt = (t) => { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
+      if (seek && video.duration > 0 && document.activeElement !== seek) seek.value = String(Math.round((video.currentTime / video.duration) * 1000));
+      if (cur) cur.textContent = fmt(video.currentTime);
+      if (dur) dur.textContent = fmt(video.duration);
     });
     video.addEventListener("pause", () => reelVideoState(video, false));
     video.addEventListener("playing", () => reelVideoState(video, true));
@@ -23086,8 +23149,9 @@ function s27EnsureSheet() {
       '<button type="button" class="s27-sheet-close" id="s27SheetClose" aria-label="إغلاق">✕</button></div>' +
       '<div class="s27-comments" id="s27Comments"></div>' +
       '<form class="s27-comment-form" id="s27CommentForm">' +
-        '<input id="s27CommentName" type="text" maxlength="40" placeholder="اسمك" autocomplete="name">' +
-        '<div class="s27-comment-row"><input id="s27CommentText" type="text" maxlength="300" placeholder="أضف تعليقاً…">' +
+        '<div class="s27-login-invite hidden" id="s27LoginInvite"><span>التعليق للمسجّلين في الموقع فقط</span>' +
+        '<button type="button" id="s27SheetLoginBtn">تسجيل الدخول</button></div>' +
+        '<div class="s27-comment-row" id="s27CommentRow"><input id="s27CommentText" type="text" maxlength="300" placeholder="إضافة تعليق...">' +
         '<button type="submit" class="s27-comment-send">نشر</button></div>' +
         '<p class="s27-sheet-status" id="s27SheetStatus" aria-live="polite"></p>' +
       "</form></div>";
@@ -23095,6 +23159,11 @@ function s27EnsureSheet() {
   const close = () => { $("s27Sheet").classList.remove("open"); $("s27SheetBackdrop").classList.remove("open"); };
   $("s27SheetClose").addEventListener("click", close);
   $("s27SheetBackdrop").addEventListener("click", close);
+  $("s27SheetLoginBtn").addEventListener("click", () => {
+    close();
+    const lb = $("loginBtn");
+    if (lb) lb.click();
+  });
   $("s27Comments").addEventListener("click", async (e) => {
     const del = e.target.closest("[data-comment-delete]");
     if (!del || !db) return;
@@ -23108,21 +23177,19 @@ function s27EnsureSheet() {
   });
   $("s27CommentForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const name = $("s27CommentName").value.trim().slice(0, 40);
     const text = $("s27CommentText").value.trim().slice(0, 300);
     const st = $("s27SheetStatus");
-    if (!name) { st.textContent = "اكتب اسمك أولاً."; return; }
+    if (!s27Role) { st.textContent = "التعليق للمسجّلين في الموقع فقط — سجّل الدخول أولاً."; return; }
     if (!text) { st.textContent = "اكتب تعليقاً أولاً."; return; }
     if (!db || !s27SheetClip) return;
-    try { localStorage.setItem("s27_comment_name", name); } catch (_) {}
     st.textContent = "جارٍ النشر…";
     try {
-      await addDoc(collection(db, "media_comments"), { clipId: s27SheetClip.id, deviceId: s27DeviceId, name, text, createdAt: Date.now() });
+      await addDoc(collection(db, "media_comments"), { clipId: s27SheetClip.id, createdBy: s27Role, name: s27Role, text, createdAt: Date.now() });
       $("s27CommentText").value = "";
       s27CommentCounts[s27SheetClip.id] = (s27CommentCounts[s27SheetClip.id] || 0) + 1;
       renderGallery();
       s27OpenComments(s27SheetClip, true);
-    } catch (_) { st.textContent = "التعليقات غير مفعّلة بعد — بانتظار تفعيل قواعد قاعدة البيانات."; }
+    } catch (_) { st.textContent = "تعذّر نشر التعليق — قد تكون قواعد التعليقات الجديدة بانتظار النشر، أو تحقق من الاتصال."; }
   });
 }
 async function s27OpenComments(clip, keepOpen) {
@@ -23131,8 +23198,10 @@ async function s27OpenComments(clip, keepOpen) {
   s27EnsureSheet();
   $("s27Sheet").classList.add("open");
   $("s27SheetBackdrop").classList.add("open");
-  $("s27SheetTitle").textContent = "التعليقات";
-  try { $("s27CommentName").value = localStorage.getItem("s27_comment_name") || ""; } catch (_) {}
+  $("s27SheetTitle").textContent = "تعليقات " + s27FmtCount(s27CommentCounts[clip.id]);
+  const invite = $("s27LoginInvite"), row = $("s27CommentRow");
+  if (invite) invite.classList.toggle("hidden", !!s27Role);
+  if (row) row.classList.toggle("hidden", !s27Role);
   const host = $("s27Comments");
   if (!keepOpen) host.innerHTML = '<div class="s27-sheet-status">جارٍ تحميل التعليقات…</div>';
   if (!db) { host.innerHTML = '<div class="s27-sheet-status">التعليقات غير متاحة حالياً.</div>'; return; }
@@ -23142,8 +23211,9 @@ async function s27OpenComments(clip, keepOpen) {
     snap.forEach((d) => rows.push({ id: d.id, ...(d.data() || {}) }));
     rows.sort((a, b) => (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0));
     s27CommentCounts[clip.id] = rows.length;
+    $("s27SheetTitle").textContent = "تعليقات " + rows.length;
     host.innerHTML = rows.length ? rows.map((c) => {
-      const canDel = c.deviceId === s27DeviceId || isCol() || (clip.createdBy && clip.createdBy === s27Role);
+      const canDel = !!s27Role && ((c.createdBy && c.createdBy === s27Role) || isCol() || (clip.createdBy && clip.createdBy === s27Role));
       const when = c.createdAt ? new Date(Number(c.createdAt)).toLocaleString("ar-DZ", { dateStyle: "medium", timeStyle: "short" }) : "";
       return '<div class="s27-comment"><div class="s27-comment-avatar">' + esc(String(c.name || "؟").trim().charAt(0) || "؟") + "</div>" +
         '<div class="s27-comment-body"><span class="s27-comment-name">' + esc(c.name || "") + '</span>' +
@@ -23151,7 +23221,7 @@ async function s27OpenComments(clip, keepOpen) {
         '<div class="s27-comment-text">' + esc(c.text || "") + "</div></div>" +
         (canDel ? '<button type="button" class="s27-comment-del" data-comment-delete="' + esc(c.id) + '">حذف</button>' : "") +
         "</div>";
-    }).join("") : '<div class="s27-sheet-status">لا تعليقات بعد — كن أول من يعلّق.</div>';
+    }).join("") : '<div class="s27-sheet-status">لا تعليقات بعد.</div>';
   } catch (_) {
     host.innerHTML = '<div class="s27-sheet-status">التعليقات غير مفعّلة بعد — بانتظار تفعيل قواعد قاعدة البيانات.</div>';
   }
@@ -23182,15 +23252,21 @@ function renderGallery() {
           '<div class="reel-title">' + esc(c.title || "مقطع إعلامي") + "</div>" +
           ((date || c.sample) ? '<div class="reel-date">' + esc([date, c.sample ? "تجريبي" : ""].filter(Boolean).join(" • ")) + "</div>" : "") +
         "</div>" +
+        '<button type="button" class="reel-fs-pill" data-reel-fullscreen aria-label="شاشة كاملة">شاشة كاملة ' + ICON_FULLSCREEN + "</button>" +
         '<div class="reel-rail">' +
+          '<button type="button" class="reel-rail-avatar" data-reel-avatar aria-label="' + (canPublish() ? "نشر مقطع" : "فريق الإعلام") + '"><img class="reel-avatar" alt="" aria-hidden="true">' + (canPublish() ? '<span class="reel-rail-plus" aria-hidden="true">+</span>' : "") + "</button>" +
           '<button type="button" class="reel-action' + (s27Liked.has(c.id) ? " is-liked" : "") + '" data-reel-like="' + esc(c.id) + '" aria-label="إعجاب"><span class="reel-ico">' + ICON_HEART + '</span><span class="reel-action-label">' + s27FmtCount(s27LikeCounts[c.id]) + "</span></button>" +
-          '<button type="button" class="reel-action" data-reel-comments="' + esc(c.id) + '" data-reel-title="' + esc(c.title || "مقطع إعلامي") + '" data-reel-by="' + esc(c.createdBy || "") + '" aria-label="التعليقات"><span class="reel-ico">' + ICON_COMMENT + '</span><span class="reel-action-label">' + s27FmtCount(s27CommentCounts[c.id]) + "</span></button>" +
-          '<button type="button" class="reel-action" data-reel-share="' + esc(c.url) + '" data-reel-title="' + esc(c.title || "مقطع إعلامي") + '" aria-label="مشاركة المقطع"><span class="reel-ico">' + ICON_SHARE + "</span></button>" +
-          '<a class="reel-action" href="' + esc(c.url) + '" download target="_blank" rel="noopener" aria-label="تحميل المقطع الأصلي"><span class="reel-ico">' + ICON_DL + "</span></a>" +
+          '<button type="button" class="reel-action" data-reel-comments="' + esc(c.id) + '" data-reel-title="' + esc(c.title || "مقطع إعلامي") + '" data-reel-by="' + esc(c.createdBy || "") + '" aria-label="التعليقات"><span class="reel-ico">' + ICON_COMMENT_SOLID + '</span><span class="reel-action-label">' + s27FmtCount(s27CommentCounts[c.id]) + "</span></button>" +
+          '<a class="reel-action" href="' + esc(c.url) + '" download target="_blank" rel="noopener" aria-label="حفظ وتحميل المقطع الأصلي"><span class="reel-ico">' + ICON_BOOKMARK + "</span></a>" +
+          '<button type="button" class="reel-action" data-reel-share="' + esc(c.url) + '" data-reel-title="' + esc(c.title || "مقطع إعلامي") + '" aria-label="مشاركة المقطع"><span class="reel-ico">' + ICON_SHARE_SOLID + "</span></button>" +
           '<button type="button" class="reel-action" data-reel-sound aria-label="تشغيل أو كتم الصوت"><span class="reel-ico">' + (s27Muted ? ICON_SOUND_OFF : ICON_SOUND_ON) + "</span></button>" +
           '<button type="button" class="reel-action" data-reel-fullscreen aria-label="ملء الشاشة وتدوير"><span class="reel-ico">' + ICON_FULLSCREEN + "</span></button>" +
           (mine ? '<button type="button" class="reel-action" data-media-delete="' + esc(c.id) + '" aria-label="حذف المقطع"><span class="reel-ico">' + ICON_TRASH + "</span></button>" : "") +
         "</div>" +
+        '<div class="reel-fs-controls"><span class="reel-time-cur">0:00</span>' +
+          '<input type="range" class="reel-seek" min="0" max="1000" value="0" aria-label="تقدم المقطع">' +
+          '<span class="reel-time-dur">0:00</span>' +
+          '<button type="button" class="reel-speed" data-reel-speed aria-label="سرعة التشغيل">1x</button></div>' +
         '<div class="reel-progress" aria-hidden="true"><i></i></div>' +
         "</article>";
     }).join("");
@@ -23459,7 +23535,27 @@ function bindForms() {
   const gallery = $("mediaGallery");
   if (gallery && !gallery.dataset.s27Bound) {
     gallery.dataset.s27Bound = "1";
+    gallery.addEventListener("input", (e) => {
+      const seek = e.target.closest && e.target.closest(".reel-seek");
+      if (!seek) return;
+      const video = seek.closest(".reel")?.querySelector("video");
+      if (video && video.duration > 0) video.currentTime = (Number(seek.value) / 1000) * video.duration;
+    });
     gallery.addEventListener("click", async (e) => {
+      const speedBtn = e.target.closest("[data-reel-speed]");
+      if (speedBtn) {
+        const video = speedBtn.closest(".reel")?.querySelector("video");
+        const rates = [1, 1.25, 1.5, 2, 0.5];
+        const next = rates[(rates.indexOf(video ? video.playbackRate : 1) + 1) % rates.length];
+        if (video) video.playbackRate = next;
+        speedBtn.textContent = next + "x";
+        return;
+      }
+      const avatarBtn = e.target.closest("[data-reel-avatar]");
+      if (avatarBtn) {
+        if (canPublish()) { const t = $("mediaPublishToggle"); if (t) t.click(); }
+        return;
+      }
       const likeBtn = e.target.closest("[data-reel-like]");
       if (likeBtn) { s27ToggleLike(likeBtn.dataset.reelLike, likeBtn); return; }
       const commentsBtn = e.target.closest("[data-reel-comments]");
@@ -23520,8 +23616,34 @@ function bindForms() {
       }
       const video = e.target.closest(".reel video");
       if (video) {
-        if (video.paused) { delete video.dataset.userPaused; playReel(video); }
-        else { video.dataset.userPaused = "1"; pauseReel(video); }
+        const reel = video.closest(".reel");
+        const now = Date.now();
+        const last = Number(video.dataset.lastTap || 0);
+        if (now - last < 340) {
+          /* TikTok double-tap: like + big animated heart at tap point */
+          clearTimeout(video._s27TapTimer);
+          video.dataset.lastTap = "0";
+          const rect = reel.getBoundingClientRect();
+          const burst = document.createElement("div");
+          burst.className = "reel-heart-burst";
+          burst.innerHTML = ICON_HEART_BIG;
+          burst.style.left = ((e.clientX || rect.left + rect.width / 2) - rect.left) + "px";
+          burst.style.top = ((e.clientY || rect.top + rect.height / 2) - rect.top) + "px";
+          reel.appendChild(burst);
+          setTimeout(() => burst.remove(), 850);
+          const clipId = reel.dataset.reelId;
+          if (clipId && !s27Liked.has(clipId)) {
+            s27ToggleLike(clipId, reel.querySelector("[data-reel-like]"));
+          }
+          if (video.paused) { delete video.dataset.userPaused; playReel(video); }
+          return;
+        }
+        video.dataset.lastTap = String(now);
+        clearTimeout(video._s27TapTimer);
+        video._s27TapTimer = setTimeout(() => {
+          if (video.paused) { delete video.dataset.userPaused; playReel(video); }
+          else { video.dataset.userPaused = "1"; pauseReel(video); }
+        }, 300);
       }
     });
   }
