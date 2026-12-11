@@ -5558,6 +5558,26 @@ body.s27-immersive #viewMedia .reel-rail,#viewMedia .reel-rail{bottom:calc(26px 
   #viewMedia .reel-action .reel-action-label{font-size:11px}
 }
 
+/* rev.14 (owner 22:15) officer profile: game name + character photo */
+.s27-auth{max-height:92dvh;overflow-y:auto}
+.s27-profile-head{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:6px 0 4px}
+.s27-profile-photo{width:104px;height:104px;border-radius:50%;object-fit:cover;border:3px solid #fe2c55;background:#111}
+.s27-profile-name{font-size:1.35rem;font-weight:900}
+.s27-profile-meta{color:#666;font-weight:700;font-size:.9rem}
+.s27-profile-stats{display:flex;gap:10px;margin:14px 0}
+.s27-profile-stats div{flex:1;background:#f6f6f7;border-radius:16px;padding:12px 6px;text-align:center}
+.s27-profile-stats b{display:block;font-size:1.25rem}
+.s27-profile-stats span{color:#666;font-weight:800;font-size:.82rem}
+.s27-profile-tabs{display:flex;gap:8px;margin-bottom:12px}
+.s27-profile-tabs button{flex:1;padding:10px 4px;border-radius:999px;border:1px solid #e5e5e5;background:#f6f6f7;font:inherit;font-weight:900;cursor:pointer}
+.s27-profile-tabs button.on{background:#111;color:#fff;border-color:#111}
+.s27-profile-edit{display:grid;gap:10px}
+.s27-profile-edit label{font-weight:900;display:grid;gap:6px}
+.s27-profile-edit input{width:100%;box-sizing:border-box;padding:13px 16px;border-radius:14px;border:1px solid #e5e5e5;background:#f6f6f7;font:inherit;color:#111}
+.s27-comment-avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.s27-header-avatar{width:24px;height:24px;border-radius:50%;object-fit:cover;vertical-align:-6px;margin-inline-end:6px}
+.s27-auth .hint{color:#666;font-weight:700;font-size:.86rem;line-height:1.6}
+
 /* rev.12 viewer account + saved clips */
 .s27-auth-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1300;display:none}
 .s27-auth-backdrop.open{display:block}
@@ -23057,6 +23077,9 @@ let s27FsVideo = null;
 let s27FsWasPlaying = false;
 let s27User = null;          /* viewer account (email not a leadership role) */
 let s27ProfileName = "";
+let s27ProfilePhoto = "";
+let s27ProfileCreated = 0;
+const s27PublicCache = {};
 let s27Saved = new Set();
 const s27Account = () => !!(s27Role || s27User);
 const s27DisplayName = () => s27Role || s27ProfileName || (s27User && s27User.displayName) || "مشاهد";
@@ -23343,12 +23366,19 @@ async function s27OpenComments(clip, keepOpen) {
     const rows = [];
     snap.forEach((d) => rows.push({ id: d.id, ...(d.data() || {}) }));
     rows.sort((a, b) => (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0));
+    /* rev.14: commenter character photos from public profiles */
+    await Promise.all([...new Set(rows.map((c) => c.createdBy).filter((u) => u && u.length > 10 && !/^(COL|CMA|FBI|SOF|SWAT|FTO|MEDIA|PPU)/.test(u)))].map(async (uid) => {
+      if (s27PublicCache[uid] !== undefined) return;
+      try { const d = await getDoc(doc(db, "viewer_public", uid)); s27PublicCache[uid] = d.exists() ? (d.data().photo || "") : ""; }
+      catch (_) { s27PublicCache[uid] = ""; }
+    }));
     s27CommentCounts[clip.id] = rows.length;
     $("s27SheetTitle").textContent = "تعليقات " + rows.length;
     host.innerHTML = rows.length ? rows.map((c) => {
       const canDel = s27Account() && ((c.createdBy && (c.createdBy === s27Role || (s27User && c.createdBy === s27User.uid))) || isCol() || (clip.createdBy && clip.createdBy === s27Role));
       const when = c.createdAt ? new Date(Number(c.createdAt)).toLocaleString("ar-DZ", { dateStyle: "medium", timeStyle: "short" }) : "";
-      return '<div class="s27-comment"><div class="s27-comment-avatar">' + esc(String(c.name || "؟").trim().charAt(0) || "؟") + "</div>" +
+      const photo = (c.createdBy && s27PublicCache[c.createdBy]) || (s27User && c.createdBy === s27User.uid ? s27ProfilePhoto : "");
+      return '<div class="s27-comment"><div class="s27-comment-avatar">' + (photo ? '<img src="' + esc(photo) + '" alt="">' : esc(String(c.name || "؟").trim().charAt(0) || "؟")) + "</div>" +
         '<div class="s27-comment-body"><span class="s27-comment-name">' + esc(c.name || "") + '</span>' +
         '<span class="s27-comment-time">' + esc(when) + "</span>" +
         '<div class="s27-comment-text">' + esc(c.text || "") + "</div></div>" +
@@ -23944,52 +23974,115 @@ document.addEventListener("click", (e) => {
 });
 
 
-/* ===== rev.12 (owner 22:02): viewer account + saved clips.
-   Header login = viewer account (email/password); leadership role-code
-   login lives in the drawer («دخول القيادة»). Saving/downloading and
-   commenting require an account (viewer account or leadership role). */
+/* ===== rev.12+14 (owner 22:02/22:15): officer viewer profile.
+   Registration = in-game username + password (synthetic internal email
+   derived from the name; uniqueness enforced by Auth + username claim).
+   Legacy email accounts keep working via «حساب بالبريد». Leadership
+   role-code login lives in the drawer («دخول القيادة»). Saving and
+   commenting require an account. Character photo: client-resized
+   256px WebP stored in own profile + public profile (name/photo only,
+   never email) so comments show the officer's face. */
+const s27NormName = (v) => String(v || "").trim().replace(/\s+/g, " ");
+const s27NameKey = (v) => encodeURIComponent(s27NormName(v).toLowerCase());
+async function s27NameEmail(name) {
+  const data = new TextEncoder().encode(s27NormName(name).toLowerCase());
+  const hash = await crypto.subtle.digest("SHA-256", data);
+  const hex = [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return "u_" + hex.slice(0, 40) + "@viewer.glendale-naf.app";
+}
+const s27ValidGameName = (n) => n.length >= 3 && n.length <= 24 && /^[\p{L}\p{N} _.\-]+$/u.test(n);
+function s27DefaultAvatar() {
+  const im = document.querySelector(".splash-logo");
+  return (im && im.src) || "";
+}
+async function s27ProcessPhoto(file) {
+  const bmp = await createImageBitmap(file);
+  const side = Math.min(bmp.width, bmp.height);
+  for (const [size, q] of [[256, 0.82], [192, 0.75], [160, 0.7]]) {
+    const cv = document.createElement("canvas"); cv.width = size; cv.height = size;
+    cv.getContext("2d").drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, size, size);
+    const url = cv.toDataURL("image/webp", q);
+    if (url.length <= 120000) return url;
+  }
+  return "";
+}
+async function s27WriteProfile(extra) {
+  if (!db || !s27User) return;
+  const base = { displayName: s27ProfileName, photo: s27ProfilePhoto || "", createdAt: s27ProfileCreated || Date.now(), ...(extra || {}) };
+  try { await setDoc(doc(db, "viewer_profiles", s27User.uid), base, { merge: true }); } catch (_) {}
+  try { await setDoc(doc(db, "viewer_public", s27User.uid),
+    { displayName: base.displayName, photo: base.photo, createdAt: base.createdAt }, { merge: true }); } catch (_) {}
+  s27PublicCache[s27User.uid] = s27ProfilePhoto || "";
+}
 function s27EnsureAuth() {
   if ($("s27Auth")) return;
   const wrap = document.createElement("div");
   wrap.innerHTML =
     '<div class="s27-auth-backdrop" id="s27AuthBackdrop"></div>' +
-    '<div class="s27-auth" id="s27Auth" role="dialog" aria-label="حساب المشاهد">' +
+    '<div class="s27-auth" id="s27Auth" role="dialog" aria-label="الملف الشخصي">' +
       '<button type="button" class="s27-auth-close" id="s27AuthClose" aria-label="إغلاق">✕</button>' +
       '<div id="s27AuthMain">' +
-        '<h3 id="s27AuthTitle">حساب المشاهد</h3>' +
-        '<div class="sub">احفظ المقاطع وعلّق باسمك وتابع من أي جهاز.</div>' +
+        '<h3 id="s27AuthTitle">ملف الضابط</h3>' +
+        '<div class="sub">سجّل باسمك داخل اللعبة وضع صورة شخصيتك — احفظ المقاطع وعلّق بهويتك.</div>' +
         '<div class="s27-auth-tabs"><button type="button" id="s27TabLogin" class="on">تسجيل الدخول</button>' +
         '<button type="button" id="s27TabSignup">إنشاء حساب</button></div>' +
         '<form id="s27AuthForm">' +
-          '<input id="s27AuthName" type="text" maxlength="40" placeholder="اسم العرض" class="hidden" autocomplete="name">' +
-          '<input id="s27AuthEmail" type="email" required placeholder="البريد الإلكتروني" autocomplete="email">' +
+          '<input id="s27AuthName" type="text" maxlength="24" placeholder="اسمك داخل اللعبة" autocomplete="username">' +
+          '<input id="s27AuthEmail" type="email" placeholder="البريد الإلكتروني" autocomplete="email" class="hidden">' +
           '<input id="s27AuthPass" type="password" required minlength="6" placeholder="كلمة المرور (6 أحرف على الأقل)" autocomplete="current-password">' +
           '<button type="submit" class="go" id="s27AuthGo">تسجيل الدخول</button>' +
-          '<button type="button" class="link" id="s27AuthReset">نسيت كلمة المرور؟</button>' +
+          '<button type="button" class="link" id="s27AuthEmailToggle">عندي حساب بالبريد الإلكتروني</button>' +
+          '<button type="button" class="link hidden" id="s27AuthReset">نسيت كلمة المرور؟</button>' +
+          '<p class="hint" id="s27AuthHint">تنبيه: الحساب باسم اللعبة لا بريد له، فاستعادة كلمة المرور غير ممكنة إن نسيتها — احفظها جيداً. حسابات البريد السابقة تعمل كما هي.</p>' +
           '<p class="s27-auth-status" id="s27AuthStatus" aria-live="polite"></p>' +
         '</form>' +
       '</div>' +
       '<div id="s27SavedMain" class="hidden">' +
-        '<h3 id="s27SavedTitle">المقاطع المحفوظة</h3>' +
-        '<div class="sub" id="s27SavedSub"></div>' +
-        '<div class="s27-saved-list" id="s27SavedList"></div>' +
+        '<div class="s27-profile-head">' +
+          '<img class="s27-profile-photo" id="s27ProfilePhoto" alt="صورة الشخصية">' +
+          '<div class="s27-profile-name" id="s27ProfileNameView"></div>' +
+          '<div class="s27-profile-meta" id="s27ProfileMeta"></div>' +
+        '</div>' +
+        '<div class="s27-profile-stats">' +
+          '<div><b id="s27StatSaved">0</b><span>محفوظة</span></div>' +
+          '<div><b id="s27StatComments">0</b><span>تعليقات</span></div>' +
+          '<div><b id="s27StatLikes">0</b><span>إعجابات</span></div>' +
+        '</div>' +
+        '<div class="s27-profile-tabs">' +
+          '<button type="button" id="s27TabSaved" class="on">المحفوظة</button>' +
+          '<button type="button" id="s27TabMyComments">تعليقاتي</button>' +
+          '<button type="button" id="s27TabEdit">تعديل الملف</button>' +
+        '</div>' +
+        '<div id="s27SavedPane"><div class="s27-saved-list" id="s27SavedList"></div></div>' +
+        '<div id="s27MyCommentsPane" class="hidden"><div class="s27-saved-list" id="s27MyCommentsList"></div></div>' +
+        '<div id="s27EditPane" class="hidden"><div class="s27-profile-edit">' +
+          '<label>اسمك داخل اللعبة<input id="s27EditName" type="text" maxlength="24"></label>' +
+          '<label>صورة شخصيتك في اللعبة<input id="s27EditPhoto" type="file" accept="image/*"></label>' +
+          '<button type="button" class="go" id="s27EditSave">حفظ التعديلات</button>' +
+        '</div></div>' +
         '<button type="button" class="go" id="s27AuthLogout">تسجيل الخروج</button>' +
         '<p class="s27-auth-status" id="s27SavedStatus" aria-live="polite"></p>' +
       '</div>' +
     '</div>';
   document.body.appendChild(wrap);
-  let mode = "login";
+  let mode = "login", emailMode = false;
   const setMode = (m) => {
     mode = m;
     $("s27TabLogin").classList.toggle("on", m === "login");
     $("s27TabSignup").classList.toggle("on", m === "signup");
-    $("s27AuthName").classList.toggle("hidden", m !== "signup");
     $("s27AuthGo").textContent = m === "signup" ? "إنشاء الحساب" : "تسجيل الدخول";
     $("s27AuthStatus").textContent = "";
   };
   wrap._setMode = setMode;
   $("s27TabLogin").addEventListener("click", () => setMode("login"));
   $("s27TabSignup").addEventListener("click", () => setMode("signup"));
+  $("s27AuthEmailToggle").addEventListener("click", () => {
+    emailMode = !emailMode;
+    $("s27AuthEmail").classList.toggle("hidden", !emailMode);
+    $("s27AuthName").classList.toggle("hidden", emailMode);
+    $("s27AuthReset").classList.toggle("hidden", !emailMode);
+    $("s27AuthEmailToggle").textContent = emailMode ? "الدخول باسم اللعبة" : "عندي حساب بالبريد الإلكتروني";
+  });
   const close = () => { $("s27Auth").classList.remove("open"); $("s27AuthBackdrop").classList.remove("open"); };
   wrap._close = close;
   $("s27AuthClose").addEventListener("click", close);
@@ -24004,25 +24097,51 @@ function s27EnsureAuth() {
   $("s27AuthForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const st = $("s27AuthStatus"); st.style.color = "";
-    const email = $("s27AuthEmail").value.trim();
     const pass = $("s27AuthPass").value;
-    const name = $("s27AuthName").value.trim().slice(0, 40);
+    const name = s27NormName($("s27AuthName").value);
     const auth = getAuth(getApp());
     try {
-      if (mode === "signup") {
-        if (!name) { st.textContent = "اكتب اسم العرض أولاً."; return; }
+      if (emailMode) {
+        const email = $("s27AuthEmail").value.trim();
+        if (mode === "signup") {
+          if (!s27ValidGameName(name) && !name) { /* email signup keeps display name optional */ }
+          const cred = await createUserWithEmailAndPassword(auth, email, pass);
+          s27ProfileName = name || email.split("@")[0];
+          try { await updateProfile(cred.user, { displayName: s27ProfileName }); } catch (_) {}
+        } else await signInWithEmailAndPassword(auth, email, pass);
+      } else if (mode === "signup") {
+        if (!s27ValidGameName(name)) { st.textContent = "اسم اللعبة: 3–24 حرفاً (أحرف وأرقام ومسافات و_ . - فقط)."; return; }
+        if (db) {
+          try {
+            const claim = await getDoc(doc(db, "viewer_usernames", s27NameKey(name)));
+            if (claim.exists()) { st.textContent = "هذا الاسم مأخوذ من ضابط آخر — اختر اسماً آخر."; return; }
+          } catch (_) { /* rules pending: Auth uniqueness still guards */ }
+        }
+        const email = await s27NameEmail(name);
         const cred = await createUserWithEmailAndPassword(auth, email, pass);
+        s27ProfileName = name; s27ProfileCreated = Date.now();
         try { await updateProfile(cred.user, { displayName: name }); } catch (_) {}
-        s27ProfileName = name;
-        if (db) { try { await setDoc(doc(db, "viewer_profiles", cred.user.uid), { displayName: name, email, createdAt: Date.now() }, { merge: true }); } catch (_) {} }
+        if (db) {
+          try { await setDoc(doc(db, "viewer_usernames", s27NameKey(name)), { uid: cred.user.uid, email, displayName: name, createdAt: Date.now() }); } catch (_) {}
+        }
+        s27User = cred.user;
+        await s27WriteProfile();
       } else {
+        if (!name) { st.textContent = "اكتب اسمك داخل اللعبة أولاً."; return; }
+        let email = await s27NameEmail(name);
+        if (db) {
+          try {
+            const claim = await getDoc(doc(db, "viewer_usernames", s27NameKey(name)));
+            if (claim.exists() && claim.data().email) email = claim.data().email;
+          } catch (_) {}
+        }
         await signInWithEmailAndPassword(auth, email, pass);
       }
       close();
     } catch (err) {
       const code = String(err && err.code || "");
-      st.textContent = code.includes("email-already-in-use") ? "هذا البريد مسجل أصلاً — سجّل الدخول."
-        : code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("user-not-found") ? "البريد أو كلمة المرور غير صحيحة."
+      st.textContent = code.includes("email-already-in-use") ? "هذا الاسم مأخوذ من ضابط آخر — سجّل الدخول أو اختر اسماً آخر."
+        : code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("user-not-found") ? "الاسم أو كلمة المرور غير صحيحة."
         : code.includes("weak-password") ? "كلمة المرور ضعيفة — 6 أحرف على الأقل."
         : code.includes("invalid-email") ? "صيغة البريد غير صحيحة."
         : "تعذّر إتمام العملية — حاول مجدداً.";
@@ -24032,6 +24151,46 @@ function s27EnsureAuth() {
     try { await signOut(getAuth(getApp())); } catch (_) {}
     close();
   });
+  const panes = { saved: "s27SavedPane", comments: "s27MyCommentsPane", edit: "s27EditPane" };
+  const tabs = { saved: "s27TabSaved", comments: "s27TabMyComments", edit: "s27TabEdit" };
+  const showPane = (k) => {
+    Object.entries(panes).forEach(([key, id]) => $(id).classList.toggle("hidden", key !== k));
+    Object.entries(tabs).forEach(([key, id]) => $(id).classList.toggle("on", key === k));
+    if (k === "comments") s27RenderMyComments();
+    if (k === "edit") $("s27EditName").value = s27ProfileName || "";
+  };
+  $("s27TabSaved").addEventListener("click", () => showPane("saved"));
+  $("s27TabMyComments").addEventListener("click", () => showPane("comments"));
+  $("s27TabEdit").addEventListener("click", () => showPane("edit"));
+  $("s27EditSave").addEventListener("click", async () => {
+    const st = $("s27SavedStatus"); st.style.color = "";
+    const newName = s27NormName($("s27EditName").value);
+    const file = $("s27EditPhoto").files && $("s27EditPhoto").files[0];
+    try {
+      if (file) {
+        const url = await s27ProcessPhoto(file);
+        if (!url) { st.textContent = "تعذّرت معالجة الصورة — جرّب صورة أخرى."; return; }
+        s27ProfilePhoto = url;
+      }
+      if (newName && newName !== s27ProfileName) {
+        if (!s27ValidGameName(newName)) { st.textContent = "اسم اللعبة: 3–24 حرفاً (أحرف وأرقام ومسافات و_ . - فقط)."; return; }
+        if (db && s27User) {
+          try {
+            const claim = await getDoc(doc(db, "viewer_usernames", s27NameKey(newName)));
+            if (claim.exists() && claim.data().uid !== s27User.uid) { st.textContent = "هذا الاسم مأخوذ من ضابط آخر — اختر اسماً آخر."; return; }
+            await setDoc(doc(db, "viewer_usernames", s27NameKey(newName)),
+              { uid: s27User.uid, email: s27User.email || "", displayName: newName, createdAt: Date.now() });
+            try { await deleteDoc(doc(db, "viewer_usernames", s27NameKey(s27ProfileName))); } catch (_) {}
+          } catch (_) { /* rules pending: name still updates in profile */ }
+        }
+        s27ProfileName = newName;
+        try { await updateProfile(s27User, { displayName: newName }); } catch (_) {}
+      }
+      await s27WriteProfile();
+      s27RenderProfile(); s27SyncAccountUI();
+      st.style.color = "#067647"; st.textContent = "حُفظ ملفك ✓";
+    } catch (_) { st.textContent = "تعذّر حفظ التعديلات — قد تكون القواعد بانتظار النشر."; }
+  });
   $("s27SavedList").addEventListener("click", async (e) => {
     const del = e.target.closest("[data-saved-remove]");
     if (!del || !db) return;
@@ -24040,7 +24199,7 @@ function s27EnsureAuth() {
     try {
       await deleteDoc(doc(db, "viewer_saved", uid + "__" + clipId));
       s27Saved.delete(clipId);
-      renderGallery(); s27RenderSaved();
+      renderGallery(); s27RenderSaved(); s27RenderProfileStats();
     } catch (_) { $("s27SavedStatus").textContent = "تعذّر إزالة المقطع — قد تكون القواعد بانتظار النشر."; }
   });
 }
@@ -24049,20 +24208,61 @@ function s27OpenAuth(mode) {
   const logged = !!s27User;
   $("s27AuthMain").classList.toggle("hidden", logged);
   $("s27SavedMain").classList.toggle("hidden", !logged);
-  if (logged) s27RenderSaved();
+  if (logged) { s27RenderProfile(); s27RenderSaved(); }
   else if (mode) $("s27Auth").parentElement._setMode(mode);
   $("s27Auth").classList.add("open");
   $("s27AuthBackdrop").classList.add("open");
+}
+function s27RenderProfile() {
+  const img = $("s27ProfilePhoto"); if (!img) return;
+  img.src = s27ProfilePhoto || s27DefaultAvatar();
+  $("s27ProfileNameView").textContent = s27DisplayName();
+  const joined = s27ProfileCreated ? new Date(s27ProfileCreated).toLocaleDateString("ar-DZ", { dateStyle: "long" }) : "";
+  $("s27ProfileMeta").textContent = "ضابط في Police Glendale NAF" + (joined ? " • انضم " + joined : "");
+  s27RenderProfileStats();
+}
+async function s27RenderProfileStats() {
+  const set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
+  set("s27StatSaved", s27Saved.size);
+  if (!db || !s27User) return;
+  try {
+    const c = await getCountFromServer(query(collection(db, "media_comments"), where("createdBy", "==", s27User.uid)));
+    set("s27StatComments", c.data().count);
+  } catch (_) {}
+  try {
+    const l = await getCountFromServer(query(collection(db, "media_likes"), where("deviceId", "==", s27User.uid)));
+    set("s27StatLikes", l.data().count);
+  } catch (_) {}
+}
+async function s27RenderMyComments() {
+  const host = $("s27MyCommentsList"); if (!host) return;
+  host.innerHTML = '<div class="s27-sheet-status">جارٍ التحميل…</div>';
+  if (!db || !s27User) { host.innerHTML = '<div class="s27-sheet-status">غير متاحة حالياً.</div>'; return; }
+  try {
+    const snap = await getDocs(query(collection(db, "media_comments"), where("createdBy", "==", s27User.uid)));
+    const rows = [];
+    snap.forEach((d) => rows.push({ id: d.id, ...(d.data() || {}) }));
+    rows.sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+    host.innerHTML = rows.length ? rows.map((c) =>
+      '<div class="s27-saved-row"><b>' + esc(c.text || "") + '</b><span>' +
+      esc(c.createdAt ? new Date(Number(c.createdAt)).toLocaleDateString("ar-DZ") : "") + "</span></div>").join("")
+      : '<div class="s27-sheet-status">لا تعليقات بعد — علّق على أي مقطع وسيظهر هنا.</div>';
+  } catch (_) { host.innerHTML = '<div class="s27-sheet-status">تعذّر تحميل تعليقاتك — قد تكون القواعد بانتظار النشر.</div>'; }
 }
 async function s27LoadViewerData() {
   s27Saved = new Set();
   if (!db || !s27User) { renderGallery(); return; }
   try {
     const prof = await getDoc(doc(db, "viewer_profiles", s27User.uid));
-    if (prof.exists()) s27ProfileName = prof.data().displayName || s27ProfileName;
-    else if (s27ProfileName || s27User.displayName) {
+    if (prof.exists()) {
+      const d = prof.data() || {};
+      s27ProfileName = d.displayName || s27ProfileName;
+      s27ProfilePhoto = d.photo || s27ProfilePhoto;
+      s27ProfileCreated = Number(d.createdAt) || s27ProfileCreated;
+    } else if (s27ProfileName || s27User.displayName) {
       s27ProfileName = s27ProfileName || s27User.displayName;
-      try { await setDoc(doc(db, "viewer_profiles", s27User.uid), { displayName: s27ProfileName, email: s27User.email || "", createdAt: Date.now() }, { merge: true }); } catch (_) {}
+      s27ProfileCreated = s27ProfileCreated || Date.now();
+      await s27WriteProfile();
     }
   } catch (_) { /* rules pending: displayName from Auth still works */ }
   try {
@@ -24074,7 +24274,6 @@ async function s27LoadViewerData() {
 }
 function s27RenderSaved() {
   const list = $("s27SavedList"); if (!list) return;
-  $("s27SavedSub").textContent = s27DisplayName() + " — " + s27Saved.size + " مقطعاً محفوظاً";
   const byId = {};
   [...s27Clips, ...SAMPLE_CLIPS].forEach((c) => { byId[c.id] = c; });
   const rows = [...s27Saved].map((id) => byId[id]).filter(Boolean);
@@ -24108,9 +24307,15 @@ async function s27ToggleSave(btn) {
 }
 function s27SyncAccountUI() {
   const lb = $("loginBtn");
-  if (lb && !s27Role) lb.textContent = s27User ? (s27DisplayName() + " • المحفوظة") : "تسجيل الدخول";
+  if (lb && !s27Role) {
+    if (s27User) lb.innerHTML = '<img class="s27-header-avatar" alt="" src="' + esc(s27ProfilePhoto || s27DefaultAvatar()) + '">' + esc(s27DisplayName());
+    else lb.textContent = "تسجيل الدخول";
+  }
   const drawerSaved = $("drawerSavedBtn");
-  if (drawerSaved) drawerSaved.classList.toggle("hidden", !s27User);
+  if (drawerSaved) {
+    drawerSaved.classList.toggle("hidden", !s27User);
+    if (s27User) drawerSaved.innerHTML = '<img class="s27-header-avatar" alt="" src="' + esc(s27ProfilePhoto || s27DefaultAvatar()) + '"> ملفي الشخصي';
+  }
 }
 function s27WireAccountUI() {
   /* header login = viewer account; leadership login lives in drawer */
@@ -24132,7 +24337,7 @@ function s27WireAccountUI() {
   if (drawerNav && !$("drawerSavedBtn")) {
     const b = document.createElement("button");
     b.type = "button"; b.className = "drawer-item hidden"; b.id = "drawerSavedBtn";
-    b.textContent = "المقاطع المحفوظة";
+    b.textContent = "ملفي الشخصي";
     b.addEventListener("click", () => { const c = $("drawerCloseBtn"); if (c) c.click(); s27OpenAuth(null); });
     drawerNav.appendChild(b);
   }
@@ -24269,7 +24474,7 @@ try {
     s27Role = user ? (S27_ROLE[user.email || ""] || "") : "";
     s27User = (user && !s27Role) ? user : null;
     if (s27User && s27User.displayName) s27ProfileName = s27User.displayName;
-    if (!s27User) { s27Saved = new Set(); }
+    if (!s27User) { s27Saved = new Set(); s27ProfilePhoto = ""; s27ProfileCreated = 0; if (!s27Role) s27ProfileName = ""; }
     /* rev.4/12: viewer (signed out OR viewer account) sees viewer home;
        leadership roles untouched */
     s27Viewer = !s27Role;
