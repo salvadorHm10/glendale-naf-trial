@@ -5268,24 +5268,54 @@ body.theme-light .naf-exciting, body.viewer-mode:not(.theme-dark) .naf-exciting 
 </style>
 
 <style id="media-ppu-v27">
-/* ===== stage 27 (trial): media gallery + PPU counts ===== */
-#viewMedia .media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:16px}
-#viewMedia .media-card{background:var(--bg-card,#1c1b24);border:1px solid var(--border,rgba(140,130,200,.25));border-radius:16px;overflow:hidden;min-width:0}
+/* ===== stage 27 rev.2 (trial): video feed «المقاطع» + PPU counts by rank =====
+   Proton-consistent: violet accent, pill buttons, cards, line icons.
+   Explicit text colors (no opacity) for ≥4.5:1 in light and dark. */
+#viewMedia{padding-bottom:96px}
+#viewMedia .panel-title::before{content:none !important}
+#viewMedia .panel-title{color:var(--text-main)}
+#viewMedia .panel-subtitle{color:var(--text-sub);opacity:1}
+#viewMedia .media-head{display:flex;align-items:center;gap:12px}
+#viewMedia .media-head-icon{flex:0 0 auto;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+#viewMedia .media-head-icon svg{width:24px;height:24px}
+#viewMedia .media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:16px;margin-top:14px}
+#viewMedia .media-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:18px;overflow:hidden;min-width:0;box-shadow:0 8px 24px rgba(27,19,64,.08)}
 #viewMedia .media-card video{display:block;width:100%;aspect-ratio:16/9;background:#000;object-fit:contain}
-#viewMedia .media-card-body{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
-#viewMedia .media-card-title{font-weight:800;overflow-wrap:anywhere}
-#viewMedia .media-card-meta{font-size:.82rem;opacity:.75}
-#viewMedia .media-actions{display:flex;gap:8px;flex-wrap:wrap}
-#viewMedia .media-form{display:grid;gap:10px}
-#viewMedia .media-form label{display:grid;gap:6px;font-weight:700;font-size:.92rem}
-#viewMedia .media-form input{width:100%;max-width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1px solid var(--border,rgba(140,130,200,.35));background:var(--bg-elevated,transparent);color:inherit;font:inherit}
-#viewMedia .media-notice{border:1px dashed var(--border,rgba(140,130,200,.45));border-radius:12px;padding:12px 14px;line-height:1.8}
-#viewMedia .ppu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px}
-#viewMedia .ppu-day{display:grid;gap:6px;text-align:center;font-weight:800}
-#viewMedia .ppu-day input{width:100%;box-sizing:border-box;text-align:center;padding:12px 6px;border-radius:12px;border:1px solid var(--border,rgba(140,130,200,.35));background:var(--bg-elevated,transparent);color:inherit;font:inherit;font-size:1.15rem;font-weight:800}
-#viewMedia .ppu-day input:disabled{opacity:.55}
-#viewMedia .media-status{font-size:.9rem;min-height:1.4em}
+#viewMedia .media-card-body{padding:14px;display:flex;flex-direction:column;gap:8px}
+#viewMedia .media-card-title{font-weight:800;color:var(--text-main);overflow-wrap:anywhere;line-height:1.5}
+#viewMedia .media-card-meta{font-size:.85rem;font-weight:600;color:var(--text-sub);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#viewMedia .media-chip{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:.78rem;font-weight:800}
+body.theme-light #viewMedia .media-chip,body.viewer-mode:not(.theme-dark) #viewMedia .media-chip{color:#5530d6}
+#viewMedia .media-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+#viewMedia .media-download{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:999px;background:#6d4aff;color:#ffffff !important;font-weight:800;font-size:.92rem;text-decoration:none;border:1px solid #6d4aff}
+#viewMedia .media-download svg{width:17px;height:17px}
+#viewMedia .media-download:active{transform:scale(.97)}
+#viewMedia .media-delete{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:999px;background:transparent;color:var(--text-main);font-weight:800;font-size:.92rem;border:1px solid var(--border);cursor:pointer;font-family:inherit}
+#viewMedia .media-empty{grid-column:1/-1;text-align:center;padding:34px 16px;border:1px dashed var(--border);border-radius:18px;color:var(--text-sub);font-weight:700;line-height:1.9}
+#viewMedia .media-empty svg{width:40px;height:40px;color:var(--accent);margin-bottom:6px}
+#viewMedia .media-form{display:grid;gap:10px;margin-top:12px}
+#viewMedia .media-form label{display:grid;gap:6px;font-weight:700;font-size:.92rem;color:var(--text-main)}
+#viewMedia .media-form input{width:100%;max-width:100%;box-sizing:border-box;padding:11px 14px;border-radius:999px;border:1px solid var(--border);background:var(--bg-surface);color:var(--text-main);font:inherit}
+#viewMedia .media-form input[type=file]{border-radius:14px}
+#viewMedia .media-submit{justify-self:start;padding:11px 26px;border-radius:999px;background:#6d4aff;color:#fff;font-weight:800;border:1px solid #6d4aff;cursor:pointer;font-family:inherit;font-size:.95rem}
+#viewMedia .media-submit:disabled{opacity:.55}
+#viewMedia .media-notice{border:1px dashed var(--border);border-radius:14px;padding:12px 14px;line-height:1.8;color:var(--text-sub);font-weight:600;margin-top:12px}
+#viewMedia .media-status{font-size:.9rem;font-weight:700;color:var(--text-sub);min-height:1.4em;margin:6px 0 0}
+/* PPU counts by rank */
+#viewMedia .ppu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px;margin-top:14px}
+#viewMedia .ppu-day{border:1px solid var(--border);border-radius:16px;padding:12px;background:var(--bg-surface);display:grid;gap:10px;min-width:0}
+#viewMedia .ppu-day-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#viewMedia .ppu-day-name{font-weight:900;color:var(--text-main)}
+#viewMedia .ppu-total{display:inline-flex;align-items:center;gap:5px;padding:3px 12px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:900;font-size:.85rem;font-variant-numeric:tabular-nums}
+body.theme-light #viewMedia .ppu-total,body.viewer-mode:not(.theme-dark) #viewMedia .ppu-total{color:#5530d6}
+#viewMedia .ppu-ranks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#viewMedia .ppu-rank{display:grid;gap:5px;text-align:center;font-weight:800;font-size:.85rem;color:var(--text-sub)}
+#viewMedia .ppu-rank input{width:100%;box-sizing:border-box;text-align:center;padding:11px 4px;border-radius:12px;border:1px solid var(--border);background:var(--bg-surface);color:var(--text-main);font:inherit;font-size:1.1rem;font-weight:900;font-variant-numeric:tabular-nums}
+#viewMedia .ppu-rank input:disabled{opacity:.6}
+#viewMedia .ppu-clear{margin-top:12px;padding:9px 20px;border-radius:999px;background:transparent;color:var(--text-main);font-weight:800;border:1px solid var(--border);cursor:pointer;font-family:inherit}
 @media (max-width:480px){#viewMedia .media-grid{grid-template-columns:minmax(0,1fr)}}
+/* keep the complaint FAB clear of the video feed content */
+body:has(#viewMedia:not(.hidden)) #nafComplaintFab{bottom:calc(88px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -5445,7 +5475,7 @@ body.theme-light .naf-exciting, body.viewer-mode:not(.theme-dark) .naf-exciting 
         <button id="tabSupervision" type="button" class="tab-btn" role="tab" aria-selected="false">رتب الإشراف</button>
         <button id="tabTeams" type="button" class="tab-btn" role="tab" aria-selected="false">تقييم الفرق</button>
         <button id="tabOfficers" type="button" class="tab-btn" role="tab" aria-selected="false">متابعة الضباط</button>
-        <button id="tabMedia" type="button" class="tab-btn" role="tab" aria-selected="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>الإعلام</button>
+        <button id="tabMedia" type="button" class="tab-btn" role="tab" aria-selected="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>المقاطع</button>
       </div>
     </div>
 
@@ -5467,6 +5497,8 @@ body.theme-light .naf-exciting, body.viewer-mode:not(.theme-dark) .naf-exciting 
         <button type="button" class="drawer-item" data-goto-tab="schedule"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> المواعيد والتدريبات</button>
         <button type="button" class="drawer-item" data-goto-tab="supervision"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.5 13 17 22l-5-3-5 3 1.5-9"/></svg> رتب الإشراف</button>
         <button type="button" class="drawer-item" data-goto-tab="teams"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a2 2 0 0 0 0 4h3M17 6h3a2 2 0 0 1 0 4h-3"/></svg> تقييم الفرق</button>
+        <button type="button" class="drawer-item" data-goto-tab="media"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg> المقاطع</button>
+        <button type="button" class="drawer-item hidden" id="drawerPpuBtn"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg> أعداد PPU</button>
         <button type="button" class="drawer-item" data-goto-tab="officers"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="m9 11.5 2 2 4-4"/></svg> متابعة الضباط</button>
       </nav>
       <div class="drawer-sep"></div>
@@ -5510,6 +5542,7 @@ body.theme-light .naf-exciting, body.viewer-mode:not(.theme-dark) .naf-exciting 
       <button type="button" class="mbn-item" data-goto-tab="schedule"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> <span>المواعيد</span></button>
       <button type="button" class="mbn-item" data-goto-tab="supervision"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.5 13 17 22l-5-3-5 3 1.5-9"/></svg> <span>الإشراف</span></button>
       <button type="button" class="mbn-item" data-goto-tab="teams"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a2 2 0 0 0 0 4h3M17 6h3a2 2 0 0 1 0 4h-3"/></svg> <span>الفرق</span></button>
+      <button type="button" class="mbn-item" data-goto-tab="media"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg> <span>المقاطع</span></button>
       <button type="button" class="mbn-item" data-goto-tab="officers"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="m9 11.5 2 2 4-4"/></svg> <span>الضباط</span></button>
       <button type="button" class="mbn-item" data-mirror="archiveBtn"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></svg> <span>الأرشيف</span></button>
     </nav>
@@ -5711,11 +5744,14 @@ body.theme-light .naf-exciting, body.viewer-mode:not(.theme-dark) .naf-exciting 
 
     <!-- View 2: Teams Evaluation -->
     
-<section id="viewMedia" class="hidden" aria-label="الإعلام">
+<section id="viewMedia" class="hidden" aria-label="المقاطع">
   <div class="panel" style="margin-bottom:16px">
-    <div class="panel-header"><div>
-      <h2 class="panel-title">الإعلام</h2>
-      <p class="panel-subtitle">مقاطع فريق الإعلام بجودتها الأصلية كما نُشرت.</p>
+    <div class="panel-header"><div class="media-head">
+      <span class="media-head-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg></span>
+      <div>
+        <h2 class="panel-title">المقاطع</h2>
+        <p class="panel-subtitle">مقاطع فريق الإعلام بجودتها الأصلية كما نُشرت.</p>
+      </div>
     </div></div>
     <div id="mediaGallery" class="media-grid" aria-live="polite"></div>
     <p id="mediaGalleryStatus" class="media-status"></p>
@@ -5740,7 +5776,7 @@ body.theme-light .naf-exciting, body.viewer-mode:not(.theme-dark) .naf-exciting 
       <label>أو رابط فيديو مباشر
         <input id="mediaUrlInput" type="url" dir="ltr" placeholder="https://…/clip.mp4">
       </label>
-      <button type="submit" class="btn" id="mediaPublishBtn">نشر المقطع</button>
+      <button type="submit" class="media-submit" id="mediaPublishBtn">نشر المقطع</button>
       <p id="mediaPublishStatus" class="media-status" aria-live="polite"></p>
     </form>
   </div>
@@ -5757,17 +5793,18 @@ body.theme-light .naf-exciting, body.viewer-mode:not(.theme-dark) .naf-exciting 
       <label>Unsigned upload preset
         <input id="mediaPresetInput" type="text" dir="ltr" autocomplete="off" placeholder="مثال: glendale_media_unsigned">
       </label>
-      <button type="submit" class="btn">حفظ الإعدادات</button>
+      <button type="submit" class="media-submit">حفظ الإعدادات</button>
       <p id="mediaConfigStatus" class="media-status" aria-live="polite"></p>
     </form>
   </div>
 
   <div id="ppuPanel" class="panel hidden" style="margin-bottom:16px">
     <div class="panel-header"><div>
-      <h2 class="panel-title">PPU — عدد الضباط</h2>
-      <p class="panel-subtitle">تدوين العدد فقط لكل يوم من الأسبوع الحالي، بدون أسماء. الحفظ فوري.</p>
+      <h2 class="panel-title">أعداد PPU</h2>
+      <p class="panel-subtitle">عدد الضباط لكل يوم حسب الرتبة — أرقام فقط بدون أسماء. الحفظ فوري.</p>
     </div></div>
     <div class="ppu-grid" id="ppuGrid"></div>
+    <button type="button" id="ppuClearBtn" class="ppu-clear hidden">مسح أعداد هذا الأسبوع</button>
     <p id="ppuStatus" class="media-status" aria-live="polite"></p>
   </div>
 </section>
@@ -14671,7 +14708,7 @@ body.theme-light .naf-exciting, body.viewer-mode:not(.theme-dark) .naf-exciting 
         // v1.4.0 (QA fix): same rule for the tab items themselves — the
         // officers tab is hidden for viewers and for leaders the other
         // tabs are hidden, so their bottom-bar items hide as well.
-        const mbnTabMap = { schedule: "tabSchedule", supervision: "tabSupervision", teams: "tabTeams", officers: "tabOfficers" };
+        const mbnTabMap = { schedule: "tabSchedule", supervision: "tabSupervision", teams: "tabTeams", officers: "tabOfficers", media: "tabMedia" };
         document.querySelectorAll(".mobile-bottom-nav [data-goto-tab]").forEach((b) => {
           const tg = document.getElementById(mbnTabMap[b.getAttribute("data-goto-tab")] || "");
           b.classList.toggle("hidden", !tg || tg.classList.contains("hidden"));
@@ -14951,7 +14988,7 @@ body.theme-light .naf-exciting, body.viewer-mode:not(.theme-dark) .naf-exciting 
         document.querySelectorAll("#drawer [data-goto-tab]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const tab = btn.getAttribute("data-goto-tab");
-            const map = { schedule: "tabSchedule", supervision: "tabSupervision", teams: "tabTeams", officers: "tabOfficers" };
+            const map = { schedule: "tabSchedule", supervision: "tabSupervision", teams: "tabTeams", officers: "tabOfficers", media: "tabMedia" };
             const target = document.getElementById(map[tab]);
             if (target) target.click();
             closeDrawer();
@@ -15130,7 +15167,7 @@ body.theme-light .naf-exciting, body.viewer-mode:not(.theme-dark) .naf-exciting 
           // v4.0.0: hero actions + crumb, wired to the real controls.
           document.querySelectorAll(".ntp-tile").forEach((tile) => {
             tile.addEventListener("click", () => {
-              const map = { schedule: "tabSchedule", supervision: "tabSupervision", teams: "tabTeams", officers: "tabOfficers" };
+              const map = { schedule: "tabSchedule", supervision: "tabSupervision", teams: "tabTeams", officers: "tabOfficers", media: "tabMedia" };
               const tb = document.getElementById(map[tile.getAttribute("data-tab")] || "");
               if (tb && !tb.classList.contains("hidden")) tb.click();
             });
@@ -15138,7 +15175,7 @@ body.theme-light .naf-exciting, body.viewer-mode:not(.theme-dark) .naf-exciting 
           // v6.7.0: the tab buttons take the tile shape — each one gets its
           // section icon (cloned from the hero tiles) in a coloured square.
           document.querySelectorAll(".ntp-tile").forEach((tile) => {
-            const map = { schedule: "tabSchedule", supervision: "tabSupervision", teams: "tabTeams", officers: "tabOfficers" };
+            const map = { schedule: "tabSchedule", supervision: "tabSupervision", teams: "tabTeams", officers: "tabOfficers", media: "tabMedia" };
             const tb = document.getElementById(map[tile.getAttribute("data-tab")] || "");
             const svg = tile.querySelector("svg");
             if (tb && svg && !tb.querySelector("svg")) tb.prepend(svg.cloneNode(true));
@@ -15339,7 +15376,7 @@ body.theme-light .naf-exciting, body.viewer-mode:not(.theme-dark) .naf-exciting 
       }
 
       function bindMobileNav() {
-        const map = { schedule: "tabSchedule", supervision: "tabSupervision", teams: "tabTeams", officers: "tabOfficers" };
+        const map = { schedule: "tabSchedule", supervision: "tabSupervision", teams: "tabTeams", officers: "tabOfficers", media: "tabMedia" };
         document.querySelectorAll(".mobile-bottom-nav [data-goto-tab]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const target = document.getElementById(map[btn.getAttribute("data-goto-tab")]);
@@ -22629,10 +22666,12 @@ document.addEventListener('click',(e)=>{
 </script>
 
 <script type="module">
-/* ===== stage 27 (trial only): media gallery + PPU counts =====
+/* ===== stage 27 rev.2 (trial only): video feed + PPU counts by rank =====
    Additive module: reads/writes ONLY media_clips, ppu_counts and
    meta/media_config (+ meta/config read for the current week).
-   It never touches officers/supervisors/teams/evals data. */
+   It never touches officers/supervisors/teams/evals data.
+   PPU panel: view = COL1/COL2/CMA1/CMA2/PPU1/PPU2 only;
+   edit = PPU1/PPU2 + COL1 (full, incl. clear). */
 import { getApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 import { getFirestore, collection, doc, onSnapshot, addDoc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
@@ -22651,6 +22690,9 @@ const SAMPLE_CLIPS = [
   { id: "__sample", title: "مقطع تجريبي — Police Glendale NAF", url: "media/sample.mp4", createdBy: "MEDIA1", createdAt: 0, sample: true }
 ];
 const PPU_DAYS = [["sat", "السبت"], ["sun", "الأحد"], ["mon", "الاثنين"], ["tue", "الثلاثاء"], ["wed", "الأربعاء"], ["thu", "الخميس"]];
+const PPU_RANKS = [["r2", "رتبة 2"], ["r3", "رتبة 3"], ["r4", "رتبة 4"]];
+const ICON_DL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>';
+const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>';
 
 let s27Role = "";
 let s27Config = null;
@@ -22658,13 +22700,17 @@ let s27Clips = [];
 let s27Week = null;
 let s27PpuUnsub = null;
 let s27PpuTimer = null;
+let s27GalleryError = false;
 
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const isCol = () => s27Role === "COL1" || s27Role === "COL2";
+const isCma = () => s27Role === "CMA1" || s27Role === "CMA2";
 const isMedia = () => s27Role === "MEDIA1" || s27Role === "MEDIA2";
 const isPpu = () => s27Role === "PPU1" || s27Role === "PPU2";
 const canPublish = () => isMedia() || isCol();
+const canViewPpu = () => isCol() || isCma() || isPpu();
+const canEditPpu = () => isPpu() || s27Role === "COL1";
 
 let db = null;
 try { db = getFirestore(getApp()); } catch (_) { db = null; }
@@ -22680,30 +22726,50 @@ function renderGallery() {
   }
   all.sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
   if (!all.length) {
-    host.innerHTML = '<p class="media-notice">لا توجد مقاطع منشورة بعد.</p>';
-    return;
+    host.innerHTML = '<div class="media-empty">' + ICON_PLAY + '<div>لا توجد مقاطع منشورة بعد.</div></div>';
+  } else {
+    host.innerHTML = all.map((c) => {
+      const mine = !c.sample && canPublish() && (isCol() || c.createdBy === s27Role);
+      const date = c.createdAt ? new Date(Number(c.createdAt)).toLocaleDateString("ar-DZ") : "";
+      return '<article class="media-card">' +
+        '<video controls preload="metadata" playsinline src="' + esc(c.url) + '"></video>' +
+        '<div class="media-card-body">' +
+          '<div class="media-card-title">' + esc(c.title || "مقطع إعلامي") + "</div>" +
+          '<div class="media-card-meta"><span class="media-chip">' + esc(c.createdBy || "الإعلام") + "</span>" +
+            (date ? "<span>" + esc(date) + "</span>" : "") + (c.sample ? "<span>تجريبي</span>" : "") + "</div>" +
+          '<div class="media-actions">' +
+            '<a class="media-download" href="' + esc(c.url) + '" download target="_blank" rel="noopener">' + ICON_DL + "تحميل المقطع</a>" +
+            (mine ? '<button type="button" class="media-delete" data-media-delete="' + esc(c.id) + '">حذف</button>' : "") +
+          "</div>" +
+        "</div></article>";
+    }).join("");
   }
-  host.innerHTML = all.map((c) => {
-    const mine = !c.sample && canPublish() && (isCol() || c.createdBy === s27Role);
-    const date = c.createdAt ? new Date(Number(c.createdAt)).toLocaleDateString("ar-DZ") : "";
-    return '<article class="media-card">' +
-      '<video controls preload="metadata" playsinline src="' + esc(c.url) + '"></video>' +
-      '<div class="media-card-body">' +
-        '<div class="media-card-title">' + esc(c.title || "مقطع إعلامي") + "</div>" +
-        '<div class="media-card-meta">' + esc(c.createdBy || "") + (date ? " • " + esc(date) : "") + (c.sample ? " • تجريبي" : "") + "</div>" +
-        '<div class="media-actions">' +
-          '<a class="btn" href="' + esc(c.url) + '" download target="_blank" rel="noopener">تحميل المقطع</a>' +
-          (mine ? '<button type="button" class="btn" data-media-delete="' + esc(c.id) + '">حذف</button>' : "") +
-        "</div>" +
-      "</div></article>";
-  }).join("");
+  /* internal read errors are admin-only info; viewer sees a clean feed */
+  const st = $("mediaGalleryStatus");
+  if (st) st.textContent = (s27GalleryError && canPublish())
+    ? "تعذّرت قراءة المقاطع المنشورة حالياً — يظهر المقطع التجريبي فقط." : "";
+}
+
+function updatePpuTotals() {
+  PPU_DAYS.forEach(([day]) => {
+    let total = 0;
+    document.querySelectorAll('#ppuGrid input[data-ppu-day="' + day + '"]').forEach((inp) => {
+      total += Math.max(0, Number(inp.value) || 0);
+    });
+    const el = document.querySelector('[data-ppu-total="' + day + '"]');
+    if (el) el.textContent = "المجموع " + total;
+  });
 }
 
 function renderPanels() {
   const pub = $("mediaPublishPanel"), cfg = $("mediaConfigPanel"), ppu = $("ppuPanel"), notice = $("mediaSetupNotice");
   if (pub) pub.classList.toggle("hidden", !canPublish());
   if (cfg) cfg.classList.toggle("hidden", !isCol());
-  if (ppu) ppu.classList.toggle("hidden", !s27Role);
+  if (ppu) ppu.classList.toggle("hidden", !canViewPpu());
+  const clearBtn = $("ppuClearBtn");
+  if (clearBtn) clearBtn.classList.toggle("hidden", s27Role !== "COL1");
+  const drawerPpu = $("drawerPpuBtn");
+  if (drawerPpu) drawerPpu.classList.toggle("hidden", !canViewPpu());
   const configured = !!(s27Config && s27Config.cloudName && s27Config.uploadPreset);
   if (notice) notice.classList.toggle("hidden", configured);
   const file = $("mediaFileInput");
@@ -22712,20 +22778,27 @@ function renderPanels() {
     if ($("mediaCloudNameInput") && document.activeElement !== $("mediaCloudNameInput")) $("mediaCloudNameInput").value = s27Config.cloudName || "";
     if ($("mediaPresetInput") && document.activeElement !== $("mediaPresetInput")) $("mediaPresetInput").value = s27Config.uploadPreset || "";
   }
-  document.querySelectorAll("#ppuGrid input").forEach((inp) => { inp.disabled = !(isPpu() || isCol()) || s27Week == null; });
+  document.querySelectorAll("#ppuGrid input").forEach((inp) => { inp.disabled = !canEditPpu() || s27Week == null; });
+  updatePpuTotals();
   renderGallery();
 }
 
 function buildPpuGrid() {
   const grid = $("ppuGrid");
   if (!grid || grid.children.length) return;
-  grid.innerHTML = PPU_DAYS.map(([key, label]) =>
-    '<label class="ppu-day">' + label +
-    '<input type="number" inputmode="numeric" min="0" max="999" step="1" data-ppu-day="' + key + '" placeholder="0" disabled></label>'
+  grid.innerHTML = PPU_DAYS.map(([day, label]) =>
+    '<div class="ppu-day">' +
+      '<div class="ppu-day-head"><span class="ppu-day-name">' + label + '</span>' +
+      '<span class="ppu-total" data-ppu-total="' + day + '">المجموع 0</span></div>' +
+      '<div class="ppu-ranks">' + PPU_RANKS.map(([rank, rlabel]) =>
+        '<label class="ppu-rank">' + rlabel +
+        '<input type="number" inputmode="numeric" min="0" max="999" step="1" data-ppu-day="' + day + '" data-ppu-rank="' + rank + '" placeholder="0" disabled></label>'
+      ).join("") + "</div></div>"
   ).join("");
   grid.querySelectorAll("input").forEach((inp) => {
     inp.addEventListener("input", () => {
-      if (!(isPpu() || isCol()) || s27Week == null || !db) return;
+      updatePpuTotals();
+      if (!canEditPpu() || s27Week == null || !db) return;
       clearTimeout(s27PpuTimer);
       s27PpuTimer = setTimeout(savePpu, 600);
     });
@@ -22734,14 +22807,18 @@ function buildPpuGrid() {
 
 async function savePpu() {
   const status = $("ppuStatus");
-  const counts = {};
+  const countsByRank = {};
+  const totals = {};
+  PPU_DAYS.forEach(([day]) => { countsByRank[day] = {}; totals[day] = 0; });
   document.querySelectorAll("#ppuGrid input").forEach((inp) => {
     const v = inp.value.trim();
-    counts[inp.dataset.ppuDay] = v === "" ? null : Math.max(0, Math.min(999, Number(v) || 0));
+    const n = v === "" ? null : Math.max(0, Math.min(999, Number(v) || 0));
+    countsByRank[inp.dataset.ppuDay][inp.dataset.ppuRank] = n;
+    totals[inp.dataset.ppuDay] += (n || 0);
   });
   try {
     await setDoc(doc(db, "ppu_counts", "week_" + s27Week),
-      { week: s27Week, counts, updatedBy: s27Role, updatedAt: Date.now() }, { merge: true });
+      { week: s27Week, countsByRank, totals, updatedBy: s27Role, updatedAt: Date.now() }, { merge: true });
     if (status) status.textContent = "تم الحفظ ✓";
   } catch (e) {
     if (status) status.textContent = "تعذّر الحفظ — تحقق من الاتصال أو الصلاحيات.";
@@ -22749,18 +22826,21 @@ async function savePpu() {
 }
 
 function watchPpu() {
-  if (!db || s27Week == null) return;
+  if (!db || s27Week == null || !canViewPpu()) return;
   if (s27PpuUnsub) { s27PpuUnsub(); s27PpuUnsub = null; }
   s27PpuUnsub = onSnapshot(doc(db, "ppu_counts", "week_" + s27Week), (snap) => {
-    const counts = (snap.exists() && snap.data().counts) || {};
+    const data = snap.exists() ? (snap.data() || {}) : {};
+    const byRank = data.countsByRank || {}; /* old flat test values ignored */
     document.querySelectorAll("#ppuGrid input").forEach((inp) => {
       if (document.activeElement === inp) return;
-      const v = counts[inp.dataset.ppuDay];
+      const day = byRank[inp.dataset.ppuDay] || {};
+      const v = day[inp.dataset.ppuRank];
       inp.value = (v == null ? "" : String(v));
     });
+    updatePpuTotals();
   }, () => {
     const status = $("ppuStatus");
-    if (status) status.textContent = "تعذّرت قراءة أعداد PPU حالياً.";
+    if (status && canViewPpu()) status.textContent = "تعذّرت قراءة أعداد PPU حالياً.";
   });
 }
 
@@ -22845,6 +22925,36 @@ function bindForms() {
       }
     });
   }
+  const clearBtn = $("ppuClearBtn");
+  if (clearBtn && !clearBtn.dataset.s27Bound) {
+    clearBtn.dataset.s27Bound = "1";
+    clearBtn.addEventListener("click", async () => {
+      if (s27Role !== "COL1" || !db || s27Week == null) return;
+      if (!window.confirm("مسح أعداد PPU لهذا الأسبوع نهائياً؟")) return;
+      try {
+        await deleteDoc(doc(db, "ppu_counts", "week_" + s27Week));
+        document.querySelectorAll("#ppuGrid input").forEach((inp) => { inp.value = ""; });
+        updatePpuTotals();
+        const st = $("ppuStatus");
+        if (st) st.textContent = "تم المسح ✓";
+      } catch (_) {
+        const st = $("ppuStatus");
+        if (st) st.textContent = "تعذّر المسح — تحقق من الصلاحيات.";
+      }
+    });
+  }
+  const drawerPpu = $("drawerPpuBtn");
+  if (drawerPpu && !drawerPpu.dataset.s27Bound) {
+    drawerPpu.dataset.s27Bound = "1";
+    drawerPpu.addEventListener("click", () => {
+      if (!canViewPpu()) return;
+      const tab = $("tabMedia");
+      if (tab) tab.click();
+      const close = $("drawerCloseBtn");
+      if (close) close.click();
+      setTimeout(() => { const p = $("ppuPanel"); if (p) p.scrollIntoView({ behavior: "smooth", block: "start" }); }, 350);
+    });
+  }
   const gallery = $("mediaGallery");
   if (gallery && !gallery.dataset.s27Bound) {
     gallery.dataset.s27Bound = "1";
@@ -22853,7 +22963,7 @@ function bindForms() {
       if (!btn || !db) return;
       if (!window.confirm("حذف هذا المقطع من المعرض؟")) return;
       try { await deleteDoc(doc(db, "media_clips", btn.dataset.mediaDelete)); }
-      catch (_) { const st = $("mediaGalleryStatus"); if (st) st.textContent = "تعذّر حذف المقطع."; }
+      catch (_) { const st = $("mediaGalleryStatus"); if (st && canPublish()) st.textContent = "تعذّر حذف المقطع."; }
     });
   }
 }
@@ -22866,12 +22976,10 @@ if (db) {
   onSnapshot(collection(db, "media_clips"), (snap) => {
     s27Clips = [];
     snap.forEach((d) => s27Clips.push({ id: d.id, ...(d.data() || {}) }));
-    const st = $("mediaGalleryStatus");
-    if (st) st.textContent = "";
+    s27GalleryError = false;
     renderGallery();
   }, () => {
-    const st = $("mediaGalleryStatus");
-    if (st) st.textContent = "تعذّرت قراءة المقاطع المنشورة حالياً — يظهر المقطع التجريبي فقط.";
+    s27GalleryError = true;
     renderGallery();
   });
 }
@@ -22879,6 +22987,7 @@ if (db) {
 try {
   onAuthStateChanged(getAuth(getApp()), (user) => {
     s27Role = user ? (S27_ROLE[user.email || ""] || "") : "";
+    if (!canViewPpu() && s27PpuUnsub) { s27PpuUnsub(); s27PpuUnsub = null; }
     renderPanels();
     if (db && s27Role) {
       onSnapshot(doc(db, "meta", "media_config"), (snap) => {
