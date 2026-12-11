@@ -22854,7 +22854,7 @@ ${cmaOwnOnly ? othersHtml : `
 /* Trial-only enhancement pack — visual/UX only. */
 (() => {
   const reduced = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { return false; } };
-  const buzz = () => { try { if (!reduced() && navigator.vibrate) navigator.vibrate(8); } catch (_) {} };
+  const buzz = () => { try { if (!reduced() && navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate(8); } catch (_) {} };
 
   /* header shrink + back-to-top visibility (passive, rAF-throttled) */
   const topBtn = document.createElement("button");
