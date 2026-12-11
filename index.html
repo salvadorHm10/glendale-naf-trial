@@ -20924,13 +20924,12 @@ ${cmaOwnOnly ? othersHtml : `
     //  - identity is a real Firebase Auth session per role; the Firestore
     //    security rules enforce each role's write scope on the server.
     const firebaseConfig = {
-      apiKey: "AIzaSyDQk1Ktrz-2BeUIMKhOZadQ6RKP3JL00uw",
-      authDomain: "glendale-naf.firebaseapp.com",
-      projectId: "glendale-naf",
-      storageBucket: "glendale-naf.firebasestorage.app",
-      messagingSenderId: "257498597709",
-      appId: "1:257498597709:web:d0a34847ec14ee35a9cf04",
-      measurementId: "G-S4ERVYBZVF"
+      apiKey: "AIzaSyCfHQA8ZVNKp3d2goXDAD6hprCE8HfDPUA",
+      authDomain: "glendale-naf-staging.firebaseapp.com",
+      projectId: "glendale-naf-staging",
+      storageBucket: "glendale-naf-staging.firebasestorage.app",
+      messagingSenderId: "438903677344",
+      appId: "1:438903677344:web:3415b7d18c4bd5cfe9c4c5"
     };
 
     const app = initializeApp(firebaseConfig);
@@ -22272,13 +22271,12 @@ ${cmaOwnOnly ? othersHtml : `
     let app;
     try { app = appM.getApp(); }
     catch (_) { app = appM.initializeApp({
-      apiKey: "AIzaSyDQk1Ktrz-2BeUIMKhOZadQ6RKP3JL00uw",
-      authDomain: "glendale-naf.firebaseapp.com",
-      projectId: "glendale-naf",
-      storageBucket: "glendale-naf.firebasestorage.app",
-      messagingSenderId: "257498597709",
-      appId: "1:257498597709:web:d0a34847ec14ee35a9cf04",
-      measurementId: "G-S4ERVYBZVF"
+      apiKey: "AIzaSyCfHQA8ZVNKp3d2goXDAD6hprCE8HfDPUA",
+      authDomain: "glendale-naf-staging.firebaseapp.com",
+      projectId: "glendale-naf-staging",
+      storageBucket: "glendale-naf-staging.firebasestorage.app",
+      messagingSenderId: "438903677344",
+      appId: "1:438903677344:web:3415b7d18c4bd5cfe9c4c5"
     }); }
     db = fs.getFirestore(app);
     return { db, fs };
