@@ -4762,6 +4762,9 @@ body .sched-toolbar, body .hero-card { margin-bottom:14px; }
   font:inherit; font-size:.9rem; font-weight:800; cursor:pointer;
   box-shadow:0 10px 28px rgba(55,37,128,.35); }
 #nafComplaintFab:active { transform:scale(.97); }
+/* COL receives complaints — never shows the submit FAB (owner 2026-12-11) */
+#nafComplaintFab.hide { display:none; }
+#nafInboxFab.solo { bottom:calc(96px + env(safe-area-inset-bottom)); }
 #nafInboxFab { position:fixed; inset-inline-end:16px; z-index:290;
   bottom:calc(156px + env(safe-area-inset-bottom)); display:none;
   align-items:center; gap:7px; height:44px; padding:0 16px; border-radius:999px;
@@ -4816,6 +4819,7 @@ body.theme-dark .naf-chip.st-resolved { color:#5fd3ae; }
 @media (min-width:821px) {
   #nafComplaintFab { bottom:28px; }
   #nafInboxFab { bottom:88px; }
+  #nafInboxFab.solo { bottom:28px; }
   .naf-modal-back { align-items:center; }
 }
 </style>
@@ -21633,6 +21637,7 @@ ${cmaOwnOnly ? othersHtml : `
   $("nafComplaintCancel").addEventListener("click", () => closeBack(back));
   $("nafInboxClose").addEventListener("click", () => closeBack(inboxBack));
   fab.addEventListener("click", () => {
+    if (isCOL()) return; /* COL receives complaints, never submits to himself */
     $("nafComplaintErr").classList.remove("show");
     const nameEl = $("nafComplaintName");
     if (!nameEl.value && role() !== "VIEWER") nameEl.value = role();
@@ -21690,8 +21695,12 @@ ${cmaOwnOnly ? othersHtml : `
     return rows;
   }
   async function refreshBadge() {
-    inboxFab.classList.toggle("show", isCOL());
-    if (!isCOL()) return;
+    const col = isCOL();
+    inboxFab.classList.toggle("show", col);
+    inboxFab.classList.toggle("solo", col);
+    fab.classList.toggle("hide", col);
+    if (col) closeBack(back);
+    if (!col) return;
     try {
       const rows = await fetchComplaints();
       const unread = rows.filter((r) => r.status === "new").length;
