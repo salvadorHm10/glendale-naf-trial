@@ -5278,20 +5278,36 @@ body.theme-light .naf-exciting, body.viewer-mode:not(.theme-dark) .naf-exciting 
 #viewMedia .media-head{display:flex;align-items:center;gap:12px}
 #viewMedia .media-head-icon{flex:0 0 auto;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
 #viewMedia .media-head-icon svg{width:24px;height:24px}
-#viewMedia .media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:16px;margin-top:14px}
-#viewMedia .media-card{background:var(--bg-surface);border:1px solid var(--border);border-radius:18px;overflow:hidden;min-width:0;box-shadow:0 8px 24px rgba(27,19,64,.08)}
-#viewMedia .media-card video{display:block;width:100%;aspect-ratio:16/9;background:#000;object-fit:contain}
-#viewMedia .media-card-body{padding:14px;display:flex;flex-direction:column;gap:8px}
-#viewMedia .media-card-title{font-weight:800;color:var(--text-main);overflow-wrap:anywhere;line-height:1.5}
-#viewMedia .media-card-meta{font-size:.85rem;font-weight:600;color:var(--text-sub);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-#viewMedia .media-chip{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:.78rem;font-weight:800}
-body.theme-light #viewMedia .media-chip,body.viewer-mode:not(.theme-dark) #viewMedia .media-chip{color:#5530d6}
-#viewMedia .media-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
-#viewMedia .media-download{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:999px;background:#6d4aff;color:#ffffff !important;font-weight:800;font-size:.92rem;text-decoration:none;border:1px solid #6d4aff}
-#viewMedia .media-download svg{width:17px;height:17px}
-#viewMedia .media-download:active{transform:scale(.97)}
-#viewMedia .media-delete{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:999px;background:transparent;color:var(--text-main);font-weight:800;font-size:.92rem;border:1px solid var(--border);cursor:pointer;font-family:inherit}
-#viewMedia .media-empty{grid-column:1/-1;text-align:center;padding:34px 16px;border:1px dashed var(--border);border-radius:18px;color:var(--text-sub);font-weight:700;line-height:1.9}
+/* ===== stage 27 rev.5 (owner 2026-12-11 20:51): Reels-style feed.
+   Vertical full-height snap feed, borderless, overlay title/publisher,
+   side action rail, muted autoplay for the visible clip only. */
+#viewMedia .reels-shell{position:relative;max-width:520px;margin:0 auto}
+#viewMedia .reels-feed{height:calc(100dvh - 205px);min-height:500px;max-height:880px;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;border-radius:24px;background:#000;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#viewMedia .reels-feed::-webkit-scrollbar{display:none}
+#viewMedia .reel{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#000}
+#viewMedia .reel video{display:block;width:100%;height:100%;object-fit:cover;background:#000;cursor:pointer}
+#viewMedia .reel-shade{position:absolute;inset:auto 0 0 0;height:46%;background:linear-gradient(to top,rgba(0,0,0,.78),rgba(0,0,0,0));pointer-events:none}
+#viewMedia .reel-topshade{position:absolute;inset:0 0 auto 0;height:110px;background:linear-gradient(to bottom,rgba(0,0,0,.55),rgba(0,0,0,0));pointer-events:none}
+#viewMedia .reels-topbar{position:absolute;top:0;inset-inline:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px;pointer-events:none}
+#viewMedia .reels-title{color:#fff;font-weight:900;font-size:1.25rem;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+#viewMedia .reels-publish-toggle{pointer-events:auto;display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:999px;background:#6d4aff;color:#fff;font-weight:800;font-size:.9rem;border:0;cursor:pointer;font-family:inherit;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#viewMedia .reels-publish-toggle svg{width:16px;height:16px}
+#viewMedia .reel-meta{position:absolute;bottom:26px;inset-inline-start:16px;inset-inline-end:92px;z-index:4;color:#fff}
+#viewMedia .reel-publisher{display:inline-flex;align-items:center;gap:6px;padding:3px 12px;border-radius:999px;background:rgba(255,255,255,.18);backdrop-filter:blur(6px);color:#fff;font-size:.8rem;font-weight:800;margin-bottom:8px}
+#viewMedia .reel-title{font-weight:800;font-size:1.05rem;line-height:1.6;overflow-wrap:anywhere;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+#viewMedia .reel-date{font-size:.82rem;font-weight:600;color:rgba(255,255,255,.85);margin-top:2px}
+#viewMedia .reel-rail{position:absolute;bottom:92px;inset-inline-end:12px;z-index:4;display:flex;flex-direction:column;gap:16px;align-items:center}
+#viewMedia .reel-action{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;cursor:pointer;font-family:inherit;color:#fff;text-decoration:none}
+#viewMedia .reel-action .reel-ico{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);color:#fff}
+#viewMedia .reel-action svg{width:23px;height:23px}
+#viewMedia .reel-action .reel-action-label{font-size:.72rem;font-weight:800;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+#viewMedia .reel-action:active .reel-ico{transform:scale(.93)}
+#viewMedia .reel-playbadge{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:3;width:78px;height:78px;border-radius:50%;display:none;place-items:center;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);color:#fff;pointer-events:none}
+#viewMedia .reel-playbadge svg{width:36px;height:36px}
+#viewMedia .reel.is-paused .reel-playbadge{display:grid}
+#viewMedia .reel-progress{position:absolute;bottom:0;inset-inline:0;height:3px;background:rgba(255,255,255,.25);z-index:4}
+#viewMedia .reel-progress i{display:block;height:100%;width:0;background:#fff}
+#viewMedia .media-empty{height:100%;display:grid;place-content:center;text-align:center;padding:34px 16px;color:rgba(255,255,255,.85);font-weight:700;line-height:1.9}
 #viewMedia .media-empty svg{width:40px;height:40px;color:var(--accent);margin-bottom:6px}
 #viewMedia .media-form{display:grid;gap:10px;margin-top:12px}
 #viewMedia .media-form label{display:grid;gap:6px;font-weight:700;font-size:.92rem;color:var(--text-main)}
@@ -5313,9 +5329,10 @@ body.theme-light #viewMedia .ppu-total,body.viewer-mode:not(.theme-dark) #viewMe
 #viewMedia .ppu-rank input{width:100%;box-sizing:border-box;text-align:center;padding:11px 4px;border-radius:12px;border:1px solid var(--border);background:var(--bg-surface);color:var(--text-main);font:inherit;font-size:1.1rem;font-weight:900;font-variant-numeric:tabular-nums}
 #viewMedia .ppu-rank input:disabled{opacity:.6}
 #viewMedia .ppu-clear{margin-top:12px;padding:9px 20px;border-radius:999px;background:transparent;color:var(--text-main);font-weight:800;border:1px solid var(--border);cursor:pointer;font-family:inherit}
-@media (max-width:480px){#viewMedia .media-grid{grid-template-columns:minmax(0,1fr)}}
-/* keep the complaint FAB clear of the video feed content */
-body:has(#viewMedia:not(.hidden)) #nafComplaintFab{bottom:calc(88px + env(safe-area-inset-bottom))}
+@media (max-width:480px){#viewMedia .reels-feed{border-radius:20px;height:calc(100dvh - 195px)}}
+/* Reels immersion: floating buttons stay off the feed (reachable elsewhere) */
+body:has(#viewMedia:not(.hidden)) #nafComplaintFab,
+body:has(#viewMedia:not(.hidden)) #nafTopBtn{display:none !important}
 /* ===== stage 27 rev.3 (owner 2026-12-11 20:21): MEDIA1/MEDIA2 see the
    clips page ONLY — no supervision/teams/schedule/officers, no KPI cards,
    no sync bar, no complaint FAB. Bottom nav shows «المقاطع» only;
@@ -5870,15 +5887,15 @@ body.theme-light #viewHome .home-rank,body.viewer-mode:not(.theme-dark) #viewHom
   </div>
 </section>
 <section id="viewMedia" class="hidden" aria-label="المقاطع">
-  <div class="panel" style="margin-bottom:16px">
-    <div class="panel-header"><div class="media-head">
-      <span class="media-head-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg></span>
-      <div>
-        <h2 class="panel-title">المقاطع</h2>
-        <p class="panel-subtitle">مقاطع فريق الإعلام بجودتها الأصلية كما نُشرت.</p>
-      </div>
-    </div></div>
-    <div id="mediaGallery" class="media-grid" aria-live="polite"></div>
+  <div class="reels-shell">
+    <div class="reels-topbar">
+      <span class="reels-title">المقاطع</span>
+      <button type="button" id="mediaPublishToggle" class="reels-publish-toggle hidden" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        نشر مقطع
+      </button>
+    </div>
+    <div id="mediaGallery" class="reels-feed" aria-live="polite"></div>
     <p id="mediaGalleryStatus" class="media-status"></p>
   </div>
 
@@ -22828,6 +22845,11 @@ const PPU_DAYS = [["sat", "السبت"], ["sun", "الأحد"], ["mon", "الا�
 const PPU_RANKS = [["r2", "رتبة 2"], ["r3", "رتبة 3"], ["r4", "رتبة 4"]];
 const ICON_DL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>';
 const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>';
+const ICON_PLAY_SOLID = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
+const ICON_SOUND_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+const ICON_SOUND_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6M21 9l-5 6"/></svg>';
+const ICON_SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13"/><path d="m7 8 5-5 5 5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>';
+const ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg>';
 
 let s27Role = "";
 let s27Config = null;
@@ -22836,6 +22858,10 @@ let s27Week = null;
 let s27PpuUnsub = null;
 let s27PpuTimer = null;
 let s27GalleryError = false;
+let s27PublishOpen = false;
+let s27Muted = true;
+let s27ReelObserver = null;
+const s27ReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -22850,9 +22876,68 @@ const canEditPpu = () => isPpu() || s27Role === "COL1";
 let db = null;
 try { db = getFirestore(getApp()); } catch (_) { db = null; }
 
+function reelVideoState(video, playing) {
+  const reel = video.closest(".reel");
+  if (reel) reel.classList.toggle("is-paused", !playing);
+}
+function pauseReel(video) {
+  if (!video.paused) video.pause();
+  reelVideoState(video, false);
+}
+function playReel(video) {
+  if (!video.getAttribute("src") && video.dataset.src) {
+    video.setAttribute("src", video.dataset.src);
+    video.preload = "auto";
+  }
+  video.muted = s27Muted;
+  const p = video.play();
+  if (p && p.catch) p.catch(() => reelVideoState(video, false));
+  reelVideoState(video, true);
+}
+function setupReels() {
+  const feed = $("mediaGallery");
+  if (!feed) return;
+  if (s27ReelObserver) { s27ReelObserver.disconnect(); s27ReelObserver = null; }
+  const videos = [...feed.querySelectorAll(".reel video")];
+  videos.forEach((video) => {
+    video.muted = s27Muted;
+    video.addEventListener("timeupdate", () => {
+      const bar = video.closest(".reel")?.querySelector(".reel-progress i");
+      if (bar && video.duration > 0) bar.style.width = ((video.currentTime / video.duration) * 100) + "%";
+    });
+    video.addEventListener("pause", () => reelVideoState(video, false));
+    video.addEventListener("playing", () => reelVideoState(video, true));
+  });
+  if (!("IntersectionObserver" in window)) return;
+  s27ReelObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      const video = entry.target;
+      const view = $("viewMedia");
+      const viewVisible = view && !view.classList.contains("hidden");
+      if (entry.intersectionRatio >= 0.6 && viewVisible) {
+        videos.forEach((v) => { if (v !== video) { pauseReel(v); delete v.dataset.userPaused; } });
+        if (!s27ReducedMotion && !video.dataset.userPaused) playReel(video);
+        else reelVideoState(video, !video.paused);
+      } else if (entry.intersectionRatio < 0.35) {
+        pauseReel(video);
+        delete video.dataset.userPaused;
+      }
+    });
+  }, { root: feed, threshold: [0, 0.35, 0.6, 0.9] });
+  videos.forEach((v) => s27ReelObserver.observe(v));
+}
+function syncSoundButtons() {
+  document.querySelectorAll("[data-reel-sound] .reel-ico").forEach((ico) => {
+    ico.innerHTML = s27Muted ? ICON_SOUND_OFF : ICON_SOUND_ON;
+  });
+  document.querySelectorAll("[data-reel-sound] .reel-action-label").forEach((label) => {
+    label.textContent = s27Muted ? "الصوت" : "كتم";
+  });
+}
 function renderGallery() {
   const host = $("mediaGallery");
   if (!host) return;
+  const prevScroll = host.scrollTop;
   const seen = new Set();
   const all = [];
   for (const c of [...s27Clips, ...SAMPLE_CLIPS]) {
@@ -22861,24 +22946,32 @@ function renderGallery() {
   }
   all.sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
   if (!all.length) {
-    host.innerHTML = '<div class="media-empty">' + ICON_PLAY + '<div>لا توجد مقاطع منشورة بعد.</div></div>';
+    host.innerHTML = '<div class="media-empty"><div>' + ICON_PLAY + '<div>لا توجد مقاطع منشورة بعد.</div></div></div>';
   } else {
     host.innerHTML = all.map((c) => {
       const mine = !c.sample && canPublish() && (isCol() || c.createdBy === s27Role);
       const date = c.createdAt ? new Date(Number(c.createdAt)).toLocaleDateString("ar-DZ") : "";
-      return '<article class="media-card">' +
-        '<video controls preload="metadata" playsinline src="' + esc(c.url) + '"></video>' +
-        '<div class="media-card-body">' +
-          '<div class="media-card-title">' + esc(c.title || "مقطع إعلامي") + "</div>" +
-          '<div class="media-card-meta"><span class="media-chip">' + esc(c.createdBy || "الإعلام") + "</span>" +
-            (date ? "<span>" + esc(date) + "</span>" : "") + (c.sample ? "<span>تجريبي</span>" : "") + "</div>" +
-          '<div class="media-actions">' +
-            '<a class="media-download" href="' + esc(c.url) + '" download target="_blank" rel="noopener">' + ICON_DL + "تحميل المقطع</a>" +
-            (mine ? '<button type="button" class="media-delete" data-media-delete="' + esc(c.id) + '">حذف</button>' : "") +
-          "</div>" +
-        "</div></article>";
+      return '<article class="reel is-paused" data-reel-id="' + esc(c.id) + '">' +
+        '<video loop muted playsinline preload="none" data-src="' + esc(c.url) + '" aria-label="' + esc(c.title || "مقطع إعلامي") + '"></video>' +
+        '<div class="reel-topshade"></div><div class="reel-shade"></div>' +
+        '<div class="reel-playbadge" aria-hidden="true">' + ICON_PLAY_SOLID + "</div>" +
+        '<div class="reel-meta">' +
+          '<span class="reel-publisher">' + esc(c.createdBy || "الإعلام") + "</span>" +
+          '<div class="reel-title">' + esc(c.title || "مقطع إعلامي") + "</div>" +
+          ((date || c.sample) ? '<div class="reel-date">' + esc([date, c.sample ? "تجريبي" : ""].filter(Boolean).join(" • ")) + "</div>" : "") +
+        "</div>" +
+        '<div class="reel-rail">' +
+          '<button type="button" class="reel-action" data-reel-sound aria-label="تشغيل أو كتم الصوت"><span class="reel-ico">' + (s27Muted ? ICON_SOUND_OFF : ICON_SOUND_ON) + "</span><span class=\"reel-action-label\">" + (s27Muted ? "الصوت" : "كتم") + "</span></button>" +
+          '<a class="reel-action" href="' + esc(c.url) + '" download target="_blank" rel="noopener" aria-label="تحميل المقطع الأصلي"><span class="reel-ico">' + ICON_DL + "</span><span class=\"reel-action-label\">تحميل</span></a>" +
+          '<button type="button" class="reel-action" data-reel-share="' + esc(c.url) + '" data-reel-title="' + esc(c.title || "مقطع إعلامي") + '" aria-label="مشاركة المقطع"><span class="reel-ico">' + ICON_SHARE + "</span><span class=\"reel-action-label\">مشاركة</span></button>" +
+          (mine ? '<button type="button" class="reel-action" data-media-delete="' + esc(c.id) + '" aria-label="حذف المقطع"><span class="reel-ico">' + ICON_TRASH + "</span><span class=\"reel-action-label\">حذف</span></button>" : "") +
+        "</div>" +
+        '<div class="reel-progress" aria-hidden="true"><i></i></div>' +
+        "</article>";
     }).join("");
   }
+  host.scrollTop = prevScroll;
+  setupReels();
   /* internal read errors are admin-only info; viewer sees a clean feed */
   const st = $("mediaGalleryStatus");
   if (st) st.textContent = (s27GalleryError && canPublish())
@@ -22901,7 +22994,12 @@ function renderPanels() {
      other surface; the click guard below blocks programmatic nav too) */
   document.body.classList.toggle("s27-media-only", isMedia());
   const pub = $("mediaPublishPanel"), cfg = $("mediaConfigPanel"), ppu = $("ppuPanel"), notice = $("mediaSetupNotice");
-  if (pub) pub.classList.toggle("hidden", !canPublish());
+  if (pub) pub.classList.toggle("hidden", !(canPublish() && s27PublishOpen));
+  const pubToggle = $("mediaPublishToggle");
+  if (pubToggle) {
+    pubToggle.classList.toggle("hidden", !canPublish());
+    pubToggle.setAttribute("aria-expanded", String(!!(canPublish() && s27PublishOpen)));
+  }
   if (cfg) cfg.classList.toggle("hidden", !isCol());
   if (ppu) ppu.classList.toggle("hidden", !canViewPpu());
   const clearBtn = $("ppuClearBtn");
@@ -23007,6 +23105,18 @@ function uploadToCloudinary(file) {
 }
 
 function bindForms() {
+  const pubToggle = $("mediaPublishToggle");
+  if (pubToggle && !pubToggle.dataset.s27Bound) {
+    pubToggle.dataset.s27Bound = "1";
+    pubToggle.addEventListener("click", () => {
+      if (!canPublish()) return;
+      s27PublishOpen = !s27PublishOpen;
+      renderPanels();
+      if (s27PublishOpen) {
+        setTimeout(() => { const p = $("mediaPublishPanel"); if (p) p.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
+      }
+    });
+  }
   const pubForm = $("mediaPublishForm");
   if (pubForm && !pubForm.dataset.s27Bound) {
     pubForm.dataset.s27Bound = "1";
@@ -23034,6 +23144,10 @@ function bindForms() {
         });
         pubForm.reset();
         st.textContent = "تم نشر المقطع ✓";
+        s27PublishOpen = false;
+        const feed = $("mediaGallery");
+        if (feed) feed.scrollTop = 0;
+        window.scrollTo({ top: 0, behavior: "smooth" });
       } catch (err) {
         st.textContent = String(err && err.message) === "not-configured"
           ? "الرفع المباشر غير مفعّل بعد — اربط Cloudinary من إعدادات القيادة، أو انشر برابط مباشر."
@@ -23097,11 +23211,42 @@ function bindForms() {
   if (gallery && !gallery.dataset.s27Bound) {
     gallery.dataset.s27Bound = "1";
     gallery.addEventListener("click", async (e) => {
+      const soundBtn = e.target.closest("[data-reel-sound]");
+      if (soundBtn) {
+        s27Muted = !s27Muted;
+        gallery.querySelectorAll(".reel video").forEach((v) => { v.muted = s27Muted; });
+        syncSoundButtons();
+        const video = soundBtn.closest(".reel")?.querySelector("video");
+        if (video && video.paused) { delete video.dataset.userPaused; playReel(video); }
+        return;
+      }
+      const shareBtn = e.target.closest("[data-reel-share]");
+      if (shareBtn) {
+        const shareUrl = new URL(shareBtn.dataset.reelShare, window.location.href).href;
+        const shareData = { title: shareBtn.dataset.reelTitle || "مقطع إعلامي", text: shareBtn.dataset.reelTitle || "", url: shareUrl };
+        try {
+          if (navigator.share) await navigator.share(shareData);
+          else if (navigator.clipboard) {
+            await navigator.clipboard.writeText(shareUrl);
+            const st = $("mediaGalleryStatus");
+            if (st) st.textContent = "تم نسخ رابط المقطع ✓";
+          }
+        } catch (_) { /* user cancelled share sheet */ }
+        return;
+      }
       const btn = e.target.closest("[data-media-delete]");
-      if (!btn || !db) return;
-      if (!window.confirm("حذف هذا المقطع من المعرض؟")) return;
-      try { await deleteDoc(doc(db, "media_clips", btn.dataset.mediaDelete)); }
-      catch (_) { const st = $("mediaGalleryStatus"); if (st && canPublish()) st.textContent = "تعذّر حذف المقطع."; }
+      if (btn) {
+        if (!db) return;
+        if (!window.confirm("حذف هذا المقطع من المعرض؟")) return;
+        try { await deleteDoc(doc(db, "media_clips", btn.dataset.mediaDelete)); }
+        catch (_) { const st = $("mediaGalleryStatus"); if (st && canPublish()) st.textContent = "تعذّر حذف المقطع."; }
+        return;
+      }
+      const video = e.target.closest(".reel video");
+      if (video) {
+        if (video.paused) { delete video.dataset.userPaused; playReel(video); }
+        else { video.dataset.userPaused = "1"; pauseReel(video); }
+      }
     });
   }
 }
@@ -23261,13 +23406,19 @@ document.addEventListener("click", (e) => {
   }
 }, true);
 setInterval(() => {
-  if (!isMedia()) return;
   const view = $("viewMedia");
+  if (view && view.classList.contains("hidden")) {
+    view.querySelectorAll(".reel video").forEach((v) => { if (!v.paused) pauseReel(v); });
+  }
+  if (!isMedia()) return;
   if (view && view.classList.contains("hidden")) {
     const tab = $("tabMedia");
     if (tab) tab.click();
   }
 }, 700);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) document.querySelectorAll("#viewMedia .reel video").forEach((v) => pauseReel(v));
+});
 
 if (db) {
   onSnapshot(collection(db, "media_clips"), (snap) => {
