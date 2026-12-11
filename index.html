@@ -5316,6 +5316,42 @@ body.theme-light #viewMedia .ppu-total,body.viewer-mode:not(.theme-dark) #viewMe
 @media (max-width:480px){#viewMedia .media-grid{grid-template-columns:minmax(0,1fr)}}
 /* keep the complaint FAB clear of the video feed content */
 body:has(#viewMedia:not(.hidden)) #nafComplaintFab{bottom:calc(88px + env(safe-area-inset-bottom))}
+/* ===== stage 27 rev.3 (owner 2026-12-11 20:21): MEDIA1/MEDIA2 see the
+   clips page ONLY — no supervision/teams/schedule/officers, no KPI cards,
+   no sync bar, no complaint FAB. Bottom nav shows «المقاطع» only;
+   header keeps brand + role + theme + logout. Other roles untouched. */
+body.s27-media-only #heroCard,
+body.s27-media-only #kpiSection,
+body.s27-media-only .nav-bar,
+body.s27-media-only #syncStatusBar,
+body.s27-media-only #saveHealthBox,
+body.s27-media-only #rolePermissionNote,
+body.s27-media-only #statusBar,
+body.s27-media-only #offlineBanner,
+body.s27-media-only #honorBoardSection,
+body.s27-media-only #archiveViewBanner,
+body.s27-media-only #viewSchedule,
+body.s27-media-only #viewSupervision,
+body.s27-media-only #viewTeams,
+body.s27-media-only #viewOfficers,
+body.s27-media-only #adminPublishAndShareSection,
+body.s27-media-only #nafComplaintFab,
+body.s27-media-only #nafInboxFab,
+body.s27-media-only #weekNumberBadge,
+body.s27-media-only #publishBadge,
+body.s27-media-only #cloudSyncBadge,
+body.s27-media-only #saveBadge,
+body.s27-media-only #liveClockBadge,
+body.s27-media-only #cmdkBtn,
+body.s27-media-only #loginBtn,
+body.s27-media-only #drawerBtn,
+body.s27-media-only .mobile-bottom-nav .mbn-item:not([data-goto-tab="media"]),
+body.s27-media-only #drawer .drawer-item:not([data-goto-tab="media"]):not([data-mirror="logoutBtn"]),
+body.s27-media-only #drawer .drawer-group-label,
+body.s27-media-only #drawer .drawer-sep{display:none !important}
+body.s27-media-only #viewMedia{display:block !important}
+body.s27-media-only .mobile-bottom-nav{justify-content:center}
+body.s27-media-only .mobile-bottom-nav .mbn-item[data-goto-tab="media"]{flex:0 1 180px}
 </style>
 </head>
 <body>
@@ -22760,6 +22796,9 @@ function updatePpuTotals() {
 }
 
 function renderPanels() {
+  /* rev.3: MEDIA accounts are confined to the clips page (CSS hides every
+     other surface; the click guard below blocks programmatic nav too) */
+  document.body.classList.toggle("s27-media-only", isMedia());
   const pub = $("mediaPublishPanel"), cfg = $("mediaConfigPanel"), ppu = $("ppuPanel"), notice = $("mediaSetupNotice");
   if (pub) pub.classList.toggle("hidden", !canPublish());
   if (cfg) cfg.classList.toggle("hidden", !isCol());
@@ -22970,6 +23009,29 @@ buildPpuGrid();
 bindForms();
 renderPanels();
 
+/* rev.3 nav guard: while a MEDIA account is signed in, any attempt to
+   open another tab (bottom nav, drawer, tab cards, command palette,
+   programmatic click) is stopped and the clips page is re-asserted. */
+document.addEventListener("click", (e) => {
+  if (!isMedia()) return;
+  const goto = e.target.closest && e.target.closest("[data-goto-tab]");
+  const tabBtn = e.target.closest && e.target.closest("#tabSchedule,#tabSupervision,#tabTeams,#tabOfficers");
+  if ((goto && goto.dataset.gotoTab !== "media") || tabBtn) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const tab = $("tabMedia");
+    if (tab) tab.click();
+  }
+}, true);
+setInterval(() => {
+  if (!isMedia()) return;
+  const view = $("viewMedia");
+  if (view && view.classList.contains("hidden")) {
+    const tab = $("tabMedia");
+    if (tab) tab.click();
+  }
+}, 700);
+
 if (db) {
   onSnapshot(collection(db, "media_clips"), (snap) => {
     s27Clips = [];
@@ -23001,7 +23063,11 @@ try {
         if (s27Week == null) { s27Week = 6; watchPpu(); }
         renderPanels();
       });
-      if (isMedia() || isPpu()) {
+      if (isMedia()) {
+        /* rev.3: media always lands on the clips page */
+        const tab = $("tabMedia");
+        if (tab) setTimeout(() => tab.click(), 150);
+      } else if (isPpu()) {
         const tab = $("tabMedia");
         if (tab && !window.__s27Landed) { window.__s27Landed = true; setTimeout(() => tab.click(), 350); }
       }
