@@ -5557,6 +5557,30 @@ body.s27-immersive #viewMedia .reel-rail,#viewMedia .reel-rail{bottom:calc(26px 
   #viewMedia .reel-rail-avatar{width:38px;height:38px;margin-bottom:3px}
   #viewMedia .reel-action .reel-action-label{font-size:11px}
 }
+
+/* rev.12 viewer account + saved clips */
+.s27-auth-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1300;display:none}
+.s27-auth-backdrop.open{display:block}
+.s27-auth{position:fixed;inset-inline:0;bottom:0;z-index:1301;display:none;flex-direction:column;background:#fff;color:#111;border-radius:22px 22px 0 0;max-width:520px;margin:0 auto;padding:20px 20px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.4)}
+.s27-auth.open{display:flex}
+.s27-auth h3{margin:0 0 4px;font-size:1.25rem}
+.s27-auth .sub{color:#666;font-weight:600;margin-bottom:14px}
+.s27-auth-tabs{display:flex;gap:8px;margin-bottom:14px}
+.s27-auth-tabs button{flex:1;padding:11px;border-radius:999px;border:1px solid #e5e5e5;background:#f6f6f7;font:inherit;font-weight:900;cursor:pointer}
+.s27-auth-tabs button.on{background:#fe2c55;color:#fff;border-color:#fe2c55}
+.s27-auth form{display:grid;gap:10px}
+.s27-auth input{width:100%;box-sizing:border-box;padding:13px 16px;border-radius:14px;border:1px solid #e5e5e5;background:#f6f6f7;font:inherit;color:#111}
+.s27-auth .go{padding:14px;border:0;border-radius:999px;background:#fe2c55;color:#fff;font:inherit;font-weight:900;cursor:pointer}
+.s27-auth .link{background:none;border:0;color:#555;font:inherit;font-weight:800;cursor:pointer;padding:6px}
+.s27-auth-status{min-height:1.4em;font-weight:800;color:#b42318}
+.s27-auth-close{position:absolute;inset-inline-end:14px;top:12px;background:none;border:0;font-size:1.3rem;cursor:pointer;color:#111}
+.s27-saved-list{display:grid;gap:12px;max-height:52dvh;overflow-y:auto;margin:8px 0 14px}
+.s27-saved-row{display:flex;align-items:center;gap:10px;background:#f6f6f7;border-radius:16px;padding:12px}
+.s27-saved-row b{flex:1;min-width:0;overflow-wrap:anywhere}
+.s27-saved-row a,.s27-saved-row button{flex:0 0 auto;padding:9px 16px;border-radius:999px;border:0;background:#111;color:#fff;font:inherit;font-weight:900;cursor:pointer;text-decoration:none}
+.s27-saved-row button{background:#fff;color:#d92d20;border:1px solid #eee}
+#viewMedia .reel-action.is-saved{color:#ffd60a}
+#viewMedia .reel-action.is-saved svg{color:#ffd60a;fill:#ffd60a}
 </style>
 </head>
 <body>
@@ -22964,8 +22988,8 @@ document.addEventListener('click',(e)=>{
    PPU panel: view = COL1/COL2/CMA1/CMA2/PPU1/PPU2 only;
    edit = PPU1/PPU2 + COL1 (full, incl. clear). */
 import { getApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-import { getFirestore, collection, doc, onSnapshot, addDoc, setDoc, deleteDoc, getDocs, getCountFromServer, query, where } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore, collection, doc, onSnapshot, addDoc, setDoc, deleteDoc, getDoc, getDocs, getCountFromServer, query, where } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
 const S27_ROLE = {
   "col1@glendale-naf.app": "COL1", "col2@glendale-naf.app": "COL2",
@@ -23010,6 +23034,11 @@ let s27PanelsMode = false;
 let s27ActiveVideo = null;
 let s27FsVideo = null;
 let s27FsWasPlaying = false;
+let s27User = null;          /* viewer account (email not a leadership role) */
+let s27ProfileName = "";
+let s27Saved = new Set();
+const s27Account = () => !!(s27Role || s27User);
+const s27DisplayName = () => s27Role || s27ProfileName || (s27User && s27User.displayName) || "مشاهد";
 function s27SyncImmersive() {
   const view = $("viewMedia");
   const on = !!(view && !view.classList.contains("hidden") && !s27PublishOpen && !s27PanelsMode);
@@ -23183,7 +23212,7 @@ async function s27LoadSocial(clipIds) {
       const v = d.data() || {};
       if (!v.clipId) return;
       s27LikeCounts[v.clipId] = (s27LikeCounts[v.clipId] || 0) + 1;
-      if (v.deviceId === s27DeviceId) s27Liked.add(v.clipId);
+      if (v.deviceId === s27DeviceId || (s27User && v.deviceId === s27User.uid)) s27Liked.add(v.clipId);
     });
     await Promise.all((clipIds || []).map(async (id) => {
       try {
@@ -23198,7 +23227,8 @@ async function s27LoadSocial(clipIds) {
 }
 async function s27ToggleLike(clipId, btn) {
   if (!db) return;
-  const likeId = clipId + "__" + s27DeviceId;
+  const likeKey = (s27User && s27User.uid) || s27DeviceId;
+  const likeId = clipId + "__" + likeKey;
   const was = s27Liked.has(clipId);
   if (was) { s27Liked.delete(clipId); s27LikeCounts[clipId] = Math.max(0, (s27LikeCounts[clipId] || 1) - 1); }
   else { s27Liked.add(clipId); s27LikeCounts[clipId] = (s27LikeCounts[clipId] || 0) + 1; }
@@ -23209,7 +23239,7 @@ async function s27ToggleLike(clipId, btn) {
   }
   try {
     if (was) await deleteDoc(doc(db, "media_likes", likeId));
-    else await setDoc(doc(db, "media_likes", likeId), { clipId, deviceId: s27DeviceId, createdAt: Date.now() });
+    else await setDoc(doc(db, "media_likes", likeId), { clipId, deviceId: likeKey, createdAt: Date.now() });
   } catch (_) {
     if (was) { s27Liked.add(clipId); s27LikeCounts[clipId] = (s27LikeCounts[clipId] || 0) + 1; }
     else { s27Liked.delete(clipId); s27LikeCounts[clipId] = Math.max(0, (s27LikeCounts[clipId] || 1) - 1); }
@@ -23240,8 +23270,7 @@ function s27EnsureSheet() {
   $("s27SheetBackdrop").addEventListener("click", close);
   $("s27SheetLoginBtn").addEventListener("click", () => {
     close();
-    const lb = $("loginBtn");
-    if (lb) lb.click();
+    s27OpenAuth("login");
   });
   $("s27Comments").addEventListener("click", async (e) => {
     const del = e.target.closest("[data-comment-delete]");
@@ -23258,12 +23287,12 @@ function s27EnsureSheet() {
     e.preventDefault();
     const text = $("s27CommentText").value.trim().slice(0, 300);
     const st = $("s27SheetStatus");
-    if (!s27Role) { st.textContent = "التعليق للمسجّلين في الموقع فقط — سجّل الدخول أولاً."; return; }
+    if (!s27Account()) { st.textContent = "التعليق للمسجّلين في الموقع فقط — سجّل الدخول أولاً."; return; }
     if (!text) { st.textContent = "اكتب تعليقاً أولاً."; return; }
     if (!db || !s27SheetClip) return;
     st.textContent = "جارٍ النشر…";
     try {
-      await addDoc(collection(db, "media_comments"), { clipId: s27SheetClip.id, createdBy: s27Role, name: s27Role, text, createdAt: Date.now() });
+      await addDoc(collection(db, "media_comments"), { clipId: s27SheetClip.id, createdBy: s27Role || s27User.uid, name: s27DisplayName(), text, createdAt: Date.now() });
       $("s27CommentText").value = "";
       s27CommentCounts[s27SheetClip.id] = (s27CommentCounts[s27SheetClip.id] || 0) + 1;
       renderGallery();
@@ -23283,8 +23312,8 @@ async function s27OpenComments(clip, keepOpen) {
   $("s27SheetBackdrop").classList.add("open");
   $("s27SheetTitle").textContent = "تعليقات " + s27FmtCount(s27CommentCounts[clip.id]);
   const invite = $("s27LoginInvite"), row = $("s27CommentRow");
-  if (invite) invite.classList.toggle("hidden", !!s27Role);
-  if (row) row.classList.toggle("hidden", !s27Role);
+  if (invite) invite.classList.toggle("hidden", s27Account());
+  if (row) row.classList.toggle("hidden", !s27Account());
   const host = $("s27Comments");
   if (!keepOpen) host.innerHTML = '<div class="s27-sheet-status">جارٍ تحميل التعليقات…</div>';
   if (!db) { host.innerHTML = '<div class="s27-sheet-status">التعليقات غير متاحة حالياً.</div>'; return; }
@@ -23296,7 +23325,7 @@ async function s27OpenComments(clip, keepOpen) {
     s27CommentCounts[clip.id] = rows.length;
     $("s27SheetTitle").textContent = "تعليقات " + rows.length;
     host.innerHTML = rows.length ? rows.map((c) => {
-      const canDel = !!s27Role && ((c.createdBy && c.createdBy === s27Role) || isCol() || (clip.createdBy && clip.createdBy === s27Role));
+      const canDel = s27Account() && ((c.createdBy && (c.createdBy === s27Role || (s27User && c.createdBy === s27User.uid))) || isCol() || (clip.createdBy && clip.createdBy === s27Role));
       const when = c.createdAt ? new Date(Number(c.createdAt)).toLocaleString("ar-DZ", { dateStyle: "medium", timeStyle: "short" }) : "";
       return '<div class="s27-comment"><div class="s27-comment-avatar">' + esc(String(c.name || "؟").trim().charAt(0) || "؟") + "</div>" +
         '<div class="s27-comment-body"><span class="s27-comment-name">' + esc(c.name || "") + '</span>' +
@@ -23340,7 +23369,7 @@ function renderGallery() {
           '<button type="button" class="reel-rail-avatar" data-reel-avatar aria-label="' + (canPublish() ? "نشر مقطع" : "فريق الإعلام") + '"><img class="reel-avatar" alt="" aria-hidden="true">' + (canPublish() ? '<span class="reel-rail-plus" aria-hidden="true">+</span>' : "") + "</button>" +
           '<button type="button" class="reel-action' + (s27Liked.has(c.id) ? " is-liked" : "") + '" data-reel-like="' + esc(c.id) + '" aria-label="إعجاب"><span class="reel-ico">' + ICON_HEART + '</span><span class="reel-action-label">' + s27FmtCount(s27LikeCounts[c.id]) + "</span></button>" +
           '<button type="button" class="reel-action" data-reel-comments="' + esc(c.id) + '" data-reel-title="' + esc(c.title || "مقطع إعلامي") + '" data-reel-by="' + esc(c.createdBy || "") + '" aria-label="التعليقات"><span class="reel-ico">' + ICON_COMMENT_SOLID + '</span><span class="reel-action-label">' + s27FmtCount(s27CommentCounts[c.id]) + "</span></button>" +
-          '<a class="reel-action" href="' + esc(c.url) + '" download target="_blank" rel="noopener" aria-label="حفظ وتحميل المقطع الأصلي"><span class="reel-ico">' + ICON_BOOKMARK + "</span></a>" +
+          '<button type="button" class="reel-action' + (s27Saved.has(c.id) ? " is-saved" : "") + '" data-reel-save="' + esc(c.id) + '" data-reel-title="' + esc(c.title || "مقطع إعلامي") + '" data-reel-url="' + esc(c.url) + '" aria-label="حفظ المقطع"><span class="reel-ico">' + ICON_BOOKMARK + "</span></button>" +
           '<button type="button" class="reel-action" data-reel-share="' + esc(c.url) + '" data-reel-title="' + esc(c.title || "مقطع إعلامي") + '" aria-label="مشاركة المقطع"><span class="reel-ico">' + ICON_SHARE_SOLID + "</span></button>" +
           '<button type="button" class="reel-action" data-reel-fullscreen aria-label="ملء الشاشة وتدوير"><span class="reel-ico">' + ICON_FULLSCREEN + "</span></button>" +
           (mine ? '<button type="button" class="reel-action" data-media-delete="' + esc(c.id) + '" aria-label="حذف المقطع"><span class="reel-ico">' + ICON_TRASH + "</span></button>" : "") +
@@ -23676,6 +23705,8 @@ function bindForms() {
         } catch (_) { /* unsupported: immersive feed already fills the page */ }
         return;
       }
+      const saveBtn = e.target.closest("[data-reel-save]");
+      if (saveBtn) { s27ToggleSave(saveBtn); return; }
       const shareBtn = e.target.closest("[data-reel-share]");
       if (shareBtn) {
         const shareUrl = new URL(shareBtn.dataset.reelShare, window.location.href).href;
@@ -23884,7 +23915,200 @@ document.addEventListener("click", (e) => {
   if (tab) tab.click();
 });
 
+
+/* ===== rev.12 (owner 22:02): viewer account + saved clips.
+   Header login = viewer account (email/password); leadership role-code
+   login lives in the drawer («دخول القيادة»). Saving/downloading and
+   commenting require an account (viewer account or leadership role). */
+function s27EnsureAuth() {
+  if ($("s27Auth")) return;
+  const wrap = document.createElement("div");
+  wrap.innerHTML =
+    '<div class="s27-auth-backdrop" id="s27AuthBackdrop"></div>' +
+    '<div class="s27-auth" id="s27Auth" role="dialog" aria-label="حساب المشاهد">' +
+      '<button type="button" class="s27-auth-close" id="s27AuthClose" aria-label="إغلاق">✕</button>' +
+      '<div id="s27AuthMain">' +
+        '<h3 id="s27AuthTitle">حساب المشاهد</h3>' +
+        '<div class="sub">احفظ المقاطع وعلّق باسمك وتابع من أي جهاز.</div>' +
+        '<div class="s27-auth-tabs"><button type="button" id="s27TabLogin" class="on">تسجيل الدخول</button>' +
+        '<button type="button" id="s27TabSignup">إنشاء حساب</button></div>' +
+        '<form id="s27AuthForm">' +
+          '<input id="s27AuthName" type="text" maxlength="40" placeholder="اسم العرض" class="hidden" autocomplete="name">' +
+          '<input id="s27AuthEmail" type="email" required placeholder="البريد الإلكتروني" autocomplete="email">' +
+          '<input id="s27AuthPass" type="password" required minlength="6" placeholder="كلمة المرور (6 أحرف على الأقل)" autocomplete="current-password">' +
+          '<button type="submit" class="go" id="s27AuthGo">تسجيل الدخول</button>' +
+          '<button type="button" class="link" id="s27AuthReset">نسيت كلمة المرور؟</button>' +
+          '<p class="s27-auth-status" id="s27AuthStatus" aria-live="polite"></p>' +
+        '</form>' +
+      '</div>' +
+      '<div id="s27SavedMain" class="hidden">' +
+        '<h3 id="s27SavedTitle">المقاطع المحفوظة</h3>' +
+        '<div class="sub" id="s27SavedSub"></div>' +
+        '<div class="s27-saved-list" id="s27SavedList"></div>' +
+        '<button type="button" class="go" id="s27AuthLogout">تسجيل الخروج</button>' +
+        '<p class="s27-auth-status" id="s27SavedStatus" aria-live="polite"></p>' +
+      '</div>' +
+    '</div>';
+  document.body.appendChild(wrap);
+  let mode = "login";
+  const setMode = (m) => {
+    mode = m;
+    $("s27TabLogin").classList.toggle("on", m === "login");
+    $("s27TabSignup").classList.toggle("on", m === "signup");
+    $("s27AuthName").classList.toggle("hidden", m !== "signup");
+    $("s27AuthGo").textContent = m === "signup" ? "إنشاء الحساب" : "تسجيل الدخول";
+    $("s27AuthStatus").textContent = "";
+  };
+  wrap._setMode = setMode;
+  $("s27TabLogin").addEventListener("click", () => setMode("login"));
+  $("s27TabSignup").addEventListener("click", () => setMode("signup"));
+  const close = () => { $("s27Auth").classList.remove("open"); $("s27AuthBackdrop").classList.remove("open"); };
+  wrap._close = close;
+  $("s27AuthClose").addEventListener("click", close);
+  $("s27AuthBackdrop").addEventListener("click", close);
+  $("s27AuthReset").addEventListener("click", async () => {
+    const email = $("s27AuthEmail").value.trim();
+    const st = $("s27AuthStatus");
+    if (!email) { st.textContent = "اكتب بريدك أولاً ثم اضغط نسيت كلمة المرور."; return; }
+    try { await sendPasswordResetEmail(getAuth(getApp()), email); st.style.color = "#067647"; st.textContent = "أُرسل رابط الاستعادة إلى بريدك ✓"; }
+    catch (_) { st.style.color = ""; st.textContent = "تعذّر إرسال رابط الاستعادة — تحقق من البريد."; }
+  });
+  $("s27AuthForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const st = $("s27AuthStatus"); st.style.color = "";
+    const email = $("s27AuthEmail").value.trim();
+    const pass = $("s27AuthPass").value;
+    const name = $("s27AuthName").value.trim().slice(0, 40);
+    const auth = getAuth(getApp());
+    try {
+      if (mode === "signup") {
+        if (!name) { st.textContent = "اكتب اسم العرض أولاً."; return; }
+        const cred = await createUserWithEmailAndPassword(auth, email, pass);
+        try { await updateProfile(cred.user, { displayName: name }); } catch (_) {}
+        s27ProfileName = name;
+        if (db) { try { await setDoc(doc(db, "viewer_profiles", cred.user.uid), { displayName: name, email, createdAt: Date.now() }, { merge: true }); } catch (_) {} }
+      } else {
+        await signInWithEmailAndPassword(auth, email, pass);
+      }
+      close();
+    } catch (err) {
+      const code = String(err && err.code || "");
+      st.textContent = code.includes("email-already-in-use") ? "هذا البريد مسجل أصلاً — سجّل الدخول."
+        : code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("user-not-found") ? "البريد أو كلمة المرور غير صحيحة."
+        : code.includes("weak-password") ? "كلمة المرور ضعيفة — 6 أحرف على الأقل."
+        : code.includes("invalid-email") ? "صيغة البريد غير صحيحة."
+        : "تعذّر إتمام العملية — حاول مجدداً.";
+    }
+  });
+  $("s27AuthLogout").addEventListener("click", async () => {
+    try { await signOut(getAuth(getApp())); } catch (_) {}
+    close();
+  });
+  $("s27SavedList").addEventListener("click", async (e) => {
+    const del = e.target.closest("[data-saved-remove]");
+    if (!del || !db) return;
+    const uid = (s27User && s27User.uid) || "";
+    const clipId = del.dataset.savedRemove;
+    try {
+      await deleteDoc(doc(db, "viewer_saved", uid + "__" + clipId));
+      s27Saved.delete(clipId);
+      renderGallery(); s27RenderSaved();
+    } catch (_) { $("s27SavedStatus").textContent = "تعذّر إزالة المقطع — قد تكون القواعد بانتظار النشر."; }
+  });
+}
+function s27OpenAuth(mode) {
+  s27EnsureAuth();
+  const logged = !!s27User;
+  $("s27AuthMain").classList.toggle("hidden", logged);
+  $("s27SavedMain").classList.toggle("hidden", !logged);
+  if (logged) s27RenderSaved();
+  else if (mode) $("s27Auth").parentElement._setMode(mode);
+  $("s27Auth").classList.add("open");
+  $("s27AuthBackdrop").classList.add("open");
+}
+async function s27LoadViewerData() {
+  s27Saved = new Set();
+  if (!db || !s27User) { renderGallery(); return; }
+  try {
+    const prof = await getDoc(doc(db, "viewer_profiles", s27User.uid));
+    if (prof.exists()) s27ProfileName = prof.data().displayName || s27ProfileName;
+    else if (s27ProfileName || s27User.displayName) {
+      s27ProfileName = s27ProfileName || s27User.displayName;
+      try { await setDoc(doc(db, "viewer_profiles", s27User.uid), { displayName: s27ProfileName, email: s27User.email || "", createdAt: Date.now() }, { merge: true }); } catch (_) {}
+    }
+  } catch (_) { /* rules pending: displayName from Auth still works */ }
+  try {
+    const snap = await getDocs(query(collection(db, "viewer_saved"), where("uid", "==", s27User.uid)));
+    snap.forEach((d) => { const v = d.data() || {}; if (v.clipId) s27Saved.add(v.clipId); });
+  } catch (_) { /* rules pending */ }
+  renderGallery();
+  s27SyncAccountUI();
+}
+function s27RenderSaved() {
+  const list = $("s27SavedList"); if (!list) return;
+  $("s27SavedSub").textContent = s27DisplayName() + " — " + s27Saved.size + " مقطعاً محفوظاً";
+  const byId = {};
+  [...s27Clips, ...SAMPLE_CLIPS].forEach((c) => { byId[c.id] = c; });
+  const rows = [...s27Saved].map((id) => byId[id]).filter(Boolean);
+  list.innerHTML = rows.length ? rows.map((c) =>
+    '<div class="s27-saved-row"><b>' + esc(c.title || "مقطع إعلامي") + '</b>' +
+    '<a href="' + esc(c.url) + '" download target="_blank" rel="noopener">تحميل</a>' +
+    '<button type="button" data-saved-remove="' + esc(c.id) + '">إزالة</button></div>').join("")
+    : '<div class="s27-sheet-status">لا مقاطع محفوظة بعد — اضغط علامة الحفظ على أي مقطع.</div>';
+}
+async function s27ToggleSave(btn) {
+  const clipId = btn.dataset.reelSave;
+  if (!s27Account()) { s27OpenAuth("signup"); return; }
+  const uid = (s27User && s27User.uid) || ("role_" + s27Role);
+  const was = s27Saved.has(clipId);
+  if (was) s27Saved.delete(clipId); else s27Saved.add(clipId);
+  btn.classList.toggle("is-saved", !was);
+  if (!db) return;
+  try {
+    if (was) await deleteDoc(doc(db, "viewer_saved", uid + "__" + clipId));
+    else await setDoc(doc(db, "viewer_saved", uid + "__" + clipId),
+      { uid, clipId, title: btn.dataset.reelTitle || "", url: btn.dataset.reelUrl || "", createdAt: Date.now() });
+  } catch (_) {
+    if (was) s27Saved.add(clipId); else s27Saved.delete(clipId);
+    btn.classList.toggle("is-saved", was);
+    s27SocialStatus("الحفظ غير مفعّل بعد — بانتظار تفعيل قواعد قاعدة البيانات.");
+  }
+}
+function s27SyncAccountUI() {
+  const lb = $("loginBtn");
+  if (lb && !s27Role) lb.textContent = s27User ? (s27DisplayName() + " • المحفوظة") : "تسجيل الدخول";
+  const drawerSaved = $("drawerSavedBtn");
+  if (drawerSaved) drawerSaved.classList.toggle("hidden", !s27User);
+}
+function s27WireAccountUI() {
+  /* header login = viewer account; leadership login lives in drawer */
+  document.addEventListener("click", (e) => {
+    const lb = e.target.closest && e.target.closest("#loginBtn");
+    if (lb && !s27Role) { e.preventDefault(); e.stopImmediatePropagation(); s27OpenAuth(s27User ? null : "login"); return; }
+    const mirror = e.target.closest && e.target.closest('[data-mirror="loginBtn"]');
+    if (mirror && !s27Role) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      const c = $("drawerCloseBtn"); if (c) c.click();
+      s27OpenAuth(s27User ? null : "login");
+    }
+  }, true);
+  const leader = $("drawerLeaderLoginBtn");
+  if (leader) {
+    leader.childNodes.forEach((n) => { if (n.nodeType === 3 && n.textContent.trim()) n.textContent = " دخول القيادة"; });
+  }
+  const drawerNav = document.querySelector("#drawer .drawer-nav");
+  if (drawerNav && !$("drawerSavedBtn")) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "drawer-item hidden"; b.id = "drawerSavedBtn";
+    b.textContent = "المقاطع المحفوظة";
+    b.addEventListener("click", () => { const c = $("drawerCloseBtn"); if (c) c.click(); s27OpenAuth(null); });
+    drawerNav.appendChild(b);
+  }
+  s27SyncAccountUI();
+}
+
 buildPpuGrid();
+s27WireAccountUI();
 bindForms();
 renderPanels();
 renderHome();
@@ -24011,8 +24235,14 @@ if (db) {
 try {
   onAuthStateChanged(getAuth(getApp()), (user) => {
     s27Role = user ? (S27_ROLE[user.email || ""] || "") : "";
-    /* rev.4: signed-out = viewer home; any signed-in role is untouched */
-    s27Viewer = !user;
+    s27User = (user && !s27Role) ? user : null;
+    if (s27User && s27User.displayName) s27ProfileName = s27User.displayName;
+    if (!s27User) { s27Saved = new Set(); }
+    /* rev.4/12: viewer (signed out OR viewer account) sees viewer home;
+       leadership roles untouched */
+    s27Viewer = !s27Role;
+    s27SyncAccountUI();
+    if (s27User) s27LoadViewerData();
     document.body.classList.toggle("s27-viewer", s27Viewer);
     if (s27Viewer) { if (window.__s27AttachHome) window.__s27AttachHome(); }
     else if (window.__s27DetachHome) window.__s27DetachHome();
@@ -24021,7 +24251,7 @@ try {
       const home = $("tabHome");
       if (home) setTimeout(() => home.click(), 150);
     }
-    if (user) window.__s27ViewerLanded = false;
+    if (s27Role) window.__s27ViewerLanded = false;
     if (!canViewPpu() && s27PpuUnsub) { s27PpuUnsub(); s27PpuUnsub = null; }
     renderPanels();
     if (db && s27Role) {
