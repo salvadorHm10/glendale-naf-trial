@@ -7568,6 +7568,81 @@ body:not(.viewer-mode) .hero-kicker{color:#ff6363 !important;}
 body:not(.viewer-mode).theme-light .xs-btn,body:not(.viewer-mode).theme-light .xs-pop{background:#fff !important;border:1px solid #e6e6e8 !important;color:#17171a !important;}
 body:not(.viewer-mode).theme-dark .xs-btn,body:not(.viewer-mode).theme-dark .xs-pop{background:#111214 !important;border:1px solid rgba(255,255,255,.12) !important;color:#f2f2f2 !important;}
 </style>
+
+<style id="stage62-schedule-raycast">
+/* Stage 62 (trial, signed-in cockpit ONLY): schedule-page colour remnants
+   from the owner's light screenshot — gradient countdown pill, green
+   Firebase banner, orange/gold/green accents — neutralised to Raycast
+   greys with ONE coral accent (#ff6363). Viewer untouched. */
+
+/* Next-appointment card + countdown pill: no gradient, no rainbow bar. */
+body:not(.viewer-mode) .next-appt-card{
+  background-image:none !important;box-shadow:none !important;}
+body:not(.viewer-mode).theme-light .next-appt-card{
+  background:#fff !important;border:1px solid #e6e6e8 !important;color:#17171a !important;}
+body:not(.viewer-mode).theme-dark .next-appt-card{
+  background:#07080a !important;border:1px solid rgba(255,255,255,.09) !important;color:#f2f2f2 !important;}
+body:not(.viewer-mode) .next-appt-label{color:#ff6363 !important;}
+body:not(.viewer-mode).theme-light .next-appt-title{color:#17171a !important;}
+body:not(.viewer-mode).theme-dark .next-appt-title{color:#f2f2f2 !important;}
+body:not(.viewer-mode).theme-light .next-appt-meta{color:#6a6b6c !important;}
+body:not(.viewer-mode).theme-dark .next-appt-meta{color:#9c9c9d !important;}
+body:not(.viewer-mode) .next-appt-card .count{
+  background-image:none !important;box-shadow:none !important;}
+body:not(.viewer-mode).theme-light .next-appt-card .count{
+  background:#f0f0f2 !important;border:1px solid #e6e6e8 !important;}
+body:not(.viewer-mode).theme-dark .next-appt-card .count{
+  background:#111214 !important;border:1px solid rgba(255,255,255,.10) !important;}
+body:not(.viewer-mode) .next-appt-card .count::after{
+  background:#ff6363 !important;background-image:none !important;animation:none !important;}
+body:not(.viewer-mode) .next-appt-card .count .cell{
+  background:transparent !important;background-image:none !important;border:none !important;box-shadow:none !important;}
+body:not(.viewer-mode).theme-light .next-appt-card .count .num{color:#17171a !important;text-shadow:none !important;}
+body:not(.viewer-mode).theme-dark .next-appt-card .count .num{color:#f2f2f2 !important;text-shadow:none !important;}
+body:not(.viewer-mode).theme-light .next-appt-card .count .unit{color:#6a6b6c !important;}
+body:not(.viewer-mode).theme-dark .next-appt-card .count .unit{color:#9c9c9d !important;}
+body:not(.viewer-mode) .next-appt-card .count .cell + .cell::before{
+  color:#9c9c9d !important;animation:none !important;opacity:.5 !important;}
+body:not(.viewer-mode) .next-appt-countdown{color:#ff6363 !important;text-shadow:none !important;}
+
+/* Firebase save-health banner: inline green/amber/red styles neutralised,
+   one coral edge keeps it readable as a status line. */
+body:not(.viewer-mode) #saveHealthBox > div{
+  background-image:none !important;box-shadow:inset 3px 0 0 #ff6363 !important;}
+body:not(.viewer-mode).theme-light #saveHealthBox > div{
+  background:#f7f7f8 !important;border:1px solid #e6e6e8 !important;color:#2f3031 !important;}
+body:not(.viewer-mode).theme-dark #saveHealthBox > div{
+  background:#111214 !important;border:1px solid rgba(255,255,255,.10) !important;color:#e6e6e6 !important;}
+body:not(.viewer-mode) #saveHealthBox .btn,body:not(.viewer-mode) #forceRestoreBtn{
+  background-image:none !important;box-shadow:none !important;}
+body:not(.viewer-mode).theme-light #saveHealthBox .btn,body:not(.viewer-mode).theme-light #forceRestoreBtn{
+  background:#17171a !important;border:1px solid #17171a !important;color:#fff !important;}
+body:not(.viewer-mode).theme-dark #saveHealthBox .btn,body:not(.viewer-mode).theme-dark #forceRestoreBtn{
+  background:#e6e6e6 !important;border:1px solid #e6e6e6 !important;color:#17171a !important;}
+
+/* Remaining non-Raycast accents on the schedule screenshot: gold week
+   number, green live dot, indigo search icon, coloured section number,
+   cyan/green/amber schedule buttons. */
+body:not(.viewer-mode) .hero-h1 .wk,body:not(.viewer-mode) .hero-title span{
+  color:#ff6363 !important;-webkit-text-fill-color:#ff6363 !important;
+  background:none !important;background-image:none !important;
+  -webkit-background-clip:initial !important;background-clip:initial !important;}
+body:not(.viewer-mode) .hero-crumb .live-dot{
+  background:#ff6363 !important;box-shadow:0 0 0 4px rgba(255,99,99,.16) !important;}
+body:not(.viewer-mode) .hero-pubrow .dot{background:#ff6363 !important;box-shadow:none !important;}
+body:not(.viewer-mode).theme-light .hero-search svg{color:#6a6b6c !important;}
+body:not(.viewer-mode).theme-dark .hero-search svg{color:#9c9c9d !important;}
+body:not(.viewer-mode) .panel-title::before{color:#ff6363 !important;}
+body:not(.viewer-mode) #viewSchedule .btn-cyan,body:not(.viewer-mode) #viewSchedule .btn-success,
+body:not(.viewer-mode) #viewSchedule .btn-amber,body:not(.viewer-mode) #viewSchedule .btn-primary{
+  background-image:none !important;box-shadow:none !important;}
+body:not(.viewer-mode).theme-light #viewSchedule .btn-cyan,body:not(.viewer-mode).theme-light #viewSchedule .btn-success,
+body:not(.viewer-mode).theme-light #viewSchedule .btn-amber,body:not(.viewer-mode).theme-light #viewSchedule .btn-primary{
+  background:#fff !important;border:1px solid #e6e6e8 !important;color:#17171a !important;}
+body:not(.viewer-mode).theme-dark #viewSchedule .btn-cyan,body:not(.viewer-mode).theme-dark #viewSchedule .btn-success,
+body:not(.viewer-mode).theme-dark #viewSchedule .btn-amber,body:not(.viewer-mode).theme-dark #viewSchedule .btn-primary{
+  background:#111214 !important;border:1px solid rgba(255,255,255,.12) !important;color:#f2f2f2 !important;}
+</style>
 </head>
 <body>
     <!-- Splash screen (v16.3.22) — loading screen like the OneState promo page -->
