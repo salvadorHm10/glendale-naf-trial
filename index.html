@@ -5933,6 +5933,25 @@ body .s35-clock-wrap .hero-clock{font-size:clamp(30px,9vw,42px) !important;}
   body .top3-grid .leader-card.rank-1::before,body .s35-pod-1::before{animation:none !important;}
 }
 </style>
+
+<style id="stage36-supervision-podium">
+/* Stage 36 (trial only, display only): top-3 supervisors podium D at the
+   top of the supervision page, from the already-published top-3 cards.
+   No data, permission or function changes. */
+body #top3SupervisionSection{position:relative;overflow:visible !important;}
+body #top3SupervisionSection .panel-title{font-weight:900 !important;}
+body.theme-dark #top3SupervisionSection .panel-title{color:#F5C542 !important;
+  text-shadow:0 0 24px rgba(245,197,66,.55);}
+body.theme-light #top3SupervisionSection .panel-title{color:#92400E !important;}
+body #top3Container .leader-grade{font-family:"Inter",sans-serif;font-size:1.3rem !important;
+  background:linear-gradient(92deg,#F5C542,#DB2777,#67E8F9);
+  -webkit-background-clip:text;background-clip:text;color:transparent !important;}
+body #top3Container .rank-1 .leader-grade{font-size:1.65rem !important;}
+@media(max-width:520px){
+  body #top3Container .leader-grade{font-size:1.05rem !important;}
+  body #top3Container .rank-1 .leader-grade{font-size:1.35rem !important;}
+}
+</style>
 </head>
 <body>
     <!-- Splash screen (v16.3.22) — loading screen like the OneState promo page -->
@@ -23374,6 +23393,26 @@ document.addEventListener('click',(e)=>{
   setInterval(sync,700);
   new MutationObserver(function(){sync();})
     .observe(document.getElementById('top3TeamsContainer')||document.body,{childList:true,subtree:true});
+}catch(_){}})();
+</script>
+
+
+<script>
+/* Podium D for top-3 supervisors at the top of the supervision page.
+   The published top-3 section already exists first in #viewSupervision
+   (stage 35 podium CSS orders 1st center/higher with crown); it was
+   hidden for signed-in roles. Owner order: show it on the supervision
+   page. Display only — cards render from published supervisors data,
+   and the results-stopped viewer hiding rule is left untouched. */
+(function(){try{
+  var sec=document.getElementById('top3SupervisionSection');
+  if(!sec)return;
+  var title=sec.querySelector('.panel-title');
+  if(title)title.textContent='🏆 أوائل رتب الإشراف';
+  sec.setAttribute('aria-label','منصة تتويج أوائل رتب الإشراف');
+  function show(){if(sec.classList.contains('hidden'))sec.classList.remove('hidden');}
+  show();
+  new MutationObserver(show).observe(sec,{attributes:true,attributeFilter:['class']});
 }catch(_){}})();
 </script>
 
