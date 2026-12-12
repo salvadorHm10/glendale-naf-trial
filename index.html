@@ -5671,6 +5671,11 @@ body.s27-immersive #viewMedia .reel-rail,#viewMedia .reel-rail{bottom:calc(26px 
 #mediaCockpit .ck-actions{display:flex;gap:8px;flex-wrap:wrap}
 #mediaCockpit .ck-publish{padding:12px 26px;border-radius:999px;border:0;background:linear-gradient(135deg,#6d4aff,#fe2c55);color:#fff;font:inherit;font-weight:900;font-size:1rem;cursor:pointer;box-shadow:0 8px 22px rgba(109,74,255,.35)}
 #mediaCockpit .ck-ghost{padding:12px 22px;border-radius:999px;border:1px solid var(--border);background:var(--bg-surface);color:var(--text-main);font:inherit;font-weight:900;cursor:pointer}
+#mediaCockpit .ck-logout{color:#f87171;border-color:rgba(248,113,113,.45);display:none}
+body.s27-media-only #mediaCockpit .ck-logout{display:inline-block}
+/* owner 2026-12-12 01:40: media logout must stay visible on phones
+   (stage28 hides the header icon <=430px; media has no drawer access) */
+html>body.s27-media-only #headerLogoutBtn{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 40px;width:40px;height:40px}
 #mediaCockpit .ck-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:22px}
 @media (min-width:640px){#mediaCockpit .ck-stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
 #mediaCockpit .ck-stat{border:1px solid var(--border);background:var(--bg-surface);border-radius:20px;padding:16px 14px;min-width:0}
@@ -6489,6 +6494,7 @@ body:not(.theme-light) .brand-title{color:#F3F4F6!important}
       <div class="ck-actions">
         <button type="button" class="ck-publish" id="cockpitPublishBtn">+ نشر مقطع</button>
         <button type="button" class="ck-ghost" id="cockpitReelsBtn">المقاطع</button>
+        <button type="button" class="ck-ghost ck-logout" id="cockpitLogoutBtn">تسجيل الخروج</button>
       </div>
     </div>
     <div class="ck-stats" id="cockpitStats"></div>
@@ -24323,6 +24329,11 @@ function bindForms() {
   if (ckReels && !ckReels.dataset.s27Bound) {
     ckReels.dataset.s27Bound = "1";
     ckReels.addEventListener("click", () => { s27PublishOpen = false; s27SetCockpit(false); });
+  }
+  const ckLogout = $("cockpitLogoutBtn");
+  if (ckLogout && !ckLogout.dataset.s27Bound) {
+    ckLogout.dataset.s27Bound = "1";
+    ckLogout.addEventListener("click", () => { const t = $("logoutBtn"); if (t) t.click(); });
   }
   const ckSearch = $("cockpitSearch");
   if (ckSearch && !ckSearch.dataset.s27Bound) {
