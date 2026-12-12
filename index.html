@@ -6657,6 +6657,28 @@ body.viewer-mode .s48-name{display:block;font-size:.82rem;font-weight:800;line-h
 body.viewer-mode .s35-pod .s48-name{font-size:.78rem;margin-top:1px;}
 body.viewer-mode #top3TeamsContainer .leader-name .s48-name{font-size:.8rem;}
 </style>
+
+<style id="stage49-podium-no-frame">
+/* Stage 49 (trial only, display only): owner asked to remove the frame
+   around/under the hero top-3 teams podium on the teams tab so it looks
+   like the signed-in screenshot (columns directly on the hero gradient).
+   The frame came from stage38 body.s38-on-teams .s35-podium. */
+body.s38-on-teams .s35-podium{
+  background:transparent !important;
+  border:none !important;
+  box-shadow:none !important;
+  backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important;
+  border-radius:0 !important;
+  padding:26px 0 6px !important;
+}
+body.theme-dark.s38-on-teams .s35-podium,
+body.theme-light.s38-on-teams .s35-podium{
+  background:transparent !important;
+  border:none !important;
+  box-shadow:none !important;
+}
+</style>
 </head>
 <body>
     <!-- Splash screen (v16.3.22) — loading screen like the OneState promo page -->
