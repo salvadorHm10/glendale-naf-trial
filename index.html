@@ -6649,6 +6649,14 @@ body.theme-light .s47-title .s47-rank,body.theme-light .s47-note b{color:#b45309
   body .s47-overall{font-size:2.6rem;}
 }
 </style>
+
+<style id="stage48-team-names">
+/* Stage 48 (trial only, display only, VIEWER only): owner team names
+   in team cards + podiums. Signed-in roles untouched. */
+body.viewer-mode .s48-name{display:block;font-size:.82rem;font-weight:800;line-height:1.35;opacity:.92;}
+body.viewer-mode .s35-pod .s48-name{font-size:.78rem;margin-top:1px;}
+body.viewer-mode #top3TeamsContainer .leader-name .s48-name{font-size:.8rem;}
+</style>
 </head>
 <body>
     <!-- Splash screen (v16.3.22) — loading screen like the OneState promo page -->
@@ -24543,8 +24551,8 @@ document.addEventListener('click',(e)=>{
    Display only: reuses stage-45 metric values/note already in the DOM,
    hides the original row pieces, restores them for signed-in roles. */
 (function(){try{
-  var NAMES={'[FBI]':'التحقيقات الفيدرالية','[SOF]':'العمليات الخاصة','[SWAT]':'التدخل السريع',
-             '[FTO]':'التدريب الميداني','[PPU]':'حماية الشخصيات','الاعلام':'الإعلام'};
+  var NAMES={'[FBI]':'الفرقة الاستخباراتية','[SOF]':'القوات الخاصة','[SWAT]':'التدخل السريع',
+             '[FTO]':'التدريب الميداني','[PPU]':'حاملين الشارة','الاعلام':'الإعلام'};
   var TEAMS=Object.keys(NAMES);
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -24608,6 +24616,78 @@ document.addEventListener('click',(e)=>{
         '<div class="s47-overall">'+vals['التقييم العام']+'%</div>';
       if(logo)layout.querySelector('.s47-logo').src=logo.src;
       card.appendChild(layout);
+    });
+  }
+  decorate();
+  setInterval(decorate,900);
+  new MutationObserver(function(){decorate();}).observe(document.body,{childList:true,subtree:true});
+}catch(_){}})();
+</script>
+
+
+<script>
+/* Stage 48: owner-defined team names (viewer cards + podiums).
+   FBI الفرقة الاستخباراتية / SOF القوات الخاصة / SWAT التدخل السريع /
+   FTO التدريب الميداني / PPU حاملين الشارة / MEDIA الإعلام.
+   Display only; restores originals for signed-in roles. */
+(function(){try{
+  var NAMES=[['FBI','الفرقة الاستخباراتية'],['SOF','القوات الخاصة'],
+             ['SWAT','التدخل السريع'],['FTO','التدريب الميداني'],
+             ['PPU','حاملين الشارة'],['MEDIA','الإعلام']];
+  function teamOf(text){
+    if(/اعلام|إعلام/.test(text))return 'MEDIA';
+    for(var i=0;i<NAMES.length;i++){
+      if(new RegExp('\\b'+NAMES[i][0]+'\\b').test(text))return NAMES[i][0];
+    }
+    return null;
+  }
+  function nameOf(code){
+    for(var i=0;i<NAMES.length;i++)if(NAMES[i][0]===code)return NAMES[i][1];
+    return '';
+  }
+  function decorateEl(el){
+    if(!el)return;
+    var code=teamOf(el.textContent||'');
+    if(!code)return;
+    if((el.textContent||'').indexOf(nameOf(code))>-1)return;
+    if(code==='MEDIA'&&/اعلام/.test(el.textContent||''))return;
+    var existing=el.querySelector('.s48-name');
+    if(existing&&existing.dataset.code===code)return;
+    if(existing)existing.remove();
+    var span=document.createElement('span');
+    span.className='s48-name';span.dataset.code=code;
+    span.textContent=nameOf(code);
+    el.appendChild(span);
+  }
+  function decorate(){
+    var viewer=document.body.classList.contains('viewer-mode');
+    if(!viewer){
+      document.querySelectorAll('.s48-name').forEach(function(el){el.remove();});
+      return;
+    }
+    /* hero + teams-page podium */
+    document.querySelectorAll('.s35-pod-name').forEach(decorateEl);
+    /* top-3 team cards */
+    document.querySelectorAll('#top3TeamsContainer .leader-name').forEach(decorateEl);
+    /* remaining team cards: stage-47 title already carries the name;
+       fix any stale wording in place */
+    document.querySelectorAll('#viewerRemainingTeamsList .s47-title').forEach(function(el){
+      var code=teamOf(el.textContent||'');
+      if(!code)return;
+      var want=nameOf(code);
+      if(el.textContent.indexOf(want)>-1)return;
+      NAMES.forEach(function(pair){
+        if(el.textContent.indexOf(pair[1])>-1){
+          el.childNodes.forEach(function(n){
+            if(n.nodeType===3)n.textContent=n.textContent.replace(pair[1],want);
+          });
+        }
+      });
+      ['التحقيقات الفيدرالية','العمليات الخاصة','حماية الشخصيات'].forEach(function(old){
+        el.childNodes.forEach(function(n){
+          if(n.nodeType===3)n.textContent=n.textContent.replace(old,want);
+        });
+      });
     });
   }
   decorate();
