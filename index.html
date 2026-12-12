@@ -5892,6 +5892,9 @@ body .top3-grid .leader-bottom{flex-direction:column;gap:2px;align-items:center 
   body .top3-grid .leader-meta{font-size:.68rem !important;line-height:1.55;}
 }
 /* Hero podium replaces the big clock on home; clock only on schedule */
+body .s35-podium-cap{text-align:center;font-weight:900;font-size:.86rem;margin-top:12px;letter-spacing:.01em;}
+body.theme-dark .s35-podium-cap{color:#F5C542;text-shadow:0 0 22px rgba(245,197,66,.55);}
+body.theme-light .s35-podium-cap{color:#92400E;}
 body .s35-podium{display:grid;grid-template-columns:1fr 1.22fr 1fr;gap:9px;align-items:end;
   margin:14px 0 6px;padding-top:24px;}
 body .s35-podium[hidden],body .hero-clock[hidden],body .hero-date[hidden]{display:none !important;}
@@ -23326,8 +23329,10 @@ document.addEventListener('click',(e)=>{
   var date=document.querySelector('.hero-date');
   var pod=document.createElement('div');
   pod.className='s35-podium';pod.id='s35Podium';
-  pod.setAttribute('aria-label','منصة تتويج الفرق الثلاثة الأولى');
-  clock.parentNode.insertBefore(pod,clock);
+  pod.setAttribute('aria-label','منصة تتويج أفضل 3 فرق');
+  var cap=document.createElement('div');cap.className='s35-podium-cap';
+  cap.textContent='🏆 أفضل 3 فرق';
+  clock.parentNode.insertBefore(cap,clock);clock.parentNode.insertBefore(pod,clock);
   var last='';
   function scrape(){
     var cards=document.querySelectorAll('#top3TeamsContainer .leader-card');
