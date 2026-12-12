@@ -7851,6 +7851,59 @@ body:not(.viewer-mode).theme-dark .drawer-close,body:not(.viewer-mode).theme-lig
 body:not(.viewer-mode).theme-dark .drawer-close{color:#9c9c9d !important;}
 body:not(.viewer-mode).theme-light .drawer-close{color:#6a6b6c !important;}
 </style>
+
+<style id="stage69-clock-center-topbar">
+/* Stage 69 (trial only, display only): Ilyas screenshots 2026-12-12 —
+   1) aurora clock digits sat right of center (base .hero-clock
+      text-align:end + direction:ltr beat the card's center);
+   2) viewer top bar unbalanced (week chip wraps, uneven heights);
+   3) footer stamp loses "iOS-23" (JS below, text only).
+   No data/function/permission changes. Signed-in cockpit untouched. */
+
+/* 1) Clock truly centered, seconds optically balanced */
+body .s38-clock #heroClock{text-align:center !important;}
+/* hero clock outside the aurora card also centers */
+body.viewer-mode .hero-clock{text-align:center !important;}
+
+/* 2) Viewer top bar: one balanced row, equal heights, no wrapping */
+body.viewer-mode .top-header{align-items:center !important;gap:8px !important;
+  padding:10px 12px !important;}
+body.viewer-mode #weekNumberBadge{white-space:nowrap !important;height:42px !important;
+  display:inline-flex !important;align-items:center !important;justify-content:center !important;
+  padding:0 14px !important;font-size:.82rem !important;line-height:1 !important;}
+body.viewer-mode #loginBtn{height:42px !important;padding:0 18px !important;
+  display:inline-flex !important;align-items:center !important;justify-content:center !important;
+  font-size:.9rem !important;line-height:1 !important;white-space:nowrap !important;}
+body.viewer-mode #themeToggleBtn{width:42px !important;height:42px !important;flex:0 0 42px !important;
+  display:inline-flex !important;align-items:center !important;justify-content:center !important;
+  border-radius:50% !important;padding:0 !important;}
+body.viewer-mode .brand-logo-img{height:42px !important;width:auto !important;flex:0 0 auto !important;}
+@media (max-width:420px){
+  body.viewer-mode #weekNumberBadge{padding:0 10px !important;font-size:.78rem !important;}
+  body.viewer-mode #loginBtn{padding:0 14px !important;font-size:.86rem !important;}
+}
+
+/* 3) Signed-in desktop top bar: no stacking/overlap (Ilyas screenshot).
+   Actions row was wider than its flex space and spilled over the chips;
+   login button showed as a sliver next to the drawer button. */
+@media(min-width:821px){
+  body:not(.viewer-mode) #loginBtn{display:none !important;}
+  body:not(.viewer-mode) .top-header{gap:10px !important;}
+  body:not(.viewer-mode) .tb-brand{flex:none !important;min-width:0 !important;}
+  body:not(.viewer-mode) #weekNumberBadge{white-space:nowrap !important;width:auto !important;
+    padding:0 12px !important;font-size:.8rem !important;}
+  body:not(.viewer-mode) .tb-chips{flex:none !important;min-width:0 !important;}
+  body:not(.viewer-mode) .tb-chips .badge,body:not(.viewer-mode) #liveDateBadge{
+    white-space:nowrap !important;}
+  body:not(.viewer-mode) .tb-actions{flex:1 1 auto !important;min-width:0 !important;
+    overflow:hidden !important;gap:8px !important;}
+  body:not(.viewer-mode) #liveClockBadge{flex:none !important;white-space:nowrap !important;}
+  body:not(.viewer-mode) #cmdkBtn{flex:1 1 0 !important;min-width:0 !important;
+    max-width:300px !important;}
+  body:not(.viewer-mode) #roleChip,body:not(.viewer-mode) #headerLogoutBtn,
+  body:not(.viewer-mode) #themeToggleBtn,body:not(.viewer-mode) #drawerBtn{flex:none !important;}
+}
+</style>
 </head>
 <body>
     <!-- Splash screen (v16.3.22) — loading screen like the OneState promo page -->
@@ -26352,5 +26405,13 @@ setInterval(tick,900);
 })();
 </script>
 
+
+<script>
+/* Stage 69: footer version stamp without iOS-23 (display text only). */
+(function(){function fix(){var v=document.querySelector('.site-footer-ver');
+  if(v&&/iOS-23/.test(v.textContent))v.textContent=v.textContent.replace(/\s*•\s*iOS-23/,'');}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();
+  setTimeout(fix,1200);})();
+</script>
 </body>
 </html>
