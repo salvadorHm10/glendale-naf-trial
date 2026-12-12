@@ -6417,6 +6417,48 @@ body .s40-row-logo{width:52px;height:52px;flex:0 0 auto;align-self:center;filter
 }
 </style>
 
+
+<style id="stage41-supervisors-a-rich">
+/* Stage 41 (trial only, display only): supervisors podium model A classic
+   enriched — golden halo, metallic avatars, rank chevrons, ribbons,
+   pedestal numbers. */
+body .s38-sup{overflow:visible !important;}
+body .s38-pillar-1::before{content:"";position:absolute;top:-46px;inset-inline:6%;height:150px;z-index:-1;
+  background:radial-gradient(50% 50% at 50% 50%,rgba(245,197,66,.75),rgba(245,197,66,.18) 55%,transparent 72%);
+  filter:blur(6px);animation:s41-halo 3.2s ease-in-out infinite;}
+@keyframes s41-halo{50%{opacity:.55;transform:scale(1.08);}}
+body .s38-ava{width:64px !important;height:64px !important;font-size:1.35rem !important;
+  box-shadow:0 16px 34px -10px rgba(0,0,0,.65),inset 0 2px 6px rgba(255,255,255,.75),inset 0 -8px 14px rgba(0,0,0,.28) !important;}
+body .s38-pillar-1 .s38-ava{width:80px !important;height:80px !important;font-size:1.65rem !important;
+  background:radial-gradient(circle at 32% 26%,#FFF3C4,#F5C542 45%,#B45309 100%) !important;
+  box-shadow:0 0 0 3px rgba(245,197,66,.9),0 0 44px rgba(245,197,66,.85),inset 0 2px 8px rgba(255,255,255,.9),inset 0 -10px 16px rgba(120,53,15,.55) !important;}
+body .s38-pillar-2 .s38-ava{background:radial-gradient(circle at 32% 26%,#FFFFFF,#CBD5E1 48%,#64748B 100%) !important;
+  box-shadow:0 0 0 3px rgba(203,213,225,.85),0 0 30px rgba(148,163,184,.7),inset 0 2px 8px rgba(255,255,255,.95),inset 0 -10px 16px rgba(51,65,85,.5) !important;}
+body .s38-pillar-3 .s38-ava{background:radial-gradient(circle at 32% 26%,#FFE4C7,#F59E0B 42%,#9A3412 100%) !important;
+  box-shadow:0 0 0 3px rgba(245,158,11,.85),0 0 30px rgba(234,88,12,.65),inset 0 2px 8px rgba(255,255,255,.85),inset 0 -10px 16px rgba(124,45,18,.55) !important;}
+body .s41-chevrons{font-size:.72rem;letter-spacing:.35em;line-height:1;margin:2px 0 4px;text-indent:.35em;}
+body .s38-pillar-1 .s41-chevrons{color:#F5C542;text-shadow:0 0 14px rgba(245,197,66,.95);}
+body .s38-pillar-2 .s41-chevrons{color:#CBD5E1;text-shadow:0 0 12px rgba(203,213,225,.9);}
+body .s38-pillar-3 .s41-chevrons{color:#FB923C;text-shadow:0 0 12px rgba(251,146,60,.9);}
+body .s41-ribbon{display:inline-block;margin-top:5px;padding:2px 12px;border-radius:99px;font-size:.62rem;font-weight:900;position:relative;white-space:nowrap;}
+body .s38-pillar-1 .s41-ribbon{background:linear-gradient(90deg,#B45309,#F5C542,#B45309);color:#451A03;box-shadow:0 6px 16px -6px rgba(245,197,66,.9);}
+body .s38-pillar-2 .s41-ribbon{background:linear-gradient(90deg,#64748B,#E2E8F0,#64748B);color:#1E293B;}
+body .s38-pillar-3 .s41-ribbon{background:linear-gradient(90deg,#9A3412,#FB923C,#9A3412);color:#431407;}
+body .s38-sup-pct{background:none !important;-webkit-background-clip:initial !important;background-clip:initial !important;}
+body .s38-pillar-1 .s38-sup-pct{color:#F5C542 !important;text-shadow:0 0 22px rgba(245,197,66,.8);}
+body .s38-pillar-2 .s38-sup-pct{color:#E2E8F0 !important;text-shadow:0 0 18px rgba(203,213,225,.75);}
+body .s38-pillar-3 .s38-sup-pct{color:#FB923C !important;text-shadow:0 0 18px rgba(251,146,60,.75);}
+body.theme-light .s38-pillar-2 .s38-sup-pct{color:#475569 !important;}
+body .s41-pedestal{margin:9px -2px -8px;border-radius:14px 14px 10px 10px;display:flex;align-items:flex-start;justify-content:center;
+  font-family:"Inter",sans-serif;font-weight:900;}
+body.theme-dark .s41-pedestal{background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.2);border-bottom:0;}
+body.theme-light .s41-pedestal{background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(254,243,199,.55));border:1px solid rgba(217,119,6,.4);border-bottom:0;}
+body .s38-pillar-1 .s41-pedestal{height:70px;font-size:1.9rem;padding-top:7px;color:#F5C542;text-shadow:0 0 20px rgba(245,197,66,.85);}
+body .s38-pillar-2 .s41-pedestal{height:50px;font-size:1.55rem;padding-top:5px;color:#CBD5E1;}
+body .s38-pillar-3 .s41-pedestal{height:36px;font-size:1.35rem;padding-top:3px;color:#FB923C;}
+body.theme-light .s38-pillar-2 .s41-pedestal{color:#475569;}
+@media(prefers-reduced-motion:reduce){body .s38-pillar-1::before{animation:none !important;}}
+</style>
 </head>
 <body>
     <!-- Splash screen (v16.3.22) — loading screen like the OneState promo page -->
@@ -24126,6 +24168,34 @@ document.addEventListener('click',(e)=>{
   decorate();
   setInterval(decorate,800);
   new MutationObserver(function(){decorate();}).observe(document.body,{childList:true,subtree:true});
+}catch(_){}})();
+</script>
+
+
+<script>
+/* Stage 41: chevrons + ribbon + pedestal number on supervisors podium. */
+(function(){try{
+  var ribbons={1:'👑 بطل الإشراف',2:'🥈 الوصيف',3:'🥉 الثالث'};
+  function decorate(){
+    document.querySelectorAll('.s38-pillar').forEach(function(p){
+      var rank=p.classList.contains('s38-pillar-1')?1:p.classList.contains('s38-pillar-2')?2:3;
+      if(!p.querySelector('.s41-chevrons')){
+        var c=document.createElement('div');c.className='s41-chevrons';c.textContent='★★★';
+        var ava=p.querySelector('.s38-ava');
+        if(ava&&ava.nextSibling)p.insertBefore(c,ava.nextSibling);else p.appendChild(c);
+      }
+      if(!p.querySelector('.s41-ribbon')){
+        var r=document.createElement('div');r.className='s41-ribbon';r.textContent=ribbons[rank];
+        var lbl=p.querySelector('.s38-sup-lbl');
+        if(lbl&&lbl.nextSibling)p.insertBefore(r,lbl.nextSibling);else p.appendChild(r);
+      }
+      var ped=p.querySelector('.s41-pedestal');
+      if(!ped){ped=document.createElement('div');ped.className='s41-pedestal';p.appendChild(ped);}
+      if(ped.textContent!==String(rank))ped.textContent=rank;
+    });
+  }
+  decorate();setInterval(decorate,900);
+  new MutationObserver(decorate).observe(document.body,{childList:true,subtree:true});
 }catch(_){}})();
 </script>
 
