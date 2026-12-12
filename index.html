@@ -23010,6 +23010,9 @@ document.addEventListener('click',(e)=>{
   }
   document.querySelectorAll('.drawer-item').forEach(function(el,i){
     el.style.setProperty('--i',i);});
+  var pub=document.getElementById('adminPublishAndShareSection');
+  var teams=document.getElementById('viewTeams');
+  if(pub&&teams&&pub.parentElement!==teams)teams.appendChild(pub);
 }catch(_){}})();
 </script>
 
