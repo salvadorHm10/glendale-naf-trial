@@ -7643,6 +7643,65 @@ body:not(.viewer-mode).theme-dark #viewSchedule .btn-cyan,body:not(.viewer-mode)
 body:not(.viewer-mode).theme-dark #viewSchedule .btn-amber,body:not(.viewer-mode).theme-dark #viewSchedule .btn-primary{
   background:#111214 !important;border:1px solid rgba(255,255,255,.12) !important;color:#f2f2f2 !important;}
 </style>
+
+<style id="stage63-audit-fixes">
+/* Stage 63 (trial only): fixes for the 14 audit findings 2026-12-12.
+   Display layer only — no data, permission, table or Firebase change.
+   Cockpit rules exclude .viewer-mode; viewer rules are viewer-only. */
+
+/* #4 signed hero: no viewer results above the page cockpit */
+body:not(.viewer-mode) .s35-podium,body:not(.viewer-mode) .s35-podium-cap,
+body:not(.viewer-mode) .hero-sub,body:not(.viewer-mode) .hero-pubrow,
+body:not(.viewer-mode) #heroNextWrap,body:not(.viewer-mode) .hero-banner,
+body:not(.viewer-mode) #saveHealthBox{display:none !important;}
+body:not(.viewer-mode) .hero-h1{font-size:18px !important;line-height:1.35 !important;}
+body:not(.viewer-mode) .hero-card{padding:12px 14px !important;margin-bottom:10px !important;}
+/* #3 schedule cockpit is the single next-appointment surface when signed */
+body:not(.viewer-mode) #viewSchedule #nextAppointmentCard{display:none !important;}
+/* #13 breadcrumb contrast + kbd chip has no context on touch */
+body:not(.viewer-mode).theme-dark .hero-crumb{color:#c9c9ca !important;opacity:1 !important;}
+body:not(.viewer-mode).theme-light .hero-crumb{color:#454647 !important;opacity:1 !important;}
+@media(max-width:820px){body:not(.viewer-mode) .s59-kbd{display:none !important;}}
+/* #5 viewer never sees the draft badge */
+body.viewer-mode #publishBadge{display:none !important;}
+/* #6 bottom nav must not cover content */
+body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px)) !important;}
+section[id],.panel,[id^="view"]{scroll-margin-top:84px;}
+/* #7 podium loading skeleton instead of dashes */
+.s63-loading{opacity:.55;animation:s63pulse 1.2s ease-in-out infinite;}
+@keyframes s63pulse{0%,100%{opacity:.35}50%{opacity:.75}}
+/* #8 pink/purple remnants in cockpit -> single coral */
+body:not(.viewer-mode) .naf-spark{background:#ff6363 !important;}
+body:not(.viewer-mode) .team-card [class*="badge"],body:not(.viewer-mode) .kpi-card [class*="badge"]{
+  background-image:none !important;}
+body:not(.viewer-mode).theme-dark .team-card [class*="badge"],body:not(.viewer-mode).theme-dark .kpi-card [class*="badge"]{
+  background:#1b1c1e !important;color:#e6e6e6 !important;border-color:rgba(255,255,255,.12) !important;}
+body:not(.viewer-mode).theme-light .team-card [class*="badge"],body:not(.viewer-mode).theme-light .kpi-card [class*="badge"]{
+  background:#f0f0f2 !important;color:#2f3031 !important;border-color:#e6e6e8 !important;}
+/* #10 touch targets */
+.period-btn{min-height:40px !important;min-width:38px !important;}
+.off-date-input{min-height:40px !important;}
+.badge-week{min-height:40px !important;padding-inline:14px !important;}
+#loginRememberMe{width:24px !important;height:24px !important;flex:none;}
+#loginModal label:has(> #loginRememberMe){min-height:44px;}
+/* #11 drawer: fill height, status pinned, viewer active item neutral */
+.drawer{display:flex !important;flex-direction:column !important;}
+.drawer .drawer-foot{margin-top:auto !important;}
+.s63-drawer-status{margin:10px 0 4px;padding:10px 12px;border-radius:10px;font-size:12px;font-weight:700;}
+body.theme-dark .s63-drawer-status{background:#111214;border:1px solid rgba(255,255,255,.09);color:#c9c9ca;}
+body.theme-light .s63-drawer-status{background:#f7f7f8;border:1px solid #e6e6e8;color:#454647;}
+body.viewer-mode .drawer-item.drawer-active,body.viewer-mode .drawer-item.active{
+  border-color:rgba(128,128,128,.35) !important;box-shadow:inset 2px 0 0 rgba(128,128,128,.55) !important;}
+/* #12 login modal: neutral Raycast, confirm primary full-width, clear = danger-subtle */
+#loginModal .modal-box{background-image:none !important;}
+body.theme-dark #loginModal .modal-box{background:#07080a !important;border:1px solid rgba(255,255,255,.10) !important;color:#f2f2f2 !important;}
+body.theme-light #loginModal .modal-box{background:#fff !important;border:1px solid #e6e6e8 !important;color:#17171a !important;}
+#loginModal .modal-footer{display:grid !important;grid-template-columns:1fr 1fr;gap:8px;}
+#loginModal .modal-footer .btn-primary{grid-column:1/-1;order:-1;min-height:46px;}
+body.theme-dark #loginModal .btn-primary{background:#e6e6e6 !important;color:#17171a !important;border-color:#e6e6e6 !important;}
+body.theme-light #loginModal .btn-primary{background:#17171a !important;color:#fff !important;border-color:#17171a !important;}
+#clearLoginDataBtn{background:transparent !important;color:#ff6363 !important;border:1px solid rgba(255,99,99,.45) !important;font-size:.78rem !important;}
+</style>
 </head>
 <body>
     <!-- Splash screen (v16.3.22) — loading screen like the OneState promo page -->
@@ -25979,6 +26038,140 @@ function bindSearch(inputId,boxId){
 function tick(){try{renderPages();bindSearch('heroSearchInput','heroSearchResults');bindSearch('officerSearchInput','officerSearchResults');}catch(e){}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
 setInterval(tick,2000);
+})();
+</script>
+
+
+<script>
+/* Stage63: audit fixes. Re-renders per-page cockpits with corrected
+   metrics (all 6 teams, loading states, spaced schedule text, officer
+   counts not symbol counts), strips leftover emoji, neutralizes pink
+   remnants, adds drawer status. Display only. */
+(function(){
+"use strict";
+var TEAMS=[['الفرقة الاستخباراتية','FBI'],['التدخل السريع','SWAT'],['القوات الخاصة','SOF'],
+['التدريب الميداني','FTO'],['حاملين الشارة','PPU'],['الإعلام','MEDIA']];
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function txt(el){return el?(el.textContent||'').replace(/\s+/g,' ').trim():'';}
+function signed(){return !document.body.classList.contains('viewer-mode');}
+function head(k,t,sub,st){return '<div class="s61-head"><div><div class="s61-kicker">'+k+'</div><h3>'+t+'</h3><p>'+sub+'</p></div><div class="s61-status">'+st+'</div></div>';}
+function metric(v,l){return '<div class="s61-metric"><b>'+esc(v)+'</b><span>'+esc(l)+'</span></div>';}
+function teamPercents(){var out={};document.querySelectorAll('.team-card').forEach(function(c){
+  var t=c.textContent||'';TEAMS.forEach(function(tm){if(out[tm[1]]!=null)return;
+  if(t.indexOf(tm[1])>-1||t.indexOf(tm[0])>-1){var m=t.match(/(\d{2,3})\s*%/);if(m)out[tm[1]]=Math.min(100,+m[1]);}});});return out;}
+
+function scheduleHTML(){
+  var cards=document.querySelectorAll('#viewSchedule .sched-pro-card,#viewSchedule .cal-chip').length;
+  var today=document.querySelectorAll('#viewSchedule .cal-day.cal-today .cal-chip').length;
+  var card=document.getElementById('nextAppointmentCard'),parts=[];
+  if(card){card.querySelectorAll('.next-appt-label,.next-appt-title,.next-appt-meta').forEach(function(e){
+    var v=txt(e);if(v)parts.push(v);});
+    if(!parts.length){var clone=card.cloneNode(true);var cnt=clone.querySelector('.count');
+      if(cnt)cnt.remove();var v=txt(clone);if(v)parts.push(v);}}
+  var status=txt(document.getElementById('schedulePublishStatus'));
+  return head('SCHEDULE OPS','قمرة المواعيد','الموعد القادم أولاً — ثم جدول الأسبوع','اليوم <b>'+today+'</b>')
+    +(parts.length?'<div class="s61-next">'+esc(parts.join(' — '))+'</div>':'')
+    +'<div class="s61-metrics">'+metric(today,'مواعيد اليوم')+metric(cards,'عناصر معروضة')
+    +metric(status?'منشورة':'مسودة','حالة النشر')+'</div>'
+    +(status?'<div class="s61-chips"><span class="s61-chip">'+esc(status.slice(0,90))+'</span></div>':'');
+}
+function supervisionHTML(){
+  var rows=document.querySelectorAll('#fullSupervisionTableSection tbody tr').length;
+  var kpis=[].slice.call(document.querySelectorAll('#kpiSection .kpi-card')).map(txt).filter(Boolean);
+  var loaded=kpis.some(function(k){return /[1-9]/.test(k);});
+  var alerts=0;document.querySelectorAll('#fullSupervisionTableSection tbody tr').forEach(function(r){
+    if(/تنبيه|غير منجز|غياب/.test(r.textContent||''))alerts++;});
+  return head('SUPERVISION OPS','قمرة الإشراف','التقارير والتنبيهات أولاً — بلا منصات نتائج','مشرفون <b>'+rows+'</b>')
+    +'<div class="s61-metrics">'+metric(rows,'مشرف في الجدول')+metric(alerts,'صفوف فيها تنبيه')
+    +metric(loaded?kpis.length:'—',loaded?'مؤشرات متابعة':'المؤشرات جارٍ تحميلها')+'</div>'
+    +(loaded?'<div class="s61-chips">'+kpis.slice(0,4).map(function(k){
+      return '<span class="s61-chip">'+esc(k.slice(0,60))+'</span>';}).join('')+'</div>'
+      :'<div class="s61-chips"><span class="s61-chip s63-loading">جارٍ تحميل المؤشرات…</span></div>');
+}
+function teamsHTML(){
+  var pct=teamPercents(),vals=TEAMS.map(function(t){return pct[t[1]];}).filter(function(v){return v!=null;});
+  var exc=TEAMS.filter(function(t){return pct[t[1]]!=null&&pct[t[1]]<90;})
+    .sort(function(a,b){return pct[a[1]]-pct[b[1]];});
+  var avg=vals.length?Math.round(vals.reduce(function(a,b){return a+b;},0)/vals.length):null;
+  var min=vals.length?Math.min.apply(null,vals):null;
+  var rows=(exc.length?exc:TEAMS.filter(function(t){return pct[t[1]]!=null;})).map(function(t){
+    var v=pct[t[1]];return '<div class="s61-row"><span class="s61-dot'+(v<90?' hot':'')+'"></span><b>'+t[0]
+    +'</b><span>'+t[1]+(v<90?' · يحتاج رفعاً':' · طبيعية')+'</span><span class="val">'+v+'%</span></div>';}).join('');
+  return head('TEAMS OPS','قمرة تقييم الفرق','الاستثناءات أولاً — الفرق الست كلها','استثناءات <b>'+exc.length+'</b>')
+    +'<div class="s61-metrics">'+metric(exc.length,'تحت 90%')+metric(avg==null?'—':avg+'%','متوسط الفرق الست')
+    +metric(min==null?'—':min+'%','أدنى فرقة')+'</div>'
+    +(avg!=null?'<div class="s61-track"><div class="s61-fill" style="width:'+avg+'%"></div></div>':'')
+    +'<div class="s61-rows">'+rows+'</div>';
+}
+function officersHTML(){
+  var active=txt(document.querySelector('#officerSubTabs .tab-btn.active'))||'—';
+  var trs=[].slice.call(document.querySelectorAll('#officerTbody tr'));
+  function officersWith(sym){return trs.filter(function(r){
+    return [].slice.call(r.querySelectorAll('.period-btn')).some(function(b){return txt(b)===sym;});}).length;}
+  var dates=document.querySelectorAll('#officerTbody .off-date-input').length;
+  return head('OFFICERS OPS','قمرة الضباط','الحضور والغياب أولاً — الأعداد للضباط لا للرموز','الفرقة <b>'+esc(active)+'</b>')
+    +'<div class="s61-metrics">'+metric(trs.length,'ضابط معروض')
+    +metric(officersWith('×'),'ضباط بغياب مباشر')+metric(officersWith('✓'),'ضباط بحضور مسجل')+'</div>'
+    +'<div class="s61-chips"><span class="s61-chip">ضباط بتأخير <b>'+officersWith('ت')
+    +'</b></span><span class="s61-chip">ضباط بعذر / جزئي <b>'+officersWith('غ')
+    +'</b></span><span class="s61-chip">تواريخ انضمام <b>'+dates+'</b></span></div>';
+}
+var PAGES=[['viewSchedule',scheduleHTML],['viewSupervision',supervisionHTML],
+           ['viewTeams',teamsHTML],['viewOfficers',officersHTML]];
+function renderPages(){
+  if(!signed())return;
+  PAGES.forEach(function(p){
+    var view=document.getElementById(p[0]);if(!view)return;
+    var el=view.querySelector(':scope > .s61-page');if(!el)return;
+    var html=p[1]();if(el._s63!==html){el._s63=html;el.innerHTML=html;}
+  });
+}
+/* #7/#9 podium dashes -> loading label; strip leftover emoji text */
+function fixPodiumsAndEmoji(){
+  document.querySelectorAll('.s35-podium,.s38-sup,[class*="podium"]').forEach(function(pod){
+    pod.querySelectorAll('*').forEach(function(e){
+      if(e.children.length===0&&txt(e)==='—'){e.textContent='جارٍ التحميل…';e.classList.add('s63-loading');}
+    });
+  });
+  var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+    var p=n.parentNode;if(!p||/SCRIPT|STYLE|TEXTAREA/.test(p.tagName))return NodeFilter.FILTER_REJECT;
+    return /🏆|👑|🥇|🥈|🥉|★/.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;}});
+  var nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+  nodes.forEach(function(n){n.nodeValue=n.nodeValue.replace(/🏆|👑|🥇|🥈|🥉|★/g,'').replace(/\s{2,}/g,' ');});
+}
+/* #8 neutralize pink computed colors inside cockpit surfaces */
+function fixPink(){
+  if(!signed())return;
+  document.querySelectorAll('.s61-page *,.team-card *,.kpi-card *').forEach(function(e){
+    var c=getComputedStyle(e);
+    [c.backgroundColor,c.color,c.borderTopColor].forEach(function(v,i){
+      var m=/rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(v||'');if(!m)return;
+      var r=+m[1],g=+m[2],b=+m[3];
+      if(r>200&&g<190&&b>120&&r-g>60){ /* pink/magenta remnant */
+        var prop=['backgroundColor','color','borderTopColor'][i];
+        e.style[prop]=(prop==='color')?'#ff6363':'rgba(255,99,99,.16)';
+      }
+    });
+    if(e.tagName==='svg'||e.namespaceURI==='http://www.w3.org/2000/svg'){
+      var st=e.getAttribute&&e.getAttribute('stroke');
+      if(st&&/#ff3c8c|#f9a8d4|pink|magenta/i.test(st))e.setAttribute('stroke','#ff6363');
+    }
+  });
+}
+/* #11 drawer status (role) pinned above the footer */
+function drawerStatus(){
+  var drawer=document.getElementById('drawer');if(!drawer)return;
+  var role=txt(document.getElementById('roleBadge'))||'الدور: المشاهد';
+  var el=drawer.querySelector('.s63-drawer-status');
+  if(!el){el=document.createElement('div');el.className='s63-drawer-status';
+    var foot=drawer.querySelector('.drawer-foot');
+    if(foot)drawer.insertBefore(el,foot);else drawer.appendChild(el);}
+  var label=signed()?('مسجّل — '+role):'وضع المشاهد — النتائج المنشورة فقط';
+  if(el.textContent!==label)el.textContent=label;
+}
+function tick(){try{renderPages();fixPodiumsAndEmoji();fixPink();drawerStatus();}catch(e){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
+setInterval(tick,900);
 })();
 </script>
 
