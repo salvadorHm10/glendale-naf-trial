@@ -6888,6 +6888,35 @@ body .top3-grid .leader-card::before,body .s35-pod::before{content:none !importa
 .s54-top svg{width:32px;height:32px;filter:drop-shadow(0 4px 10px rgba(245,197,66,.55))}
 .s35-pod,.top3-grid .leader-card{position:relative}
 </style>
+
+<style id="stage55-sup-podium-contain">
+/* Stage 55 (trial only, display only): supervisors podium columns stay
+   inside the frame on phones. Grid tracks may shrink below content
+   (minmax(0,...)), pillars/ribbons/names cannot force overflow. */
+body .s38-sup{width:100% !important;max-width:min(100%,540px) !important;
+  margin-inline:auto !important;box-sizing:border-box !important;}
+body .s38-pillars{grid-template-columns:minmax(0,1fr) minmax(0,1.18fr) minmax(0,1fr) !important;
+  gap:8px !important;width:100% !important;box-sizing:border-box !important;}
+body .s38-pillar{min-width:0 !important;box-sizing:border-box !important;padding-inline:4px !important;}
+body .s38-sup-name,body .s38-sup-pct,body .s38-sup-lbl{max-width:100% !important;
+  overflow-wrap:anywhere !important;word-break:break-word !important;}
+body .s41-ribbon{max-width:100% !important;box-sizing:border-box !important;
+  white-space:normal !important;padding-inline:8px !important;}
+body .s41-pedestal{margin-inline:0 !important;max-width:100% !important;box-sizing:border-box !important;}
+body .s38-ava{max-width:100% !important;}
+@media(max-width:480px){
+  body .s38-sup{padding:20px 10px 12px !important;border-radius:24px !important;}
+  body .s38-pillars{gap:6px !important;}
+  body .s38-ava{width:52px !important;height:52px !important;font-size:1.15rem !important;}
+  body .s38-pillar-1 .s38-ava{width:64px !important;height:64px !important;font-size:1.4rem !important;}
+  body .s38-sup-name{font-size:.8rem !important;}
+  body .s38-pillar-1 .s38-sup-name{font-size:.92rem !important;}
+  body .s38-sup-pct{font-size:1.1rem !important;}
+  body .s38-pillar-1 .s38-sup-pct{font-size:1.45rem !important;}
+  body .s41-ribbon{font-size:.56rem !important;padding-inline:6px !important;}
+  body .s41-chevrons{letter-spacing:.2em !important;text-indent:.2em !important;}
+}
+</style>
 </head>
 <body>
     <!-- Splash screen (v16.3.22) — loading screen like the OneState promo page -->
