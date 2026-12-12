@@ -6793,6 +6793,89 @@ body.viewer-mode #top3TeamsContainer .s51-metric-val{font-size:.95rem !important
 body.viewer-mode #top3TeamsContainer .s51-bar{height:3px !important;margin-top:3px !important;}
 body.viewer-mode #top3TeamsContainer .s51-note{margin-top:8px !important;}
 </style>
+
+<style id="stage53-ops-cockpit">
+/* Stage 53 (trial only, display only): owner — signed-in leadership/team
+   leaders get a 100% operational cockpit, ~90% visual change from viewer:
+   calm flat palette, no viewer results (podiums/honor/celebration clock),
+   work tools only. Viewer untouched. No function/table/permission change. */
+body:not(.viewer-mode){--accent:#5B8DEF !important;}
+body:not(.viewer-mode).theme-dark{background:#0E1116 !important;color:#E6EBF2 !important;}
+body:not(.viewer-mode).theme-light{background:#EEF1F5 !important;color:#17202B !important;}
+body:not(.viewer-mode)::before,body:not(.viewer-mode)::after{display:none !important;}
+
+/* Hide viewer results in cockpit */
+body:not(.viewer-mode) .s35-podium,body:not(.viewer-mode) .s38-sup,
+body:not(.viewer-mode) .s38-clock,body:not(.viewer-mode) .s35-clock-wrap,
+body:not(.viewer-mode) .s37-clock,body:not(.viewer-mode) .hero-clock,
+body:not(.viewer-mode) #honorBoardSection,body:not(.viewer-mode) .honor-board,
+body:not(.viewer-mode) .hero-banner,body:not(.viewer-mode) .hero-sub,
+body:not(.viewer-mode) #heroDiscord{display:none !important;}
+
+/* Flat operational surfaces: no aurora, no glow, small radius */
+body:not(.viewer-mode) .panel,body:not(.viewer-mode) .kpi-card,
+body:not(.viewer-mode) .team-card,body:not(.viewer-mode) .sched-kpi-box,
+body:not(.viewer-mode) .summary-notes-card,body:not(.viewer-mode) .archive-item,
+body:not(.viewer-mode) .hero-card,body:not(.viewer-mode) .drawer,
+body:not(.viewer-mode) .modal-box,body:not(.viewer-mode) .table-wrap,
+body:not(.viewer-mode) .sched-pro-card,body:not(.viewer-mode) .leader-card{
+  backdrop-filter:none !important;-webkit-backdrop-filter:none !important;
+  border-radius:10px !important;box-shadow:none !important;}
+body:not(.viewer-mode).theme-dark .panel,body:not(.viewer-mode).theme-dark .kpi-card,
+body:not(.viewer-mode).theme-dark .team-card,body:not(.viewer-mode).theme-dark .hero-card,
+body:not(.viewer-mode).theme-dark .drawer,body:not(.viewer-mode).theme-dark .modal-box,
+body:not(.viewer-mode).theme-dark .table-wrap,body:not(.viewer-mode).theme-dark .sched-pro-card,
+body:not(.viewer-mode).theme-dark .archive-item,body:not(.viewer-mode).theme-dark .leader-card{
+  background:#161B22 !important;border:1px solid #262D36 !important;}
+body:not(.viewer-mode).theme-light .panel,body:not(.viewer-mode).theme-light .kpi-card,
+body:not(.viewer-mode).theme-light .team-card,body:not(.viewer-mode).theme-light .hero-card,
+body:not(.viewer-mode).theme-light .drawer,body:not(.viewer-mode).theme-light .modal-box,
+body:not(.viewer-mode).theme-light .table-wrap,body:not(.viewer-mode).theme-light .sched-pro-card,
+body:not(.viewer-mode).theme-light .archive-item,body:not(.viewer-mode).theme-light .leader-card{
+  background:#FFFFFF !important;border:1px solid #D8DEE6 !important;}
+
+/* Header + nav: flat solid, accent underline */
+body:not(.viewer-mode) .topbar,body:not(.viewer-mode) header,
+body:not(.viewer-mode) .mobile-bottom-nav,body:not(.viewer-mode) .nav-bar{
+  backdrop-filter:none !important;-webkit-backdrop-filter:none !important;box-shadow:none !important;}
+body:not(.viewer-mode).theme-dark .mobile-bottom-nav{background:#12161C !important;border-top:1px solid #262D36 !important;}
+body:not(.viewer-mode).theme-light .mobile-bottom-nav{background:#FFFFFF !important;border-top:1px solid #D8DEE6 !important;}
+body:not(.viewer-mode) .mbn-item.active,body:not(.viewer-mode) .tab-btn.active,
+body:not(.viewer-mode) .drawer-item.active{
+  background:rgba(91,141,239,.14) !important;color:#5B8DEF !important;
+  box-shadow:inset 0 -2px 0 #5B8DEF !important;border-radius:8px !important;}
+body:not(.viewer-mode) .btn-primary{background:#2F5AA6 !important;box-shadow:none !important;border-radius:8px !important;}
+body:not(.viewer-mode) button,body:not(.viewer-mode) input,body:not(.viewer-mode) select{
+  border-radius:8px !important;box-shadow:none !important;}
+
+/* Compact operational hero: title + search + status only */
+body:not(.viewer-mode) .hero-card{padding:14px 16px !important;}
+body:not(.viewer-mode) .hero-h1,body:not(.viewer-mode) .hero-title{font-size:22px !important;}
+body:not(.viewer-mode) .hero-crumb{opacity:.75;}
+
+/* Dense operational tables */
+body:not(.viewer-mode) .off-table th,body:not(.viewer-mode) .sup-table th{
+  background:#1C232D !important;color:#C9D4E3 !important;}
+body:not(.viewer-mode).theme-light .off-table th,body:not(.viewer-mode).theme-light .sup-table th{
+  background:#E7ECF2 !important;color:#24344A !important;}
+body:not(.viewer-mode) .off-table td,body:not(.viewer-mode) .sup-table td{padding-top:4px !important;padding-bottom:4px !important;}
+
+/* Ops strip injected by JS */
+.s53-opsbar{display:none;align-items:center;gap:8px;margin:10px 0;padding:10px 14px;
+  border-radius:10px;font-weight:700;font-size:14px;}
+body:not(.viewer-mode) .s53-opsbar{display:flex;}
+body:not(.viewer-mode).theme-dark .s53-opsbar{background:#12161C;border:1px solid #262D36;color:#C9D4E3;}
+body:not(.viewer-mode).theme-light .s53-opsbar{background:#FFFFFF;border:1px solid #D8DEE6;color:#24344A;}
+.s53-opsbar .dot{width:8px;height:8px;border-radius:50%;background:#3FB68B;flex:none;}
+.s53-mission{display:none;margin:10px 0;border-radius:14px;padding:14px;backdrop-filter:blur(14px);}
+body:not(.viewer-mode) .s53-mission{display:block;}
+body:not(.viewer-mode).theme-dark .s53-mission{background:rgba(22,27,34,.82);border:1px solid #262D36;color:#E6EBF2;}
+body:not(.viewer-mode).theme-light .s53-mission{background:rgba(255,255,255,.85);border:1px solid #D8DEE6;color:#17202B;}
+.s53-mission h3{margin:0 0 4px;font-size:17px}.s53-mission p{margin:0 0 10px;opacity:.75;font-size:13px}
+.s53-row{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:none;border:0;border-top:1px solid rgba(128,140,160,.25);padding:11px 2px;color:inherit;font:inherit;cursor:pointer}
+.s53-row .dot{width:8px;height:8px;border-radius:50%;background:#3FB68B;flex:none}
+.s53-row b{flex:1}.s53-row span{opacity:.7;font-size:12px}
+</style>
 </head>
 <body>
     <!-- Splash screen (v16.3.22) — loading screen like the OneState promo page -->
@@ -24924,6 +25007,21 @@ document.addEventListener('click',(e)=>{
   setInterval(decorate,900);
   new MutationObserver(function(){decorate();}).observe(document.body,{childList:true,subtree:true});
 }catch(_){}})();
+</script>
+
+
+<script>
+(function(){function add(){if(document.querySelector('.s53-opsbar'))return;
+var hero=document.getElementById('heroCard');if(!hero||!hero.parentNode)return;
+var bar=document.createElement('div');bar.className='s53-opsbar';
+bar.innerHTML='<span class="dot"></span><span>قمرة العمليات — أدوات الشغل فقط</span>';
+hero.parentNode.insertBefore(bar,hero);
+var m=document.createElement('section');m.className='s53-mission';
+m.innerHTML='<h3>يحتاج انتباهاً</h3><p>حالة الفرق والتسجيل — بلا نتائج مشاهد</p>'+[['الفرقة الاستخباراتية','FBI'],['التدخل السريع','SWAT'],['القوات الخاصة','SOF'],['التدريب الميداني','FTO']].map(function(t){return '<button type="button" class="s53-row" data-s53="officers"><span class="dot"></span><b>'+t[0]+'</b><span>'+t[1]+' · التسجيل والمتابعة</span></button>'}).join('');
+hero.parentNode.insertBefore(m,hero);
+m.addEventListener('click',function(){var b=document.querySelector('[data-tab="officers"]');if(b)b.click();});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();
+setInterval(add,1500);})();
 </script>
 
 </body>
