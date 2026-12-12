@@ -6459,6 +6459,12 @@ body .s38-pillar-3 .s41-pedestal{height:36px;font-size:1.35rem;padding-top:3px;c
 body.theme-light .s38-pillar-2 .s41-pedestal{color:#475569;}
 @media(prefers-reduced-motion:reduce){body .s38-pillar-1::before{animation:none !important;}}
 </style>
+
+<style id="stage43-kpi-bottom">
+/* Stage 43 (trial only, display only): supervision KPI cards moved to the
+   bottom of the supervision page (viewer request), not deleted. */
+body #viewSupervision > #kpiSection{margin-top:18px !important;margin-bottom:6px !important;}
+</style>
 </head>
 <body>
     <!-- Splash screen (v16.3.22) — loading screen like the OneState promo page -->
@@ -24196,6 +24202,23 @@ document.addEventListener('click',(e)=>{
   }
   decorate();setInterval(decorate,900);
   new MutationObserver(decorate).observe(document.body,{childList:true,subtree:true});
+}catch(_){}})();
+</script>
+
+
+<script>
+/* Stage 43: relocate #kpiSection to the end of #viewSupervision.
+   Display only — same node, same ids, same data/render code untouched. */
+(function(){try{
+  function move(){
+    var kpi=document.getElementById('kpiSection');
+    var view=document.getElementById('viewSupervision');
+    if(!kpi||!view)return;
+    if(kpi.parentNode!==view||view.lastElementChild!==kpi)view.appendChild(kpi);
+  }
+  move();
+  document.addEventListener('DOMContentLoaded',move);
+  new MutationObserver(move).observe(document.body,{childList:true,subtree:true});
 }catch(_){}})();
 </script>
 
