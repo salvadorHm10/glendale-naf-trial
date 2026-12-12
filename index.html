@@ -5952,6 +5952,72 @@ body #top3Container .rank-1 .leader-grade{font-size:1.65rem !important;}
   body #top3Container .rank-1 .leader-grade{font-size:1.35rem !important;}
 }
 </style>
+
+<style id="stage37-schedule-clock">
+/* Stage 37 (trial only, display only): a beautiful modern clock at the
+   top of the schedule page — glass aurora ring with a live seconds arc
+   around the site's own synchronized digital time. No data changes. */
+body .s37-clock{display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:26px;
+  margin-bottom:12px;position:relative;overflow:hidden;
+  backdrop-filter:blur(18px) saturate(1.45);-webkit-backdrop-filter:blur(18px) saturate(1.45);}
+body.theme-dark .s37-clock{
+  background:radial-gradient(90% 140% at 100% 0%,rgba(124,58,237,.45),transparent 62%),
+    radial-gradient(80% 130% at 0% 100%,rgba(8,145,178,.38),transparent 62%),
+    linear-gradient(165deg,rgba(255,255,255,.10),rgba(255,255,255,.03));
+  border:1px solid rgba(255,255,255,.22);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 26px 54px -26px rgba(124,58,237,.9);}
+body.theme-light .s37-clock{
+  background:radial-gradient(90% 140% at 100% 0%,rgba(167,139,250,.4),transparent 62%),
+    radial-gradient(80% 130% at 0% 100%,rgba(125,211,252,.45),transparent 62%),
+    linear-gradient(165deg,rgba(255,255,255,.85),rgba(255,255,255,.55));
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:inset 0 1px 0 #fff,0 24px 50px -26px rgba(76,29,149,.55);}
+body .s37-ring{--s37p:0deg;flex:0 0 auto;width:104px;height:104px;border-radius:50%;position:relative;
+  background:conic-gradient(from -90deg,#F5C542,#DB2777,#7C3AED,#0891B2 var(--s37p),rgba(148,163,184,.22) var(--s37p));
+  filter:drop-shadow(0 12px 26px rgba(124,58,237,.55));transition:--s37p .9s linear;}
+body .s37-ring::before{content:"";position:absolute;inset:7px;border-radius:50%;}
+body.theme-dark .s37-ring::before{background:radial-gradient(90% 90% at 50% 20%,#241B4D,#0B0D1F 75%);}
+body.theme-light .s37-ring::before{background:radial-gradient(90% 90% at 50% 20%,#FFFFFF,#EDE9FE 78%);}
+body .s37-hand{position:absolute;inset:0;z-index:2;}
+body .s37-hand::before{content:"";position:absolute;left:50%;bottom:50%;width:3px;height:38px;
+  margin-left:-1.5px;border-radius:99px;transform-origin:50% 100%;
+  background:linear-gradient(#F5C542,#DB2777);box-shadow:0 0 12px rgba(219,39,119,.8);}
+body .s37-hand-min::before{height:30px;width:5px;margin-left:-2.5px;
+  background:linear-gradient(#67E8F9,#7C3AED);box-shadow:0 0 12px rgba(124,58,237,.8);}
+body .s37-dot{position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-5.5px;z-index:3;
+  border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#F5C542 60%,#DB2777);
+  box-shadow:0 0 16px rgba(245,197,66,.9);}
+body .s37-ticks{position:absolute;inset:11px;z-index:1;border-radius:50%;opacity:.55;
+  background:repeating-conic-gradient(from -1deg,rgba(167,139,250,.9) 0deg 2deg,transparent 2deg 30deg);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));}
+body .s37-body{min-width:0;flex:1;text-align:start;}
+body .s37-cap{font-size:.74rem;font-weight:900;letter-spacing:.02em;display:flex;align-items:center;gap:7px;}
+body.theme-dark .s37-cap{color:#F5C542;}
+body.theme-light .s37-cap{color:#92400E;}
+body .s37-live{width:8px;height:8px;border-radius:50%;background:#22C55E;flex:0 0 auto;
+  box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:s37-pulse 1.8s ease-out infinite;}
+@keyframes s37-pulse{70%{box-shadow:0 0 0 9px rgba(34,197,94,0);}100%{box-shadow:0 0 0 0 rgba(34,197,94,0);}}
+body .s37-clock #heroClock{display:block !important;font-family:"Inter",sans-serif !important;font-weight:900 !important;
+  font-size:clamp(38px,11vw,54px) !important;line-height:1.12 !important;letter-spacing:.01em;
+  background:linear-gradient(92deg,#F5C542,#DB2777 48%,#67E8F9);
+  -webkit-background-clip:text;background-clip:text;color:transparent !important;
+  filter:drop-shadow(0 10px 24px rgba(219,39,119,.35));}
+body .s37-clock .hero-date{display:block !important;font-weight:900;font-size:.86rem;opacity:.92;}
+body.theme-dark .s37-clock .hero-date{color:#EDE9FE;}
+body.theme-light .s37-clock .hero-date{color:#3730A3;}
+body .s37-tz{font-size:.7rem;font-weight:800;opacity:.75;margin-top:2px;}
+@media(max-width:420px){
+  body .s37-clock{gap:12px;padding:13px 14px;border-radius:22px;}
+  body .s37-ring{width:86px;height:86px;}
+  body .s37-hand::before{height:31px;}
+  body .s37-hand-min::before{height:24px;}
+}
+@media(prefers-reduced-motion:reduce){
+  body .s37-live{animation:none !important;}
+  body .s37-ring{transition:none !important;}
+}
+</style>
 </head>
 <body>
     <!-- Splash screen (v16.3.22) — loading screen like the OneState promo page -->
@@ -23413,6 +23479,49 @@ document.addEventListener('click',(e)=>{
   function show(){if(sec.classList.contains('hidden'))sec.classList.remove('hidden');}
   show();
   new MutationObserver(show).observe(sec,{attributes:true,attributeFilter:['class']});
+}catch(_){}})();
+</script>
+
+
+<script>
+/* Modern schedule clock: wraps the site's own synchronized clock
+   (moved into #viewSchedule by stage 35) in an aurora glass card with
+   an analog ring whose hands/arc follow the displayed time text.
+   Display only — the clock element and its updater are untouched. */
+(function(){try{
+  var sched=document.getElementById('viewSchedule');
+  var clock=document.getElementById('heroClock');
+  if(!sched||!clock)return;
+  var date=sched.querySelector('.hero-date');
+  var card=document.createElement('div');
+  card.className='s37-clock';card.id='s37Clock';
+  card.setAttribute('aria-label','الساعة الحالية بتوقيت الجزائر');
+  card.innerHTML='<div class="s37-ring"><div class="s37-ticks"></div>'+
+    '<div class="s37-hand s37-hand-min"></div><div class="s37-hand s37-hand-sec"></div>'+
+    '<div class="s37-dot"></div></div>'+
+    '<div class="s37-body"><div class="s37-cap"><span class="s37-live"></span>الآن في غلينديل</div></div>';
+  var body=card.querySelector('.s37-body');
+  body.appendChild(clock);
+  if(date)body.appendChild(date);
+  var tz=document.createElement('div');tz.className='s37-tz';
+  tz.textContent='بتوقيت الجزائر • متزامنة مع الخادم';
+  body.appendChild(tz);
+  var oldWrap=sched.querySelector('.s35-clock-wrap');
+  if(oldWrap&&oldWrap.parentNode)oldWrap.parentNode.replaceChild(card,oldWrap);
+  else sched.insertBefore(card,sched.firstChild);
+  clock.hidden=false;if(date)date.hidden=false;
+  var ring=card.querySelector('.s37-ring');
+  var secHand=card.querySelector('.s37-hand-sec');
+  var minHand=card.querySelector('.s37-hand-min');
+  function tick(){
+    var m=String(clock.textContent||'').match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+    if(!m)return;
+    var min=+m[2],sec=m[3]?+m[3]:0;
+    ring.style.setProperty('--s37p',(sec*6)+'deg');
+    secHand.style.transform='rotate('+(sec*6)+'deg)';
+    minHand.style.transform='rotate('+((min+sec/60)*6)+'deg)';
+  }
+  tick();setInterval(tick,500);
 }catch(_){}})();
 </script>
 
