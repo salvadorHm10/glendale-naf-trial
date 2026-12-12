@@ -6776,6 +6776,23 @@ body .s51-note{margin-top:10px;font-size:.84rem;line-height:1.6;opacity:.95;
   body .s51-head{gap:9px;}
 }
 </style>
+
+<style id="stage52-top3-metrics-frameless">
+/* Stage 52 (trial only, display only, VIEWER only): owner screenshot
+   2026-12-12 04:53 — overall % already sits beside the team name, so
+   drop its metric chip; keep discipline/interaction/tasks only, smaller
+   and frameless (content only: label, value, thin bar). */
+body.viewer-mode #top3TeamsContainer .s51-metrics{
+  grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:10px !important;margin-top:9px !important;}
+body.viewer-mode #top3TeamsContainer .s51-metric:first-child{display:none !important;}
+body.viewer-mode #top3TeamsContainer .s51-metric{
+  background:transparent !important;border:none !important;border-radius:0 !important;
+  padding:2px 2px 0 !important;}
+body.viewer-mode #top3TeamsContainer .s51-metric-label{font-size:.7rem !important;}
+body.viewer-mode #top3TeamsContainer .s51-metric-val{font-size:.95rem !important;line-height:1.25 !important;}
+body.viewer-mode #top3TeamsContainer .s51-bar{height:3px !important;margin-top:3px !important;}
+body.viewer-mode #top3TeamsContainer .s51-note{margin-top:8px !important;}
+</style>
 </head>
 <body>
     <!-- Splash screen (v16.3.22) — loading screen like the OneState promo page -->
