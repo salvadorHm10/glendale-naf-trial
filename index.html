@@ -7802,6 +7802,39 @@ body:not(.viewer-mode).theme-dark .mobile-bottom-nav .active,body:not(.viewer-mo
 body:not(.viewer-mode).theme-light .mobile-bottom-nav .active,body:not(.viewer-mode).theme-light .mbn-item.active{background:#f0f0f2 !important;color:#17181a !important;}
 body:not(.viewer-mode) .mobile-bottom-nav .active svg,body:not(.viewer-mode) .mbn-item.active svg{color:#ff6363 !important;stroke:#ff6363 !important;}
 </style>
+
+<style id="stage67-raycast-desktop">
+/* Stage 67 (trial only): desktop top bar + section tabs, Raycast compact.
+   Signed-in only, wide viewports; viewer untouched. Display only. */
+@media(min-width:821px){
+  body:not(.viewer-mode) .top-header{flex-wrap:nowrap !important;padding:7px 12px !important;}
+  body:not(.viewer-mode) .tb-brand{flex:none !important;}
+  body:not(.viewer-mode) .tb-names{display:block !important;}
+  body:not(.viewer-mode) .tb-sub{display:block !important;}
+  body:not(.viewer-mode) #liveDateBadge{display:inline-flex !important;flex:none;}
+  body:not(.viewer-mode) .tb-chips{display:flex !important;order:initial !important;
+    flex-basis:auto !important;flex:none !important;overflow:visible !important;}
+  body:not(.viewer-mode) .tb-actions{flex:1 !important;width:auto !important;
+    justify-content:flex-end !important;align-items:center !important;}
+  body:not(.viewer-mode) #liveClockBadge{display:inline-flex !important;flex:none;}
+  body:not(.viewer-mode) #cmdkBtn{display:inline-flex !important;flex:1 !important;
+    max-width:400px !important;margin-inline:auto !important;justify-content:flex-start !important;gap:8px !important;}
+  body:not(.viewer-mode) .cmdk-btn-label{display:inline !important;flex:1;text-align:start;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  /* section tabs: one compact segmented bar, neutral icon wells */
+  body:not(.viewer-mode) .nav-bar{height:auto !important;padding:0 !important;background:transparent !important;
+    border:0 !important;box-shadow:none !important;}
+  body:not(.viewer-mode) .tabs-group{display:flex !important;width:100% !important;}
+  body:not(.viewer-mode) .tabs-group .tab-btn{flex:1 !important;height:44px !important;min-height:44px !important;
+    display:inline-flex !important;flex-direction:row !important;align-items:center !important;padding:0 13px !important;justify-content:center !important;gap:9px !important;
+    font-size:13.5px !important;}
+  body:not(.viewer-mode) .tabs-group .tab-btn svg{width:17px !important;height:17px !important;
+    padding:5px !important;border-radius:8px !important;box-sizing:content-box !important;}
+  body:not(.viewer-mode).theme-dark .tabs-group .tab-btn svg{background:#1b1c1e !important;color:#c9c9ca !important;}
+  body:not(.viewer-mode).theme-light .tabs-group .tab-btn svg{background:#e9e9eb !important;color:#454647 !important;}
+  body:not(.viewer-mode) .tabs-group .tab-btn.active svg{color:#ff6363 !important;}
+}
+</style>
 </head>
 <body>
     <!-- Splash screen (v16.3.22) — loading screen like the OneState promo page -->
