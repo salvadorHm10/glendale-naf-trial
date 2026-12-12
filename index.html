@@ -7945,6 +7945,29 @@ body #splashScreen .s38-letter:nth-child(20){animation-delay:0.43s !important;}
 body #splashScreen .splash-sub{animation-duration:.35s !important;animation-delay:.25s !important;}
 body #splashScreen.splash-hide{transition-duration:.25s !important;}
 </style>
+
+<style id="stage72-complaints-drawer">
+/* Stage 72 (trial only): complaint FAB was invisible for EVERY role.
+   Cause: stage34 hides FABs under body:has(.modal-backdrop:not(.hidden)),
+   but closed modals use display:none without .hidden, so that selector
+   always matched. Restore visibility; hide only while a drawer/modal is
+   actually open (.open). Receiving complaints is COL1-only and lives in
+   the side drawer with the tools (owner order 2026-12-12), so the
+   floating inbox FAB is retired and the submit FAB hides for COL1. */
+/* doubled id: outranks stage34 :has() hide rule */
+#nafComplaintFab#nafComplaintFab{opacity:1 !important;visibility:visible !important;
+  pointer-events:auto !important;transform:none !important;}
+body:has(.drawer.open) #nafComplaintFab#nafComplaintFab,
+body:has(.naf-modal-back.open) #nafComplaintFab#nafComplaintFab,
+body:has(.modal-backdrop.open) #nafComplaintFab#nafComplaintFab{
+  opacity:0 !important;visibility:hidden !important;pointer-events:none !important;}
+body #nafComplaintFab.hide{display:none !important;}
+body #nafInboxFab{display:none !important;}
+#drawerComplaintsBadge{margin-inline-start:auto;min-width:20px;height:20px;padding:0 6px;
+  border-radius:999px;background:#d63a3a;color:#fff;font-size:.72rem;font-weight:800;
+  display:none;align-items:center;justify-content:center;}
+#drawerComplaintsBadge.show{display:inline-flex;}
+</style>
 </head>
 <body>
     <!-- Splash screen (v16.3.22) — loading screen like the OneState promo page -->
@@ -26527,6 +26550,55 @@ setInterval(tick,900);
     var el=Date.now()-started;
     if((resolved()&&el>700)||el>4500){clearInterval(iv);release();}
   },50);
+})();
+</script>
+
+<script>
+/* Stage 72: COL1-only complaint inbox in the side drawer (trial only).
+   Everyone except COL1 keeps the floating submit FAB (COL2 included:
+   he no longer receives, so he may submit). Display/placement only;
+   complaint data, collection and permissions untouched. */
+(function(){
+  function role(){try{return sessionStorage.getItem('glendale_active_role')||'VIEWER';}catch(e){return 'VIEWER';}}
+  var btn=null;
+  function ensureBtn(){
+    if(btn&&document.body.contains(btn))return btn;
+    var labels=document.querySelectorAll('#drawer .drawer-group-label');
+    var nav=null;
+    labels.forEach(function(l){if(!nav&&l.textContent.indexOf('النشر والإجراءات')>-1)nav=l.nextElementSibling;});
+    if(!nav)nav=document.getElementById('drawerAdvNav');
+    if(!nav)return null;
+    btn=document.createElement('button');
+    btn.type='button';btn.className='drawer-item hidden';btn.id='drawerComplaintsBtn';
+    btn.innerHTML='<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg> الشكاوى الواردة <span id="drawerComplaintsBadge"></span>';
+    btn.addEventListener('click',function(){
+      if(role()!=='COL1')return;
+      var d=document.getElementById('drawer');if(d)d.classList.remove('open');
+      var bd=document.getElementById('drawerBackdrop');if(bd)bd.classList.add('hidden');
+      var inbox=document.getElementById('nafInboxFab');if(inbox)inbox.click();
+    });
+    nav.insertBefore(btn,nav.firstChild);
+    return btn;
+  }
+  function sync(){
+    var col1=role()==='COL1';
+    var fab=document.getElementById('nafComplaintFab');
+    if(fab)fab.classList.toggle('hide',col1);
+    var b=ensureBtn();
+    if(b)b.classList.toggle('hidden',!col1);
+    var src=document.getElementById('nafInboxBadge');
+    var dst=document.getElementById('drawerComplaintsBadge');
+    if(src&&dst){dst.textContent=src.textContent;dst.classList.toggle('show',col1&&src.classList.contains('show'));}
+  }
+  /* COL2 may submit now: base handler blocks COL1+COL2, intercept first. */
+  document.addEventListener('click',function(e){
+    if(role()!=='COL2')return;
+    if(!e.target.closest||!e.target.closest('#nafComplaintFab'))return;
+    e.stopPropagation();e.preventDefault();
+    var back=document.getElementById('nafComplaintBack');
+    if(back)back.classList.add('open');
+  },true);
+  sync();setInterval(sync,500);
 })();
 </script>
 </body>
