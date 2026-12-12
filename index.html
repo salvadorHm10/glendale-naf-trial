@@ -6956,6 +6956,39 @@ body:not(.viewer-mode).theme-light .s56-noc{background:linear-gradient(160deg,#F
 /* Drawer: shape unchanged, motion calmed (owner clarification) */
 body:not(.viewer-mode) .drawer.open .drawer-item,body:not(.viewer-mode) .drawer.open .drawer-logo,body:not(.viewer-mode) .drawer.open .drawer-title .s34-l{animation:none !important}
 </style>
+
+<style id="stage57-viewer-drawer-flat">
+/* Stage 57 (trial, viewer only): owner screenshot — 3D frames inside the
+   viewer side menu are not professional. Flat professional drawer:
+   solid surface, hairline separators, no gradients/glow/3D frames,
+   calm motion. Signed-in cockpit drawer untouched. */
+body.viewer-mode .drawer{background:#FFFFFF !important;box-shadow:-8px 0 24px rgba(15,18,28,.14) !important;border-inline-start:1px solid #E3E6EC !important}
+body.viewer-mode.theme-dark .drawer{background:#14171D !important;border-inline-start:1px solid #262B34 !important;box-shadow:-8px 0 24px rgba(0,0,0,.45) !important}
+body.viewer-mode .drawer::after{display:none !important}
+body.viewer-mode .drawer-head{background:none !important;border:0 !important;border-bottom:1px solid #E7EAF0 !important;border-radius:0 !important;box-shadow:none !important;padding:10px 4px 16px !important}
+body.viewer-mode.theme-dark .drawer-head{border-bottom-color:#262B34 !important}
+body.viewer-mode .drawer-logo{border-radius:10px !important;box-shadow:none !important;animation:none !important}
+body.viewer-mode .drawer-title{color:#161A22 !important}
+body.viewer-mode.theme-dark .drawer-title{color:#EEF1F6 !important}
+body.viewer-mode .drawer-title .s34-l{animation:none !important}
+body.viewer-mode .drawer-sub{color:#6B7280 !important}
+body.viewer-mode.theme-dark .drawer-sub{color:#9AA3B2 !important}
+body.viewer-mode .drawer-close{background:none !important;border:1px solid #E3E6EC !important;border-radius:10px !important;color:#161A22 !important;box-shadow:none !important}
+body.viewer-mode.theme-dark .drawer-close{border-color:#2C333E !important;color:#EEF1F6 !important}
+body.viewer-mode .drawer-nav{gap:2px !important;margin-top:10px !important}
+body.viewer-mode .drawer-item{background:none !important;border:0 !important;border-radius:10px !important;box-shadow:none !important;padding:12px 10px !important;font-weight:700 !important;color:#232833 !important;animation:none !important;transition:background .2s ease !important}
+body.viewer-mode.theme-dark .drawer-item{color:#E4E9F1 !important}
+body.viewer-mode .drawer-item:hover{background:#F2F4F8 !important;transform:none !important}
+body.viewer-mode.theme-dark .drawer-item:hover{background:#1D222B !important}
+body.viewer-mode .drawer-item:active{transform:none !important}
+body.viewer-mode .drawer-item.active,body.viewer-mode .drawer-item.drawer-active{background:#EEF0FF !important;color:#4B3FD6 !important;box-shadow:inset 3px 0 0 #6D4AFF !important}
+body.viewer-mode.theme-dark .drawer-item.active,body.viewer-mode.theme-dark .drawer-item.drawer-active{background:#232038 !important;color:#B9AFFF !important}
+body.viewer-mode .drawer-group-label{color:#8A919E !important;padding:16px 10px 4px !important}
+body.viewer-mode .drawer-sep{background:#E7EAF0 !important;margin:10px 4px !important}
+body.viewer-mode.theme-dark .drawer-sep{background:#262B34 !important}
+body.viewer-mode .drawer-foot{color:#8A919E !important}
+body.viewer-mode .drawer-backdrop{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;background:rgba(10,12,18,.45) !important}
+</style>
 </head>
 <body>
     <!-- Splash screen (v16.3.22) — loading screen like the OneState promo page -->
