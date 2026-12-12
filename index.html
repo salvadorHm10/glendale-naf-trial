@@ -6611,6 +6611,44 @@ body:not(.viewer-mode) .honor-board,body:not(.viewer-mode) .honor-card{
 body:not(.viewer-mode) [class*="aurora"],body:not(.viewer-mode) [class*="podium"],
 body:not(.viewer-mode) [class*="clock"]{filter:saturate(.74) brightness(.97);}
 </style>
+
+<style id="stage47-team-card-layout">
+/* Stage 47 (trial only, display only, VIEWER only): owner sketch layout
+   for remaining team cards: "#4 التدريب الميداني [FTO]" title + big
+   logo, discipline/interaction side by side, tasks centered below,
+   note, then huge overall % at the bottom. Data reused from stage 45. */
+body .s47-hidden{display:none !important;}
+body #viewerRemainingTeamsList .viewer-row-card.s47-on{display:block !important;padding:14px 16px 10px !important;}
+body .s47-head{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+body .s47-title{font-size:1.28rem;font-weight:900;line-height:1.45;text-align:start;min-width:0;}
+body .s47-title .s47-rank{color:#d4af37;font-variant-numeric:tabular-nums;}
+body .s47-logo{width:92px !important;height:92px !important;flex:0 0 auto;object-fit:contain;
+  filter:drop-shadow(0 10px 20px rgba(0,0,0,.45));}
+body .s47-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin-top:10px;}
+body .s47-metric{min-width:0;text-align:center;}
+body .s47-metric-wide{grid-column:1/-1;width:min(62%,240px);margin-inline:auto;}
+body .s47-metric-top{display:flex;align-items:baseline;justify-content:center;gap:7px;}
+body .s47-metric-label{font-size:.86rem;font-weight:800;opacity:.9;}
+body .s47-metric-val{font-size:.95rem;font-weight:900;font-variant-numeric:tabular-nums;}
+body .s47-bar{height:7px;border-radius:99px;background:rgba(127,127,127,.25);margin-top:4px;overflow:hidden;}
+body .s47-bar>span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8b7cf6,#38bdf8);}
+body .s47-metric.s47-low .s47-bar>span{background:linear-gradient(90deg,#f59e0b,#f43f5e);}
+body .s47-metric.s47-low .s47-metric-val{color:#f59e0b;}
+body .s47-note{margin-top:10px;text-align:center;font-size:.84rem;line-height:1.6;opacity:.95;}
+body .s47-note b{display:block;font-size:.8rem;letter-spacing:.02em;color:#d4af37;margin-bottom:1px;}
+body .s47-overall{text-align:center;font-size:3.1rem;font-weight:900;line-height:1.15;margin-top:2px;
+  font-variant-numeric:tabular-nums;
+  background:linear-gradient(90deg,#f59e0b,#ec4899,#38bdf8);
+  -webkit-background-clip:text;background-clip:text;color:transparent;}
+body.theme-light .s47-overall{background:linear-gradient(90deg,#b45309,#be185d,#0369a1);
+  -webkit-background-clip:text;background-clip:text;}
+body.theme-light .s47-title .s47-rank,body.theme-light .s47-note b{color:#b45309;}
+@media(max-width:380px){
+  body .s47-logo{width:76px !important;height:76px !important;}
+  body .s47-title{font-size:1.12rem;}
+  body .s47-overall{font-size:2.6rem;}
+}
+</style>
 </head>
 <body>
     <!-- Splash screen (v16.3.22) — loading screen like the OneState promo page -->
@@ -24491,6 +24529,85 @@ document.addEventListener('click',(e)=>{
         '</div><div class="s45-note"></div>';
       block.querySelector('.s45-note').textContent=card.closest('#top3TeamsContainer')?shortNoteFor(c):noteFor(c);
       includedEl.parentNode.insertBefore(block,includedEl.nextSibling);
+    });
+  }
+  decorate();
+  setInterval(decorate,900);
+  new MutationObserver(function(){decorate();}).observe(document.body,{childList:true,subtree:true});
+}catch(_){}})();
+</script>
+
+
+<script>
+/* Stage 47: owner-sketch team card layout (viewer remaining teams).
+   Display only: reuses stage-45 metric values/note already in the DOM,
+   hides the original row pieces, restores them for signed-in roles. */
+(function(){try{
+  var NAMES={'[FBI]':'التحقيقات الفيدرالية','[SOF]':'العمليات الخاصة','[SWAT]':'التدخل السريع',
+             '[FTO]':'التدريب الميداني','[PPU]':'حماية الشخصيات','الاعلام':'الإعلام'};
+  var TEAMS=Object.keys(NAMES);
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function restore(card){
+    card.querySelectorAll('.s47-layout').forEach(function(el){el.remove();});
+    card.querySelectorAll('[data-s47-hidden]').forEach(function(el){
+      el.classList.remove('s47-hidden');el.removeAttribute('data-s47-hidden');});
+    card.classList.remove('s47-on');delete card.dataset.s47sig;
+  }
+  function metricHtml(label,v){
+    return '<div class="s47-metric'+(v<90?' s47-low':'')+'">'+
+      '<div class="s47-metric-top"><span class="s47-metric-label">'+label+'</span>'+
+      '<span class="s47-metric-val">'+v+'%</span></div>'+
+      '<div class="s47-bar"><span style="width:'+v+'%"></span></div></div>';
+  }
+  function decorate(){
+    var cards=document.querySelectorAll('#viewerRemainingTeamsList .viewer-row-card');
+    if(!document.body.classList.contains('viewer-mode')){cards.forEach(restore);return;}
+    cards.forEach(function(card){
+      var block=card.querySelector('.s45-block');
+      if(!block)return; /* stage 45 has not decorated yet */
+      var vals={};
+      block.querySelectorAll('.s45-metric').forEach(function(m){
+        var label=(m.querySelector('.s45-metric-label')||{}).textContent||'';
+        var mm=((m.querySelector('.s45-metric-val')||{}).textContent||'').match(/(\d+)/);
+        if(mm)vals[label.trim()]=Number(mm[1]);
+      });
+      if(vals['التقييم العام']==null||vals['الانضباط']==null)return;
+      var team=null;
+      TEAMS.forEach(function(t){if(!team&&card.textContent.indexOf(t)>-1)team=t;});
+      if(!team)return;
+      var titleEl=card.querySelector('.viewer-row-title');
+      var rm=titleEl&&titleEl.textContent.match(/#\s*(\d+)/);
+      var rank=rm?rm[1]:'';
+      var note=((block.querySelector('.s45-note')||{}).textContent||'').replace(/^ملاحظة:\s*/,'');
+      var sig=team+'|'+rank+'|'+vals['التقييم العام']+'|'+vals['الانضباط']+'|'+
+              vals['التفاعل']+'|'+vals['المهام']+'|'+note;
+      if(card.dataset.s47sig===sig&&card.querySelector('.s47-layout'))return;
+      restore(card);
+      card.dataset.s47sig=sig;
+      card.classList.add('s47-on');
+      /* hide original pieces (title, meta, pct pill, stage-45 block, logo) */
+      card.querySelectorAll('.viewer-row-main,.viewer-row-right,.s45-block,.s40-row-logo')
+        .forEach(function(el){el.classList.add('s47-hidden');el.setAttribute('data-s47-hidden','1');});
+      var logo=card.querySelector('.s40-row-logo');
+      var layout=document.createElement('div');layout.className='s47-layout';
+      layout.innerHTML=
+        '<div class="s47-head"><div class="s47-title">'+
+          (rank?'<span class="s47-rank">#'+rank+'</span> ':'')+esc(NAMES[team])+
+          (team!=='الاعلام'?' <span dir="ltr">'+esc(team)+'</span>':'')+
+        '</div>'+(logo?'<img class="s47-logo" alt="">':'')+'</div>'+
+        '<div class="s47-metrics">'+
+          metricHtml('الانضباط',vals['الانضباط'])+
+          metricHtml('التفاعل',vals['التفاعل'])+
+          '<div class="s47-metric s47-metric-wide'+(vals['المهام']<90?' s47-low':'')+'">'+
+            '<div class="s47-metric-top"><span class="s47-metric-label">المهام</span>'+
+            '<span class="s47-metric-val">'+vals['المهام']+'%</span></div>'+
+            '<div class="s47-bar"><span style="width:'+vals['المهام']+'%"></span></div></div>'+
+        '</div>'+
+        '<div class="s47-note"><b>الملاحظة</b>'+esc(note)+'</div>'+
+        '<div class="s47-overall">'+vals['التقييم العام']+'%</div>';
+      if(logo)layout.querySelector('.s47-logo').src=logo.src;
+      card.appendChild(layout);
     });
   }
   decorate();
