@@ -6221,6 +6221,164 @@ body #splashScreen .splash-sub{animation:s38-letter-in .7s .55s ease both;}
   body .s38-sec-fill{transition:none !important;}
 }
 </style>
+
+<style id="stage39-aurora-cards-unified">
+/* Stage 39 (trial only, display only): unify every card surface with the
+   aurora glass. Root cause of the pale-grey cards: inner surfaces
+   (eval-box, leader-card, team-bar-row, compare-box, cal-day, notes…)
+   still used the old grey variables (--bg-s3 #262433, white-alpha
+   --bg-surface/--bg-card, grey --text-sub/--border-strong) that stage 33
+   never redefined. Fix: aurora-tinted variables + explicit glass for
+   every card class, violet/cyan for teams & schedule, gold for
+   supervisors/honor. Zero logic/function/data/permission changes. */
+
+/* ===== 1. Aurora variables (kill every grey token) ===== */
+body.theme-dark{
+  --bg-surface:rgba(46,32,96,.42);--bg-card:rgba(38,28,86,.46);
+  --bg-elevated:rgba(58,42,116,.52);--bg-card-hover:rgba(72,52,138,.58);
+  --bg-input:rgba(24,18,58,.62);--bg-s3:rgba(52,38,108,.50);
+  --border:rgba(167,139,250,.34);--border-strong:rgba(167,139,250,.52);
+  --border-soft:rgba(167,139,250,.20);
+  --text-sub:#DCD6FF;--text-muted:#BDB2F2;--text-secondary:#DCD6FF;
+  --accent-soft:rgba(124,58,237,.30);--purple-soft:rgba(124,58,237,.30);
+  --gold:#F5C542;--gold-strong:#FCD34D;--gold-line:rgba(245,197,66,.55);
+  --gold-faint:rgba(245,197,66,.16);--cyan-soft:rgba(8,145,178,.28);
+  --shadow-card:0 22px 48px -26px rgba(76,29,149,.9);
+  --shadow-elev:0 34px 72px -30px rgba(76,29,149,.95);}
+body.theme-light,body.viewer-mode:not(.theme-dark){
+  --bg-surface:rgba(237,233,254,.62);--bg-card:rgba(237,233,254,.58);
+  --bg-elevated:rgba(255,255,255,.78);--bg-card-hover:rgba(221,214,254,.72);
+  --bg-input:rgba(255,255,255,.72);--bg-s3:rgba(221,214,254,.55);
+  --border:rgba(167,139,250,.42);--border-strong:rgba(124,58,237,.5);
+  --border-soft:rgba(124,58,237,.18);
+  --text-sub:#3730A3;--text-muted:#4C4390;--text-secondary:#3730A3;
+  --accent-soft:rgba(124,58,237,.14);--purple-soft:rgba(124,58,237,.14);
+  --gold:#B45309;--gold-strong:#92400E;--gold-line:rgba(217,119,6,.55);
+  --gold-faint:rgba(245,197,66,.22);--cyan-soft:rgba(8,145,178,.14);
+  --shadow-card:0 20px 44px -26px rgba(76,29,149,.55);
+  --shadow-elev:0 30px 62px -30px rgba(76,29,149,.6);}
+
+/* ===== 2. One aurora glass for ALL cards (incl. previously grey inner ones) ===== */
+body .panel,body .kpi-card,body .team-card,body .eval-box,body .leader-card,
+body .viewer-row-card,body .sched-pro-card,body .s35-group,body .sched-kpi-box,
+body .summary-notes-card,body .archive-item,body .compare-box,body .quick-add-box,
+body .team-bar-row,body .teams-announcement-box,body .card-notes-body,
+body .next-appt-card,body .cal-day,body .sched-toolbar,body .legend-bar,
+body .controls-bar,body .honor-card{
+  backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);}
+body.theme-dark .panel,body.theme-dark .kpi-card,body.theme-dark .team-card,
+body.theme-dark .eval-box,body.theme-dark .leader-card,body.theme-dark .viewer-row-card,
+body.theme-dark .sched-pro-card,body.theme-dark .s35-group,body.theme-dark .sched-kpi-box,
+body.theme-dark .summary-notes-card,body.theme-dark .archive-item,body.theme-dark .compare-box,
+body.theme-dark .quick-add-box,body.theme-dark .team-bar-row,body.theme-dark .teams-announcement-box,
+body.theme-dark .card-notes-body,body.theme-dark .next-appt-card,body.theme-dark .cal-day,
+body.theme-dark .sched-toolbar,body.theme-dark .legend-bar,body.theme-dark .controls-bar{
+  background:
+    radial-gradient(90% 130% at 100% 0%,rgba(124,58,237,.42),transparent 62%),
+    radial-gradient(80% 120% at 0% 100%,rgba(8,145,178,.34),transparent 62%),
+    linear-gradient(155deg,rgba(76,44,150,.55),rgba(18,14,48,.72) 58%,rgba(10,32,56,.66)) !important;
+  border:1px solid rgba(167,139,250,.42) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 28px 56px -28px rgba(76,29,149,.95) !important;
+  color:#F8F7FF !important;}
+body.theme-light .panel,body.theme-light .kpi-card,body.theme-light .team-card,
+body.theme-light .eval-box,body.theme-light .leader-card,body.theme-light .viewer-row-card,
+body.theme-light .sched-pro-card,body.theme-light .s35-group,body.theme-light .sched-kpi-box,
+body.theme-light .summary-notes-card,body.theme-light .archive-item,body.theme-light .compare-box,
+body.theme-light .quick-add-box,body.theme-light .team-bar-row,body.theme-light .teams-announcement-box,
+body.theme-light .card-notes-body,body.theme-light .next-appt-card,body.theme-light .cal-day,
+body.theme-light .sched-toolbar,body.theme-light .legend-bar,body.theme-light .controls-bar{
+  background:
+    radial-gradient(90% 130% at 100% 0%,rgba(167,139,250,.42),transparent 62%),
+    radial-gradient(80% 120% at 0% 100%,rgba(125,211,252,.46),transparent 62%),
+    linear-gradient(155deg,rgba(255,255,255,.84),rgba(237,233,254,.58) 58%,rgba(224,242,254,.62)) !important;
+  border:1px solid rgba(167,139,250,.5) !important;
+  box-shadow:inset 0 1px 0 #fff,0 24px 50px -28px rgba(76,29,149,.55) !important;
+  color:#131A33 !important;}
+
+/* Nested inner surfaces: deeper tint, never flat grey */
+body.theme-dark .eval-box,body.theme-dark .team-bar-row,body.theme-dark .compare-box,
+body.theme-dark .s35-row,body.theme-dark .card-notes-body,body.theme-dark .summary-notes-card{
+  background:
+    radial-gradient(90% 130% at 100% 0%,rgba(8,145,178,.36),transparent 62%),
+    linear-gradient(155deg,rgba(58,36,122,.58),rgba(14,20,52,.72)) !important;
+  border:1px solid rgba(103,232,249,.34) !important;}
+body.theme-light .eval-box,body.theme-light .team-bar-row,body.theme-light .compare-box,
+body.theme-light .s35-row,body.theme-light .card-notes-body,body.theme-light .summary-notes-card{
+  background:
+    radial-gradient(90% 130% at 100% 0%,rgba(125,211,252,.5),transparent 62%),
+    linear-gradient(155deg,rgba(255,255,255,.88),rgba(224,242,254,.6)) !important;
+  border:1px solid rgba(103,232,249,.55) !important;}
+
+/* Supervisors + honor: gold aurora */
+body.theme-dark .leader-card,body.theme-dark .honor-card{
+  background:
+    radial-gradient(90% 120% at 50% 0%,rgba(245,197,66,.34),transparent 62%),
+    radial-gradient(80% 120% at 0% 100%,rgba(124,58,237,.36),transparent 62%),
+    linear-gradient(160deg,rgba(66,46,16,.58),rgba(20,14,48,.74) 62%) !important;
+  border:1px solid rgba(245,197,66,.48) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 28px 56px -28px rgba(146,64,14,.85) !important;}
+body.theme-light .leader-card,body.theme-light .honor-card{
+  background:
+    radial-gradient(90% 120% at 50% 0%,rgba(245,197,66,.5),transparent 62%),
+    linear-gradient(160deg,rgba(255,247,219,.92),rgba(237,233,254,.62) 65%) !important;
+  border:1px solid rgba(217,119,6,.5) !important;
+  box-shadow:inset 0 1px 0 #fff,0 24px 50px -28px rgba(146,64,14,.5) !important;}
+body.theme-dark .leader-card.rank-1{border-color:rgba(245,197,66,.85) !important;
+  box-shadow:0 0 0 1px rgba(245,197,66,.35),0 32px 64px -26px rgba(245,197,66,.7),inset 0 1px 0 rgba(255,255,255,.45) !important;}
+body.theme-dark .leader-card.rank-2{border-color:rgba(203,213,225,.55) !important;}
+body.theme-dark .leader-card.rank-3{border-color:rgba(217,119,6,.6) !important;}
+
+/* Schedule accents keep their semantic colour on aurora glass */
+body.theme-dark .sched-pro-card.type-meeting{border-color:rgba(244,114,182,.6) !important;}
+body.theme-dark .sched-pro-card.type-joint{border-color:rgba(103,232,249,.6) !important;}
+body.theme-dark .cal-day.cal-today{
+  background:linear-gradient(120deg,rgba(124,58,237,.62),rgba(8,145,178,.52)) !important;
+  border:1px solid rgba(245,197,66,.65) !important;
+  box-shadow:0 20px 44px -20px rgba(124,58,237,.95),inset 0 1px 0 rgba(255,255,255,.4) !important;}
+body.theme-dark .cal-chip{
+  background:linear-gradient(120deg,rgba(124,58,237,.5),rgba(8,145,178,.42)) !important;
+  border:1px solid rgba(167,139,250,.5) !important;color:#F8F7FF !important;}
+body.theme-light .cal-chip{
+  background:linear-gradient(120deg,rgba(221,214,254,.95),rgba(186,230,253,.95)) !important;
+  border:1px solid rgba(167,139,250,.6) !important;color:#1E1B4B !important;}
+
+/* Text inside unified cards stays readable in both themes */
+body.theme-dark .panel-title,body.theme-dark .team-card h3,body.theme-dark .leader-name,
+body.theme-dark .eval-role-name,body.theme-dark .viewer-row-title,body.theme-dark .archive-item-title,
+body.theme-dark .sched-section-title,body.theme-dark .cal-day-head{color:#F8F7FF !important;}
+body.theme-light .panel-title,body.theme-light .team-card h3,body.theme-light .leader-name,
+body.theme-light .eval-role-name,body.theme-light .viewer-row-title,body.theme-light .archive-item-title,
+body.theme-light .sched-section-title,body.theme-light .cal-day-head{color:#131A33 !important;}
+body.theme-dark .panel-subtitle,body.theme-dark .leader-meta,body.theme-dark .viewer-row-sub,
+body.theme-dark .archive-item-meta,body.theme-dark .sched-note-box{color:#DCD6FF !important;}
+body.theme-light .panel-subtitle,body.theme-light .leader-meta,body.theme-light .viewer-row-sub,
+body.theme-light .archive-item-meta,body.theme-light .sched-note-box{color:#3730A3 !important;}
+body.theme-dark .sched-note-box{background:rgba(10,8,34,.5) !important;border:1px solid rgba(167,139,250,.32) !important;}
+body.theme-light .sched-note-box{background:rgba(255,255,255,.66) !important;border:1px solid rgba(167,139,250,.4) !important;}
+
+/* Inputs/buttons inside cards: tinted glass, not grey */
+body.theme-dark .input,body.theme-dark .select,body.theme-dark .textarea,
+body.theme-dark input,body.theme-dark select,body.theme-dark textarea{
+  background:rgba(16,12,44,.66) !important;border-color:rgba(167,139,250,.42) !important;color:#F8F7FF !important;}
+body.theme-light .input,body.theme-light .select,body.theme-light .textarea,
+body.theme-light input,body.theme-light select,body.theme-light textarea{
+  background:rgba(255,255,255,.8) !important;border-color:rgba(124,58,237,.4) !important;color:#131A33 !important;}
+body.theme-dark .btn:not(.btn-primary){background:linear-gradient(120deg,rgba(124,58,237,.42),rgba(8,145,178,.36)) !important;
+  border:1px solid rgba(167,139,250,.5) !important;color:#F8F7FF !important;}
+body.theme-light .btn:not(.btn-primary){background:linear-gradient(120deg,rgba(221,214,254,.92),rgba(186,230,253,.92)) !important;
+  border:1px solid rgba(167,139,250,.6) !important;color:#1E1B4B !important;}
+
+/* Phone: no new layout, only guarantee no horizontal overflow from glows */
+@media(max-width:820px){
+  body .panel,body .team-card,body .eval-box,body .leader-card,body .sched-pro-card,
+  body .s35-group,body .cal-day,body .viewer-row-card{max-width:100%;box-sizing:border-box;}
+}
+@media print{
+  body .panel,body .team-card,body .eval-box,body .leader-card,body .sched-pro-card,
+  body .cal-day,body .viewer-row-card,body .kpi-card{background:#fff !important;color:#111 !important;
+    border:1px solid #999 !important;box-shadow:none !important;}
+}
+</style>
 </head>
 <body>
     <!-- Splash screen (v16.3.22) — loading screen like the OneState promo page -->
