@@ -8018,6 +8018,49 @@ html[data-theme="light"] .s73-sheet,body.light .s73-sheet{background:#f7f7f8;col
 .s73-publish:disabled{opacity:.55;cursor:wait}
 .s73-empty{text-align:center;opacity:.7;padding:28px 0}
 </style>
+
+<style id="stage74-table-nav">
+/* Stage 74 (trial only, owner video 2026-12-12): orderly officer-table
+   navigation. Root cause of the chaos: the wrap scrolled horizontally
+   only while the PAGE scrolled vertically, so a diagonal swipe moved
+   both at once and names clipped away. Fix: one scroller for both axes
+   (the browser then axis-locks each swipe to a single direction),
+   sticky header row, sticky officer-name column, contained overscroll.
+   Display only; no data/function/permission change. */
+body .table-wrap{
+  max-height:min(74dvh,760px) !important;
+  overflow:auto !important;
+  overscroll-behavior:contain !important;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-x pan-y;
+  scroll-behavior:auto !important;
+  scrollbar-width:thin;
+}
+body .table-wrap table{border-collapse:separate;border-spacing:0}
+/* sticky header inside the scroller */
+html body .table-wrap table thead th{
+  position:sticky !important;top:0 !important;z-index:6;
+  background:var(--bg-elevated,var(--bg-card)) !important;
+}
+/* sticky officer-name column (RTL: pinned to the right edge) */
+body .table-wrap table.off-table th.sticky-name-col,
+body .table-wrap table.off-table td.sticky-name-col,
+body .table-wrap table.off-table td.name-cell{
+  position:sticky !important;right:0 !important;z-index:4;
+  background:var(--bg-card) !important;
+  box-shadow:-7px 0 10px -7px rgba(0,0,0,.45);
+}
+html body .table-wrap table.off-table thead th.sticky-name-col{z-index:8;
+  background:var(--bg-elevated,var(--bg-card)) !important}
+/* iOS: sticky name column caused ghost rows historically (stage 22/23);
+   keep the single axis-locked scroller + sticky header, names static. */
+html.naf-ios body .table-wrap table.off-table td.sticky-name-col,
+html.naf-ios body .table-wrap table.off-table td.name-cell{position:static;box-shadow:none}
+@media print{
+  body .table-wrap{max-height:none !important;overflow:visible !important}
+  body .table-wrap thead th,body .table-wrap td{position:static !important}
+}
+</style>
 </head>
 <body>
     <!-- Splash screen (v16.3.22) — loading screen like the OneState promo page -->
@@ -17007,7 +17050,9 @@ html[data-theme="light"] .s73-sheet,body.light .s73-sheet{background:#f7f7f8;col
           { value: "SWAT1", label: "قائد SWAT (SWAT1)" },
           { value: "SWAT2", label: "نائب SWAT (SWAT2)" },
           { value: "FTO1", label: "قائد FTO (FTO1)" },
-          { value: "FTO2", label: "نائب FTO (FTO2)" }
+          { value: "FTO2", label: "نائب FTO (FTO2)" },
+          { value: "PPU1", label: "مسؤول حاملين الشارة (PPU)" },
+          { value: "MEDIA1", label: "مسؤول الإعلام (MEDIA)" }
         ]
       };
       let loginCategory = "leadership";
@@ -26672,7 +26717,7 @@ function algiersDate(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/
 function el(id){return document.getElementById(id);}
 
 var bar=document.createElement('div');bar.id='s73Bar';
-bar.innerHTML='<button type="button" id="s73MediaBtn">الإعلام</button>'+
+bar.innerHTML='<button type="button" id="s73MediaBtn">المقاطع</button>'+
   '<button type="button" id="s73PpuBtn" style="display:none">حاملين الشارة PPU</button>';
 document.body.appendChild(bar);
 
@@ -26693,8 +26738,8 @@ var ppuOverlay=overlay('s73PpuOverlay','حاملين الشارة — PPU',
   }).join('')+'</div>'+
   '<div class="s73-total">المجموع اليوم: <b id="s73Total">0</b></div>'+
   '<div class="s73-status" id="s73PpuStatus">جارٍ التحميل…</div>');
-var mediaOverlay=overlay('s73MediaOverlay','الإعلام',
-  'مقاطع Police Glendale NAF بجودتها الأصلية',
+var mediaOverlay=overlay('s73MediaOverlay','صفحة المقاطع',
+  'مقاطع مرتبة بمستوى راقٍ — فيديوهات فريق الإعلام بجودتها الأصلية',
   '<div id="s73PublishBox"></div><div class="s73-grid" id="s73Grid">'+
   '<div class="s73-empty">جارٍ تحميل المقاطع…</div></div>');
 
