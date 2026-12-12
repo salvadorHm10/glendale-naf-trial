@@ -7912,6 +7912,39 @@ body.viewer-mode .brand-logo-img{height:42px !important;width:auto !important;fl
    is never edited or removed. */
 body .s70-dupe{display:none !important;}
 </style>
+
+<style id="stage71-splash-fix">
+/* Stage 71 (trial only): splash wordmark was reversed ("NAF eladne...").
+   Cause: page is RTL and stage38 split the English name into inline-block
+   letter spans, so RTL layout ordered them right-to-left. Force LTR on the
+   wordmark. Also make the splash fast: shorter logo/letter/sub animations
+   and a quicker fade-out. Display only. */
+body #splashScreen .splash-wordmark{direction:ltr !important;unicode-bidi:isolate !important;}
+body #splashScreen .splash-logo{animation-duration:.55s !important;}
+body #splashScreen .s38-letter{animation-duration:.3s !important;}
+body #splashScreen .s38-letter:nth-child(1){animation-delay:0.05s !important;}
+body #splashScreen .s38-letter:nth-child(2){animation-delay:0.07s !important;}
+body #splashScreen .s38-letter:nth-child(3){animation-delay:0.09s !important;}
+body #splashScreen .s38-letter:nth-child(4){animation-delay:0.11s !important;}
+body #splashScreen .s38-letter:nth-child(5){animation-delay:0.13s !important;}
+body #splashScreen .s38-letter:nth-child(6){animation-delay:0.15s !important;}
+body #splashScreen .s38-letter:nth-child(7){animation-delay:0.17s !important;}
+body #splashScreen .s38-letter:nth-child(8){animation-delay:0.19s !important;}
+body #splashScreen .s38-letter:nth-child(9){animation-delay:0.21s !important;}
+body #splashScreen .s38-letter:nth-child(10){animation-delay:0.23s !important;}
+body #splashScreen .s38-letter:nth-child(11){animation-delay:0.25s !important;}
+body #splashScreen .s38-letter:nth-child(12){animation-delay:0.27s !important;}
+body #splashScreen .s38-letter:nth-child(13){animation-delay:0.29s !important;}
+body #splashScreen .s38-letter:nth-child(14){animation-delay:0.31s !important;}
+body #splashScreen .s38-letter:nth-child(15){animation-delay:0.33s !important;}
+body #splashScreen .s38-letter:nth-child(16){animation-delay:0.35s !important;}
+body #splashScreen .s38-letter:nth-child(17){animation-delay:0.37s !important;}
+body #splashScreen .s38-letter:nth-child(18){animation-delay:0.39s !important;}
+body #splashScreen .s38-letter:nth-child(19){animation-delay:0.41s !important;}
+body #splashScreen .s38-letter:nth-child(20){animation-delay:0.43s !important;}
+body #splashScreen .splash-sub{animation-duration:.35s !important;animation-delay:.25s !important;}
+body #splashScreen.splash-hide{transition-duration:.25s !important;}
+</style>
 </head>
 <body>
     <!-- Splash screen (v16.3.22) — loading screen like the OneState promo page -->
@@ -26466,6 +26499,35 @@ setInterval(tick,900);
     }
   }).observe(document.body,{childList:true,subtree:true});
 }catch(_){}})();
+</script>
+
+<script>
+/* Stage 71: fast splash release (trial only, display only). Stage 64 holds
+   the splash until the role resolves, capped at 9s. Release sooner: as soon
+   as resolved after a brief 700ms brand beat, hard cap 4.5s. Stage 64's own
+   release later is a harmless no-op repeat. */
+(function(){
+  var started=Date.now(), done=false;
+  function visible(el){return !!el&&!el.classList.contains('hidden')&&el.offsetParent!==null;}
+  function resolved(){
+    if(document.body.classList.contains('viewer-mode'))return true;
+    if(visible(document.getElementById('headerLogoutBtn')))return true;
+    var chip=document.getElementById('roleChip');
+    if(visible(chip)&&(chip.textContent||'').trim())return true;
+    return false;
+  }
+  function release(){
+    if(done)return;done=true;
+    document.documentElement.classList.remove('naf-boot');
+    var s=document.getElementById('splashScreen');
+    if(s){s.dataset.hidden='1';s.classList.add('splash-hide');
+      setTimeout(function(){s.style.display='none';},300);}
+  }
+  var iv=setInterval(function(){
+    var el=Date.now()-started;
+    if((resolved()&&el>700)||el>4500){clearInterval(iv);release();}
+  },50);
+})();
 </script>
 </body>
 </html>
