@@ -7904,6 +7904,14 @@ body.viewer-mode .brand-logo-img{height:42px !important;width:auto !important;fl
   body:not(.viewer-mode) #themeToggleBtn,body:not(.viewer-mode) #drawerBtn{flex:none !important;}
 }
 </style>
+
+<style id="stage70-schedule-dedupe">
+/* Stage 70 (trial only, display only): Ilyas screenshot — duplicated
+   Saturday schedule card. Exact duplicate cards/chips are hidden
+   (first copy stays, editable controls on it untouched); data itself
+   is never edited or removed. */
+body .s70-dupe{display:none !important;}
+</style>
 </head>
 <body>
     <!-- Splash screen (v16.3.22) — loading screen like the OneState promo page -->
@@ -26412,6 +26420,52 @@ setInterval(tick,900);
   if(v&&/iOS-23/.test(v.textContent))v.textContent=v.textContent.replace(/\s*•\s*iOS-23/,'');}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();
   setTimeout(fix,1200);})();
+</script>
+
+<script>
+/* Stage 70: hide exact-duplicate schedule cards and calendar chips. */
+(function(){try{
+  function norm(s){return String(s||'').replace(/\s+/g,' ').trim();}
+  function cardKey(card){
+    var title=card.querySelector('div[style*="font-weight:900"],.sched-title,.s35-row-title');
+    var day=card.querySelector('.sched-day-chip');
+    var time=card.querySelector('.sched-time-box,.s35-group-time');
+    var note=card.querySelector('.sched-note-box');
+    var inputs=[].slice.call(card.querySelectorAll('input,textarea')).map(function(i){return i.value;}).join('|');
+    return [norm(title&&title.textContent),norm(day&&day.textContent),
+      norm(time&&time.textContent),norm(note&&note.textContent),inputs].join('||');
+  }
+  function dedupe(){
+    document.querySelectorAll('.schedule-grid').forEach(function(grid){
+      var seen={};
+      grid.querySelectorAll(':scope > .sched-pro-card:not(.s35-hidden)').forEach(function(card){
+        var key=card.dataset.s35key?('group:'+card.dataset.s35key):cardKey(card);
+        if(!key.replace(/\|/g,''))return;
+        if(seen[key])card.classList.add('s70-dupe');
+        else{seen[key]=1;card.classList.remove('s70-dupe');}
+      });
+    });
+    document.querySelectorAll('.cal-day').forEach(function(dayEl){
+      var seen={};
+      dayEl.querySelectorAll('.cal-chip:not(.s35-hidden)').forEach(function(chip){
+        var key=norm(chip.textContent);
+        if(!key)return;
+        if(seen[key])chip.classList.add('s70-dupe');
+        else{seen[key]=1;chip.classList.remove('s70-dupe');}
+      });
+    });
+  }
+  var timer=null;
+  function schedule(){clearTimeout(timer);timer=setTimeout(function(){try{dedupe();}catch(_){}},150);}
+  schedule();
+  new MutationObserver(function(muts){
+    for(var i=0;i<muts.length;i++){
+      var t=muts[i].target;
+      if(t&&t.nodeType===1&&t.closest&&t.closest('.s70-dupe'))continue;
+      schedule();return;
+    }
+  }).observe(document.body,{childList:true,subtree:true});
+}catch(_){}})();
 </script>
 </body>
 </html>
