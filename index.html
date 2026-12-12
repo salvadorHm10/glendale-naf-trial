@@ -6679,6 +6679,46 @@ body.theme-light.s38-on-teams .s35-podium{
   box-shadow:none !important;
 }
 </style>
+
+<style id="stage50-top3-clean">
+/* Stage 50 (trial only, display only): owner disliked the top-3 team
+   columns — metrics were a narrow 2x2 grid, cramped and overlapping.
+   Cleaner layout: metrics stacked vertically, one per row, label and
+   value on one line with the bar beneath. Viewer only. */
+body.viewer-mode #top3TeamsContainer .leader-card{
+  padding:12px 8px 10px !important;min-width:0;box-sizing:border-box;overflow:hidden;
+}
+body.viewer-mode #top3TeamsContainer .leader-card.rank-1{padding-top:16px !important;}
+body.viewer-mode #top3TeamsContainer .leader-name{
+  line-height:1.35 !important;margin:4px 0 2px !important;overflow-wrap:anywhere;
+}
+body.viewer-mode #top3TeamsContainer .leader-name .s48-name{
+  font-size:.72rem !important;line-height:1.4;margin-top:1px;
+}
+body.viewer-mode #top3TeamsContainer .s45-metrics{
+  display:grid !important;grid-template-columns:1fr !important;
+  gap:5px !important;margin:8px 0 2px !important;
+}
+body.viewer-mode #top3TeamsContainer .s45-metric{
+  min-width:0;padding:5px 8px 6px !important;border-radius:10px !important;
+  text-align:start;
+}
+body.viewer-mode #top3TeamsContainer .s45-metric-top{
+  display:flex !important;flex-direction:row !important;
+  align-items:baseline !important;justify-content:space-between !important;gap:6px !important;
+}
+body.viewer-mode #top3TeamsContainer .s45-metric-label{
+  font-size:.72rem !important;white-space:nowrap;font-weight:700;opacity:.88;
+}
+body.viewer-mode #top3TeamsContainer .s45-metric-val{
+  font-size:.92rem !important;line-height:1.2;font-weight:900;
+}
+body.viewer-mode #top3TeamsContainer .s45-bar{height:4px !important;margin-top:4px !important;}
+body.viewer-mode #top3TeamsContainer .s45-note{
+  font-size:.74rem !important;line-height:1.55 !important;
+  margin-top:7px !important;padding-inline-start:7px !important;text-align:start;
+}
+</style>
 </head>
 <body>
     <!-- Splash screen (v16.3.22) — loading screen like the OneState promo page -->
@@ -24715,6 +24755,22 @@ document.addEventListener('click',(e)=>{
   decorate();
   setInterval(decorate,900);
   new MutationObserver(function(){decorate();}).observe(document.body,{childList:true,subtree:true});
+}catch(_){}})();
+</script>
+
+
+<script>
+/* Stage 50: shorten the long general label inside narrow top-3 columns
+   so label+value fit on one clean line (display only, viewer). */
+(function(){try{
+  function fix(){
+    if(!document.body.classList.contains('viewer-mode'))return;
+    document.querySelectorAll('#top3TeamsContainer .s45-metric-label').forEach(function(el){
+      if(el.textContent.trim()==='التقييم العام')el.textContent='العام';
+    });
+  }
+  fix();setInterval(fix,900);
+  new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});
 }catch(_){}})();
 </script>
 
