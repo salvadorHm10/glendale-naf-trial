@@ -6553,6 +6553,64 @@ body.s38-on-teams .s35-pod{padding:12px 5px 8px !important;}
 body.s38-on-teams .s35-pod-1{padding-top:16px !important;padding-bottom:8px !important;}
 body.s38-on-teams .s35-pod-2,body.s38-on-teams .s35-pod-3{padding-bottom:8px !important;}
 </style>
+
+<style id="stage46-calm-cockpit">
+/* Stage 46 (trial only, display only): owner — viewer edits stay as-is;
+   cockpit / signed-in roles get a modern, elegant, calm look.
+   Scoped to body:not(.viewer-mode) so viewer pages are untouched.
+   Colors/glow only: no layout, table, editing or logic change. */
+
+/* Calm backdrop for signed-in roles (half-strength, desaturated) */
+body:not(.viewer-mode)::before{
+  background:
+    radial-gradient(52% 38% at 86% 2%,rgba(109,90,168,.20),transparent 65%),
+    radial-gradient(46% 34% at 6% 12%,rgba(70,116,140,.18),transparent 65%),
+    radial-gradient(48% 40% at 92% 88%,rgba(150,92,120,.12),transparent 65%),
+    radial-gradient(44% 36% at 8% 96%,rgba(92,88,160,.16),transparent 65%) !important;}
+body:not(.viewer-mode).theme-light::before{opacity:.30 !important;}
+body:not(.viewer-mode)::after{-webkit-text-stroke:1.5px rgba(255,255,255,.05) !important;}
+body:not(.viewer-mode).theme-light::after{-webkit-text-stroke:1.5px rgba(76,29,149,.07) !important;}
+
+/* Elegant calm bases + muted accent */
+body:not(.viewer-mode).theme-dark{--accent:#9D8FD1 !important;background:#0B0B16 !important;}
+body:not(.viewer-mode).theme-light{--accent:#7C6BB5 !important;
+  background:linear-gradient(165deg,#E2EAF3 0%,#E4E6F2 34%,#ECE6F2 62%,#F3E8EE 100%) fixed !important;}
+
+/* Glass without over-saturation; soft elegant borders/shadows */
+body:not(.viewer-mode) .panel,body:not(.viewer-mode) .kpi-card,
+body:not(.viewer-mode) .team-card,body:not(.viewer-mode) .sched-kpi-box,
+body:not(.viewer-mode) .summary-notes-card,body:not(.viewer-mode) .archive-item,
+body:not(.viewer-mode) .hero-banner,body:not(.viewer-mode) .hero-card,
+body:not(.viewer-mode) .drawer,body:not(.viewer-mode) .modal-box,
+body:not(.viewer-mode) .mobile-bottom-nav,body:not(.viewer-mode) .table-wrap{
+  backdrop-filter:blur(18px) saturate(1.02) !important;
+  -webkit-backdrop-filter:blur(18px) saturate(1.02) !important;
+  box-shadow:0 18px 40px -28px rgba(20,16,50,.45) !important;}
+
+/* Tables: calm header tint, no neon (editing untouched) */
+body:not(.viewer-mode) .off-table th,body:not(.viewer-mode) .sup-table th{
+  background:linear-gradient(135deg,rgba(90,80,150,.55),rgba(60,90,120,.45)) !important;}
+body:not(.viewer-mode).theme-light .off-table th,
+body:not(.viewer-mode).theme-light .sup-table th{
+  background:linear-gradient(135deg,rgba(150,140,205,.35),rgba(140,170,200,.30)) !important;}
+
+/* Primary buttons / active pills: muted violet-slate, soft shadow */
+body:not(.viewer-mode) .btn-primary,body:not(.viewer-mode).theme-light .btn-primary,
+body:not(.viewer-mode) .mbn-item.active,body:not(.viewer-mode).theme-light .mbn-item.active,
+body:not(.viewer-mode) .drawer-item.active,body:not(.viewer-mode).theme-light .drawer-item.active{
+  background:linear-gradient(135deg,#7C6BB5,#5E7FA6) !important;
+  box-shadow:0 10px 24px -14px rgba(124,107,181,.50) !important;}
+
+/* Hero / honor glow toned down for cockpit */
+body:not(.viewer-mode) .hero-banner,body:not(.viewer-mode) .hero-card{
+  box-shadow:0 24px 48px -30px rgba(20,16,50,.50) !important;}
+body:not(.viewer-mode) .honor-board,body:not(.viewer-mode) .honor-card{
+  box-shadow:0 18px 40px -28px rgba(160,128,60,.30) !important;}
+
+/* Decorative animated layers softened in cockpit only */
+body:not(.viewer-mode) [class*="aurora"],body:not(.viewer-mode) [class*="podium"],
+body:not(.viewer-mode) [class*="clock"]{filter:saturate(.74) brightness(.97);}
+</style>
 </head>
 <body>
     <!-- Splash screen (v16.3.22) — loading screen like the OneState promo page -->
