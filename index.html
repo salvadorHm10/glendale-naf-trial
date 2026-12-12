@@ -5730,6 +5730,11 @@ body .next-appt-card .count .unit{font-size:.62rem !important;font-weight:900 !i
 
 /* ===== 6. Honor board: viewer only (owner order, no duplicate) ===== */
 body:not(.viewer-mode) .honor-board{display:none !important;}
+
+/* ===== 7. Logo: transparent, no frame / ring / baked background ===== */
+body .brand-logo-img,body .drawer-logo,body .hero-logo,body img[class*="logo"]{
+  border:none !important;outline:none !important;background:transparent !important;
+  box-shadow:none !important;border-radius:0 !important;filter:drop-shadow(0 8px 22px rgba(124,58,237,.45));}
 @media(prefers-reduced-motion:reduce){
   body .drawer.open .drawer-logo,body .drawer.open .drawer-title .s34-l,
   body .drawer.open .drawer-item{animation:none !important;}
