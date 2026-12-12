@@ -7280,6 +7280,142 @@ body:not(.viewer-mode) .hero-card::after,body:not(.viewer-mode) .s56-noc::after{
 body:not(.viewer-mode) .s56-noc{position:relative;overflow:hidden;}
 body:not(.viewer-mode).theme-light .hero-card::after,body:not(.viewer-mode).theme-light .s56-noc::after{opacity:.38;}
 </style>
+
+<style id="stage60-raycast-neutral-fixes">
+/* Stage 60 (trial, signed-in cockpit ONLY): remove purple remnants.
+   Root cause: stage39 aurora variables still fed legend/rank/nav/footer
+   after stage59 changed surfaces. Neutral Raycast variables + explicit
+   component overrides; coral #ff6363 is the only accent. Viewer rules
+   are never matched because every selector excludes .viewer-mode. */
+body:not(.viewer-mode){
+  --accent:#ff6363 !important;--accent-soft:rgba(255,99,99,.12) !important;
+  --purple-soft:rgba(255,99,99,.12) !important;
+  --gold:#ff6363 !important;--gold-strong:#ff6363 !important;
+  --gold-line:rgba(255,99,99,.38) !important;--gold-faint:rgba(255,99,99,.08) !important;
+  --cyan-soft:rgba(255,255,255,.06) !important;
+  --sym-bad:#ff6363 !important;
+}
+body:not(.viewer-mode).theme-dark{
+  --bg-base:#040506 !important;--bg-surface:#07080a !important;--bg-card:#07080a !important;
+  --bg-card-hover:#111214 !important;--bg-elevated:#111214 !important;--bg-s3:#111214 !important;
+  --bg-input:#111214 !important;--border:rgba(255,255,255,.09) !important;
+  --border-strong:rgba(255,255,255,.16) !important;--border-soft:rgba(255,255,255,.07) !important;
+  --text:#f2f2f2 !important;--text-main:#f2f2f2 !important;--text-sub:#c9c9ca !important;
+  --text-muted:#9c9c9d !important;--text-secondary:#c9c9ca !important;
+  --sym-ok:#e6e6e6 !important;--sym-warn:#c9c9ca !important;
+  --sym-info:#c9c9ca !important;--sym-mute:#9c9c9d !important;
+}
+body:not(.viewer-mode).theme-light{
+  --bg-base:#f7f7f8 !important;--bg-surface:#ffffff !important;--bg-card:#ffffff !important;
+  --bg-card-hover:#f0f0f2 !important;--bg-elevated:#ffffff !important;--bg-s3:#f0f0f2 !important;
+  --bg-input:#f7f7f8 !important;--border:#e6e6e8 !important;
+  --border-strong:#d8d8dc !important;--border-soft:#eeeeF0 !important;
+  --text:#17171a !important;--text-main:#17171a !important;--text-sub:#454647 !important;
+  --text-muted:#6a6b6c !important;--text-secondary:#454647 !important;
+  --sym-ok:#2f3031 !important;--sym-warn:#6a6b6c !important;
+  --sym-info:#454647 !important;--sym-mute:#6a6b6c !important;
+  --cyan-soft:rgba(23,23,26,.05) !important;
+}
+
+/* Symbols / controls cards: flat neutral Raycast surface, no aurora. */
+body:not(.viewer-mode) .legend-bar,body:not(.viewer-mode) .controls-bar{
+  background-image:none !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;
+  border-radius:12px !important;box-shadow:none !important;}
+body:not(.viewer-mode).theme-dark .legend-bar,body:not(.viewer-mode).theme-dark .controls-bar{
+  background:#07080a !important;border:1px solid rgba(255,255,255,.09) !important;color:#c9c9ca !important;}
+body:not(.viewer-mode).theme-light .legend-bar,body:not(.viewer-mode).theme-light .controls-bar{
+  background:#ffffff !important;border:1px solid #e6e6e8 !important;color:#454647 !important;}
+body:not(.viewer-mode) .legend-bar strong{font-weight:700 !important;}
+body:not(.viewer-mode) .legend-bar .pill{box-shadow:none !important;}
+
+/* Rank + generic badges/chips. */
+body:not(.viewer-mode) .off-rank-badge,body:not(.viewer-mode) .off-rec-chip,
+body:not(.viewer-mode) .badge,body:not(.viewer-mode) .naf-chip{
+  background-image:none !important;box-shadow:none !important;}
+body:not(.viewer-mode).theme-dark .off-rank-badge,body:not(.viewer-mode).theme-dark .off-rec-chip,
+body:not(.viewer-mode).theme-dark .badge,body:not(.viewer-mode).theme-dark .naf-chip{
+  background:#1b1c1e !important;color:#e6e6e6 !important;border:1px solid rgba(255,255,255,.10) !important;}
+body:not(.viewer-mode).theme-light .off-rank-badge,body:not(.viewer-mode).theme-light .off-rec-chip,
+body:not(.viewer-mode).theme-light .badge,body:not(.viewer-mode).theme-light .naf-chip{
+  background:#f0f0f2 !important;color:#2f3031 !important;border:1px solid #e6e6e8 !important;}
+
+/* Division tabs + bottom navigation: neutral active state, coral edge only. */
+body:not(.viewer-mode) #officerSubTabs .tab-btn,body:not(.viewer-mode) .tabs-group .tab-btn,
+body:not(.viewer-mode) .mobile-bottom-nav .mbn-item{
+  background-image:none !important;}
+body:not(.viewer-mode).theme-dark #officerSubTabs .tab-btn,
+body:not(.viewer-mode).theme-dark .tabs-group .tab-btn{
+  background:#111214 !important;color:#9c9c9d !important;border:1px solid rgba(255,255,255,.10) !important;box-shadow:none !important;}
+body:not(.viewer-mode).theme-light #officerSubTabs .tab-btn,
+body:not(.viewer-mode).theme-light .tabs-group .tab-btn{
+  background:#ffffff !important;color:#6a6b6c !important;border:1px solid #e6e6e8 !important;box-shadow:none !important;}
+body:not(.viewer-mode).theme-dark #officerSubTabs .tab-btn.active,
+body:not(.viewer-mode).theme-dark .tabs-group .tab-btn.active,
+body:not(.viewer-mode).theme-dark .mobile-bottom-nav .mbn-item.active{
+  background:#1b1c1e !important;color:#ffffff !important;border:1px solid rgba(255,255,255,.14) !important;
+  box-shadow:inset 2px 0 0 #ff6363 !important;}
+body:not(.viewer-mode).theme-light #officerSubTabs .tab-btn.active,
+body:not(.viewer-mode).theme-light .tabs-group .tab-btn.active,
+body:not(.viewer-mode).theme-light .mobile-bottom-nav .mbn-item.active{
+  background:#f0f0f2 !important;color:#17171a !important;border:1px solid #d8d8dc !important;
+  box-shadow:inset 2px 0 0 #ff6363 !important;}
+body:not(.viewer-mode) .mobile-bottom-nav .mbn-item.active svg{color:#ff6363 !important;}
+
+/* Officer table remnants: sticky names, alternating rows, fields, top button. */
+body:not(.viewer-mode).theme-dark table td.name-cell,
+body:not(.viewer-mode).theme-dark table td.sticky-name-col,
+body:not(.viewer-mode).theme-dark table tr:nth-child(even) td.name-cell,
+body:not(.viewer-mode).theme-dark table tr:nth-child(even) td.sticky-name-col{
+  background:#07080a !important;color:#f2f2f2 !important;}
+body:not(.viewer-mode).theme-light table td.name-cell,
+body:not(.viewer-mode).theme-light table td.sticky-name-col,
+body:not(.viewer-mode).theme-light table tr:nth-child(even) td.name-cell,
+body:not(.viewer-mode).theme-light table tr:nth-child(even) td.sticky-name-col{
+  background:#ffffff !important;color:#17171a !important;}
+body:not(.viewer-mode).theme-dark table td .input,body:not(.viewer-mode).theme-dark table td input,
+body:not(.viewer-mode).theme-dark .off-date-input{
+  background:#111214 !important;color:#f2f2f2 !important;border:1px solid rgba(255,255,255,.10) !important;box-shadow:none !important;}
+body:not(.viewer-mode).theme-light table td .input,body:not(.viewer-mode).theme-light table td input,
+body:not(.viewer-mode).theme-light .off-date-input{
+  background:#f7f7f8 !important;color:#17171a !important;border:1px solid #e6e6e8 !important;box-shadow:none !important;}
+body:not(.viewer-mode).theme-dark #nafTopBtn{background:#111214 !important;color:#ff6363 !important;
+  border:1px solid rgba(255,255,255,.12) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06) !important;}
+body:not(.viewer-mode).theme-light #nafTopBtn{background:#ffffff !important;color:#ff6363 !important;
+  border:1px solid #e6e6e8 !important;box-shadow:0 8px 24px rgba(16,16,20,.08) !important;}
+
+/* Footer: neutral text, coral punctuation/version only. */
+body:not(.viewer-mode) .site-footer{background-image:none !important;}
+body:not(.viewer-mode).theme-dark .site-footer,body:not(.viewer-mode).theme-dark .site-footer-copy,
+body:not(.viewer-mode).theme-dark .site-footer-sub,body:not(.viewer-mode).theme-dark .site-footer-trademark{
+  color:#9c9c9d !important;}
+body:not(.viewer-mode).theme-light .site-footer,body:not(.viewer-mode).theme-light .site-footer-copy,
+body:not(.viewer-mode).theme-light .site-footer-sub,body:not(.viewer-mode).theme-light .site-footer-trademark{
+  color:#6a6b6c !important;}
+body:not(.viewer-mode).theme-dark .site-footer-title{color:#f2f2f2 !important;}
+body:not(.viewer-mode).theme-light .site-footer-title{color:#17171a !important;}
+body:not(.viewer-mode) .site-footer-sep,body:not(.viewer-mode) .site-footer-ver{color:#ff6363 !important;}
+
+/* Schedule remnants visible in cockpit QA: neutral days + empty banner. */
+body:not(.viewer-mode) .cal-day,body:not(.viewer-mode) .draft-banner,
+body:not(.viewer-mode) .next-appt-card,body:not(.viewer-mode) .sched-toolbar{
+  background-image:none !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;box-shadow:none !important;}
+body:not(.viewer-mode).theme-dark .cal-day,body:not(.viewer-mode).theme-dark .draft-banner,
+body:not(.viewer-mode).theme-dark .next-appt-card,body:not(.viewer-mode).theme-dark .sched-toolbar{
+  background:#07080a !important;border:1px solid rgba(255,255,255,.09) !important;color:#c9c9ca !important;}
+body:not(.viewer-mode).theme-light .cal-day,body:not(.viewer-mode).theme-light .draft-banner,
+body:not(.viewer-mode).theme-light .next-appt-card,body:not(.viewer-mode).theme-light .sched-toolbar{
+  background:#ffffff !important;border:1px solid #e6e6e8 !important;color:#454647 !important;}
+body:not(.viewer-mode) .cal-day.cal-today{box-shadow:inset 2px 0 0 #ff6363 !important;}
+body:not(.viewer-mode).theme-dark .cal-day-head,body:not(.viewer-mode).theme-dark .draft-banner-title{color:#f2f2f2 !important;}
+body:not(.viewer-mode).theme-light .cal-day-head,body:not(.viewer-mode).theme-light .draft-banner-title{color:#17171a !important;}
+body:not(.viewer-mode) .cal-today .cal-day-head::after{color:#ff6363 !important;}
+body:not(.viewer-mode).theme-dark .cal-empty,body:not(.viewer-mode).theme-dark .draft-banner-sub{color:#9c9c9d !important;}
+body:not(.viewer-mode).theme-light .cal-empty,body:not(.viewer-mode).theme-light .draft-banner-sub{color:#6a6b6c !important;}
+body:not(.viewer-mode).theme-dark .sched-day-chip,body:not(.viewer-mode).theme-dark .sched-type-badge{
+  background:#1b1c1e !important;color:#e6e6e6 !important;border:1px solid rgba(255,255,255,.10) !important;}
+body:not(.viewer-mode).theme-light .sched-day-chip,body:not(.viewer-mode).theme-light .sched-type-badge{
+  background:#f0f0f2 !important;color:#2f3031 !important;border:1px solid #e6e6e8 !important;}
+</style>
 </head>
 <body>
     <!-- Splash screen (v16.3.22) — loading screen like the OneState promo page -->
