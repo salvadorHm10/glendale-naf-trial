@@ -7101,6 +7101,175 @@ body:not(.viewer-mode) .tab-btn,body:not(.viewer-mode) .sched-pill-btn{
   background:transparent !important;box-shadow:none !important;}
 body:not(.viewer-mode) .sched-pill-btn.active{background:rgba(47,163,107,.14) !important;color:#2FA36B !important;}
 </style>
+
+<style id="stage59-raycast-cockpit">
+/* Stage 59 (trial, signed-in cockpit ONLY): Raycast match.
+   Studied Raycast dark+light: near-black #040506 canvas, ink #07080a
+   cards, obsidian #111214 wells, hairline rgba-white borders, single
+   coral #ff6363 accent (98% achromatic), Inter tight 13-14px UI,
+   glass-blur floating nav, neutral mist filled buttons, keyboard-key
+   inset highlight shadow, command-palette rows + kbd chips, inset
+   inputs. Light twin: #f7f7f8 canvas, white cards, #e6e6e8 hairlines,
+   ink text, same coral punctuation. Viewer untouched: every rule
+   scoped body:not(.viewer-mode); no function/permission/data change. */
+body:not(.viewer-mode){--accent:#ff6363 !important;--s59-coral:#ff6363;
+  font-family:Inter,"IBM Plex Sans Arabic",system-ui,sans-serif !important;
+  letter-spacing:.2px;}
+body:not(.viewer-mode).theme-dark{background:#040506 !important;color:#f2f2f2 !important;}
+body:not(.viewer-mode).theme-light{background:#f7f7f8 !important;color:#17171a !important;}
+body:not(.viewer-mode)::before,body:not(.viewer-mode)::after{display:none !important;}
+/* film-grain hint, very subtle, cockpit only */
+body:not(.viewer-mode).theme-dark .container{background-image:radial-gradient(rgba(255,255,255,.025) 1px,transparent 1px);background-size:3px 3px;}
+
+/* Surfaces: ink cards, hairline borders, keyboard-key shadow */
+body:not(.viewer-mode) .panel,body:not(.viewer-mode) .kpi-card,
+body:not(.viewer-mode) .team-card,body:not(.viewer-mode) .hero-card,
+body:not(.viewer-mode) .drawer,body:not(.viewer-mode) .modal-box,
+body:not(.viewer-mode) .table-wrap,body:not(.viewer-mode) .sched-pro-card,
+body:not(.viewer-mode) .archive-item,body:not(.viewer-mode) .leader-card,
+body:not(.viewer-mode) .summary-notes-card,body:not(.viewer-mode) .sched-kpi-box,
+body:not(.viewer-mode) .s56-noc,body:not(.viewer-mode) .cmdk-box{
+  border-radius:12px !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}
+body:not(.viewer-mode).theme-dark .panel,body:not(.viewer-mode).theme-dark .kpi-card,
+body:not(.viewer-mode).theme-dark .team-card,body:not(.viewer-mode).theme-dark .hero-card,
+body:not(.viewer-mode).theme-dark .drawer,body:not(.viewer-mode).theme-dark .modal-box,
+body:not(.viewer-mode).theme-dark .table-wrap,body:not(.viewer-mode).theme-dark .sched-pro-card,
+body:not(.viewer-mode).theme-dark .archive-item,body:not(.viewer-mode).theme-dark .leader-card,
+body:not(.viewer-mode).theme-dark .summary-notes-card,body:not(.viewer-mode).theme-dark .sched-kpi-box,
+body:not(.viewer-mode).theme-dark .s56-noc,body:not(.viewer-mode).theme-dark .cmdk-box{
+  background:#07080a !important;border:1px solid rgba(255,255,255,.09) !important;color:#f2f2f2 !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 -1px 0 rgba(0,0,0,.35),0 8px 24px rgba(0,0,0,.35) !important;}
+body:not(.viewer-mode).theme-light .panel,body:not(.viewer-mode).theme-light .kpi-card,
+body:not(.viewer-mode).theme-light .team-card,body:not(.viewer-mode).theme-light .hero-card,
+body:not(.viewer-mode).theme-light .drawer,body:not(.viewer-mode).theme-light .modal-box,
+body:not(.viewer-mode).theme-light .table-wrap,body:not(.viewer-mode).theme-light .sched-pro-card,
+body:not(.viewer-mode).theme-light .archive-item,body:not(.viewer-mode).theme-light .leader-card,
+body:not(.viewer-mode).theme-light .summary-notes-card,body:not(.viewer-mode).theme-light .sched-kpi-box,
+body:not(.viewer-mode).theme-light .s56-noc,body:not(.viewer-mode).theme-light .cmdk-box{
+  background:#ffffff !important;border:1px solid #e6e6e8 !important;color:#17171a !important;
+  box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(16,16,20,.05),0 8px 24px rgba(16,16,20,.05) !important;}
+
+/* Glass floating nav/header (Raycast signature) */
+body:not(.viewer-mode) .topbar,body:not(.viewer-mode) header,
+body:not(.viewer-mode) .mobile-bottom-nav,body:not(.viewer-mode) .nav-bar{
+  backdrop-filter:blur(48px) saturate(1.4) !important;-webkit-backdrop-filter:blur(48px) saturate(1.4) !important;}
+body:not(.viewer-mode).theme-dark .topbar,body:not(.viewer-mode).theme-dark header,
+body:not(.viewer-mode).theme-dark .mobile-bottom-nav{
+  background:rgba(10,10,12,.72) !important;border:1px solid rgba(255,255,255,.10) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 12px 32px rgba(0,0,0,.45) !important;}
+body:not(.viewer-mode).theme-light .topbar,body:not(.viewer-mode).theme-light header,
+body:not(.viewer-mode).theme-light .mobile-bottom-nav{
+  background:rgba(255,255,255,.78) !important;border:1px solid #e6e6e8 !important;
+  box-shadow:0 12px 32px rgba(16,16,20,.08) !important;}
+body:not(.viewer-mode) .mobile-bottom-nav{border-radius:14px !important;padding:4px 6px !important;}
+body:not(.viewer-mode) .mbn-item{font-size:10px !important;padding:5px 4px !important;gap:2px !important;border-radius:8px !important;}
+body:not(.viewer-mode) .mbn-item svg{width:18px !important;height:18px !important;}
+body:not(.viewer-mode).theme-dark .mbn-item,body:not(.viewer-mode).theme-dark .tab-btn,
+body:not(.viewer-mode).theme-dark .drawer-item{color:#9c9c9d !important;background:transparent !important;box-shadow:none !important;}
+body:not(.viewer-mode).theme-light .mbn-item,body:not(.viewer-mode).theme-light .tab-btn,
+body:not(.viewer-mode).theme-light .drawer-item{color:#6a6b6c !important;background:transparent !important;box-shadow:none !important;}
+body:not(.viewer-mode).theme-dark .mbn-item.active,body:not(.viewer-mode).theme-dark .tab-btn.active,
+body:not(.viewer-mode).theme-dark .drawer-item.active{
+  background:#1b1c1e !important;color:#fff !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 2px 0 0 #ff6363 !important;border-radius:8px !important;}
+body:not(.viewer-mode).theme-light .mbn-item.active,body:not(.viewer-mode).theme-light .tab-btn.active,
+body:not(.viewer-mode).theme-light .drawer-item.active{
+  background:#f0f0f2 !important;color:#17171a !important;
+  box-shadow:inset 2px 0 0 #ff6363 !important;border-radius:8px !important;}
+
+/* Buttons: neutral mist fill primary (Raycast), ghost secondary, 8px radius */
+body:not(.viewer-mode) button,body:not(.viewer-mode) .btn{border-radius:8px !important;font-size:13px !important;font-weight:500 !important;}
+body:not(.viewer-mode).theme-dark .btn-primary{background:#e6e6e6 !important;color:#17171a !important;
+  box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(0,0,0,.4) !important;border:1px solid #e6e6e6 !important;}
+body:not(.viewer-mode).theme-light .btn-primary{background:#17171a !important;color:#fff !important;
+  box-shadow:0 1px 2px rgba(16,16,20,.18) !important;border:1px solid #17171a !important;}
+body:not(.viewer-mode).theme-dark .btn:not(.btn-primary),body:not(.viewer-mode).theme-dark .topbar button,
+body:not(.viewer-mode).theme-dark header button{background:#111214 !important;color:#e6e6e6 !important;
+  border:1px solid rgba(255,255,255,.10) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.05) !important;}
+body:not(.viewer-mode).theme-light .btn:not(.btn-primary),body:not(.viewer-mode).theme-light .topbar button,
+body:not(.viewer-mode).theme-light header button{background:#fff !important;color:#2f3031 !important;
+  border:1px solid #e6e6e8 !important;box-shadow:0 1px 2px rgba(16,16,20,.05) !important;}
+body:not(.viewer-mode) .btn-danger{background:rgba(255,99,99,.14) !important;color:#ff6363 !important;border:1px solid rgba(255,99,99,.35) !important;}
+
+/* Command-bar hero: compact title + inset search well + kbd chip */
+body:not(.viewer-mode) .hero-card{padding:12px 14px !important;margin:8px 0 !important;position:relative;overflow:hidden;}
+body:not(.viewer-mode) .hero-card::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:3px;
+  background:linear-gradient(180deg,#ff6363,rgba(255,99,99,.15));}
+body:not(.viewer-mode) .hero-h1,body:not(.viewer-mode) .hero-title{font-size:17px !important;font-weight:600 !important;letter-spacing:-.2px;line-height:1.35 !important;margin:2px 0 !important;}
+body:not(.viewer-mode) .hero-crumb{font-size:11px !important;color:#9c9c9d !important;}
+body:not(.viewer-mode).theme-dark .hero-search input,body:not(.viewer-mode).theme-dark input,
+body:not(.viewer-mode).theme-dark select,body:not(.viewer-mode).theme-dark textarea{
+  background:rgba(255,255,255,.05) !important;border:1px solid rgba(255,255,255,.10) !important;color:#fff !important;
+  border-radius:8px !important;box-shadow:inset 0 1px 2px rgba(0,0,0,.35) !important;}
+body:not(.viewer-mode).theme-light .hero-search input,body:not(.viewer-mode).theme-light input,
+body:not(.viewer-mode).theme-light select,body:not(.viewer-mode).theme-light textarea{
+  background:#f7f7f8 !important;border:1px solid #e6e6e8 !important;color:#17171a !important;
+  border-radius:8px !important;box-shadow:inset 0 1px 2px rgba(16,16,20,.05) !important;}
+body:not(.viewer-mode) .hero-search input{min-height:40px !important;font-size:14px !important;}
+body:not(.viewer-mode) .s59-kbd{display:inline-flex;align-items:center;gap:2px;font:500 11px Inter,monospace;
+  padding:2px 6px;border-radius:5px;margin-inline-start:8px;vertical-align:middle;}
+body:not(.viewer-mode).theme-dark .s59-kbd{background:#1b1c1e;color:#9c9c9d;border:1px solid rgba(255,255,255,.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 1px 0 rgba(0,0,0,.5);}
+body:not(.viewer-mode).theme-light .s59-kbd{background:#fff;color:#6a6b6c;border:1px solid #dcdce0;
+  box-shadow:inset 0 -1px 0 #dcdce0,0 1px 1px rgba(16,16,20,.06);}
+body:not(.viewer-mode) .cmdk-kbd{border-radius:5px !important;}
+body:not(.viewer-mode).theme-dark .cmdk-item.active,body:not(.viewer-mode).theme-dark .cmdk-item:hover{background:#1b1c1e !important;}
+body:not(.viewer-mode).theme-light .cmdk-item.active,body:not(.viewer-mode).theme-light .cmdk-item:hover{background:#f0f0f2 !important;}
+
+/* NOC panel restyled Raycast: achromatic, coral punctuation only */
+body:not(.viewer-mode) .s56-noc{padding:14px !important;margin:8px 0 !important;}
+body:not(.viewer-mode) .s56-num b{font-size:24px !important;font-weight:600 !important;letter-spacing:-.5px;}
+body:not(.viewer-mode).theme-dark .s56-num span,body:not(.viewer-mode).theme-dark .s56-quiet{color:#9c9c9d !important;}
+body:not(.viewer-mode).theme-light .s56-num span,body:not(.viewer-mode).theme-light .s56-quiet{color:#6a6b6c !important;}
+body:not(.viewer-mode) .s56-spark{height:26px !important;opacity:.9;}
+body:not(.viewer-mode) .progress-fill,body:not(.viewer-mode) .bar-fill,
+body:not(.viewer-mode) [class*="progress"]>[class*="fill"]{background:#ff6363 !important;box-shadow:none !important;}
+
+/* Tables: command-list rows, hairlines, muted heads, no brass/green */
+body:not(.viewer-mode).theme-dark .off-table th,body:not(.viewer-mode).theme-dark .sup-table th,
+body:not(.viewer-mode).theme-dark table th{background:#111214 !important;color:#9c9c9d !important;
+  border-bottom:1px solid rgba(255,255,255,.12) !important;font-size:12px !important;font-weight:500 !important;}
+body:not(.viewer-mode).theme-light .off-table th,body:not(.viewer-mode).theme-light .sup-table th,
+body:not(.viewer-mode).theme-light table th{background:#f7f7f8 !important;color:#6a6b6c !important;
+  border-bottom:1px solid #e6e6e8 !important;font-size:12px !important;font-weight:500 !important;}
+body:not(.viewer-mode).theme-dark table td{border-color:rgba(255,255,255,.07) !important;color:#e6e6e6 !important;}
+body:not(.viewer-mode).theme-light table td{border-color:#eeeeF0 !important;color:#2f3031 !important;}
+body:not(.viewer-mode).theme-dark table tr:nth-child(even) td{background:rgba(255,255,255,.02) !important;}
+body:not(.viewer-mode).theme-light table tr:nth-child(even) td{background:#fafafa !important;}
+body:not(.viewer-mode) .off-table td,body:not(.viewer-mode) .sup-table td{padding-top:4px !important;padding-bottom:4px !important;}
+
+/* Schedule/KPI/badges achromatic + coral */
+body:not(.viewer-mode).theme-dark .sched-calendar-wrap,body:not(.viewer-mode).theme-dark .sched-section-block{
+  background:#07080a !important;border:1px solid rgba(255,255,255,.09) !important;box-shadow:none !important;}
+body:not(.viewer-mode).theme-light .sched-calendar-wrap,body:not(.viewer-mode).theme-light .sched-section-block{
+  background:#fff !important;border:1px solid #e6e6e8 !important;box-shadow:none !important;}
+body:not(.viewer-mode) .sched-kpi-val{color:inherit !important;}
+body:not(.viewer-mode) .sched-kpi-box{border-top:2px solid #ff6363 !important;}
+body:not(.viewer-mode) .sched-pill-btn{background:transparent !important;box-shadow:none !important;}
+body:not(.viewer-mode).theme-dark .sched-pill-btn.active{background:#1b1c1e !important;color:#fff !important;}
+body:not(.viewer-mode).theme-light .sched-pill-btn.active{background:#f0f0f2 !important;color:#17171a !important;}
+body:not(.viewer-mode).theme-dark .badge{background:#1b1c1e !important;color:#e6e6e6 !important;border:1px solid rgba(255,255,255,.10) !important;border-radius:6px !important;}
+body:not(.viewer-mode).theme-light .badge{background:#f0f0f2 !important;color:#2f3031 !important;border:1px solid #e6e6e8 !important;border-radius:6px !important;}
+body:not(.viewer-mode) #cloudSyncBadge{font-size:11px !important;padding:6px 10px !important;border-radius:8px !important;}
+
+/* Kill leftover purple/brass/green gradients in cockpit (Raycast achromatic) */
+body:not(.viewer-mode) #loginBtn{background:#e6e6e6 !important;color:#17171a !important;border:1px solid #e6e6e6 !important;box-shadow:inset 0 1px 0 #fff !important;}
+body:not(.viewer-mode).theme-light #loginBtn{background:#17171a !important;color:#fff !important;border-color:#17171a !important;}
+body:not(.viewer-mode).theme-dark .s56-noc{background:#07080a !important;border-color:rgba(255,255,255,.09) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06) !important;}
+body:not(.viewer-mode).theme-light .s56-noc{background:#fff !important;border-color:#e6e6e8 !important;box-shadow:0 8px 24px rgba(16,16,20,.05) !important;}
+body:not(.viewer-mode) .s56-noc [style*="C9A24B"],body:not(.viewer-mode) .s56-trend{color:#9c9c9d !important;}
+body:not(.viewer-mode).theme-dark .sched-kpi-box,body:not(.viewer-mode).theme-dark .sched-kpi-grid{background:#111214 !important;border:1px solid rgba(255,255,255,.09) !important;box-shadow:none !important;}
+body:not(.viewer-mode).theme-light .sched-kpi-box,body:not(.viewer-mode).theme-light .sched-kpi-grid{background:#f7f7f8 !important;border:1px solid #e6e6e8 !important;box-shadow:none !important;}
+body:not(.viewer-mode) [class*="sched-kpi"]{background-image:none !important;}
+body:not(.viewer-mode).theme-dark .panel [class*="gradient"],body:not(.viewer-mode) .hero-star{display:none !important;}
+
+body:not(.viewer-mode) .panel,body:not(.viewer-mode) .sched-hero-banner,
+body:not(.viewer-mode) .sched-kpi-box,body:not(.viewer-mode) .kpi-card,
+body:not(.viewer-mode) .team-card,body:not(.viewer-mode) .hero-card{background-image:none !important;}
+body:not(.viewer-mode) .sched-kpi-val{color:inherit !important;}
+body:not(.viewer-mode).theme-dark .sched-hero-banner{background:#111214 !important;border:1px solid rgba(255,255,255,.09) !important;}
+body:not(.viewer-mode).theme-light .sched-hero-banner{background:#f7f7f8 !important;border:1px solid #e6e6e8 !important;}
+</style>
 </head>
 <body>
     <!-- Splash screen (v16.3.22) — loading screen like the OneState promo page -->
@@ -25317,6 +25486,21 @@ function build(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
 setInterval(build,2000);
 })();
+</script>
+
+
+<script>
+/* Stage59: add Raycast kbd chip beside cockpit hero title (display only,
+   signed-in only; removed automatically in viewer mode by CSS scope —
+   chip itself is only inserted when not viewer, and re-checked). */
+(function(){function chip(){try{
+  if(document.body.classList.contains('viewer-mode'))return;
+  var t=document.querySelector('.hero-h1,.hero-title');
+  if(t&&!t.querySelector('.s59-kbd')){var s=document.createElement('span');
+    s.className='s59-kbd';s.textContent='⌘K';t.appendChild(s);}
+}catch(e){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',chip);else chip();
+setInterval(chip,3000);})();
 </script>
 
 </body>
