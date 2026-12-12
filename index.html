@@ -7702,6 +7702,106 @@ body.theme-dark #loginModal .btn-primary{background:#e6e6e6 !important;color:#17
 body.theme-light #loginModal .btn-primary{background:#17171a !important;color:#fff !important;border-color:#17171a !important;}
 #clearLoginDataBtn{background:transparent !important;color:#ff6363 !important;border:1px solid rgba(255,99,99,.45) !important;font-size:.78rem !important;}
 </style>
+
+<style id="stage64-boot-hold">
+/* Stage 64 (trial only): boot hold. Before auth resolves, body has no
+   .viewer-mode, so every :not(.viewer-mode) cockpit rule applies and the
+   splash timer (2.6s) reveals a dark signed-in-looking page with zero
+   KPIs; seconds later renderRoleUI flips it to the viewer aurora.
+   Hold the splash until the role is resolved (viewer-mode, or a visible
+   logout/role chip for signed-in), capped so it can never stick. */
+html.naf-boot #splashScreen{display:flex !important;opacity:1 !important;visibility:visible !important;pointer-events:auto !important;}
+html.naf-boot body{overflow:hidden !important;}
+</style>
+<script>document.documentElement.classList.add('naf-boot');</script>
+
+<style id="stage65-raycast-header">
+/* Stage 65 (trial only): cockpit header redesign — Raycast, compact.
+   Signed-in only; viewer header untouched. Display only. */
+body:not(.viewer-mode) .top-header{
+  gap:8px !important;padding:8px 10px !important;border-radius:12px !important;
+  top:8px !important;backdrop-filter:blur(14px) saturate(1.2);
+  -webkit-backdrop-filter:blur(14px) saturate(1.2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 8px 24px rgba(0,0,0,.18) !important;}
+body:not(.viewer-mode).theme-dark .top-header{background:rgba(7,8,10,.82) !important;border-color:rgba(255,255,255,.09) !important;}
+body:not(.viewer-mode).theme-light .top-header{background:rgba(255,255,255,.85) !important;border-color:#e6e6e8 !important;box-shadow:inset 0 1px 0 #fff,0 8px 24px rgba(0,0,0,.06) !important;}
+body:not(.viewer-mode) .tb-brand{gap:8px !important;}
+body:not(.viewer-mode) .tb-brand .brand-logo-img{width:30px !important;height:30px !important;border-radius:8px !important;}
+body:not(.viewer-mode) .tb-names .brand-title{font-size:14px !important;font-weight:700 !important;letter-spacing:-.01em;}
+body:not(.viewer-mode).theme-dark .tb-names .brand-title{color:#f2f2f3 !important;}
+body:not(.viewer-mode).theme-light .tb-names .brand-title{color:#17181a !important;}
+body:not(.viewer-mode) .tb-sub{font-size:10.5px !important;line-height:1.2 !important;}
+body:not(.viewer-mode).theme-dark .tb-sub{color:#8a8b8e !important;}
+body:not(.viewer-mode).theme-light .tb-sub{color:#6e6f72 !important;}
+body:not(.viewer-mode) .badge,body:not(.viewer-mode) .badge-week{
+  font-size:11px !important;font-weight:600 !important;padding:3px 9px !important;
+  border-radius:99px !important;min-height:26px !important;background-image:none !important;}
+body:not(.viewer-mode).theme-dark .badge{background:#111214 !important;color:#c9c9ca !important;border:1px solid rgba(255,255,255,.09) !important;}
+body:not(.viewer-mode).theme-light .badge{background:#f0f0f2 !important;color:#454647 !important;border:1px solid #e6e6e8 !important;}
+body:not(.viewer-mode) #weekNumberBadge{color:#ff6363 !important;border-color:rgba(255,99,99,.35) !important;}
+body:not(.viewer-mode) .tb-actions{gap:6px !important;margin-inline-start:auto !important;}
+body:not(.viewer-mode) .tb-actions .btn,body:not(.viewer-mode) .drawer-btn,
+body:not(.viewer-mode) .cmdk-btn{
+  min-height:34px !important;height:34px !important;border-radius:9px !important;
+  font-size:12.5px !important;padding:0 10px !important;background-image:none !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07) !important;}
+body:not(.viewer-mode).theme-dark .tb-actions .btn,body:not(.viewer-mode).theme-dark .drawer-btn,
+body:not(.viewer-mode).theme-dark .cmdk-btn{background:#111214 !important;color:#e6e6e6 !important;border:1px solid rgba(255,255,255,.1) !important;}
+body:not(.viewer-mode).theme-light .tb-actions .btn,body:not(.viewer-mode).theme-light .drawer-btn,
+body:not(.viewer-mode).theme-light .cmdk-btn{background:#fff !important;color:#2f3031 !important;border:1px solid #e6e6e8 !important;}
+body:not(.viewer-mode) #roleChip{color:#ff6363 !important;border-color:rgba(255,99,99,.35) !important;font-weight:700 !important;}
+body:not(.viewer-mode) .tb-chips{order:3;flex-basis:100%;display:flex;gap:6px;flex-wrap:nowrap;
+  overflow-x:auto;scrollbar-width:none;padding-bottom:1px;}
+body:not(.viewer-mode) .tb-chips::-webkit-scrollbar{display:none;}
+body:not(.viewer-mode) .tb-chips .badge{flex:none;}
+@media(max-width:640px){
+  body:not(.viewer-mode) .tb-sub{display:none !important;}
+  body:not(.viewer-mode) #liveDateBadge,body:not(.viewer-mode) #liveClockBadge{font-size:10px !important;padding:2px 7px !important;}
+  body:not(.viewer-mode) .cmdk-btn-label{display:none !important;}
+  body:not(.viewer-mode) .tb-names .brand-title{font-size:13px !important;}
+}
+</style>
+
+<style id="stage66-raycast-tabs">
+/* Stage 66 (trial only): section tabs Raycast neutral segmented control.
+   Signed-in only; viewer tabs untouched. Display only. */
+body:not(.viewer-mode) .tabs-group{
+  display:inline-flex !important;gap:2px !important;padding:3px !important;
+  border-radius:10px !important;background-image:none !important;}
+body:not(.viewer-mode).theme-dark .tabs-group{background:#0d0e10 !important;border:1px solid rgba(255,255,255,.08) !important;}
+body:not(.viewer-mode).theme-light .tabs-group{background:#ececee !important;border:1px solid #e2e2e4 !important;}
+body:not(.viewer-mode) .tabs-group .tab-btn{
+  border:0 !important;background:transparent !important;background-image:none !important;
+  border-radius:7px !important;padding:6px 13px !important;min-height:32px !important;
+  font-size:12.5px !important;font-weight:600 !important;box-shadow:none !important;
+  transition:background .15s ease,color .15s ease;}
+body:not(.viewer-mode).theme-dark .tabs-group .tab-btn{color:#8a8b8e !important;}
+body:not(.viewer-mode).theme-light .tabs-group .tab-btn{color:#6e6f72 !important;}
+body:not(.viewer-mode).theme-dark .tabs-group .tab-btn.active{
+  background:#232426 !important;color:#f2f2f3 !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 1px 3px rgba(0,0,0,.4) !important;}
+body:not(.viewer-mode).theme-light .tabs-group .tab-btn.active{
+  background:#fff !important;color:#17181a !important;
+  box-shadow:0 1px 3px rgba(0,0,0,.1),inset 0 1px 0 #fff !important;}
+body:not(.viewer-mode) .tabs-group .tab-btn.active::after{
+  content:"";display:inline-block;width:5px;height:5px;border-radius:99px;
+  background:#ff6363;margin-inline-start:7px;vertical-align:2px;}
+/* bottom section nav: neutral glass, active raised, coral icon only */
+body:not(.viewer-mode) .mobile-bottom-nav{
+  border-radius:14px !important;background-image:none !important;
+  backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);
+  box-shadow:0 10px 30px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.07) !important;}
+body:not(.viewer-mode).theme-dark .mobile-bottom-nav{background:rgba(10,11,13,.86) !important;border:1px solid rgba(255,255,255,.09) !important;}
+body:not(.viewer-mode).theme-light .mobile-bottom-nav{background:rgba(255,255,255,.88) !important;border:1px solid #e6e6e8 !important;box-shadow:0 10px 30px rgba(0,0,0,.08) !important;}
+body:not(.viewer-mode) .mobile-bottom-nav button,body:not(.viewer-mode) .mobile-bottom-nav a,body:not(.viewer-mode) .mbn-item{
+  background:transparent !important;background-image:none !important;border:0 !important;
+  border-radius:10px !important;box-shadow:none !important;font-size:11px !important;font-weight:600 !important;}
+body:not(.viewer-mode).theme-dark .mobile-bottom-nav button,body:not(.viewer-mode).theme-dark .mbn-item{color:#8a8b8e !important;}
+body:not(.viewer-mode).theme-light .mobile-bottom-nav button,body:not(.viewer-mode).theme-light .mbn-item{color:#6e6f72 !important;}
+body:not(.viewer-mode).theme-dark .mobile-bottom-nav .active,body:not(.viewer-mode).theme-dark .mbn-item.active{background:#232426 !important;color:#f2f2f3 !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.09) !important;}
+body:not(.viewer-mode).theme-light .mobile-bottom-nav .active,body:not(.viewer-mode).theme-light .mbn-item.active{background:#f0f0f2 !important;color:#17181a !important;}
+body:not(.viewer-mode) .mobile-bottom-nav .active svg,body:not(.viewer-mode) .mbn-item.active svg{color:#ff6363 !important;stroke:#ff6363 !important;}
+</style>
 </head>
 <body>
     <!-- Splash screen (v16.3.22) — loading screen like the OneState promo page -->
@@ -26172,6 +26272,34 @@ function drawerStatus(){
 function tick(){try{renderPages();fixPodiumsAndEmoji();fixPink();drawerStatus();}catch(e){}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
 setInterval(tick,900);
+})();
+</script>
+
+
+<script>
+/* Stage 64 boot hold release (trial only, display only). */
+(function(){
+  var started=Date.now(), done=false;
+  function visible(el){return !!el&&!el.classList.contains('hidden')&&el.offsetParent!==null;}
+  function resolved(){
+    if(document.body.classList.contains('viewer-mode'))return true;
+    if(visible(document.getElementById('headerLogoutBtn')))return true;
+    var chip=document.getElementById('roleChip');
+    if(visible(chip)&&(chip.textContent||'').trim())return true;
+    return false;
+  }
+  function release(){
+    if(done)return;done=true;
+    document.documentElement.classList.remove('naf-boot');
+    var s=document.getElementById('splashScreen');
+    if(s&&!s.dataset.hidden){s.dataset.hidden='1';s.classList.add('splash-hide');
+      setTimeout(function(){s.style.display='none';},600);}
+    else if(s){s.classList.add('splash-hide');
+      setTimeout(function(){s.style.display='none';},600);}
+  }
+  var iv=setInterval(function(){
+    if(resolved()||Date.now()-started>9000){clearInterval(iv);release();}
+  },120);
 })();
 </script>
 
