@@ -7969,56 +7969,6 @@ body #nafInboxFab{display:none !important;}
 #drawerComplaintsBadge.show{display:inline-flex;}
 </style>
 
-<style id="stage73-ppu-media">
-/* Stage 73 (trial only, owner order 2026-12-12): one PPU account records
-   daily officer counts by rank 2/3/4 (numbers only, no names) visible to
-   leadership only; media page publishes clips via preserved Cloudinary,
-   watchable by viewer. Additive layer; nothing existing removed. */
-#s73Bar{position:fixed;inset-inline-start:14px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:120;
-  display:flex;flex-direction:column;gap:8px}
-#s73Bar button{border:1px solid rgba(128,128,140,.35);background:rgba(20,21,26,.88);color:#f2f2f4;
-  border-radius:999px;padding:10px 16px;font:inherit;font-weight:700;font-size:.86rem;cursor:pointer;
-  backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,.28)}
-html[data-theme="light"] #s73Bar button,body.light #s73Bar button{background:rgba(255,255,255,.92);color:#17181c}
-#s73Bar button:hover{border-color:#ff6363}
-.s73-overlay{position:fixed;inset:0;z-index:400;background:rgba(4,5,6,.72);backdrop-filter:blur(6px);
-  display:none;align-items:flex-end;justify-content:center}
-.s73-overlay.open{display:flex}
-.s73-sheet{width:min(680px,100%);max-height:92dvh;overflow:auto;border-radius:22px 22px 0 0;
-  background:#0b0c0f;color:#f2f2f4;border:1px solid rgba(255,255,255,.1);padding:20px 18px 28px}
-html[data-theme="light"] .s73-sheet,body.light .s73-sheet{background:#f7f7f8;color:#17181c;border-color:#e6e6e8}
-.s73-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
-.s73-head h3{margin:0;font-size:1.15rem}
-.s73-sub{opacity:.72;font-size:.86rem;margin:0 0 16px}
-.s73-x{border:1px solid rgba(128,128,140,.4);background:transparent;color:inherit;border-radius:999px;
-  width:38px;height:38px;font-size:1rem;cursor:pointer;flex:none}
-.s73-ranks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.s73-rank{border:1px solid rgba(128,128,140,.3);border-radius:16px;padding:14px 10px;text-align:center}
-.s73-rank label{display:block;font-size:.82rem;opacity:.75;margin-bottom:8px;font-weight:700}
-.s73-rank input{width:100%;text-align:center;font-size:1.5rem;font-weight:800;border:0;background:transparent;
-  color:inherit;outline:none;-moz-appearance:textfield}
-.s73-rank input::-webkit-outer-spin-button,.s73-rank input::-webkit-inner-spin-button{-webkit-appearance:none}
-.s73-total{margin-top:14px;text-align:center;font-weight:800}
-.s73-total b{color:#ff6363;font-size:1.3rem}
-.s73-status{text-align:center;font-size:.82rem;opacity:.75;min-height:1.2em;margin-top:8px}
-.s73-grid{display:grid;grid-template-columns:1fr;gap:16px}
-@media(min-width:640px){.s73-grid{grid-template-columns:1fr 1fr}}
-.s73-clip{border:1px solid rgba(128,128,140,.3);border-radius:16px;overflow:hidden}
-.s73-clip video{width:100%;aspect-ratio:16/9;background:#000;display:block}
-.s73-clip .s73-meta{padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.s73-clip .s73-title{font-weight:700;font-size:.92rem}
-.s73-del{border:1px solid rgba(255,99,99,.55);color:#ff6363;background:transparent;border-radius:999px;
-  padding:6px 12px;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer;flex:none}
-.s73-form{display:grid;gap:10px;margin-bottom:18px;border:1px dashed rgba(128,128,140,.45);
-  border-radius:16px;padding:14px}
-.s73-form input[type="text"],.s73-form input[type="url"]{width:100%;box-sizing:border-box;padding:12px;
-  border-radius:12px;border:1px solid rgba(128,128,140,.4);background:transparent;color:inherit;font:inherit}
-.s73-publish{border:0;border-radius:999px;padding:13px;font:inherit;font-weight:800;cursor:pointer;
-  background:#ff6363;color:#fff}
-.s73-publish:disabled{opacity:.55;cursor:wait}
-.s73-empty{text-align:center;opacity:.7;padding:28px 0}
-</style>
-
 <style id="stage74-table-nav">
 /* Stage 74 (trial only, owner video 2026-12-12): orderly officer-table
    navigation. Root cause of the chaos: the wrap scrolled horizontally
@@ -8758,8 +8708,6 @@ html.naf-ios body .table-wrap table.off-table td.name-cell{position:static;box-s
               <option value="SWAT2">نائب SWAT (SWAT2)</option>
               <option value="FTO1">قائد FTO (FTO1)</option>
               <option value="FTO2">نائب FTO (FTO2)</option>
-              <option value="PPU1">مسؤول حاملين الشارة (PPU)</option>
-              <option value="MEDIA1">مسؤول الإعلام (MEDIA)</option>
             </optgroup>
           </select>
         </div>
@@ -17050,9 +16998,7 @@ html.naf-ios body .table-wrap table.off-table td.name-cell{position:static;box-s
           { value: "SWAT1", label: "قائد SWAT (SWAT1)" },
           { value: "SWAT2", label: "نائب SWAT (SWAT2)" },
           { value: "FTO1", label: "قائد FTO (FTO1)" },
-          { value: "FTO2", label: "نائب FTO (FTO2)" },
-          { value: "PPU1", label: "مسؤول حاملين الشارة (PPU)" },
-          { value: "MEDIA1", label: "مسؤول الإعلام (MEDIA)" }
+          { value: "FTO2", label: "نائب FTO (FTO2)" }
         ]
       };
       let loginCategory = "leadership";
@@ -23606,8 +23552,7 @@ ${cmaOwnOnly ? othersHtml : `
       "fbi1@glendale-naf.app": "FBI1", "fbi2@glendale-naf.app": "FBI2",
       "sof1@glendale-naf.app": "SOF1", "sof2@glendale-naf.app": "SOF2",
       "swat1@glendale-naf.app": "SWAT1", "swat2@glendale-naf.app": "SWAT2",
-      "fto1@glendale-naf.app": "FTO1", "fto2@glendale-naf.app": "FTO2",
-      "ppu1@glendale-naf.app": "PPU1", "media1@glendale-naf.app": "MEDIA1"
+      "fto1@glendale-naf.app": "FTO1", "fto2@glendale-naf.app": "FTO2"
     };
     const DIVISIONS = ["FBI", "SOF", "SWAT", "FTO"];
     const BRACKET_TEAMS = ["FBI", "SOF", "SWAT", "FTO", "PPU"];
@@ -26697,167 +26642,6 @@ setInterval(tick,900);
     if(back)back.classList.add('open');
   },true);
   sync();setInterval(sync,500);
-})();
-</script>
-
-<script>
-/* Stage 73: PPU daily counts + media videos (trial only).
-   Data: ppu_counts/daily_<Algiers date> {r2,r3,r4,updatedBy,updatedAt}
-   and media_clips (existing collections + server rules). Uploads go to
-   the preserved Cloudinary unsigned preset. Role comes from the real
-   Firebase session via window.__nafAuth.role(). */
-(function(){
-"use strict";
-var LEAD=['COL1','COL2','CMA1','CMA2'];
-var role='',db=null,fs=null,ppuDoc=null,saveTimer=null,clips=[];
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
-  return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function algiersDate(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Algiers',
-  year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
-function el(id){return document.getElementById(id);}
-
-var bar=document.createElement('div');bar.id='s73Bar';
-bar.innerHTML='<button type="button" id="s73MediaBtn">المقاطع</button>'+
-  '<button type="button" id="s73PpuBtn" style="display:none">حاملين الشارة PPU</button>';
-document.body.appendChild(bar);
-
-function overlay(id,title,sub,body){
-  var o=document.createElement('div');o.className='s73-overlay';o.id=id;
-  o.innerHTML='<div class="s73-sheet" role="dialog" aria-label="'+esc(title)+'">'+
-    '<div class="s73-head"><h3>'+esc(title)+'</h3>'+
-    '<button type="button" class="s73-x" aria-label="إغلاق">✕</button></div>'+
-    '<p class="s73-sub">'+esc(sub)+'</p>'+body+'</div>';
-  o.addEventListener('click',function(e){if(e.target===o||e.target.closest('.s73-x'))o.classList.remove('open');});
-  document.body.appendChild(o);return o;
-}
-var ppuOverlay=overlay('s73PpuOverlay','حاملين الشارة — PPU',
-  'عدد الضباط اليوم حسب الرتبة — أرقام فقط بلا أسماء',
-  '<div class="s73-ranks">'+[2,3,4].map(function(r){
-    return '<div class="s73-rank"><label for="s73R'+r+'">رتبة '+r+'</label>'+
-      '<input id="s73R'+r+'" type="number" min="0" max="999" inputmode="numeric" value="0"></div>';
-  }).join('')+'</div>'+
-  '<div class="s73-total">المجموع اليوم: <b id="s73Total">0</b></div>'+
-  '<div class="s73-status" id="s73PpuStatus">جارٍ التحميل…</div>');
-var mediaOverlay=overlay('s73MediaOverlay','صفحة المقاطع',
-  'مقاطع مرتبة بمستوى راقٍ — فيديوهات فريق الإعلام بجودتها الأصلية',
-  '<div id="s73PublishBox"></div><div class="s73-grid" id="s73Grid">'+
-  '<div class="s73-empty">جارٍ تحميل المقاطع…</div></div>');
-
-async function ensureDb(){
-  if(db)return true;
-  try{
-    var appMod=await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js');
-    fs=await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
-    db=fs.getFirestore(appMod.getApp());return true;
-  }catch(e){return false;}
-}
-function canEditPpu(){return role==='PPU1'||role==='COL1';}
-function refreshRole(){
-  role=(window.__nafAuth&&window.__nafAuth.role&&window.__nafAuth.role())||'';
-  el('s73PpuBtn').style.display=(LEAD.indexOf(role)>-1||role==='PPU1')?'':'none';
-  [2,3,4].forEach(function(r){el('s73R'+r).readOnly=!canEditPpu();});
-  renderPublishBox();
-}
-function ppuTotal(){el('s73Total').textContent=[2,3,4].reduce(function(a,r){
-  return a+(parseInt(el('s73R'+r).value,10)||0);},0);}
-async function openPpu(){
-  refreshRole();ppuOverlay.classList.add('open');
-  var st=el('s73PpuStatus');st.textContent='جارٍ التحميل…';
-  if(!await ensureDb()){st.textContent='تعذّر الاتصال بقاعدة البيانات';return;}
-  try{
-    var snap=await fs.getDoc(fs.doc(db,'ppu_counts','daily_'+algiersDate()));
-    var d=snap.exists()?snap.data():{};
-    [2,3,4].forEach(function(r){el('s73R'+r).value=d['r'+r]||0;});
-    ppuTotal();
-    st.textContent=canEditPpu()?'عدّل الأرقام وستُحفظ فوراً':
-      (d.updatedBy?'آخر تسجيل: '+d.updatedBy:'لم يُسجَّل عدد اليوم بعد');
-  }catch(e){st.textContent='لا صلاحية أو تعذّر التحميل';}
-}
-[2,3,4].forEach(function(r){
-  el('s73R'+r).addEventListener('input',function(){
-    ppuTotal();if(!canEditPpu())return;
-    clearTimeout(saveTimer);
-    saveTimer=setTimeout(async function(){
-      var st=el('s73PpuStatus');st.textContent='جارٍ الحفظ…';
-      try{
-        if(!await ensureDb())throw new Error('db');
-        var data={updatedBy:role,updatedAt:Date.now(),date:algiersDate()};
-        [2,3,4].forEach(function(k){
-          data['r'+k]=Math.max(0,Math.min(999,parseInt(el('s73R'+k).value,10)||0));});
-        await fs.setDoc(fs.doc(db,'ppu_counts','daily_'+algiersDate()),data,{merge:true});
-        st.textContent='حُفظ ✓ '+new Intl.DateTimeFormat('ar-DZ',{timeZone:'Africa/Algiers',
-          hour:'2-digit',minute:'2-digit'}).format(new Date());
-      }catch(e){st.textContent='تعذّر الحفظ — تحقق من الاتصال';}
-    },600);
-  });
-});
-function renderPublishBox(){
-  var box=el('s73PublishBox');if(!box)return;
-  if(role!=='MEDIA1'&&role!=='COL1'){box.innerHTML='';return;}
-  box.innerHTML='<div class="s73-form">'+
-    '<input type="text" id="s73ClipTitle" maxlength="120" placeholder="عنوان المقطع">'+
-    '<input type="file" id="s73ClipFile" accept="video/*">'+
-    '<input type="url" id="s73ClipUrl" placeholder="أو الصق رابط فيديو مباشر (اختياري)">'+
-    '<button type="button" class="s73-publish" id="s73PublishBtn">نشر المقطع</button>'+
-    '<div class="s73-status" id="s73MediaStatus"></div></div>';
-  el('s73PublishBtn').addEventListener('click',publishClip);
-}
-async function publishClip(){
-  var btn=el('s73PublishBtn'),st=el('s73MediaStatus');
-  var title=el('s73ClipTitle').value.trim();
-  var file=el('s73ClipFile').files[0];
-  var url=el('s73ClipUrl').value.trim();
-  if(!title){st.textContent='اكتب عنوان المقطع أولاً';return;}
-  if(!file&&!url){st.textContent='اختر ملف فيديو أو الصق رابطاً';return;}
-  btn.disabled=true;
-  try{
-    if(file){
-      st.textContent='جارٍ رفع المقطع بجودته الأصلية…';
-      var fd=new FormData();fd.append('file',file);
-      fd.append('upload_preset','glendale-naf-media');
-      var res=await fetch('https://api.cloudinary.com/v1_1/pvsusrk2/video/upload',
-        {method:'POST',body:fd});
-      var data=await res.json();
-      if(!res.ok||!data.secure_url)throw new Error('upload');
-      url=data.secure_url;
-    }
-    if(!await ensureDb())throw new Error('db');
-    await fs.addDoc(fs.collection(db,'media_clips'),
-      {title:title,url:url,createdBy:role,createdAt:Date.now()});
-    st.textContent='نُشر المقطع ✓';
-    el('s73ClipTitle').value='';el('s73ClipUrl').value='';el('s73ClipFile').value='';
-    loadClips();
-  }catch(e){st.textContent='تعذّر النشر — تحقق من الاتصال وحجم الملف';}
-  btn.disabled=false;
-}
-async function loadClips(){
-  var grid=el('s73Grid');
-  if(!await ensureDb()){grid.innerHTML='<div class="s73-empty">تعذّر الاتصال</div>';return;}
-  try{
-    var snap=await fs.getDocs(fs.collection(db,'media_clips'));
-    clips=[];snap.forEach(function(d){var v=d.data();v._id=d.id;clips.push(v);});
-    clips.sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);});
-    if(!clips.length){grid.innerHTML='<div class="s73-empty">لا مقاطع منشورة بعد</div>';return;}
-    grid.innerHTML=clips.map(function(c){
-      var canDel=role==='COL1'||role==='COL2'||(role==='MEDIA1'&&c.createdBy==='MEDIA1');
-      return '<div class="s73-clip"><video controls preload="metadata" playsinline src="'+
-        esc(c.url)+'"></video><div class="s73-meta"><span class="s73-title">'+esc(c.title)+
-        '</span>'+(canDel?'<button type="button" class="s73-del" data-del="'+esc(c._id)+'">حذف</button>':'')+
-        '</div></div>';
-    }).join('');
-    grid.querySelectorAll('[data-del]').forEach(function(b){
-      b.addEventListener('click',async function(){
-        if(!confirm('حذف هذا المقطع؟'))return;
-        try{await fs.deleteDoc(fs.doc(db,'media_clips',b.dataset.del));loadClips();}
-        catch(e){alert('تعذّر الحذف');}
-      });
-    });
-  }catch(e){grid.innerHTML='<div class="s73-empty">تعذّر تحميل المقاطع</div>';}
-}
-el('s73PpuBtn').addEventListener('click',openPpu);
-el('s73MediaBtn').addEventListener('click',function(){
-  refreshRole();mediaOverlay.classList.add('open');loadClips();});
-refreshRole();setInterval(refreshRole,3000);
 })();
 </script>
 </body>
