@@ -7835,6 +7835,22 @@ body:not(.viewer-mode) .mobile-bottom-nav .active svg,body:not(.viewer-mode) .mb
   body:not(.viewer-mode) .tabs-group .tab-btn.active svg{color:#ff6363 !important;}
 }
 </style>
+
+<style id="stage68-drawer-head-flat">
+/* Stage 68 (trial only): first drawer card (brand head) frameless flat
+   Raycast for signed-in cockpit, matching the flat viewer drawer.
+   Display only; viewer untouched. */
+body:not(.viewer-mode).theme-dark .drawer-head,body:not(.viewer-mode).theme-light .drawer-head{background:none !important;border:0 !important;
+  border-bottom:1px solid rgba(255,255,255,.09) !important;border-radius:0 !important;
+  box-shadow:none !important;padding:10px 4px 16px !important;}
+body:not(.viewer-mode).theme-light .drawer-head{border-bottom-color:#e6e6e8 !important;}
+body:not(.viewer-mode) .drawer-head::before,body:not(.viewer-mode) .drawer-head::after{display:none !important;}
+body:not(.viewer-mode) .drawer-logo{box-shadow:none !important;animation:none !important;}
+body:not(.viewer-mode).theme-dark .drawer-close,body:not(.viewer-mode).theme-light .drawer-close{background:none !important;border:0 !important;
+  box-shadow:none !important;}
+body:not(.viewer-mode).theme-dark .drawer-close{color:#9c9c9d !important;}
+body:not(.viewer-mode).theme-light .drawer-close{color:#6a6b6c !important;}
+</style>
 </head>
 <body>
     <!-- Splash screen (v16.3.22) — loading screen like the OneState promo page -->
