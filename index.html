@@ -5857,6 +5857,78 @@ body.theme-light .sched-kpi-box{background:linear-gradient(160deg,rgba(221,214,2
   body .s35-row{padding:7px 10px;}
   body .s35-row-title{font-size:.84rem;}
 }
+
+/* ===== Podium D: top-3 (1st center higher + crown, 2nd/3rd sides) ===== */
+body .top3-grid{display:grid !important;grid-template-columns:1fr 1.18fr 1fr !important;
+  gap:10px !important;align-items:end !important;padding-top:26px;}
+body .top3-grid .leader-card{position:relative;border-radius:22px !important;padding:14px 10px !important;
+  text-align:center;backdrop-filter:blur(16px) saturate(1.35);-webkit-backdrop-filter:blur(16px) saturate(1.35);}
+body.theme-dark .top3-grid .leader-card{background:linear-gradient(170deg,rgba(255,255,255,.10),rgba(255,255,255,.03)) !important;
+  border:1px solid rgba(255,255,255,.20) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 22px 48px -26px rgba(124,58,237,.9) !important;}
+body.theme-light .top3-grid .leader-card{background:linear-gradient(170deg,rgba(255,255,255,.85),rgba(255,255,255,.55)) !important;
+  border:1px solid rgba(255,255,255,.95) !important;box-shadow:inset 0 1px 0 #fff,0 20px 44px -26px rgba(76,29,149,.55) !important;}
+body .top3-grid .leader-card.rank-1{order:2;transform:translateY(-18px);padding-top:22px !important;
+  background:radial-gradient(90% 120% at 50% 0%,rgba(245,197,66,.45),transparent 65%),
+    linear-gradient(170deg,rgba(245,197,66,.28),rgba(219,39,119,.16)) !important;
+  border:1px solid rgba(245,197,66,.75) !important;
+  box-shadow:0 0 0 1px rgba(245,197,66,.35),0 30px 60px -24px rgba(245,197,66,.75),inset 0 1px 0 rgba(255,255,255,.5) !important;}
+body .top3-grid .leader-card.rank-1::before{content:"👑";position:absolute;top:-24px;inset-inline:0;
+  font-size:30px;line-height:1;filter:drop-shadow(0 8px 16px rgba(245,197,66,.8));
+  animation:s35-crown 2.6s ease-in-out infinite;}
+@keyframes s35-crown{50%{transform:translateY(-5px) rotate(-4deg);}}
+body .top3-grid .leader-card.rank-2{order:1;}
+body .top3-grid .leader-card.rank-3{order:3;}
+body .top3-grid .leader-card.rank-2::before{content:"🥈";position:absolute;top:-16px;inset-inline:0;font-size:20px;line-height:1;}
+body .top3-grid .leader-card.rank-3::before{content:"🥉";position:absolute;top:-16px;inset-inline:0;font-size:20px;line-height:1;}
+body .top3-grid .leader-top{justify-content:center !important;flex-wrap:wrap;}
+body .top3-grid .leader-name{font-size:1rem !important;font-weight:900 !important;overflow-wrap:anywhere;}
+body .top3-grid .rank-1 .leader-name{font-size:1.18rem !important;}
+body .top3-grid .leader-bottom{flex-direction:column;gap:2px;align-items:center !important;}
+@media(max-width:520px){
+  body .top3-grid{gap:7px !important;}
+  body .top3-grid .leader-card{padding:12px 6px !important;border-radius:18px !important;}
+  body .top3-grid .leader-name{font-size:.86rem !important;}
+  body .top3-grid .rank-1 .leader-name{font-size:1rem !important;}
+  body .top3-grid .leader-meta{font-size:.68rem !important;line-height:1.55;}
+}
+/* Hero podium replaces the big clock on home; clock only on schedule */
+body .s35-podium{display:grid;grid-template-columns:1fr 1.22fr 1fr;gap:9px;align-items:end;
+  margin:14px 0 6px;padding-top:24px;}
+body .s35-podium[hidden],body .hero-clock[hidden],body .hero-date[hidden]{display:none !important;}
+body .s35-pod{position:relative;text-align:center;border-radius:20px;padding:13px 7px;
+  backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);}
+body.theme-dark .s35-pod{background:linear-gradient(170deg,rgba(255,255,255,.11),rgba(255,255,255,.03));
+  border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 22px 48px -26px rgba(124,58,237,.9);}
+body.theme-light .s35-pod{background:linear-gradient(170deg,rgba(255,255,255,.86),rgba(255,255,255,.55));
+  border:1px solid rgba(255,255,255,.95);box-shadow:inset 0 1px 0 #fff,0 20px 44px -26px rgba(76,29,149,.55);}
+body .s35-pod-1{transform:translateY(-16px);padding-top:20px;
+  background:radial-gradient(90% 120% at 50% 0%,rgba(245,197,66,.5),transparent 65%),
+    linear-gradient(170deg,rgba(245,197,66,.30),rgba(219,39,119,.18)) !important;
+  border:1px solid rgba(245,197,66,.8) !important;
+  box-shadow:0 0 0 1px rgba(245,197,66,.35),0 32px 62px -24px rgba(245,197,66,.8),inset 0 1px 0 rgba(255,255,255,.55) !important;}
+body .s35-pod-1::before{content:"👑";position:absolute;top:-25px;inset-inline:0;font-size:31px;line-height:1;
+  filter:drop-shadow(0 8px 16px rgba(245,197,66,.85));animation:s35-crown 2.6s ease-in-out infinite;}
+body .s35-pod-2::before{content:"🥈";position:absolute;top:-16px;inset-inline:0;font-size:20px;line-height:1;}
+body .s35-pod-3::before{content:"🥉";position:absolute;top:-16px;inset-inline:0;font-size:20px;line-height:1;}
+body .s35-pod-name{font-weight:900;font-size:.92rem;line-height:1.4;overflow-wrap:anywhere;}
+body .s35-pod-1 .s35-pod-name{font-size:1.1rem;}
+body.theme-dark .s35-pod-name{color:#fff;}
+body.theme-light .s35-pod-name{color:#1E1B4B;}
+body .s35-pod-pct{font-family:"Inter",sans-serif;font-weight:900;font-size:1.35rem;line-height:1.2;
+  background:linear-gradient(92deg,#F5C542,#DB2777,#67E8F9);-webkit-background-clip:text;background-clip:text;color:transparent;}
+body .s35-pod-1 .s35-pod-pct{font-size:1.8rem;}
+body .s35-pod-lbl{font-size:.68rem;font-weight:900;opacity:.85;}
+
+body .s35-clock-wrap{text-align:center;padding:10px 12px 4px;border-radius:20px;margin-bottom:10px;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);}
+body.theme-dark .s35-clock-wrap{background:linear-gradient(120deg,rgba(124,58,237,.34),rgba(8,145,178,.28));
+  border:1px solid rgba(255,255,255,.20);box-shadow:inset 0 1px 0 rgba(255,255,255,.26);}
+body.theme-light .s35-clock-wrap{background:linear-gradient(120deg,rgba(221,214,254,.9),rgba(186,230,253,.9));
+  border:1px solid rgba(255,255,255,.95);box-shadow:inset 0 1px 0 #fff;}
+body .s35-clock-wrap .hero-clock{font-size:clamp(30px,9vw,42px) !important;}
+@media(prefers-reduced-motion:reduce){
+  body .top3-grid .leader-card.rank-1::before,body .s35-pod-1::before{animation:none !important;}
+}
 </style>
 </head>
 <body>
@@ -23242,6 +23314,61 @@ document.addEventListener('click',(e)=>{
       schedule();return;
     }
   }).observe(document.body,{childList:true,subtree:true});
+}catch(_){}})();
+
+/* Podium D in hero (replaces big clock on home; clock only on schedule).
+   Data is read from the already-rendered published top-3 teams cards —
+   display only, no data or permission changes. */
+(function(){try{
+  var head=document.querySelector('.hero-head');
+  var clock=document.getElementById('heroClock');
+  if(!head||!clock)return;
+  var date=document.querySelector('.hero-date');
+  var pod=document.createElement('div');
+  pod.className='s35-podium';pod.id='s35Podium';
+  pod.setAttribute('aria-label','منصة تتويج الفرق الثلاثة الأولى');
+  clock.parentNode.insertBefore(pod,clock);
+  var last='';
+  function scrape(){
+    var cards=document.querySelectorAll('#top3TeamsContainer .leader-card');
+    var out=[];
+    cards.forEach(function(c,i){
+      if(i>2)return;
+      var name=(c.querySelector('.leader-name')||{}).textContent||'—';
+      var pct=(c.textContent.match(/(\d{1,3})%/)||[])[1];
+      out.push({name:name.replace(/^فرقة\s*/,'').trim(),pct:pct?pct+'%':'—'});
+    });
+    return out;
+  }
+  function render(){
+    var top=scrape();
+    while(top.length<3)top.push({name:'بانتظار النتائج',pct:'—'});
+    var key=top.map(function(t){return t.name+t.pct;}).join('|');
+    if(key===last)return;last=key;
+    var order=[1,0,2],labels=['المركز الثاني','المركز الأول','المركز الثالث'];
+    pod.innerHTML=order.map(function(idx,pos){
+      var t=top[idx];
+      return '<div class="s35-pod s35-pod-'+(idx+1)+'">'+
+        '<div class="s35-pod-name">'+t.name.replace(/[<>&"]/g,'')+'</div>'+
+        '<div class="s35-pod-pct">'+t.pct+'</div>'+
+        '<div class="s35-pod-lbl">'+labels[pos]+'</div></div>';
+    }).join('');
+  }
+  /* Clock lives ONLY inside the schedule page; podium owns the hero. */
+  var sched=document.getElementById('viewSchedule');
+  if(sched){
+    var wrap=document.createElement('div');
+    wrap.className='s35-clock-wrap';
+    wrap.appendChild(clock);
+    if(date)wrap.appendChild(date);
+    sched.insertBefore(wrap,sched.firstChild);
+    clock.hidden=false;if(date)date.hidden=false;
+  }
+  function sync(){pod.hidden=false;render();}
+  sync();
+  setInterval(sync,700);
+  new MutationObserver(function(){sync();})
+    .observe(document.getElementById('top3TeamsContainer')||document.body,{childList:true,subtree:true});
 }catch(_){}})();
 </script>
 
