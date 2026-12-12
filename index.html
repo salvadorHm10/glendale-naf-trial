@@ -6719,6 +6719,63 @@ body.viewer-mode #top3TeamsContainer .s45-note{
   margin-top:7px !important;padding-inline-start:7px !important;text-align:start;
 }
 </style>
+
+<style id="stage51-top3-leadership-list">
+/* Stage 51 (trial only, display only, VIEWER only): owner chose model A
+   "leadership list" for top-3 team evaluations, in the site's own look.
+   Horizontal numbered rows instead of narrow columns: rank number,
+   team logo, owner team name + code/rank, big overall %, then the four
+   metrics as chips in one row and the studied note. Card surface stays
+   the site's aurora glass (stage 39), dark and light. */
+body .s51-hidden{display:none !important;}
+body.viewer-mode #top3TeamsContainer{
+  display:grid !important;grid-template-columns:minmax(0,1fr) !important;
+  gap:12px !important;padding-top:6px !important;max-width:100%;box-sizing:border-box;}
+body.viewer-mode #top3TeamsContainer .leader-card{
+  padding:14px 16px 12px !important;min-height:0 !important;
+  box-sizing:border-box;min-width:0;max-width:100%;overflow:hidden;text-align:start;}
+body.viewer-mode #top3TeamsContainer .leader-card.rank-1{padding-top:14px !important;}
+body.viewer-mode #top3TeamsContainer .leader-card{order:0 !important;transform:none !important;}
+body .s51-head{display:flex;align-items:center;gap:12px;min-width:0;}
+body .s51-rank{font-size:2.15rem;font-weight:900;line-height:1;flex:0 0 auto;
+  font-variant-numeric:tabular-nums;color:rgba(148,163,184,.85);}
+body .leader-card.rank-1 .s51-rank{color:#f5c542;text-shadow:0 4px 18px rgba(245,197,66,.55);}
+body .leader-card.rank-2 .s51-rank{color:#cbd5e1;}
+body .leader-card.rank-3 .s51-rank{color:#e08a3c;}
+body.theme-light .s51-rank{color:rgba(100,116,139,.9);}
+body.theme-light .leader-card.rank-1 .s51-rank{color:#b45309;text-shadow:none;}
+body.theme-light .leader-card.rank-2 .s51-rank{color:#64748b;}
+body.theme-light .leader-card.rank-3 .s51-rank{color:#b45309;}
+body .s51-logo{width:58px !important;height:58px !important;flex:0 0 auto;object-fit:contain;
+  filter:drop-shadow(0 8px 16px rgba(0,0,0,.4));}
+body .s51-id{flex:1 1 auto;min-width:0;}
+body .s51-name{font-size:1.08rem;font-weight:900;line-height:1.35;overflow-wrap:anywhere;}
+body .s51-sub{font-size:.8rem;white-space:nowrap;font-weight:700;opacity:.78;margin-top:2px;}
+body .s51-overall{font-size:1.85rem;font-weight:900;line-height:1;flex:0 0 auto;
+  font-variant-numeric:tabular-nums;
+  background:linear-gradient(90deg,#f59e0b,#ec4899,#38bdf8);
+  -webkit-background-clip:text;background-clip:text;color:transparent;}
+body.theme-light .s51-overall{background:linear-gradient(90deg,#b45309,#be185d,#0369a1);
+  -webkit-background-clip:text;background-clip:text;}
+body .s51-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:12px;}
+body .s51-metric{background:rgba(127,127,127,.12);border:1px solid rgba(127,127,127,.24);
+  border-radius:13px;padding:7px 6px 8px;text-align:center;min-width:0;box-sizing:border-box;}
+body .s51-metric-label{font-size:.74rem;font-weight:700;opacity:.85;white-space:nowrap;}
+body .s51-metric-val{font-size:1.05rem;font-weight:900;line-height:1.3;font-variant-numeric:tabular-nums;}
+body .s51-bar{height:4px;border-radius:99px;background:rgba(127,127,127,.25);margin-top:4px;overflow:hidden;}
+body .s51-bar>span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8b7cf6,#38bdf8);}
+body .s51-metric.s51-low .s51-bar>span{background:linear-gradient(90deg,#f59e0b,#f43f5e);}
+body .s51-metric.s51-low .s51-metric-val{color:#f59e0b;}
+body .s51-note{margin-top:10px;font-size:.84rem;line-height:1.6;opacity:.95;
+  border-inline-start:3px solid #d4af37;padding-inline-start:9px;text-align:start;}
+@media(max-width:380px){
+  body .s51-rank{font-size:2rem;}
+  body .s51-logo{width:56px !important;height:56px !important;}
+  body .s51-name{font-size:1.05rem;}
+  body .s51-overall{font-size:1.7rem;}
+  body .s51-head{gap:9px;}
+}
+</style>
 </head>
 <body>
     <!-- Splash screen (v16.3.22) — loading screen like the OneState promo page -->
@@ -24771,6 +24828,84 @@ document.addEventListener('click',(e)=>{
   }
   fix();setInterval(fix,900);
   new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});
+}catch(_){}})();
+</script>
+
+
+<script>
+/* Stage 51: leadership-list top-3 teams (viewer). Display only:
+   reuses stage-45 metric values/note, stage-40 logo and owner team
+   names already in the DOM; hides original column pieces and restores
+   them for signed-in roles. */
+(function(){try{
+  var NAMES={'[FBI]':'الفرقة الاستخباراتية','[SOF]':'القوات الخاصة','[SWAT]':'التدخل السريع',
+             '[FTO]':'التدريب الميداني','[PPU]':'حاملين الشارة','الاعلام':'الإعلام'};
+  var TEAMS=Object.keys(NAMES);
+  var RANKS=['المركز الأول','المركز الثاني','المركز الثالث'];
+  function esc(s){return String(s).replace(/[&<>\"]/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function restore(card){
+    card.querySelectorAll('.s51-layout').forEach(function(el){el.remove();});
+    card.querySelectorAll('[data-s51-hidden]').forEach(function(el){
+      el.classList.remove('s51-hidden');el.removeAttribute('data-s51-hidden');});
+    delete card.dataset.s51sig;
+  }
+  function metricHtml(label,v){
+    return '<div class="s51-metric'+(v<90?' s51-low':'')+'">'+
+      '<div class="s51-metric-label">'+label+'</div>'+
+      '<div class="s51-metric-val">'+v+'%</div>'+
+      '<div class="s51-bar"><span style="width:'+v+'%"></span></div></div>';
+  }
+  function decorate(){
+    var cards=document.querySelectorAll('#top3TeamsContainer .leader-card');
+    if(!document.body.classList.contains('viewer-mode')){cards.forEach(restore);return;}
+    cards.forEach(function(card){
+      var block=card.querySelector('.s45-block');
+      if(!block)return; /* stage 45 has not decorated yet */
+      var vals={};
+      block.querySelectorAll('.s45-metric').forEach(function(m){
+        var label=((m.querySelector('.s45-metric-label')||{}).textContent||'').trim();
+        var mm=((m.querySelector('.s45-metric-val')||{}).textContent||'').match(/(\d+)/);
+        if(mm)vals[label]=Number(mm[1]);
+      });
+      var overall=vals['التقييم العام']!=null?vals['التقييم العام']:vals['العام'];
+      if(overall==null||vals['الانضباط']==null||vals['التفاعل']==null||vals['المهام']==null)return;
+      var team=null;
+      TEAMS.forEach(function(t){if(!team&&card.textContent.indexOf(t)>-1)team=t;});
+      if(!team)return;
+      var rank=card.classList.contains('rank-1')?1:card.classList.contains('rank-2')?2:3;
+      var note=((block.querySelector('.s45-note')||{}).textContent||'').trim();
+      var logo=card.querySelector('.s40-card-logo');
+      var sig=[team,rank,overall,vals['الانضباط'],vals['التفاعل'],vals['المهام'],note,logo?logo.src:''].join('|');
+      if(card.dataset.s51sig===sig&&card.querySelector('.s51-layout'))return;
+      restore(card);
+      card.dataset.s51sig=sig;
+      Array.prototype.forEach.call(card.children,function(el){
+        el.classList.add('s51-hidden');el.setAttribute('data-s51-hidden','1');});
+      var code=team.replace(/[\[\]]/g,'');
+      var layout=document.createElement('div');layout.className='s51-layout';
+      layout.innerHTML=
+        '<div class="s51-head">'+
+          '<div class="s51-rank">'+rank+'</div>'+
+          (logo?'<img class="s51-logo" alt="">':'')+
+          '<div class="s51-id"><div class="s51-name">'+esc(NAMES[team])+'</div>'+
+          '<div class="s51-sub">'+esc(code)+' · '+RANKS[rank-1]+(rank===1?' 👑':'')+'</div></div>'+
+          '<div class="s51-overall">'+overall+'%</div>'+
+        '</div>'+
+        '<div class="s51-metrics">'+
+          metricHtml('العام',overall)+
+          metricHtml('الانضباط',vals['الانضباط'])+
+          metricHtml('التفاعل',vals['التفاعل'])+
+          metricHtml('المهام',vals['المهام'])+
+        '</div>'+
+        (note?'<div class="s51-note">'+esc(note)+'</div>':'');
+      if(logo)layout.querySelector('.s51-logo').src=logo.src;
+      card.appendChild(layout);
+    });
+  }
+  decorate();
+  setInterval(decorate,900);
+  new MutationObserver(function(){decorate();}).observe(document.body,{childList:true,subtree:true});
 }catch(_){}})();
 </script>
 
