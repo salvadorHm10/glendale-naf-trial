@@ -6018,6 +6018,161 @@ body .s37-tz{font-size:.7rem;font-weight:800;opacity:.75;margin-top:2px;}
   body .s37-ring{transition:none !important;}
 }
 </style>
+
+<style id="stage38-aurora-horizon-clock">
+/* Stage 38 (trial only, display only): the top-3 teams podium leaves
+   the schedule page; in its exact hero place rises a brand-new
+   "Aurora Horizon" clock — animated aurora ribbons over a starfield,
+   huge glowing digits and a comet seconds line. The old ring clock
+   card is retired. No data/function/permission changes. */
+
+/* Podium never on the schedule page */
+body.s38-on-schedule .s35-podium,body.s38-on-supervision .s35-podium,
+body.s38-on-schedule .s35-podium-cap,body.s38-on-supervision .s35-podium-cap{display:none !important;}
+/* Original top-3 section retires: its podium now lives in the hero */
+body.s38-on-supervision #top3SupervisionSection{display:none !important;}
+/* Old ring clock retired everywhere */
+body .s37-clock{display:none !important;}
+/* New clock only while the schedule page is active */
+body .s38-clock{display:none;}
+body.s38-on-schedule .s38-clock{display:block;}
+
+body .s38-clock{position:relative;overflow:hidden;text-align:center;width:min(100%,540px);box-sizing:border-box;
+  margin:14px 0 8px;padding:26px 16px 20px;border-radius:30px;isolation:isolate;
+  backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);}
+body.theme-dark .s38-clock{
+  background:linear-gradient(180deg,#050816 0%,#0B1030 55%,#160B33 100%);
+  border:1px solid rgba(167,139,250,.45);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -30px 60px -30px rgba(124,58,237,.8),
+    0 34px 70px -30px rgba(76,29,149,.95);}
+body.theme-light .s38-clock{
+  background:linear-gradient(180deg,#DBEAFE 0%,#EDE9FE 55%,#FCE7F3 100%);
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -30px 60px -34px rgba(167,139,250,.9),
+    0 30px 60px -30px rgba(76,29,149,.6);}
+/* Starfield */
+body .s38-stars{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.8;
+  background-image:
+    radial-gradient(1.6px 1.6px at 12% 22%,#fff,transparent 60%),
+    radial-gradient(1.2px 1.2px at 28% 12%,#BAE6FD,transparent 60%),
+    radial-gradient(1.8px 1.8px at 46% 30%,#fff,transparent 60%),
+    radial-gradient(1.2px 1.2px at 63% 16%,#FBCFE8,transparent 60%),
+    radial-gradient(1.6px 1.6px at 78% 26%,#fff,transparent 60%),
+    radial-gradient(1.2px 1.2px at 90% 14%,#BAE6FD,transparent 60%),
+    radial-gradient(1.3px 1.3px at 36% 42%,#fff,transparent 60%),
+    radial-gradient(1.3px 1.3px at 70% 44%,#fff,transparent 60%);
+  animation:s38-twinkle 3.6s ease-in-out infinite alternate;}
+body.theme-light .s38-stars{opacity:.35;}
+@keyframes s38-twinkle{from{opacity:.45;}to{opacity:.95;}}
+/* Aurora ribbons */
+body .s38-aurora{position:absolute;inset:-40% -20% auto;height:120%;z-index:0;pointer-events:none;
+  filter:blur(26px) saturate(1.6);opacity:.85;
+  background:
+    radial-gradient(55% 42% at 22% 30%,rgba(45,212,191,.75),transparent 70%),
+    radial-gradient(50% 40% at 55% 18%,rgba(124,58,237,.85),transparent 70%),
+    radial-gradient(48% 42% at 84% 34%,rgba(219,39,119,.7),transparent 70%);
+  animation:s38-drift 11s ease-in-out infinite alternate;}
+@keyframes s38-drift{
+  from{transform:translateX(-4%) skewX(-6deg) scaleY(.92);}
+  to{transform:translateX(4%) skewX(6deg) scaleY(1.1);}}
+/* Horizon glow line at the base */
+body .s38-horizon{position:absolute;left:6%;right:6%;bottom:14px;height:2px;z-index:1;border-radius:99px;
+  background:linear-gradient(90deg,transparent,#2DD4BF,#7C3AED,#DB2777,#F5C542,transparent);
+  box-shadow:0 0 18px 3px rgba(124,58,237,.75);opacity:.9;}
+body .s38-inner{position:relative;z-index:2;}
+body .s38-cap{display:inline-flex;align-items:center;gap:8px;font-size:.74rem;font-weight:900;
+  padding:5px 14px;border-radius:99px;letter-spacing:.02em;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
+body.theme-dark .s38-cap{color:#FDE68A;background:rgba(255,255,255,.08);border:1px solid rgba(245,197,66,.45);}
+body.theme-light .s38-cap{color:#92400E;background:rgba(255,255,255,.65);border:1px solid rgba(245,197,66,.7);}
+body .s38-live{width:8px;height:8px;border-radius:50%;background:#22C55E;flex:0 0 auto;
+  box-shadow:0 0 0 0 rgba(34,197,94,.65);animation:s38-pulse 1.8s ease-out infinite;}
+@keyframes s38-pulse{70%{box-shadow:0 0 0 9px rgba(34,197,94,0);}100%{box-shadow:0 0 0 0 rgba(34,197,94,0);}}
+body .s38-clock #heroClock{display:block !important;font-family:"Inter",sans-serif !important;
+  font-weight:900 !important;font-size:clamp(56px,16.5vw,84px) !important;line-height:1.08 !important;
+  letter-spacing:.015em;margin-top:6px;direction:ltr;
+  background:linear-gradient(94deg,#5EEAD4 0%,#A78BFA 38%,#F472B6 72%,#FCD34D 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent !important;
+  filter:drop-shadow(0 14px 30px rgba(124,58,237,.55));}
+body .s38-clock .hero-date{display:block !important;font-weight:900;font-size:.9rem;margin-top:2px;}
+body.theme-dark .s38-clock .hero-date{color:#EDE9FE;text-shadow:0 2px 14px rgba(0,0,0,.6);}
+body.theme-light .s38-clock .hero-date{color:#312E81;}
+/* Comet seconds line */
+body .s38-sec{position:relative;height:6px;margin:16px 8px 4px;border-radius:99px;overflow:visible;}
+body.theme-dark .s38-sec{background:rgba(255,255,255,.14);}
+body.theme-light .s38-sec{background:rgba(76,29,149,.16);}
+body .s38-sec-fill{position:absolute;inset-inline-start:0;top:0;height:100%;width:0%;border-radius:99px;
+  background:linear-gradient(90deg,#2DD4BF,#7C3AED,#DB2777,#F5C542);
+  box-shadow:0 0 14px rgba(219,39,119,.8);transition:width .9s linear;}
+body .s38-sec-head{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;
+  transform:translate(50%,-50%);
+  background:radial-gradient(circle at 35% 35%,#fff,#F5C542 55%,#DB2777);
+  box-shadow:0 0 18px 4px rgba(245,197,66,.85);}
+body .s38-tz{font-size:.7rem;font-weight:800;margin-top:8px;opacity:.85;}
+body.theme-dark .s38-tz{color:#C4B5FD;}
+body.theme-light .s38-tz{color:#5B21B6;}
+
+/* ===== Supervisors podium: Crystal Aurora Pillars (new design) ===== */
+body .s38-sup{display:none;width:min(100%,540px);box-sizing:border-box;margin:14px 0 8px;
+  position:relative;overflow:hidden;border-radius:30px;padding:22px 14px 16px;isolation:isolate;
+  backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);}
+body.s38-on-supervision .s38-sup{display:block;}
+body.theme-dark .s38-sup{background:linear-gradient(180deg,#070818,#120A2E 60%,#1B0B38);
+  border:1px solid rgba(245,197,66,.4);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 34px 70px -30px rgba(76,29,149,.95);}
+body.theme-light .s38-sup{background:linear-gradient(180deg,#EFF6FF,#EDE9FE 60%,#FDF2F8);
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:inset 0 1px 0 #fff,0 30px 60px -30px rgba(76,29,149,.6);}
+body .s38-sup-cap{position:relative;z-index:2;text-align:center;font-weight:900;font-size:.92rem;}
+body.theme-dark .s38-sup-cap{color:#F5C542;text-shadow:0 0 24px rgba(245,197,66,.6);}
+body.theme-light .s38-sup-cap{color:#92400E;}
+body .s38-pillars{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1.18fr 1fr;
+  gap:10px;align-items:end;margin-top:30px;}
+body .s38-pillar{position:relative;text-align:center;padding:34px 6px 14px;
+  border-radius:22px 22px 14px 14px;overflow:visible;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);}
+body .s38-pillar::after{content:"";position:absolute;inset:auto 12% 0;height:3px;border-radius:99px;
+  background:linear-gradient(90deg,transparent,currentColor,transparent);opacity:.85;}
+body.theme-dark .s38-pillar{background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.03));
+  border:1px solid rgba(255,255,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.4);}
+body.theme-light .s38-pillar{background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.5));
+  border:1px solid rgba(255,255,255,.95);box-shadow:inset 0 1px 0 #fff;}
+body .s38-pillar-1{padding-top:44px;padding-bottom:26px;color:#F5C542;
+  background:radial-gradient(100% 90% at 50% 0%,rgba(245,197,66,.55),transparent 68%),
+    linear-gradient(180deg,rgba(245,197,66,.28),rgba(219,39,119,.14)) !important;
+  border:1px solid rgba(245,197,66,.85) !important;
+  box-shadow:0 0 0 1px rgba(245,197,66,.3),0 36px 66px -26px rgba(245,197,66,.85),inset 0 1px 0 rgba(255,255,255,.6) !important;}
+body .s38-pillar-2{color:#94A3B8;padding-bottom:18px;}
+body .s38-pillar-3{color:#D97706;padding-bottom:10px;}
+body .s38-medal{position:absolute;top:-24px;inset-inline:0;font-size:34px;line-height:1;
+  filter:drop-shadow(0 10px 18px rgba(0,0,0,.35));}
+body .s38-pillar-1 .s38-medal{font-size:42px;top:-32px;animation:s38-float 2.8s ease-in-out infinite;}
+@keyframes s38-float{50%{transform:translateY(-6px) rotate(-4deg);}}
+body .s38-ava{width:52px;height:52px;margin:0 auto 8px;border-radius:50%;display:flex;
+  align-items:center;justify-content:center;font-family:"Inter",sans-serif;font-weight:900;font-size:1.25rem;
+  color:#fff;background:conic-gradient(from 210deg,#2DD4BF,#7C3AED,#DB2777,#F5C542,#2DD4BF);
+  box-shadow:0 14px 30px -10px rgba(124,58,237,.9),inset 0 0 0 3px rgba(255,255,255,.55);}
+body .s38-pillar-1 .s38-ava{width:62px;height:62px;font-size:1.5rem;}
+body .s38-sup-name{font-weight:900;font-size:.9rem;line-height:1.45;overflow-wrap:anywhere;}
+body .s38-pillar-1 .s38-sup-name{font-size:1.05rem;}
+body.theme-dark .s38-sup-name{color:#fff;}
+body.theme-light .s38-sup-name{color:#1E1B4B;}
+body .s38-sup-pct{font-family:"Inter",sans-serif;font-weight:900;font-size:1.3rem;line-height:1.25;
+  background:linear-gradient(92deg,#F5C542,#DB2777,#67E8F9);
+  -webkit-background-clip:text;background-clip:text;color:transparent;}
+body .s38-pillar-1 .s38-sup-pct{font-size:1.75rem;}
+body .s38-sup-lbl{font-size:.68rem;font-weight:900;opacity:.9;}
+body.theme-dark .s38-sup-lbl{color:#EDE9FE;}
+body.theme-light .s38-sup-lbl{color:#3730A3;}
+@media(prefers-reduced-motion:reduce){body .s38-pillar-1 .s38-medal{animation:none !important;}}
+@media(max-width:420px){
+  body .s38-clock{padding:20px 12px 16px;border-radius:24px;}
+}
+@media(prefers-reduced-motion:reduce){
+  body .s38-aurora,body .s38-stars,body .s38-live{animation:none !important;}
+  body .s38-sec-fill{transition:none !important;}
+}
+</style>
 </head>
 <body>
     <!-- Splash screen (v16.3.22) — loading screen like the OneState promo page -->
@@ -23522,6 +23677,107 @@ document.addEventListener('click',(e)=>{
     minHand.style.transform='rotate('+((min+sec/60)*6)+'deg)';
   }
   tick();setInterval(tick,500);
+}catch(_){}})();
+</script>
+
+
+<script>
+/* Aurora Horizon clock: takes the podium's hero place on the schedule
+   page only. The site's own synchronized clock/date elements are moved
+   (never recreated) into the new card; the podium is hidden while the
+   schedule view is active and returns on other pages. Display only. */
+(function(){try{
+  var sched=document.getElementById('viewSchedule');
+  var clock=document.getElementById('heroClock');
+  var head=document.querySelector('.hero-head');
+  if(!sched||!clock||!head)return;
+  var date=document.querySelector('.hero-date');
+  var card=document.createElement('div');
+  card.className='s38-clock';card.id='s38Clock';
+  card.setAttribute('aria-label','الساعة الحالية بتوقيت الجزائر');
+  card.innerHTML='<div class="s38-stars"></div><div class="s38-aurora"></div>'+
+    '<div class="s38-horizon"></div>'+
+    '<div class="s38-inner"><span class="s38-cap"><span class="s38-live"></span>الآن في غلينديل</span>'+
+    '<div class="s38-slot"></div>'+
+    '<div class="s38-sec"><div class="s38-sec-fill"></div><div class="s38-sec-head"></div></div>'+
+    '<div class="s38-tz">بتوقيت الجزائر • متزامنة دائماً مع الخادم</div></div>';
+  var slot=card.querySelector('.s38-slot');
+  slot.appendChild(clock);
+  if(date)slot.appendChild(date);
+  clock.hidden=false;if(date)date.hidden=false;
+  /* Rise exactly where the podium stands in the hero */
+  var cap=head.querySelector('.s35-podium-cap');
+  if(cap&&cap.parentNode===head)head.insertBefore(card,cap);
+  else{
+    var h1=head.querySelector('.hero-h1');
+    if(h1)head.insertBefore(card,h1);else head.appendChild(card);
+  }
+  var fill=card.querySelector('.s38-sec-fill');
+  var comet=card.querySelector('.s38-sec-head');
+  function tick(){
+    var m=String(clock.textContent||'').match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+    if(!m)return;
+    var sec=m[3]?+m[3]:0;
+    var pct=(sec/60*100).toFixed(1)+'%';
+    fill.style.width=pct;
+    comet.style.insetInlineStart=pct;
+  }
+  function syncTab(){
+    document.body.classList.toggle('s38-on-schedule',!sched.classList.contains('hidden'));
+  }
+  syncTab();tick();
+  setInterval(function(){syncTab();tick();},400);
+  new MutationObserver(syncTab).observe(sched,{attributes:true,attributeFilter:['class']});
+}catch(_){}})();
+
+/* Supervisors Crystal Pillars podium in the hero place on supervision page */
+(function(){try{
+  var sup=document.getElementById('viewSupervision');
+  var head=document.querySelector('.hero-head');
+  if(!sup||!head)return;
+  var card=document.createElement('div');
+  card.className='s38-sup';card.id='s38SupPodium';
+  card.setAttribute('aria-label','منصة تتويج أوائل رتب الإشراف');
+  card.innerHTML='<div class="s38-stars"></div><div class="s38-aurora"></div>'+
+    '<div class="s38-sup-cap">🏆 أوائل رتب الإشراف</div><div class="s38-pillars"></div>';
+  var cap=head.querySelector('.s35-podium-cap');
+  if(cap&&cap.parentNode===head)head.insertBefore(card,cap);
+  else head.appendChild(card);
+  var pillars=card.querySelector('.s38-pillars');
+  var last='';
+  function esc(t){return String(t||'').replace(/[<>&"]/g,'');}
+  function render(){
+    var cards=document.querySelectorAll('#top3Container .leader-card');
+    var out=[];
+    cards.forEach(function(c,i){
+      if(i>2)return;
+      var name=((c.querySelector('.leader-name')||{}).textContent||'—').trim();
+      var pct=(c.textContent.match(/(\d{1,3})%/)||[])[1];
+      out.push({name:name,pct:pct?pct+'%':'—'});
+    });
+    while(out.length<3)out.push({name:'بانتظار النتائج',pct:'—'});
+    var key=out.map(function(t){return t.name+t.pct;}).join('|');
+    if(key===last)return;last=key;
+    var order=[1,0,2],medals=['🥈','👑','🥉'],
+        labels=['المركز الثاني','المركز الأول','المركز الثالث'];
+    pillars.innerHTML=order.map(function(idx,pos){
+      var t=out[idx];
+      var initial=esc((t.name.replace(/^[^A-Za-z\u0600-\u06FF]+/,'')[0]||'★').toUpperCase());
+      return '<div class="s38-pillar s38-pillar-'+(idx+1)+'">'+
+        '<div class="s38-medal">'+medals[pos]+'</div>'+
+        '<div class="s38-ava">'+initial+'</div>'+
+        '<div class="s38-sup-name">'+esc(t.name)+'</div>'+
+        '<div class="s38-sup-pct">'+esc(t.pct)+'</div>'+
+        '<div class="s38-sup-lbl">'+labels[pos]+'</div></div>';
+    }).join('');
+  }
+  function syncSup(){
+    document.body.classList.toggle('s38-on-supervision',!sup.classList.contains('hidden'));
+    render();
+  }
+  syncSup();
+  setInterval(syncSup,600);
+  new MutationObserver(syncSup).observe(sup,{attributes:true,attributeFilter:['class']});
 }catch(_){}})();
 </script>
 
