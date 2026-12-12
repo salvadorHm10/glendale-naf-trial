@@ -5727,6 +5727,9 @@ body .next-appt-card .count .unit{font-size:.62rem !important;font-weight:900 !i
   body .next-appt-card .count{width:100%;}
   body .next-appt-card .count .num{font-size:19px !important;}
 }
+
+/* ===== 6. Honor board: viewer only (owner order, no duplicate) ===== */
+body:not(.viewer-mode) .honor-board{display:none !important;}
 @media(prefers-reduced-motion:reduce){
   body .drawer.open .drawer-logo,body .drawer.open .drawer-title .s34-l,
   body .drawer.open .drawer-item{animation:none !important;}
