@@ -6989,6 +6989,118 @@ body.viewer-mode.theme-dark .drawer-sep{background:#262B34 !important}
 body.viewer-mode .drawer-foot{color:#8A919E !important}
 body.viewer-mode .drawer-backdrop{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;background:rgba(10,12,18,.45) !important}
 </style>
+
+<style id="stage58-cockpit-calm">
+/* Stage 58 (trial, signed-in cockpit ONLY): owner screenshots palette —
+   dark glass #12161B + calm green #2FA36B + brushed brass #C9A24B;
+   light cream #F7F5EE + same green/brass. Unnecessary viewer results
+   removed from cockpit, graphics/tables calm, hero+nav compact (image 3
+   shrunk). Viewer untouched: every rule scoped body:not(.viewer-mode). */
+body:not(.viewer-mode){--accent:#2FA36B !important;--s58-green:#2FA36B;--s58-brass:#C9A24B;}
+body:not(.viewer-mode).theme-dark{background:#101318 !important;color:#E8ECF1 !important;}
+body:not(.viewer-mode).theme-light{background:#ECE9DF !important;color:#1B2027 !important;}
+body:not(.viewer-mode)::before,body:not(.viewer-mode)::after{display:none !important;}
+
+/* Remove unnecessary results from cockpit (display only) */
+body:not(.viewer-mode) .hero-kicker,body:not(.viewer-mode) .hero-chip,
+body:not(.viewer-mode) .hero-pubrow,body:not(.viewer-mode) .hero-actions,
+body:not(.viewer-mode) .hero-banner,body:not(.viewer-mode) .hero-sub,
+body:not(.viewer-mode) #heroDiscord,body:not(.viewer-mode) .s35-podium,
+body:not(.viewer-mode) .s38-sup,body:not(.viewer-mode) .s38-clock,
+body:not(.viewer-mode) .hero-clock,body:not(.viewer-mode) #honorBoardSection,
+body:not(.viewer-mode) .honor-board{display:none !important;}
+
+/* Calm surfaces everywhere in cockpit: no aurora/gradient/glow */
+body:not(.viewer-mode) .panel,body:not(.viewer-mode) .kpi-card,
+body:not(.viewer-mode) .team-card,body:not(.viewer-mode) .hero-card,
+body:not(.viewer-mode) .drawer,body:not(.viewer-mode) .modal-box,
+body:not(.viewer-mode) .table-wrap,body:not(.viewer-mode) .sched-pro-card,
+body:not(.viewer-mode) .archive-item,body:not(.viewer-mode) .leader-card,
+body:not(.viewer-mode) .summary-notes-card,body:not(.viewer-mode) .sched-kpi-box{
+  backdrop-filter:none !important;-webkit-backdrop-filter:none !important;
+  box-shadow:none !important;border-radius:12px !important;}
+body:not(.viewer-mode).theme-dark .panel,body:not(.viewer-mode).theme-dark .kpi-card,
+body:not(.viewer-mode).theme-dark .team-card,body:not(.viewer-mode).theme-dark .hero-card,
+body:not(.viewer-mode).theme-dark .drawer,body:not(.viewer-mode).theme-dark .modal-box,
+body:not(.viewer-mode).theme-dark .table-wrap,body:not(.viewer-mode).theme-dark .sched-pro-card,
+body:not(.viewer-mode).theme-dark .archive-item,body:not(.viewer-mode).theme-dark .leader-card,
+body:not(.viewer-mode).theme-dark .summary-notes-card,body:not(.viewer-mode).theme-dark .sched-kpi-box{
+  background:#161B21 !important;border:1px solid #2A3038 !important;color:#E8ECF1 !important;}
+body:not(.viewer-mode).theme-light .panel,body:not(.viewer-mode).theme-light .kpi-card,
+body:not(.viewer-mode).theme-light .team-card,body:not(.viewer-mode).theme-light .hero-card,
+body:not(.viewer-mode).theme-light .drawer,body:not(.viewer-mode).theme-light .modal-box,
+body:not(.viewer-mode).theme-light .table-wrap,body:not(.viewer-mode).theme-light .sched-pro-card,
+body:not(.viewer-mode).theme-light .archive-item,body:not(.viewer-mode).theme-light .leader-card,
+body:not(.viewer-mode).theme-light .summary-notes-card,body:not(.viewer-mode).theme-light .sched-kpi-box{
+  background:#F7F5EE !important;border:1px solid #DDD6C4 !important;color:#1B2027 !important;}
+
+/* Header, tabs, bottom nav, drawer items: calm + compact (image 3 shrunk) */
+body:not(.viewer-mode) .topbar,body:not(.viewer-mode) header,
+body:not(.viewer-mode) .mobile-bottom-nav,body:not(.viewer-mode) .nav-bar{
+  backdrop-filter:none !important;-webkit-backdrop-filter:none !important;box-shadow:none !important;}
+body:not(.viewer-mode).theme-dark .mobile-bottom-nav{background:#12161B !important;border:1px solid #2A3038 !important;}
+body:not(.viewer-mode).theme-light .mobile-bottom-nav{background:#F7F5EE !important;border:1px solid #DDD6C4 !important;}
+body:not(.viewer-mode) .mobile-bottom-nav{padding:4px 6px !important;}
+body:not(.viewer-mode) .mbn-item{padding:5px 4px !important;font-size:10px !important;gap:2px !important;}
+body:not(.viewer-mode) .mbn-item svg{width:18px !important;height:18px !important;}
+body:not(.viewer-mode) .mbn-item.active,body:not(.viewer-mode) .tab-btn.active,
+body:not(.viewer-mode) .drawer-item.active{
+  background:rgba(47,163,107,.14) !important;color:#2FA36B !important;
+  box-shadow:inset 0 -2px 0 #C9A24B !important;border-radius:8px !important;}
+body:not(.viewer-mode) .drawer-item{background:transparent !important;box-shadow:none !important;}
+body:not(.viewer-mode) .btn-primary{background:#2FA36B !important;color:#fff !important;box-shadow:none !important;border-radius:8px !important;}
+body:not(.viewer-mode) button,body:not(.viewer-mode) input,body:not(.viewer-mode) select{
+  border-radius:8px !important;box-shadow:none !important;}
+
+/* Compact hero (image 3): title + search only, small */
+body:not(.viewer-mode) .hero-card{padding:10px 14px !important;margin:8px 0 !important;}
+body:not(.viewer-mode) .hero-h1,body:not(.viewer-mode) .hero-title{font-size:18px !important;line-height:1.35 !important;margin:2px 0 !important;}
+body:not(.viewer-mode) .hero-crumb{font-size:11px !important;opacity:.7;}
+body:not(.viewer-mode) .hero-search input,body:not(.viewer-mode) .hero-search{
+  min-height:38px !important;font-size:13px !important;}
+body:not(.viewer-mode) #cloudSyncBadge{font-size:11px !important;padding:6px 10px !important;}
+
+/* Tables calm like screenshots: brass rule, green accents, quiet zebra */
+body:not(.viewer-mode).theme-dark .off-table th,body:not(.viewer-mode).theme-dark .sup-table th,
+body:not(.viewer-mode).theme-dark table th{background:#1B2129 !important;color:#C9D4E3 !important;
+  border-bottom:2px solid #C9A24B !important;}
+body:not(.viewer-mode).theme-light .off-table th,body:not(.viewer-mode).theme-light .sup-table th,
+body:not(.viewer-mode).theme-light table th{background:#EFEAD9 !important;color:#24344A !important;
+  border-bottom:2px solid #C9A24B !important;}
+body:not(.viewer-mode).theme-dark .off-table td,body:not(.viewer-mode).theme-dark .sup-table td,
+body:not(.viewer-mode).theme-dark table td{border-color:#262D36 !important;color:#E8ECF1 !important;}
+body:not(.viewer-mode).theme-light .off-table td,body:not(.viewer-mode).theme-light .sup-table td,
+body:not(.viewer-mode).theme-light table td{border-color:#E3DCC8 !important;color:#1B2027 !important;}
+body:not(.viewer-mode).theme-dark table tr:nth-child(even) td{background:rgba(255,255,255,.02) !important;}
+body:not(.viewer-mode).theme-light table tr:nth-child(even) td{background:rgba(201,162,75,.05) !important;}
+body:not(.viewer-mode) .off-table td,body:not(.viewer-mode) .sup-table td{
+  padding-top:4px !important;padding-bottom:4px !important;}
+
+/* Graphics calm: progress/bars/sparklines green+brass, no neon */
+body:not(.viewer-mode) .progress-fill,body:not(.viewer-mode) .bar-fill,
+body:not(.viewer-mode) [class*="progress"]>[class*="fill"]{
+  background:linear-gradient(90deg,#2FA36B,#C9A24B) !important;box-shadow:none !important;}
+body:not(.viewer-mode) .s56-noc{margin:8px 0 !important;padding:12px 14px !important;}
+body:not(.viewer-mode) .s56-num b{font-size:22px !important;}
+body:not(.viewer-mode) .s56-spark{height:26px !important;}
+
+/* Everything in same format, step by step: share/summary out, schedule
+   KPIs + header buttons calm, hero decoration out */
+body:not(.viewer-mode) #nafShareBtn,body:not(.viewer-mode) .hero-img{display:none !important;}
+body:not(.viewer-mode).theme-dark .sched-calendar-wrap,body:not(.viewer-mode).theme-dark .sched-section-block{
+  background:#161B21 !important;border:1px solid #2A3038 !important;box-shadow:none !important;}
+body:not(.viewer-mode).theme-light .sched-calendar-wrap,body:not(.viewer-mode).theme-light .sched-section-block{
+  background:#F7F5EE !important;border:1px solid #DDD6C4 !important;box-shadow:none !important;}
+body:not(.viewer-mode) .sched-kpi-val{color:#2FA36B !important;}
+body:not(.viewer-mode) .sched-kpi-box{border-top:2px solid #C9A24B !important;}
+body:not(.viewer-mode).theme-dark .topbar button,body:not(.viewer-mode).theme-dark header button{
+  background:#1B2129 !important;color:#E8ECF1 !important;border:1px solid #2A3038 !important;}
+body:not(.viewer-mode).theme-light .topbar button,body:not(.viewer-mode).theme-light header button{
+  background:#F7F5EE !important;color:#1B2027 !important;border:1px solid #DDD6C4 !important;}
+body:not(.viewer-mode) .tab-btn,body:not(.viewer-mode) .sched-pill-btn{
+  background:transparent !important;box-shadow:none !important;}
+body:not(.viewer-mode) .sched-pill-btn.active{background:rgba(47,163,107,.14) !important;color:#2FA36B !important;}
+</style>
 </head>
 <body>
     <!-- Splash screen (v16.3.22) — loading screen like the OneState promo page -->
