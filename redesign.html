@@ -38,6 +38,46 @@ dialog{border:1px solid var(--line);border-radius:26px;background:var(--bg2);col
 .login-roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:18px 0}.login-roles span{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:13px;text-align:center;font-weight:800}.login-logo{width:112px;display:block;margin:0 auto 8px;filter:drop-shadow(0 18px 32px rgba(139,92,246,.4))}.primary-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 @media(max-width:860px){.mobile-brand{display:flex}.desktop-title{display:none}.top{gap:8px}.actions{gap:6px}.loginbtn{padding:10px 12px;font-size:14px}.searchbtn{padding:10px 12px}.searchbtn kbd{display:none}.iconbtn{padding:10px 12px}.mobile-brand{gap:7px}.mobile-brand img{width:38px;height:42px}.mobile-brand b{font-size:14px;white-space:nowrap}.mobile-brand small{white-space:nowrap}.hero-logo{width:128px;opacity:.2;bottom:8px}.hero-copy{max-width:100%}.pod .team-logo{width:64px;height:64px}.team .team-logo{margin-inline:auto}.team{text-align:center}.team .bar{text-align:right}}
 @media(max-width:860px){.layout{display:block}.side{display:none}main{padding:16px 14px 105px}.top{align-items:flex-start}.searchbtn{min-width:auto}.searchbtn span{display:none}.card,.card.wide,.card.half{grid-column:1/-1}.podium{gap:8px}.pod{padding:14px 8px}.bottom{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;z-index:9;left:10px;right:10px;bottom:10px;padding:7px;border:1px solid var(--line);border-radius:24px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(24px)}.bottom button{padding:9px 2px;font-size:12px;text-align:center}.fab{bottom:92px;width:50px;height:50px}}
+
+/* v3 responsive repair: phone screenshots showed desktop sidebar at ~980px CSS width */
+html,body{overflow-x:hidden}
+main{min-width:0}.card,.pod,.team,.video,.legacy-card,.event,.person{min-width:0}
+.teamgrid,.media,.legacy-grid,.cockpit{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.login-roles{grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr))}
+.tablewrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tablewrap table{min-width:540px}
+.person summary{flex-wrap:wrap}.person summary b{min-width:0;overflow-wrap:anywhere}
+.people-head{display:grid;grid-template-columns:52px 1fr auto auto;gap:14px;padding:10px 16px;color:var(--muted);font-size:13px;font-weight:800}
+.media-account{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin:18px 0}
+.publish-form{display:grid;gap:12px}.publish-form label{display:grid;gap:6px;font-weight:800}
+.publish-form input,.publish-form select,.publish-form textarea{width:100%;padding:13px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text)}
+.perm-table td:first-child{font-weight:900;white-space:nowrap}
+@media(max-width:1180px){
+ .layout{display:block}.side{display:none}
+ main{padding:18px clamp(12px,3vw,28px) 112px}
+ .mobile-brand{display:flex}.desktop-title{display:none}
+ .top{flex-wrap:wrap;align-items:center}.actions{flex-wrap:wrap}
+ .card,.card.wide,.card.half{grid-column:1/-1}
+ .bottom{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;z-index:9;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));padding:7px;border:1px solid var(--line);border-radius:24px;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(24px)}
+ .bottom button{padding:9px 2px;font-size:12px;text-align:center;min-width:0}
+ .fab{bottom:calc(96px + env(safe-area-inset-bottom));width:50px;height:50px}
+ .hero-logo{width:150px;opacity:.16;bottom:0}
+}
+@media(max-width:640px){
+ main{padding-inline:12px}.top{gap:8px}.actions{gap:6px;margin-inline-start:auto}
+ .searchbtn{min-width:auto;padding:10px 12px}.searchbtn span,.searchbtn kbd{display:none}
+ .loginbtn{padding:10px 12px;font-size:14px}.iconbtn{padding:10px 12px}
+ .mobile-brand img{width:36px;height:40px}.mobile-brand b{font-size:13px;white-space:nowrap}.mobile-brand small{white-space:nowrap}
+ .hero{padding:22px 18px;border-radius:26px}.hero-logo{display:none}
+ h1{font-size:34px}.ticker .chip{padding:8px 11px;font-size:14px}
+ .grid{gap:14px}.card{padding:18px 14px}
+ .podium{grid-template-columns:1fr;align-items:stretch;gap:10px}
+ .pod,.pod.first,.pod.second,.pod.third{min-height:0;padding:16px}
+ .pod .team-logo{width:64px;height:64px}.medal{font-size:28px}
+ .big{font-size:44px}.people-head{display:none}
+ .timeline{padding-inline-start:22px}.event{padding:15px}
+ dialog{width:calc(100vw - 24px)}.modal{padding:18px}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style></head>
 <body>
@@ -79,13 +119,23 @@ dialog{border:1px solid var(--line);border-radius:26px;background:var(--bg2);col
 
 <section class="page" id="people"><div class="eyebrow">الأفراد</div><h2>المشرفون</h2><p class="muted">قائمة قابلة للتوسيع والفلترة. لا تُعرض نسب فردية مخترعة في هذه النسخة؛ تُربط لاحقاً بالبيانات المنشورة فقط.</p>
 <div class="filters" id="peopleFilters"><button class="active" data-filter="all">الكل</button><button data-filter="FBI">FBI</button><button data-filter="SOF">SOF</button><button data-filter="SWAT">SWAT</button><button data-filter="FTO">FTO</button></div>
-<div id="peopleList"></div></section>
+<div class="people-head" aria-hidden="true"><span>الترتيب</span><span>المشرف</span><span>الفرقة</span><span>النسبة</span></div><div id="peopleList"></div></section>
 
 <section class="page" id="teams"><div class="eyebrow">الفرق</div><h2>ترتيب الفرق الكامل</h2><p class="muted">آخر إجماليات منشورة معروفة، دون تغيير أي قيمة.</p><div class="teamgrid" id="teamGrid"></div>
 <div class="grid"><article class="card wide"><h3>مقارنة بصرية</h3><div class="tablewrap"><table><thead><tr><th>الفرقة</th><th>الإجمالي</th><th>الحالة</th></tr></thead><tbody id="teamRows"></tbody></table></div></article>
 <article class="card"><h3>رادار تجريبي</h3><svg viewBox="0 0 200 180" width="100%"><polygon points="100,15 175,75 145,160 55,160 25,75" fill="rgba(139,92,246,.25)" stroke="#8b5cf6" stroke-width="3"/><text x="88" y="12" fill="currentColor">انضباط</text><text x="145" y="175" fill="currentColor">تفاعل</text><text x="20" y="175" fill="currentColor">مهام</text></svg><p class="muted">يُربط بالمكونات المنشورة في مرحلة البيانات.</p></article></div></section>
 
-<section class="page" id="media"><div class="eyebrow">الميديا</div><h2>المقاطع والإعلانات</h2><p class="notice">واجهة تجريبية فقط: لا رفع، لا Storage، لا روابط إنتاجية، ولا تفعيل وظيفي لقسم الإعلام.</p>
+<section class="page" id="media"><div class="eyebrow">الميديا</div><h2>المقاطع والإعلانات</h2><p class="notice">حساب الإعلام MEDIA1 ومسار media_clips معروضان للمراجعة؛ النشر معطّل في التجريبي، ولا Storage أو روابط إنتاجية.</p>
+<div class="media-account">
+<article class="card" style="grid-column:auto"><div class="eyebrow">حساب الإعلام</div><h3>MEDIA1 — نشر الفيديوهات</h3><p class="muted">مسار مستقل واضح داخل قسم الميديا، يعتمد مجموعة <b dir="ltr">media_clips</b> القائمة في تصميم المشروع بدل مسار جديد. في هذه النسخة التجريبية النموذج معطّل ولا يجمع بيانات ولا يتصل بالإنتاج.</p><button class="loginbtn" data-open-login>دخول حساب الإعلام</button></article>
+<article class="card" style="grid-column:auto"><h3>نشر مقطع جديد</h3><form class="publish-form" aria-label="نموذج نشر فيديو تجريبي معطل"><label>العنوان<input disabled placeholder="عنوان المقطع"></label><label>رابط الفيديو<input disabled dir="ltr" placeholder="https://…"></label><label>التصنيف<select disabled><option>تدريبات</option><option>لقطات</option><option>إعلانات</option><option>أحداث</option></select></label><button class="pillbtn" disabled>النشر معطّل في التجريبي</button></form></article>
+</div>
+<article class="card full" style="margin-bottom:18px"><h3>صلاحيات الإعلام المقترحة</h3><div class="tablewrap"><table class="perm-table"><thead><tr><th>الدور</th><th>قراءة المقاطع</th><th>إنشاء</th><th>تعديل/حذف</th><th>تثبيت</th></tr></thead><tbody>
+<tr><td>المشاهد</td><td>نعم</td><td>لا</td><td>لا</td><td>لا</td></tr>
+<tr><td>MEDIA1</td><td>نعم</td><td>مقاطعه فقط</td><td>مقاطعه فقط</td><td>لا</td></tr>
+<tr><td>COL1 / COL2</td><td>نعم</td><td>نعم</td><td>الكل</td><td>COL1 فقط</td></tr>
+<tr><td>بقية الأدوار</td><td>نعم</td><td>لا</td><td>لا</td><td>لا</td></tr>
+</tbody></table></div><p class="muted">التفعيل يحتاج مراجعة Diff القواعد واختبار staging وحساب MEDIA1 مفعّلاً هناك؛ لا تفعيل إنتاجي في هذه النسخة.</p></article>
 <div class="filters"><button class="active">الكل</button><button>تدريبات</button><button>لقطات</button><button>إعلانات</button><button>أحداث</button></div>
 <div class="media">
 <article class="video video-slot" data-video-slot="media-1"><div class="thumb"><img src="redesign-assets/logo.webp" alt=""><span class="playmark">▶</span></div><div><span class="slot-badge">بانتظار فيديو الياس</span><h3>موضع فيديو 1</h3><p class="muted">العنوان والوصف والتصنيف تُضاف من الفيديو نفسه عند وصوله.</p><button class="pillbtn media-open">معاينة المشغل</button></div></article>
@@ -104,7 +154,7 @@ dialog{border:1px solid var(--line);border-radius:26px;background:var(--bg2);col
 <article class="legacy-card"><div class="legacy-icon">📣</div><h3>إعلانات ديسكورد</h3><p class="muted">بطاقات وإعلانات جاهزة للنسخ عند الربط.</p><button class="pillbtn" disabled>معاينة بصرية</button></article>
 <article class="legacy-card"><div class="legacy-icon">💬</div><h3>الشكاوى</h3><p class="muted">زر الشكوى الدائري محفوظ أسفل الشاشة.</p><button class="pillbtn" id="complaintInfo">عن الشكاوى</button></article>
 <article class="legacy-card"><div class="legacy-icon">⬇️</div><h3>التصدير والطباعة</h3><p class="muted">Excel وPDF وبطاقة ديسكورد في مرحلة ربط البيانات.</p><button class="pillbtn" disabled>مرحلة الربط</button></article>
-<article class="legacy-card"><img class="team-logo" src="redesign-assets/logo.webp" alt="شعار Police Glendale NAF" style="margin-inline:0"><h3>تسجيل الدخول</h3><p class="muted">COL1 وCOL2 والمستشارون وقادة الفرق.</p><button class="loginbtn" data-open-login>تسجيل الدخول</button></article>
+<article class="legacy-card"><img class="team-logo" src="redesign-assets/logo.webp" alt="شعار Police Glendale NAF" style="margin-inline:0"><h3>تسجيل الدخول</h3><p class="muted">COL1 وCOL2 والمستشارون وقادة الفرق وحساب الإعلام MEDIA1 لنشر الفيديوهات.</p><button class="loginbtn" data-open-login>تسجيل الدخول</button></article>
 </div></section>
 
 <section class="page" id="cockpit"><div class="eyebrow">COL1</div><h2>قمرة القيادة — معاينة بصرية</h2><p class="notice">لا مسار محمي فعلياً هنا، ولا Claims أو Webhook أو نشر. الحماية الحقيقية تبقى في Firebase Auth وقواعد Firestore الحالية، وأي ربط لاحق يحتاج قراراً مستقلاً واختبار staging.</p>
@@ -121,7 +171,7 @@ dialog{border:1px solid var(--line);border-radius:26px;background:var(--bg2);col
 
 <dialog id="searchDialog"><div class="modal"><h2>البحث العام</h2><input id="searchInput" placeholder="ابحث عن فرقة، موعد، مشرف…" aria-label="البحث العام"><div id="searchResults"></div><button class="pillbtn" id="closeSearch">إغلاق</button></div></dialog>
 <dialog id="mediaDialog"><div class="modal"><div class="thumb" style="border-radius:20px"><img src="redesign-assets/logo.webp" alt=""><span class="playmark">▶</span></div><h2 style="margin-top:18px">موضع فيديو جاهز</h2><p class="muted">بانتظار فيديوهات الياس؛ لا فيديو مرتبطاً بعد في هذه النسخة.</p><button class="pillbtn" id="closeMedia">إغلاق</button></div></dialog>
-<dialog id="loginDialog" aria-labelledby="loginTitle"><div class="modal"><img class="login-logo" src="redesign-assets/logo.webp" alt="شعار Police Glendale NAF"><h2 id="loginTitle" style="text-align:center">تسجيل الدخول</h2><p class="muted" style="text-align:center">اختر دورك في النسخة التجريبية الحالية. هذه المعاينة لا تجمع رموزاً ولا تتصل ببيانات الإنتاج.</p><div class="login-roles"><span>COL1</span><span>COL2</span><span>CMA1</span><span>CMA2</span><span>قادة FBI</span><span>قادة SOF</span><span>قادة SWAT</span><span>قادة FTO</span></div><div class="filters" style="justify-content:center"><a class="loginbtn primary-link" href="./index.html">فتح تسجيل دخول النسخة التجريبية</a><button class="pillbtn" id="closeLogin">إغلاق</button></div></div></dialog>
+<dialog id="loginDialog" aria-labelledby="loginTitle"><div class="modal"><img class="login-logo" src="redesign-assets/logo.webp" alt="شعار Police Glendale NAF"><h2 id="loginTitle" style="text-align:center">تسجيل الدخول</h2><p class="muted" style="text-align:center">اختر دورك في النسخة التجريبية الحالية. هذه المعاينة لا تجمع رموزاً ولا تتصل ببيانات الإنتاج.</p><div class="login-roles"><span>COL1</span><span>COL2</span><span>CMA1</span><span>CMA2</span><span>قادة FBI</span><span>قادة SOF</span><span>قادة SWAT</span><span>قادة FTO</span><span>MEDIA1 — الإعلام</span></div><div class="filters" style="justify-content:center"><a class="loginbtn primary-link" href="./index.html">فتح تسجيل دخول النسخة التجريبية</a><button class="pillbtn" id="closeLogin">إغلاق</button></div></div></dialog>
 <dialog id="complaintDialog"><div class="modal"><img class="login-logo" src="redesign-assets/logo.webp" alt=""><h2>الشكاوى</h2><p class="muted">زر الشكوى السابق محفوظ في التصميم. الإرسال الفعلي يُربط لاحقاً بنفس الصلاحيات الحالية، وتصل الشكاوى إلى COL1 فقط.</p><button class="pillbtn" id="closeComplaint">إغلاق</button></div></dialog>
 
 <script>
