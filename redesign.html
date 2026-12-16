@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Police Glendale NAF — نسخة تجريبية</title>
+<meta name="theme-color" content="#070b1d">
+<style>
+:root{--bg:#070b1d;--bg2:#0b1230;--card:rgba(255,255,255,.065);--card2:rgba(255,255,255,.1);--text:#f5f7ff;--muted:#aab4d6;--line:rgba(255,255,255,.13);--violet:#8b5cf6;--blue:#38bdf8;--gold:#f5c451;--green:#34d399;--red:#fb7185;--radius:22px;--shadow:0 24px 70px rgba(0,0,0,.38)}
+html[data-theme=light]{--bg:#eef2ff;--bg2:#fff;--card:rgba(255,255,255,.72);--card2:#fff;--text:#111936;--muted:#5b678c;--line:rgba(17,25,54,.13);--shadow:0 20px 50px rgba(55,70,140,.16)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:"IBM Plex Sans Arabic",Cairo,Tahoma,Arial,sans-serif;background:radial-gradient(900px 500px at 85% -10%,rgba(139,92,246,.38),transparent 60%),radial-gradient(800px 500px at 0 20%,rgba(56,189,248,.22),transparent 55%),linear-gradient(160deg,var(--bg),var(--bg2));color:var(--text);min-height:100vh}
+button,input,select{font:inherit}button{cursor:pointer}.num{font-family:Inter,Arial,sans-serif;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:embed}
+.layout{display:grid;grid-template-columns:250px 1fr;min-height:100vh}.side{position:sticky;top:0;height:100vh;padding:26px 18px;border-inline-end:1px solid var(--line);background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(22px);z-index:5}
+.brand{display:flex;gap:12px;align-items:center;margin-bottom:30px}.shield{width:52px;height:58px;display:grid;place-items:center;font-size:27px;background:linear-gradient(145deg,#151b3d,#050816);border:1px solid rgba(245,196,81,.65);clip-path:polygon(50% 0,92% 12%,88% 68%,50% 100%,12% 68%,8% 12%);color:var(--gold)}
+.brand b{font-size:19px;line-height:1.15}.brand small{color:var(--muted)}.nav{display:grid;gap:8px}.nav button,.bottom button{border:0;background:transparent;color:var(--muted);padding:13px 15px;border-radius:15px;text-align:right;font-weight:700;min-height:48px}.nav button.active,.bottom button.active{background:linear-gradient(90deg,rgba(139,92,246,.32),rgba(56,189,248,.16));color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
+main{padding:24px clamp(16px,4vw,48px) 110px;max-width:1440px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:22px}.trial{color:#111;background:var(--gold);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:900}
+.actions{display:flex;gap:10px}.iconbtn,.pillbtn{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:11px 16px;backdrop-filter:blur(16px);min-height:44px}.searchbtn{min-width:210px;text-align:right;color:var(--muted)}kbd{float:left;border:1px solid var(--line);border-radius:7px;padding:1px 7px;direction:ltr}
+.page{display:none;animation:rise .45s ease both}.page.active{display:block}@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.hero{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:32px;padding:clamp(24px,5vw,52px);background:linear-gradient(120deg,rgba(139,92,246,.34),rgba(56,189,248,.12) 55%,rgba(245,196,81,.16));box-shadow:var(--shadow)}
+.hero:after{content:"";position:absolute;width:420px;height:420px;border:70px solid rgba(255,255,255,.045);border-radius:50%;left:-150px;top:-210px}.eyebrow{color:var(--gold);font-weight:900;letter-spacing:.04em}h1{font-size:clamp(34px,6vw,68px);line-height:1.08;margin:8px 0}h2{font-size:clamp(25px,4vw,40px);margin:0 0 8px}h3{margin:0 0 8px}.muted{color:var(--muted);line-height:1.8}
+.ticker{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;position:relative;z-index:1}.chip{border:1px solid var(--line);background:rgba(0,0,0,.18);padding:10px 14px;border-radius:999px}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:18px;margin-top:20px}.card{grid-column:span 4;border:1px solid var(--line);background:var(--card);border-radius:var(--radius);padding:22px;backdrop-filter:blur(18px);box-shadow:0 14px 40px rgba(0,0,0,.14)}.card.wide{grid-column:span 8}.card.full{grid-column:1/-1}.card.half{grid-column:span 6}
+.big{font-size:clamp(42px,6vw,72px);font-weight:900;line-height:1}.gold{color:var(--gold)}.green{color:var(--green)}.red{color:var(--red)}.blue{color:var(--blue)}
+.podium{display:grid;grid-template-columns:1fr 1.18fr 1fr;align-items:end;gap:14px;margin-top:24px}.pod{border:1px solid var(--line);border-radius:24px 24px 14px 14px;padding:22px;text-align:center;background:linear-gradient(180deg,var(--card2),transparent)}.pod.first{min-height:230px;border-color:rgba(245,196,81,.7)}.pod.second{min-height:185px}.pod.third{min-height:155px}.medal{font-size:38px}
+.teamgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}.team{border:1px solid var(--line);background:var(--card);border-radius:24px;padding:20px}.logo{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;font-weight:900;background:linear-gradient(145deg,var(--violet),var(--blue));color:white;margin-bottom:14px}.bar{height:9px;background:rgba(127,140,190,.22);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--violet),var(--gold));border-radius:99px}
+.timeline{position:relative;padding-inline-start:28px}.timeline:before{content:"";position:absolute;inset-inline-start:8px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--violet),var(--blue))}.event{position:relative;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:18px;margin:14px 0}.event:before{content:"";position:absolute;inset-inline-start:-27px;top:24px;width:14px;height:14px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 6px rgba(245,196,81,.16)}
+.filters{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}.filters button{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:10px 15px;min-height:44px}.filters button.active{background:var(--violet);color:white}
+.person{border:1px solid var(--line);background:var(--card);border-radius:18px;margin:10px 0;overflow:hidden}.person summary{list-style:none;display:flex;align-items:center;gap:14px;padding:16px;cursor:pointer;min-height:64px}.rank{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--card2);font-weight:900}.person .details{padding:0 18px 18px;color:var(--muted);line-height:1.8}
+table{width:100%;border-collapse:separate;border-spacing:0;overflow:hidden}th,td{padding:14px;border-bottom:1px solid var(--line);text-align:right}th{color:var(--muted);font-size:13px}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:20px;background:var(--card)}
+.media{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}.video{border:1px solid var(--line);background:var(--card);border-radius:24px;overflow:hidden}.thumb{aspect-ratio:16/9;display:grid;place-items:center;font-size:54px;background:radial-gradient(circle at 70% 20%,rgba(245,196,81,.5),transparent 35%),linear-gradient(135deg,#1e1b4b,#075985)}.video div:last-child{padding:16px}
+.bottom{display:none}.fab{position:fixed;inset-inline-end:22px;bottom:24px;z-index:8;width:58px;height:58px;border-radius:50%;border:1px solid var(--line);background:linear-gradient(145deg,var(--violet),var(--blue));color:white;font-size:24px;box-shadow:var(--shadow)}
+dialog{border:1px solid var(--line);border-radius:26px;background:var(--bg2);color:var(--text);width:min(640px,92vw);padding:0;box-shadow:var(--shadow)}dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(6px)}.modal{padding:24px}.modal input{width:100%;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:18px}.result{display:block;width:100%;text-align:right;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);padding:15px 4px}
+.cockpit{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.disabled{opacity:.72}.notice{border:1px dashed rgba(245,196,81,.65);background:rgba(245,196,81,.1);padding:16px;border-radius:18px;line-height:1.8}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+@media(max-width:860px){.layout{display:block}.side{display:none}main{padding:16px 14px 105px}.top{align-items:flex-start}.searchbtn{min-width:auto}.searchbtn span{display:none}.card,.card.wide,.card.half{grid-column:1/-1}.podium{gap:8px}.pod{padding:14px 8px}.bottom{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;z-index:9;left:10px;right:10px;bottom:10px;padding:7px;border:1px solid var(--line);border-radius:24px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(24px)}.bottom button{padding:9px 2px;font-size:12px;text-align:center}.fab{bottom:92px;width:50px;height:50px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style></head>
+<body>
+<div class="layout">
+<aside class="side"><div class="brand"><div class="shield">★</div><div><b>Police Glendale<br>NAF</b><br><small>Command Center</small></div></div>
+<nav class="nav" aria-label="التنقل الرئيسي">
+<button data-go="home" class="active">⌂ الرئيسية</button><button data-go="week">▦ الأسبوع</button><button data-go="people">♟ الأفراد</button><button data-go="teams">⬢ الفرق</button><button data-go="media">▶ الميديا</button><button data-go="cockpit">⌘ قمرة COL1</button>
+</nav><p class="muted" style="margin-top:28px">نسخة تجريبية بصرية فقط.<br>لا اتصال ببيانات الإنتاج.</p></aside>
+<main>
+<header class="top"><div><span class="trial">نسخة تجريبية</span><div class="muted" style="margin-top:7px">Police Glendale NAF</div></div>
+<div class="actions"><button class="pillbtn searchbtn" id="openSearch" aria-label="البحث العام"><span>ابحث عن فرقة أو موعد…</span> ⌕ <kbd>Ctrl K</kbd></button><button class="iconbtn" id="theme" aria-label="تبديل المظهر">☀</button></div></header>
+
+<section class="page active" id="home">
+<div class="hero"><div class="eyebrow">الآن في غليندل • توقيت الجزائر</div><h1>مركز قيادة<br><span class="gold">Police Glendale NAF</span></h1><p class="muted">نتائج الأسبوع، المواعيد، الفرق والمشرفون في تجربة واحدة سريعة وواضحة على الجوال.</p>
+<div class="ticker"><span class="chip">الساعة <b class="num" id="clock">--:--:--</b></span><span class="chip">الموعد القادم: اجتماع القادة <b class="num">16:30</b></span><button class="chip" id="ics" style="color:var(--text)">أضف للتقويم .ics</button></div></div>
+<div class="grid">
+<article class="card wide"><div class="eyebrow">منصة الفرق</div><h2>أفضل فرق الأسبوع</h2><div class="podium">
+<div class="pod second"><div class="medal">🥈</div><h3>SOF</h3><div class="big num">98%</div><p class="muted">القوات الخاصة</p></div>
+<div class="pod first"><div class="medal">🏆</div><h3>FBI</h3><div class="big gold num">98%</div><p class="muted">الفرقة الاستخبارتية</p></div>
+<div class="pod third"><div class="medal">🥉</div><h3>FTO</h3><div class="big num">96%</div><p class="muted">التدريب الميداني</p></div></div></article>
+<article class="card"><div class="eyebrow">متوسط الفرق</div><div class="big num" data-count="92.5">0%</div><p class="muted">آخر نتيجة منشورة معروفة</p><svg viewBox="0 0 220 60" width="100%" aria-label="اتجاه الأسابيع"><polyline points="5,48 45,38 85,42 125,25 165,20 215,10" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/></svg></article>
+<article class="card"><h3>تنبيه يحتاج انتباه</h3><div class="big red num">55%</div><p class="muted">الإعلام دون حد 60% في آخر نتيجة معروفة.</p></article>
+<article class="card"><h3>المواعيد القادمة</h3><p><b>اجتماع القادة</b><br><span class="muted">الجمعة • <span class="num">16:30</span> الجزائر</span></p><button class="pillbtn" data-go="week">عرض الأسبوع كاملاً</button></article>
+<article class="card"><h3>اختصارات سريعة</h3><div class="filters"><button data-go="people">المشرفون</button><button data-go="teams">الفرق</button><button data-go="media">الميديا</button></div></article>
+</div></section>
+
+<section class="page" id="week"><div class="eyebrow">الأسبوع</div><h2>جدول المواعيد</h2><p class="muted">Timeline على الجوال وشبكة أوسع على سطح المكتب. الأوقات بتوقيت الجزائر مع السعودية.</p>
+<div class="filters"><button class="active">الكل</button><button>تدريب</button><button>اجتماع إلزامي</button><button>فعالية</button></div>
+<div class="timeline">
+<article class="event"><span class="trial">إلزامي</span><h3>اجتماع القادة</h3><p class="muted">الجمعة • <span class="num">16:30</span> الجزائر • <span class="num">18:30</span> السعودية • قادم</p></article>
+<article class="event"><h3>تدريب مشترك</h3><p class="muted">موعد تجريبي للعرض • <span class="num">20:00</span> الجزائر • <span class="num">22:00</span> السعودية</p></article>
+<article class="event"><h3>فعالية الفرق</h3><p class="muted">موعد تجريبي للعرض • حالة البطاقة تتغير تلقائياً في النسخة المرتبطة بالبيانات.</p></article></div>
+<div class="filters"><button id="copySchedule">نسخ الجدول</button><button disabled>Excel — مرحلة الربط</button><button disabled>PDF — مرحلة الربط</button><button disabled>صورة Discord — مرحلة الربط</button></div></section>
+
+<section class="page" id="people"><div class="eyebrow">الأفراد</div><h2>المشرفون</h2><p class="muted">قائمة قابلة للتوسيع والفلترة. لا تُعرض نسب فردية مخترعة في هذه النسخة؛ تُربط لاحقاً بالبيانات المنشورة فقط.</p>
+<div class="filters" id="peopleFilters"><button class="active" data-filter="all">الكل</button><button data-filter="FBI">FBI</button><button data-filter="SOF">SOF</button><button data-filter="SWAT">SWAT</button><button data-filter="FTO">FTO</button></div>
+<div id="peopleList"></div></section>
+
+<section class="page" id="teams"><div class="eyebrow">الفرق</div><h2>ترتيب الفرق الكامل</h2><p class="muted">آخر إجماليات منشورة معروفة، دون تغيير أي قيمة.</p><div class="teamgrid" id="teamGrid"></div>
+<div class="grid"><article class="card wide"><h3>مقارنة بصرية</h3><div class="tablewrap"><table><thead><tr><th>الفرقة</th><th>الإجمالي</th><th>الحالة</th></tr></thead><tbody id="teamRows"></tbody></table></div></article>
+<article class="card"><h3>رادار تجريبي</h3><svg viewBox="0 0 200 180" width="100%"><polygon points="100,15 175,75 145,160 55,160 25,75" fill="rgba(139,92,246,.25)" stroke="#8b5cf6" stroke-width="3"/><text x="88" y="12" fill="currentColor">انضباط</text><text x="145" y="175" fill="currentColor">تفاعل</text><text x="20" y="175" fill="currentColor">مهام</text></svg><p class="muted">يُربط بالمكونات المنشورة في مرحلة البيانات.</p></article></div></section>
+
+<section class="page" id="media"><div class="eyebrow">الميديا</div><h2>المقاطع والإعلانات</h2><p class="notice">واجهة تجريبية فقط: لا رفع، لا Storage، لا روابط إنتاجية، ولا تفعيل وظيفي لقسم الإعلام.</p>
+<div class="filters"><button class="active">الكل</button><button>تدريبات</button><button>لقطات</button><button>إعلانات</button><button>أحداث</button></div>
+<div class="media">
+<article class="video"><div class="thumb">▶</div><div><h3>تدريب الأسبوع</h3><p class="muted">بطاقة عرض تجريبية</p><button class="pillbtn media-open">فتح المشغل</button></div></article>
+<article class="video"><div class="thumb">★</div><div><h3>إعلان القيادة</h3><p class="muted">بطاقة عرض تجريبية</p><button class="pillbtn media-open">فتح المشغل</button></div></article>
+<article class="video"><div class="thumb">⬢</div><div><h3>لقطات الفرق</h3><p class="muted">بطاقة عرض تجريبية</p><button class="pillbtn media-open">فتح المشغل</button></div></article>
+</div></section>
+
+<section class="page" id="cockpit"><div class="eyebrow">COL1</div><h2>قمرة القيادة — معاينة بصرية</h2><p class="notice">لا مسار محمي فعلياً هنا، ولا Claims أو Webhook أو نشر. الحماية الحقيقية تبقى في Firebase Auth وقواعد Firestore الحالية، وأي ربط لاحق يحتاج قراراً مستقلاً واختبار staging.</p>
+<div class="cockpit">
+<article class="card disabled"><h3>نشر سريع</h3><p class="muted">فيديو، إعلان، خبر، بيان رسمي مع معاينة.</p><button class="pillbtn" disabled>معطل في التجريبي</button></article>
+<article class="card disabled"><h3>إدارة الأسبوع</h3><p class="muted">مواعيد، تقييمات، نشر وإخفاء، أسبوع جديد.</p><button class="pillbtn" disabled>معطل في التجريبي</button></article>
+<article class="card disabled"><h3>سجل النشاط</h3><p class="muted">من فعل ماذا ومتى.</p><button class="pillbtn" disabled>معطل في التجريبي</button></article>
+<article class="card disabled"><h3>الإحصائيات</h3><p class="muted">مشاهدات وتفاعل بعد اعتماد الميديا.</p><button class="pillbtn" disabled>معطل في التجريبي</button></article>
+</div></section>
+</main></div>
+
+<nav class="bottom" aria-label="تنقل الجوال"><button data-go="home" class="active">⌂<br>الرئيسية</button><button data-go="week">▦<br>الأسبوع</button><button data-go="people">♟<br>الترتيب</button><button data-go="media">▶<br>الميديا</button><button data-go="teams">⬢<br>المزيد</button></nav>
+<button class="fab" aria-label="الدردشة" title="الدردشة — تجريبي">💬</button>
+
+<dialog id="searchDialog"><div class="modal"><h2>البحث العام</h2><input id="searchInput" placeholder="ابحث عن فرقة، موعد، مشرف…" aria-label="البحث العام"><div id="searchResults"></div><button class="pillbtn" id="closeSearch">إغلاق</button></div></dialog>
+<dialog id="mediaDialog"><div class="modal"><div class="thumb" style="border-radius:20px">▶</div><h2 style="margin-top:18px">مشغل تجريبي</h2><p class="muted">لا فيديو مرتبطاً في هذه النسخة.</p><button class="pillbtn" id="closeMedia">إغلاق</button></div></dialog>
+
+<script>
+const teams=[["FBI","الفرقة الاستخبارتية",98],["SOF","القوات الخاصة",98],["FTO","التدريب الميداني",96],["SWAT","التدخل السريع",94],["PPU","حاملين الشارة",94],["MEDIA","الاعلام",55]];
+const people=[["Im Zahra","FBI"],["My Ali","SOF"],["Sir Mady","SWAT"],["Sir Dracula","FTO"],["Siir William","FBI"],["Abdullah Basra","SOF"],["Do Do","SWAT"],["Karrar Terry","FTO"],["Ms Sandra","FBI"],["General Nmr","SOF"]];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+function go(id,instant=false){if(!document.getElementById(id))id="home";$$(".page").forEach(p=>p.classList.toggle("active",p.id===id));$$("[data-go]").forEach(b=>b.classList.toggle("active",b.dataset.go===id));scrollTo({top:0,behavior:instant?"auto":"smooth"});history.replaceState(null,"","#"+id)}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(b.dataset.go)});
+$("#teamGrid").innerHTML=teams.map(([n,a,v])=>`<article class="team"><div class="logo">${n}</div><h3>${n}</h3><p class="muted">${a}</p><div class="big num ${v<60?"red":""}">${v}%</div><div class="bar"><i style="width:${v}%"></i></div></article>`).join("");
+$("#teamRows").innerHTML=teams.map(([n,a,v])=>`<tr><td><b>${n}</b> — ${a}</td><td class="num">${v}%</td><td>${v>=90?"🟢 ممتاز":v>=60?"🟡 متوسط":"🔴 يحتاج انتباه"}</td></tr>`).join("");
+function renderPeople(f="all"){$("#peopleList").innerHTML=people.filter(p=>f==="all"||p[1]===f).map((p,i)=>`<details class="person"><summary><span class="rank num">${i+1}</span><b>${p[0]}</b><span class="muted">${p[1]}</span><span style="margin-inline-start:auto" class="num">—</span></summary><div class="details">الغياب والتقارير والمهام والأسباب تظهر هنا بعد الربط بالبيانات المنشورة، دون اختراع قيم.</div></details>`).join("")}
+renderPeople();
+$("#peopleFilters").addEventListener("click",e=>{if(e.target.dataset.filter){$$("#peopleFilters button").forEach(b=>b.classList.toggle("active",b===e.target));renderPeople(e.target.dataset.filter)}});
+function tick(){$("#clock").textContent=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Algiers",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(new Date())}tick();setInterval(tick,1000);
+$$("[data-count]").forEach(el=>{let end=+el.dataset.count,start=performance.now();function step(t){let p=Math.min(1,(t-start)/1100);el.textContent=(end*p).toFixed(1)+"%";if(p<1)requestAnimationFrame(step)}requestAnimationFrame(step)});
+$("#theme").onclick=()=>{let h=document.documentElement;h.dataset.theme=h.dataset.theme==="dark"?"light":"dark";$("#theme").textContent=h.dataset.theme==="dark"?"☀":"☾"};
+const dlg=$("#searchDialog"),input=$("#searchInput"),res=$("#searchResults");
+const index=[...teams.map(t=>[t[0]+" — "+t[1],"teams"]),["اجتماع القادة — الجمعة 16:30","week"],...people.map(p=>[p[0]+" — "+p[1],"people"]),["الميديا","media"],["قمرة COL1","cockpit"]];
+function search(q=""){res.innerHTML=index.filter(x=>x[0].toLowerCase().includes(q.toLowerCase())).slice(0,8).map(x=>`<button class="result" data-go="${x[1]}">${x[0]}</button>`).join("")||"<p class=muted>لا نتائج</p>"}
+function openSearch(){search();dlg.showModal();setTimeout(()=>input.focus(),30)}
+$("#openSearch").onclick=openSearch;$("#closeSearch").onclick=()=>dlg.close();input.oninput=()=>search(input.value);res.onclick=()=>dlg.close();
+addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();openSearch()}});
+$$(".media-open").forEach(b=>b.onclick=()=>$("#mediaDialog").showModal());$("#closeMedia").onclick=()=>$("#mediaDialog").close();
+$("#copySchedule").onclick=async()=>{await navigator.clipboard.writeText("اجتماع القادة — الجمعة 16:30 بتوقيت الجزائر");$("#copySchedule").textContent="تم النسخ ✓"};
+$("#ics").onclick=()=>{let blob=new Blob(["BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nSUMMARY:اجتماع القادة\r\nDTSTART:20261218T153000Z\r\nDTEND:20261218T163000Z\r\nEND:VEVENT\r\nEND:VCALENDAR"],{type:"text/calendar"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="glendale-meeting.ics";a.click()};
+if(location.hash)go(location.hash.slice(1),true);
+let lastY=scrollY;addEventListener("scroll",()=>{let f=document.querySelector(".fab");f.style.transform=scrollY>lastY&&scrollY>160?"scale(.72)":"scale(1)";f.style.opacity=scrollY>lastY&&scrollY>160?".72":"1";lastY=scrollY},{passive:true});
+</script></body></html>
