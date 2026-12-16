@@ -8011,31 +8011,6 @@ html.naf-ios body .table-wrap table.off-table td.name-cell{position:static;box-s
   body .table-wrap thead th,body .table-wrap td{position:static !important}
 }
 </style>
-<style id="trial-million-nav-fix">
-html,body{overflow-x:clip!important;max-width:100%}
-body{padding-bottom:calc(172px + env(safe-area-inset-bottom))!important}
-.container{max-width:100%!important;box-sizing:border-box}
-#nafSyncAlertBanner{position:static!important;margin:8px 0 14px!important;border-radius:16px!important}
-.mobile-bottom-nav{position:fixed!important;left:10px!important;right:10px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;width:auto!important;max-width:680px!important;margin-inline:auto!important;z-index:400!important;padding:6px!important;border-radius:22px!important}
-.mobile-bottom-nav .mbn-item{min-width:0!important;min-height:52px!important;padding:5px 2px!important;font-size:11px!important;line-height:1.25!important;white-space:normal!important}
-#nafComplaintFab{position:fixed!important;inset-inline-start:12px!important;inset-inline-end:auto!important;bottom:calc(86px + env(safe-area-inset-bottom))!important;z-index:390!important;width:48px!important;height:48px!important;max-width:48px!important;min-height:48px!important;padding:0!important;font-size:0!important;border-radius:50%!important}#nafComplaintFab svg{width:22px!important;height:22px!important}
-.s35-podium,.top3-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.18fr) minmax(0,1fr)!important;max-width:100%!important;box-sizing:border-box!important}
-.s35-pod,.leader-card,.panel,.hero-card{min-width:0!important;max-width:100%!important;box-sizing:border-box!important;overflow:hidden!important}
-.top-header{max-width:100%!important;box-sizing:border-box!important;overflow:hidden!important}
-.top-header *{min-width:0!important}
-#nafBackBtn{position:fixed;top:calc(92px + env(safe-area-inset-top));inset-inline-start:12px;z-index:395;display:none;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:9px 14px;background:rgba(15,18,32,.92);color:#fff;font:inherit;font-weight:800;box-shadow:0 12px 30px rgba(0,0,0,.35)}
-#nafBackBtn.show{display:block}
-@media(max-width:480px){.s35-pod-pct{font-size:1.05rem!important}.s35-pod-1 .s35-pod-pct{font-size:1.3rem!important}.hero-card{padding:20px 14px!important}}
-</style>
-<style id="trial-viewer-wow">
-body.viewer-mode{background:radial-gradient(900px 500px at 85% -10%,rgba(124,58,237,.28),transparent 60%),radial-gradient(800px 460px at 0 0,rgba(8,145,178,.20),transparent 55%),var(--bg,#070912)!important}
-body.viewer-mode .panel,body.viewer-mode .hero-card,body.viewer-mode .team-card{border-radius:24px!important;box-shadow:0 24px 60px -28px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.08)!important;animation:trialRise .55s cubic-bezier(.22,1,.36,1) both}
-body.viewer-mode .mobile-bottom-nav{backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);box-shadow:0 24px 50px -18px rgba(0,0,0,.8)!important}
-body.viewer-mode .mbn-item{transition:transform .2s ease,background .2s ease,color .2s ease}
-body.viewer-mode .mbn-item:active{transform:scale(.94)}
-@keyframes trialRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){body.viewer-mode *{animation:none!important;transition:none!important}}
-</style>
 </head>
 <body>
     <!-- Splash screen (v16.3.22) — loading screen like the OneState promo page -->
@@ -10290,8 +10265,7 @@ body.viewer-mode .mbn-item:active{transform:scale(.94)}
               included: saved.col2?.included === true
             },
             advisors: { CMA1: adv("CMA1"), CMA2: adv("CMA2") },
-            generalNote: cleanTextInput(saved.generalNote, MAX_NOTE_LEN),
-            ...(saved.__publicAgg && typeof saved.__publicAgg === "object" ? { __publicAgg: { overallScore: clampNum(saved.__publicAgg.overallScore, 0, 100, 0), discipline: clampNum(saved.__publicAgg.discipline, 0, 100, 0), interaction: clampNum(saved.__publicAgg.interaction, 0, 100, 0), tasks: clampNum(saved.__publicAgg.tasks, 0, 100, 0), includedCount: Math.max(0, Number(saved.__publicAgg.includedCount) || 0), evaluated: saved.__publicAgg.evaluated === true } } : {})
+            generalNote: cleanTextInput(saved.generalNote, MAX_NOTE_LEN)
           };
         });
         return {
@@ -23708,7 +23682,7 @@ ${cmaOwnOnly ? othersHtml : `
       officers: new Map(), supervisors: new Map(),
       teams: new Map(), tombstones: new Set(),
       officerAudit: [], audit: [],
-      pubMeta: null, pubSupervisors: new Map(), pubTeams: new Map(), pubTeamsPublic: new Map(), pubOfficers: new Map(),
+      pubMeta: null, pubSupervisors: new Map(), pubTeams: new Map(), pubOfficers: new Map(),
       archive: new Map()
     };
     let signedIn = false;
@@ -23745,18 +23719,9 @@ ${cmaOwnOnly ? othersHtml : `
       });
       return te;
     }
-    function aggNum(v) { const n = Number(v); return Number.isFinite(n) ? n : 0; }
-    function expandPublicAgg(agg) {
-      const a = agg || {}; const empty = { discipline: 0, interaction: 0, tasks: 0, opinion: "", included: false };
-      return { col: { discipline: 0, interaction: 0, tasks: 0, opinion1: "", opinion2: "" },
-        col2: { discipline: 0, interaction: 0, tasks: 0, opinion1: "", opinion2: "", included: false },
-        advisors: { CMA1: { ...empty }, CMA2: { ...empty } }, generalNote: a.generalNote || "",
-        __publicAgg: { overallScore: aggNum(a.overallScore), discipline: aggNum(a.discipline), interaction: aggNum(a.interaction), tasks: aggNum(a.tasks), includedCount: Number(a.includedCount) || 0, evaluated: a.evaluated === true } };
-    }
     function publishedTeamEvaluations() {
       const te = {};
-      if (signedIn) store.pubTeams.forEach((obj, bare) => { te[bracketTeam(bare)] = clone(obj); });
-      else store.pubTeamsPublic.forEach((obj, bare) => { te[bracketTeam(bare)] = expandPublicAgg(obj); });
+      store.pubTeams.forEach((obj, bare) => { te[bracketTeam(bare)] = clone(obj); });
       return te;
     }
 
@@ -23791,8 +23756,7 @@ ${cmaOwnOnly ? othersHtml : `
         const entry = { id: weekId, ...(a.meta || {}) };
         entry.supervisors = sortedSupervisors(a.supervisors);
         const te = {};
-        if (signedIn) a.teams.forEach((obj, bare) => { te[bracketTeam(bare)] = clone(obj); });
-        else (a.teamsPublic || new Map()).forEach((obj, bare) => { te[bracketTeam(bare)] = expandPublicAgg(obj); });
+        a.teams.forEach((obj, bare) => { te[bracketTeam(bare)] = clone(obj); });
         entry.teamEvaluations = te;
         entry.schedule = (a.schedDoc && Array.isArray(a.schedDoc.schedule)) ? a.schedDoc.schedule : [];
         if (a.schedDoc && a.schedDoc.officerMeetingDays && Object.keys(a.schedDoc.officerMeetingDays).length) {
@@ -23852,14 +23816,14 @@ ${cmaOwnOnly ? othersHtml : `
       };
     }
     function baseComplete() {
-      const pub = signedIn ? ["pubMeta", "pubSupervisors", "pubTeams", "pubOfficers", "archive"] : ["pubMeta", "pubSupervisors", "pubTeamsPublic", "pubOfficers", "archive"];
+      const pub = ["pubMeta", "pubSupervisors", "pubTeams", "pubOfficers", "archive"];
       for (const n of pub) if (!readyOnce.has(n)) return false;
       if (!signedIn) return true;
       const priv = ["officers", "config", "scheduleDoc", "supervisors", "tombstones", "teams"];
       for (const n of priv) if (!readyOnce.has(n)) return false;
       for (const bare of store.teams.keys()) if (!readyOnce.has("evals:" + bare)) return false;
       for (const weekId of store.archive.keys()) {
-        if (!readyOnce.has("archSup:" + weekId) || !readyOnce.has((signedIn ? "archTeams:" : "archTeamsPublic:") + weekId) || !readyOnce.has("archSched:" + weekId)) return false;
+        if (!readyOnce.has("archSup:" + weekId) || !readyOnce.has("archTeams:" + weekId) || !readyOnce.has("archSched:" + weekId)) return false;
       }
       if (authRole === "COL1" && !readyOnce.has("audit")) return false;
       if ((authRole === "COL1" || authRole === "COL2" || DIVISIONS.some((d) => authRole.indexOf(d) === 0)) && !readyOnce.has("officerAudit")) return false;
@@ -23988,14 +23952,13 @@ ${cmaOwnOnly ? othersHtml : `
       return m;
     }
     function archiveSlot(weekId) {
-      if (!store.archive.has(weekId)) store.archive.set(weekId, { meta: {}, supervisors: new Map(), teams: new Map(), teamsPublic: new Map(), schedDoc: null });
+      if (!store.archive.has(weekId)) store.archive.set(weekId, { meta: {}, supervisors: new Map(), teams: new Map(), schedDoc: null });
       return store.archive.get(weekId);
     }
     function attachArchiveSubs(weekId) {
       const slot = archiveSlot(weekId);
       attach("archSup:" + weekId, collection(db, "archive", weekId, "supervisors"), (s) => { slot.supervisors = mapFromSnap(s); });
-      attach("archTeamsPublic:" + weekId, collection(db, "archive", weekId, "teams_public"), (s) => { slot.teamsPublic = mapFromSnap(s); });
-      if (signedIn) attach("archTeams:" + weekId, collection(db, "archive", weekId, "teams"), (s) => { slot.teams = mapFromSnap(s); });
+      attach("archTeams:" + weekId, collection(db, "archive", weekId, "teams"), (s) => { slot.teams = mapFromSnap(s); });
       attach("archSched:" + weekId, collection(db, "archive", weekId, "meta_schedule"), (s) => {
         slot.schedDoc = null;
         s.forEach((d) => { if (d.id === "schedule") slot.schedDoc = d.data(); });
@@ -24004,7 +23967,7 @@ ${cmaOwnOnly ? othersHtml : `
     function attachPublic() {
       attach("pubMeta", doc(db, "published_meta", "current"), (s) => { store.pubMeta = s.exists() ? s.data() : null; });
       attach("pubSupervisors", colDocs("published_supervisors"), (s) => { store.pubSupervisors = mapFromSnap(s); });
-      attach("pubTeamsPublic", colDocs("published_teams_public"), (s) => { store.pubTeamsPublic = mapFromSnap(s); });
+      attach("pubTeams", colDocs("published_teams"), (s) => { store.pubTeams = mapFromSnap(s); });
       attach("pubOfficers", colDocs("published_officers"), (s) => { store.pubOfficers = mapFromSnap(s); });
       attach("archive", colDocs("archive"), (s) => {
         const seen = new Set();
@@ -24012,14 +23975,12 @@ ${cmaOwnOnly ? othersHtml : `
         Array.from(store.archive.keys()).forEach((weekId) => {
           if (!seen.has(weekId)) {
             store.archive.delete(weekId);
-            detach("archSup:" + weekId); detach("archTeams:" + weekId); detach("archTeamsPublic:" + weekId); detach("archSched:" + weekId);
+            detach("archSup:" + weekId); detach("archTeams:" + weekId); detach("archSched:" + weekId);
           }
         });
       });
     }
     function attachSignedIn() {
-      attach("pubTeams", colDocs("published_teams"), (s) => { store.pubTeams = mapFromSnap(s); });
-      store.archive.forEach((slot, weekId) => attach("archTeams:" + weekId, collection(db, "archive", weekId, "teams"), (s) => { slot.teams = mapFromSnap(s); }));
       attach("officers", colDocs("officers"), (s) => { store.officers = mapFromSnap(s); });
       attach("config", doc(db, "meta", "config"), (s) => { store.config = s.exists() ? s.data() : {}; });
       attach("scheduleDoc", doc(db, "meta", "schedule"), (s) => { store.scheduleDoc = s.exists() ? s.data() : {}; });
@@ -24061,12 +24022,10 @@ ${cmaOwnOnly ? othersHtml : `
       }
     }
     function detachSignedIn() {
-      ["officers", "config", "scheduleDoc", "supervisors", "tombstones", "teams", "officerAudit", "audit", "pubTeams"].forEach(detach);
-      Array.from(unsubs.keys()).forEach((k) => { if (k.indexOf("archTeams:") === 0) detach(k); });
+      ["officers", "config", "scheduleDoc", "supervisors", "tombstones", "teams", "officerAudit", "audit"].forEach(detach);
       // Their snapshots are gone with the session: the diff base must not
       // count as complete again until fresh ones arrive after re-sign-in.
-      ["officers", "config", "scheduleDoc", "supervisors", "tombstones", "teams", "officerAudit", "audit", "pubTeams"].forEach((n) => readyOnce.delete(n));
-      Array.from(readyOnce).forEach((k) => { if (k.indexOf("archTeams:") === 0) readyOnce.delete(k); });
+      ["officers", "config", "scheduleDoc", "supervisors", "tombstones", "teams", "officerAudit", "audit"].forEach((n) => readyOnce.delete(n));
       Array.from(readyOnce).forEach((k) => { if (k.indexOf("evals:") === 0) readyOnce.delete(k); });
       Array.from(unsubs.keys()).forEach((k) => { if (k.indexOf("evals:") === 0) detach(k); });
       store.officers = new Map();
@@ -24084,14 +24043,14 @@ ${cmaOwnOnly ? othersHtml : `
       const jobs = [
         () => getDoc(doc(db, "published_meta", "current")).then((s) => { store.pubMeta = s.exists() ? s.data() : null; }),
         () => getDocs(colDocs("published_supervisors")).then((s) => { store.pubSupervisors = mapFromSnap(s); }),
-        () => getDocs(colDocs("published_teams_public")).then((s) => { store.pubTeamsPublic = mapFromSnap(s); }),
+        () => getDocs(colDocs("published_teams")).then((s) => { store.pubTeams = mapFromSnap(s); }),
         () => getDocs(colDocs("published_officers")).then((s) => { store.pubOfficers = mapFromSnap(s); }),
         () => getDocs(colDocs("archive")).then(async (s) => {
           const weeks = [];
           s.forEach((d) => { archiveSlot(d.id).meta = d.data(); weeks.push(d.id); });
           for (const w of weeks) {
             await getDocs(collection(db, "archive", w, "supervisors")).then((x) => { archiveSlot(w).supervisors = mapFromSnap(x); });
-            await getDocs(collection(db, "archive", w, "teams_public")).then((x) => { archiveSlot(w).teamsPublic = mapFromSnap(x); });
+            await getDocs(collection(db, "archive", w, "teams")).then((x) => { archiveSlot(w).teams = mapFromSnap(x); });
             await getDocs(collection(db, "archive", w, "meta_schedule")).then((x) => { x.forEach((d) => { if (d.id === "schedule") archiveSlot(w).schedDoc = d.data(); }); });
           }
         })
@@ -26684,23 +26643,6 @@ setInterval(tick,900);
   },true);
   sync();setInterval(sync,500);
 })();
-</script>
-<script id="trial-million-nav-guard">
-(()=>{const map={schedule:'viewSchedule',supervision:'viewSupervision',teams:'viewTeams',officers:'viewOfficers'};
-const btn=document.createElement('button');btn.id='nafBackBtn';btn.type='button';btn.textContent='← رجوع';document.body.appendChild(btn);
-let current='schedule';
-function show(tab,push=true){if(!map[tab])tab='schedule';current=tab;
- Object.entries(map).forEach(([k,id])=>{const el=document.getElementById(id);if(el){el.classList.toggle('hidden',k!==tab);el.style.display=k===tab?'':'none';}});
- document.querySelectorAll('[data-goto-tab]').forEach(b=>b.classList.toggle('active',b.dataset.gotoTab===tab));
- btn.classList.toggle('show',tab!=='schedule');
- if(push&&location.hash!=='#/'+tab)history.pushState({tab},'', '#/'+tab);
- window.scrollTo({top:0,behavior:'instant'});}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-goto-tab]');if(b)setTimeout(()=>show(b.dataset.gotoTab),0);},true);
-btn.onclick=()=>{if(history.length>1)history.back();else show('schedule');};
-addEventListener('popstate',()=>show((location.hash.match(/^#\/(\w+)/)||[])[1]||'schedule',false));
-addEventListener('hashchange',()=>show((location.hash.match(/^#\/(\w+)/)||[])[1]||'schedule',false));
-setTimeout(()=>show((location.hash.match(/^#\/(\w+)/)||[])[1]||'schedule',false),350);
-window.__nafShowTab=show;})();
 </script>
 </body>
 </html>
