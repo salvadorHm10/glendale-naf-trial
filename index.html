@@ -5590,6 +5590,7 @@ body.viewer-mode .ntp-tile svg{width:30px!important;height:30px!important;paddin
  body.viewer-mode .brand-title::after{content:"Glendale NAF";visibility:visible;color:#fff;font-size:14px;font-weight:900;letter-spacing:.02em}
 }
 @media(max-width:520px){body.theme-light.viewer-mode .brand-title::after{color:#17233b}}
+body.viewer-mode .ntp-tile[data-tab="officers"]{display:none!important}
 @media(prefers-reduced-motion:reduce){
   body::before{animation:none !important;}
   body *{transition:none !important;}
@@ -26740,7 +26741,7 @@ setInterval(tick,900);
  var map={schedule:'tabSchedule',supervision:'tabSupervision',teams:'tabTeams',officers:'tabOfficers'};
  var names={schedule:'المواعيد والتدريبات',supervision:'رتب الإشراف',teams:'تقييم الفرق',officers:'متابعة الضباط'};
  function fromHash(){var k=(location.hash||'').replace(/^#\/?/,'');var b=document.getElementById(map[k]);if(b&&!b.classList.contains('hidden')&&!b.classList.contains('active'))b.click();}
- Object.keys(map).forEach(function(k){var b=document.getElementById(map[k]);if(!b)return;b.addEventListener('click',function(){if(location.hash!=='#/'+k)history.pushState(null,'','#/'+k);document.title=names[k]+' — Police Glendale NAF';document.querySelectorAll('.mobile-bottom-nav [data-goto-tab]').forEach(function(x){x.setAttribute('aria-current',x.dataset.gotoTab===k?'page':'false')});});});
+ Object.keys(map).forEach(function(k){var b=document.getElementById(map[k]);if(!b)return;b.addEventListener('click',function(){if(location.hash!=='#/'+k)history.pushState(null,'','#/'+k);document.title=names[k]+' — Police Glendale NAF';var nv=document.querySelector('.nav-bar');window.scrollTo({top:Math.max(0,(nv?nv.offsetTop:0)-84),behavior:'smooth'});document.querySelectorAll('.mobile-bottom-nav [data-goto-tab]').forEach(function(x){x.setAttribute('aria-current',x.dataset.gotoTab===k?'page':'false')});});});
  window.addEventListener('hashchange',fromHash);window.addEventListener('popstate',fromHash);
  var ticking=false;window.addEventListener('scroll',function(){if(ticking)return;ticking=true;requestAnimationFrame(function(){document.body.classList.toggle('naf-scrolled',scrollY>240);ticking=false})},{passive:true});
  setTimeout(fromHash,350);
