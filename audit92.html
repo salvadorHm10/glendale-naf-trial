@@ -8086,6 +8086,55 @@ table.sup-table tbody tr:focus-within,table.team-summary-table tbody tr:focus-wi
     if(officer.id&&has(officerIdTombstoneKey(div,officer.id)))return true;
     return has(String(div||"")+"|"+String(officer.name||"").trim().toLowerCase());
   }
+  // AUDIT92-27: a #id tombstone create carries officerId/officerNameLower
+  // (the atomic-revive rules contract); legacy name keys stay {division,
+  // nameKey} only. officerNameLower is "" when the deleted officer's name
+  // is not in the prev state — the rules then skip the name check instead
+  // of the client inventing a name.
+  function tombstoneCreateData(div,nameKey,prevOfficerName){
+    var data={division:div,nameKey:nameKey};
+    if(typeof nameKey==="string"&&nameKey.length>1&&nameKey.charAt(0)==="#"){
+      data.officerId=nameKey.slice(1);
+      data.officerNameLower=String(prevOfficerName||"").trim().toLowerCase();
+    }
+    return data;
+  }
+  // AUDIT92-27: atomic-revive pair identity. The real officer document is
+  // officers/{DIV}_{oid} (data.id == oid); its tombstone is
+  // tombstones/{DIV}__#{oid}. A create (set) and that tombstone delete are
+  // one inseparable unit: the rules allow the delete only in the same
+  // atomic batch that creates the officer, so chunking and the per-op
+  // fallback must never split them. Legacy name-key tombstones have no
+  // atomic-revive path in the rules and stay singleton units.
+  function atomicRevivePairKey(op){
+    if(!op||typeof op.path!=="string")return "";
+    var m=null;
+    if(op.kind==="set")m=op.path.match(/^officers\/([A-Za-z]+)_([^\/]+)$/);
+    else if(op.kind==="delete")m=op.path.match(/^tombstones\/([A-Za-z]+)__#([^\/]+)$/);
+    return m?m[1]+"|#"+m[2]:"";
+  }
+  function commitUnits(ops){
+    var units=[],byKey={};
+    (ops||[]).forEach(function(op){
+      var k=atomicRevivePairKey(op);
+      if(k&&byKey[k]){byKey[k].push(op);return;}
+      var unit=[op];units.push(unit);
+      if(k)byKey[k]=unit;
+    });
+    return units;
+  }
+  // Pack whole units into <=size-op chunks; a unit is never split across
+  // chunks (a revive pair straddling the 400-op boundary moves whole
+  // into the next chunk).
+  function chunkCommitUnits(ops,size){
+    var limit=Number(size)>0?Number(size):400,chunks=[],cur=[],n=0;
+    commitUnits(ops).forEach(function(unit){
+      if(cur.length&&n+unit.length>limit){chunks.push(cur);cur=[];n=0;}
+      cur.push(unit);n+=unit.length;
+    });
+    if(cur.length)chunks.push(cur);
+    return chunks;
+  }
   // AUDIT92-76r2: three-way cell merge for leaf arrays (periods): a cell
   // changed locally wins, an untouched cell takes the remote value, so a
   // concurrent edit to another cell is never overwritten wholesale.
@@ -8136,6 +8185,8 @@ table.sup-table tbody tr:focus-within,table.team-summary-table tbody tr:focus-wi
     dedupeStrings:dedupeStrings,remoteRolloverBlocked:remoteRolloverBlocked,
     staleCreateBlocked:staleCreateBlocked,salvageArchiveRaw:salvageArchiveRaw,
     officerIdTombstoneKey:officerIdTombstoneKey,officerTombstoned:officerTombstoned,
+    tombstoneCreateData:tombstoneCreateData,atomicRevivePairKey:atomicRevivePairKey,
+    commitUnits:commitUnits,chunkCommitUnits:chunkCommitUnits,
     mergeLeafCells:mergeLeafCells,mergeScheduleItems:mergeScheduleItems,
     archiveUnion:archiveUnion};
   window.__NAF_BUILD__="audit92-stage1-rest-staging";
@@ -24869,26 +24920,38 @@ ${cmaOwnOnly ? othersHtml : `
       try { localStorage.setItem("naf_commit_journal", JSON.stringify({ at: new Date().toISOString(), ops: ops.map((o) => o.kind + " " + o.path) })); } catch (_) {}
       let wrote = false;
       const failures = [];
-      for (let i = 0; i < ops.length; i += 400) {
+      // AUDIT92-27: chunk by whole commit units — an officer create and
+      // its #id tombstone delete (atomic revive) always land in the same
+      // chunk and, if that chunk fails, in the same fallback batch.
+      // Splitting the pair would make the rules deny the tombstone
+      // delete (or, worse, apply the create alone).
+      const chunks = window.__nafAudit92Rest.chunkCommitUnits(ops, 400);
+      for (const chunkUnits of chunks) {
         if (failures.length) { failures.push("aborted-remaining-chunks-after-partial-failure"); break; } // AUDIT92-13
-        const chunk = ops.slice(i, i + 400);
+        const chunk = chunkUnits.flat();
         try {
           const batch = writeBatch(db);
           chunk.forEach((op) => applyOp(batch, op));
           await batch.commit();
           wrote = wrote || chunk.length > 0;
         } catch (_) {
-          // Isolate: retry one by one so a single bad or scoped-out
+          // Isolate: retry unit by unit so a single bad or scoped-out
           // document can never block (or silently kill) the rest of the
-          // save — a batch-BUILD error lands here too, per-op.
-          for (const op of chunk) {
-            if (window.__nafAudit92.shouldSkipDependentDelete(op, failures.length)) {
-              failures.push(op.path + " :: skipped-dependent-delete-after-failure");
+          // save — a batch-BUILD error lands here too, per-unit. A
+          // revive pair is retried as one batch, never op by op.
+          for (const unit of chunkUnits) {
+            // Dependent-delete skip applies to singleton deletes only:
+            // a revive pair is self-contained (its delete depends on
+            // its own create in the same batch), so it is attempted
+            // whole even after an unrelated failure — skipping just
+            // its delete would split the pair.
+            if (unit.length === 1 && window.__nafAudit92.shouldSkipDependentDelete(unit[0], failures.length)) {
+              failures.push(unit[0].path + " :: skipped-dependent-delete-after-failure");
               continue;
             }
             try {
               const b = writeBatch(db);
-              applyOp(b, op);
+              unit.forEach((op) => applyOp(b, op));
               await b.commit();
               wrote = true;
             } catch (e2) {
@@ -24896,21 +24959,22 @@ ${cmaOwnOnly ? othersHtml : `
               // published_teams_public rule is not published yet, dropping
               // the aggregate write must never fail the real publish —
               // the COL backfill recreates it on a later load.
-              if (isPermissionError(e2) && (op.path.indexOf("published_teams_public/") === 0 || op.path.indexOf("/teams_public/") > 0)) continue;
-              if (isPermissionError(e2) && droppable(op)) continue;
+              if (isPermissionError(e2) && unit.length === 1 && (unit[0].path.indexOf("published_teams_public/") === 0 || unit[0].path.indexOf("/teams_public/") > 0)) continue;
+              if (isPermissionError(e2) && unit.every((op) => droppable(op))) continue;
               // One automatic retry for network/conflict failures: success
-              // is the database acknowledgement, not the UI click.
+              // is the database acknowledgement, not the UI click. The
+              // whole unit is retried, so a revive pair stays atomic.
               let retried = false;
               if (!isPermissionError(e2)) {
                 await new Promise((r) => setTimeout(r, 1500));
                 try {
                   const b2 = writeBatch(db);
-                  applyOp(b2, op);
+                  unit.forEach((op) => applyOp(b2, op));
                   await b2.commit();
                   wrote = true; retried = true;
                 } catch (_) {}
               }
-              if (!retried) failures.push(op.path + " :: " + String((e2 && (e2.code || e2.message)) || e2).slice(0, 120));
+              if (!retried) unit.forEach((op) => failures.push(op.path + " :: " + String((e2 && (e2.code || e2.message)) || e2).slice(0, 120)));
             }
           }
         }
@@ -25016,7 +25080,17 @@ ${cmaOwnOnly ? othersHtml : `
         const idx = key.indexOf("|");
         if (idx < 1) return;
         const div = key.slice(0, idx); const name = key.slice(idx + 1);
-        ops.push({ kind: "set", path: "tombstones/" + div + "__" + name, data: { division: div, nameKey: name } });
+        // AUDIT92-27: a DIV|#oid tombstone carries officerId and
+        // officerNameLower (atomic-revive rules contract); the deleted
+        // officer's name comes from the prev state when it is there.
+        let prevName = "";
+        if (name.charAt(0) === "#") {
+          const oid = name.slice(1);
+          const hit = prevOff.get(div + "_" + oid)
+            || Array.from(prevOff.values()).find((e) => e.doc && String(e.doc.id) === oid);
+          prevName = (hit && hit.doc && hit.doc.name) || "";
+        }
+        ops.push({ kind: "set", path: "tombstones/" + div + "__" + name, data: window.__nafAudit92Rest.tombstoneCreateData(div, name, prevName) });
       });
       prevT.forEach((key) => {
         if (nextT.has(key)) return;
