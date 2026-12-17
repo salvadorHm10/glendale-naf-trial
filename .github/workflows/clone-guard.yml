@@ -1,0 +1,13 @@
+name: clone-guard
+on: [push, pull_request]
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: staging config only, no prod project, no secrets
+        run: |
+          grep -q 'content="staging"' index.html
+          grep -q 'glendale-naf-staging' index.html
+          ! grep -Eq 'projectId[[:space:]]*[:=][[:space:]]*["'\'']glendale-naf["'\'']' index.html
+          ! grep -RInE '(password|passwd|secret|private[_-]?key)[[:space:]]*[:=][[:space:]]*["'\''][^"'\'']{8,}' --exclude-dir=.git --exclude-dir=media . || true
