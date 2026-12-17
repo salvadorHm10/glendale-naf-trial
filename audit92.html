@@ -25451,7 +25451,7 @@ ${cmaOwnOnly ? othersHtml : `
             reportPushFailure("scope: dropped " + droppedOps.length + " op(s) from a bulk payload for role " + (authRole || "signed-out"));
             return false;
           }
-          if (P.__bulkIntent && refusedOps.length) { // AUDIT92-57: partial refusal is not rollover success
+          if (refusedOps.length) { // AUDIT92-51/57: any guard refusal is explicit failure, never false success
             reportPushFailure("guard: refused " + refusedOps.length + " op(s) from a bulk payload");
             return false;
           }
