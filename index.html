@@ -29901,7 +29901,7 @@ function enhance(){
   if(!empty&&ph&&el.children.length>1)ph.remove();
  });
  /* academy active tab centred (698) */
- var on=$("#ac-tabs button.on");if(on&&on.scrollIntoView)on.scrollIntoView({inline:"center",block:"nearest"});
+ var on=$("#ac-tabs button.on"),tabsBox=$("#ac-tabs");if(on&&tabsBox&&tabsBox.scrollWidth>tabsBox.clientWidth){tabsBox.scrollLeft=on.offsetLeft-(tabsBox.clientWidth-on.offsetWidth)/2} /* container-only: never scroll the page (auto-return-to-top fix) */
  /* login fields autocomplete (874,891) */
  var code=$("#loginCode,#loginPassword,input[type=password]");
  if(code){code.setAttribute("autocomplete","current-password")}
@@ -29936,5 +29936,35 @@ setInterval(function(){if(viewer()){syncNav()}},30000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)sync()}); /* 420 */
 })();
 </script>
+<style id="academy-video-fixes">
+/* 2026-12-18 video fixes: one back-to-top, no float-squeezed cards,
+   coordinated academy text, FABs clear of content. Presentation only. */
+body.viewer-mode.v230 #nafTopBtn{display:none!important}
+body.viewer-mode.v230 .v230-top{width:44px;height:44px;font-size:18px;bottom:calc(var(--nav,64px) + 12px + env(safe-area-inset-bottom))}
+body.viewer-mode.v230.v230-fab-hide .v230-top{opacity:0!important;pointer-events:none!important}
+body.viewer-mode.v230 #nafComplaintFabV2{width:48px;height:48px;bottom:calc(var(--nav,64px) + 12px + env(safe-area-inset-bottom))}
+body.viewer-mode.v230 #nafComplaintFabV2 svg{width:24px;height:24px}
+body.viewer-mode.v230 .container{padding-bottom:calc(var(--nav,64px) + 76px + env(safe-area-inset-bottom))}
+#themeToggleBtn.theme-auto::after{display:none!important}
+body.viewer-mode.v230 #loginBtn{min-height:44px!important;height:44px;padding:0 18px!important;border-radius:999px}
+#viewAcademy .ac-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;overflow:visible}
+#viewAcademy .ac-stat{min-width:0;padding:12px 6px}
+#viewAcademy .ac-stat b{font-size:22px;line-height:1.1}
+#viewAcademy .ac-stat span{font-size:12px}
+#viewAcademy .ac-tabs button{flex:1 1 0;min-width:0}
+#viewAcademy .ac-sec>p{clear:both;font-size:14px;line-height:1.75;margin:0 0 14px}
+#viewAcademy .ac-copy[data-copy-all]{float:none;display:block;width:100%;margin:10px 0 0;min-height:44px;font-size:14px;font-weight:700}
+#viewAcademy .ac-law{display:grid!important;grid-template-columns:38px minmax(0,1fr) auto;align-items:start;gap:10px;width:100%;box-sizing:border-box}
+#viewAcademy .ac-law>div{min-width:0}
+#viewAcademy .ac-law h3{font-size:15.5px;line-height:1.55;margin:0 0 4px;overflow-wrap:break-word}
+#viewAcademy .ac-law p{font-size:14px;line-height:1.75;margin:0 0 8px;overflow-wrap:break-word}
+#viewAcademy .ac-pen{font-size:12.5px;line-height:1.5;padding:4px 12px}
+#viewAcademy .ac-copy{float:none;min-height:40px;padding:8px 12px;font-size:13px;white-space:nowrap}
+#viewAcademy .ac-micro{display:flex;gap:10px;align-items:flex-start;width:100%;box-sizing:border-box}
+#viewAcademy .ac-micro code{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px;line-height:1.75}
+#viewAcademy table{width:100%;table-layout:auto}
+#viewAcademy td{overflow-wrap:break-word;font-size:14px;line-height:1.6}
+@media(max-width:380px){#viewAcademy .ac-law{grid-template-columns:34px minmax(0,1fr) auto;gap:8px}#viewAcademy .ac-num{flex-basis:34px!important;width:34px!important;height:34px!important}}
+</style>
 </body>
 </html>
