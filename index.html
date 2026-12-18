@@ -18703,7 +18703,7 @@ window.__NAF_BUILD__="audit92-stages2-6-client";
           // v4.0.0: hero actions + crumb, wired to the real controls.
           document.querySelectorAll(".ntp-tile").forEach((tile) => {
             tile.addEventListener("click", () => {
-              const map = { schedule: "tabSchedule", supervision: "tabSupervision", teams: "tabTeams", officers: "tabOfficers" };
+              const map = { schedule: "tabSchedule", supervision: "tabSupervision", teams: "tabTeams", officers: "tabOfficers", academy: "tabAcademy" };
               const tb = document.getElementById(map[tile.getAttribute("data-tab")] || "");
               if (tb && !tb.classList.contains("hidden")) tb.click();
             });
@@ -18912,7 +18912,7 @@ window.__NAF_BUILD__="audit92-stages2-6-client";
       }
 
       function bindMobileNav() {
-        const map = { schedule: "tabSchedule", supervision: "tabSupervision", teams: "tabTeams", officers: "tabOfficers" };
+        const map = { schedule: "tabSchedule", supervision: "tabSupervision", teams: "tabTeams", officers: "tabOfficers", academy: "tabAcademy" };
         document.querySelectorAll(".mobile-bottom-nav [data-goto-tab]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const target = document.getElementById(map[btn.getAttribute("data-goto-tab")]);
@@ -29218,13 +29218,13 @@ function addNav(){
   mbn.insertBefore(h,mbn.firstChild);
   if(!mbn.querySelector('[data-goto-tab="academy"]')){
    var ac=document.createElement("button");ac.type="button";ac.className="mbn-item";ac.setAttribute("data-goto-tab","academy");
-   ac.innerHTML=svg("academy")+"<span>الأكاديمية</span>";mbn.appendChild(ac);
+   ac.innerHTML=svg("academy")+"<span>الأكاديمية</span>";ac.addEventListener("click",function(){goTab("academy");});mbn.appendChild(ac);
   }
   var menu=document.getElementById("mbnDrawerBtn"); if(menu)mbn.appendChild(menu);
  }
 }
 document.addEventListener("click",function(e){
- if(e.target.closest(".tab-btn:not(#tabHome),[data-goto-tab],.ntp-tile"))document.body.classList.remove("home-mode");
+ if(e.target.closest(".tab-btn:not(#tabHome),[data-goto-tab],.ntp-tile")){document.body.classList.remove("home-mode");var th=document.getElementById("tabHome");if(th)th.classList.remove("active");document.querySelectorAll("[data-goto-home]").forEach(function(x){x.classList.remove("active");});}
 },true);
 function init(){
  var nav=document.querySelector(".nav-bar"),home=document.getElementById("viewHome"); if(nav&&home)nav.after(home);
