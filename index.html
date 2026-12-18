@@ -29976,6 +29976,11 @@ body.viewer-mode.v230 #loginBtn{min-height:44px!important;height:44px;padding:0 
 #viewAcademy .ac-copy{float:none;min-height:40px;padding:8px 12px;font-size:13px;white-space:nowrap}
 #viewAcademy .ac-micro{display:flex;gap:10px;align-items:flex-start;width:100%;box-sizing:border-box}
 #viewAcademy .ac-micro code{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px;line-height:1.75}
+/* code numbers (2.1) must never break across lines: flex shrink + break-word squeezed them */
+#viewAcademy .ac-code-card{word-break:normal;overflow-wrap:break-word}
+#viewAcademy .ac-code-card .ac-copy{flex:0 0 auto}
+#viewAcademy .ac-code-num{flex:0 0 auto;white-space:nowrap;word-break:normal;overflow-wrap:normal}
+#viewAcademy .ac-code-mins{flex:0 0 auto;margin-inline-start:0}
 #viewAcademy table{width:100%;table-layout:auto}
 #viewAcademy td{overflow-wrap:break-word;font-size:14px;line-height:1.6}
 @media(max-width:380px){#viewAcademy .ac-law{grid-template-columns:34px minmax(0,1fr) auto;gap:8px}#viewAcademy .ac-num{flex-basis:34px!important;width:34px!important;height:34px!important}}
