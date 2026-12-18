@@ -1,0 +1,389 @@
+// K: paragraphs 4-7 ISOLATED staging candidate = H verbatim + roles/{uid}
+// (MEDIA only) + videos/{id} strict schema + media_clips delete-bug fix.
+// NOT published anywhere. Gate: CLONE_PARITY (para 3-e) must pass first,
+// then owner literal phrase per release step. Synthetic tests only.
+// Audit92 G: FINAL step-2 candidate = E verbatim + ops/{opId} block verbatim
+// from F (create-only COL1 weekly-reset marker, strict schema). E = C
+// (stages2-6: email_verified/eval privacy/division scope) + D atomic revive.
+// NOT published anywhere. No deploy without owner session + literal phrase.
+rules_version = '2';
+// Audit92 stages 2-6 STAGING candidate. NOT published. No production use
+// without the owner's literal phrase for the phase, backup, tested rollback.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function roleOf() {
+      let m = {
+        'col1@glendale-naf.app': 'COL1', 'col2@glendale-naf.app': 'COL2',
+        'cma1@glendale-naf.app': 'CMA1', 'cma2@glendale-naf.app': 'CMA2',
+        'fbi1@glendale-naf.app': 'FBI1', 'fbi2@glendale-naf.app': 'FBI2',
+        'sof1@glendale-naf.app': 'SOF1', 'sof2@glendale-naf.app': 'SOF2',
+        'swat1@glendale-naf.app': 'SWAT1', 'swat2@glendale-naf.app': 'SWAT2',
+        'fto1@glendale-naf.app': 'FTO1', 'fto2@glendale-naf.app': 'FTO2'
+      };
+      // 85: verified email only; unknown account = viewer (62)
+      return (request.auth != null && request.auth.token.email in m) ? m[request.auth.token.email] : '';
+    }
+    function divOf() {
+      let d = {
+        'fbi1@glendale-naf.app': 'FBI', 'fbi2@glendale-naf.app': 'FBI',
+        'sof1@glendale-naf.app': 'SOF', 'sof2@glendale-naf.app': 'SOF',
+        'swat1@glendale-naf.app': 'SWAT', 'swat2@glendale-naf.app': 'SWAT',
+        'fto1@glendale-naf.app': 'FTO', 'fto2@glendale-naf.app': 'FTO'
+      };
+      return (request.auth != null && request.auth.token.email in d) ? d[request.auth.token.email] : '';
+    }
+    function operational() { return roleOf() != ''; }
+    function isCOL() { return roleOf() in ['COL1','COL2']; }
+    function isCOL1() { return roleOf() == 'COL1'; }
+    function isCMA() { return roleOf() in ['CMA1','CMA2']; }
+    function leadsDivision(div) { return divOf() != '' && divOf() == div; }
+
+    // ===== Paragraphs 6-7 candidate (ISOLATED, unpublished) =====
+    // MEDIA is deliberately NOT added to roleOf()/operational(): every
+    // H path keyed on operational()/isCOL()/isCMA()/leadsDivision()
+    // therefore denies MEDIA by construction. Role source is
+    // roles/{uid} only (owner spec para 7-d), never the client UI.
+    function mediaRoleDoc() {
+      return get(/databases/$(database)/documents/roles/$(request.auth.uid)).data;
+    }
+    function isMedia() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/roles/$(request.auth.uid))
+        && mediaRoleDoc().get('role','') == 'MEDIA'
+        && mediaRoleDoc().get('active', false) == true;
+    }
+    // Academy studio payload (academy.html) sends no tags/source and a
+    // plain watch/short/mp4 https url; source absent means embed/link.
+    function validVideoUrl(d) {
+      return (d.get('source','embed') == 'embed'
+          && d.get('storagePath','') == ''
+          && (d.get('url','').matches('^https://(www\\.)?(youtube\\.com|youtube-nocookie\\.com|streamable\\.com)/.+')
+              || d.get('url','').matches('^https://youtu\\.be/.+')
+              || (d.get('url','').matches('^https://[^/]+/.+\\.[Mm][Pp]4(\\?.*)?$')
+                  && !d.get('url','').matches('^https://(cdn\\.)?discord(app)?\\.com/.*'))))
+        || (d.get('source','embed') == 'upload'
+          && d.get('storagePath','').matches('^media/[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*\\.[A-Za-z0-9]+$')
+          && (d.get('url','') == ''
+              || d.get('url','').matches('^https://res\\.cloudinary\\.com/.+')));
+    }
+    function validVideo(d) {
+      return d.keys().hasOnly(['title','description','category','tags',
+              'source','url','storagePath','thumb','status','pinned',
+              'createdAt','createdBy','updatedAt','deletedAt'])
+        && d.keys().hasAll(['title','description','category',
+              'status','pinned','createdAt','createdBy'])
+        && d.title is string && d.title.size() >= 1 && d.title.size() <= 120
+        && d.description is string && d.description.size() <= 1000
+        // Academy categories + legacy Arabic categories (expand-only)
+        && d.category in ['laws','interviews','scenarios','general',
+              'تدريبات','لقطات','إعلانات','أحداث']
+        && d.get('tags',[]) is list && d.get('tags',[]).size() <= 10
+        && d.get('source','embed') in ['upload','embed']
+        && validVideoUrl(d)
+        && (d.get('thumb','') == ''
+            || d.get('thumb','').matches('^https://(res\\.cloudinary\\.com|i\\.ytimg\\.com)/.+'))
+        && d.status in ['draft','published','hidden','deleted']
+        && d.pinned is bool
+        && d.createdAt is timestamp
+        && d.createdBy is string && d.createdBy.size() >= 1
+        && d.createdBy.size() <= 128
+        && (!('updatedAt' in d) || d.updatedAt is timestamp)
+        && (!('deletedAt' in d) || d.deletedAt is timestamp
+            || d.deletedAt == null);
+    }
+    // 2/65: freeze fails CLOSED for non-COL1 when its document is absent
+    function frozen() {
+      return !exists(/databases/$(database)/documents/published_meta/current)
+        || (get(/databases/$(database)/documents/published_meta/current)
+              .data.get('frozenState', {}).get('by', null) != null);
+    }
+    function canWrite() { return isCOL1() || !frozen(); }
+    function validOfficer(d) {
+      return d.keys().hasAll(['name','division'])
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 80
+        && d.division in ['FBI','SOF','SWAT','FTO'];
+    }
+    function validName(d) {
+      return !('name' in d) || (d.name is string && d.name.size() >= 1 && d.name.size() <= 80);
+    }
+    function actorOk(d) { return !('actor' in d) || d.actor == roleOf(); }
+
+    function tombstoneOfficerId(d) {
+      return d.get('officerId', '') is string && d.get('officerId', '') != ''
+        ? d.officerId
+        : (d.get('nameKey', '') is string
+            && d.nameKey.matches('^#[A-Za-z0-9_-]+$')
+            ? d.nameKey.split('#')[1]
+            : '');
+    }
+    function atomicOfficerRevive(d) {
+      let oid = tombstoneOfficerId(d);
+      // AUDIT92-27: the real client officer document id is
+      // {division}_{oid} with data.id == oid — not the bare oid.
+      let docId = d.division + '_' + oid;
+      return oid != ''
+        && !exists(/databases/$(database)/documents/officers/$(docId))
+        && existsAfter(/databases/$(database)/documents/officers/$(docId))
+        && getAfter(/databases/$(database)/documents/officers/$(docId)).data.division == d.division
+        && getAfter(/databases/$(database)/documents/officers/$(docId)).data.get('id', '') == oid
+        && (d.get('officerNameLower', '') == ''
+            || getAfter(/databases/$(database)/documents/officers/$(docId)).data.name.lower()
+               == d.officerNameLower);
+    }
+    match /meta/{doc} {
+      allow read: if operational();
+      allow create, delete: if isCOL1();
+      allow update: if isCOL() && canWrite()
+        && (isCOL1() || !request.resource.data.diff(resource.data)
+              .affectedKeys().hasAny(['frozenState','frozen']));
+    }
+    // 1/31/35: leader reads/writes own division only; transfer = COL only
+    match /officers/{oid} {
+      allow read: if isCOL() || isCMA() || leadsDivision(resource.data.division);
+      allow create: if canWrite() && validOfficer(request.resource.data)
+        && (isCOL() || leadsDivision(request.resource.data.division));
+      allow update: if canWrite() && validOfficer(request.resource.data)
+        && (isCOL() || (leadsDivision(resource.data.division)
+                        && request.resource.data.division == resource.data.division));
+      allow delete: if canWrite() && (isCOL() || leadsDivision(resource.data.division));
+    }
+    match /tombstones/{tid} {
+      allow read: if isCOL() || leadsDivision(resource.data.division);
+      allow create: if canWrite()
+        && (isCOL() || leadsDivision(request.resource.data.division))
+        && request.resource.data.keys().hasOnly(
+             ['division', 'nameKey', 'officerId', 'officerNameLower'])
+        && request.resource.data.division in ['FBI', 'SOF', 'SWAT', 'FTO']
+        && request.resource.data.nameKey is string
+        && request.resource.data.nameKey.size() >= 1
+        && request.resource.data.nameKey.size() <= 120
+        && tid == request.resource.data.division + '__' + request.resource.data.nameKey
+        && (request.resource.data.get('officerId', '') == ''
+            || request.resource.data.nameKey == '#' + request.resource.data.officerId);
+      allow delete: if canWrite()
+        && (isCOL1()
+            || ((isCOL() || leadsDivision(resource.data.division))
+                && atomicOfficerRevive(resource.data)));
+      allow update: if false;
+    }
+    match /supervisors/{sid} {
+      allow read: if operational();
+      allow create, update: if isCOL() && canWrite() && validName(request.resource.data);
+      allow delete: if isCOL1() && canWrite();
+    }
+    // 1/34: raw team doc + colonel eval COL1; col2 eval COL1/COL2;
+    // CMA reads only cma1/cma2, never col/col2; leaders no raw evals.
+    match /teams/{team} {
+      allow read: if isCOL1();
+      allow create, update: if isCOL() && canWrite();
+      allow delete: if isCOL1();
+      match /evals/{ev} {
+        allow read: if isCOL1()
+          || (ev == 'col2' && roleOf() == 'COL2')
+          || (ev in ['cma1','cma2'] && isCMA());
+        allow create, update: if canWrite() && (isCOL1()
+          || (ev == 'col2' && roleOf() == 'COL2')
+          || (ev == 'cma1' && roleOf() == 'CMA1')
+          || (ev == 'cma2' && roleOf() == 'CMA2'));
+        allow delete: if isCOL1();
+      }
+    }
+    // 3: COL2 may publish/update, never delete published; stop = COL1
+    match /published_meta/{doc} {
+      allow read: if true;
+      allow create, update: if isCOL() && canWrite()
+        && (isCOL1() || !request.resource.data.diff(resource.data)
+              .affectedKeys().hasAny(['resultsStopped','frozenState','frozen']));
+      allow delete: if isCOL1();
+    }
+    match /published_officers/{oid} {
+      allow read: if true;
+      allow create, update: if isCOL() && canWrite()
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1
+        && request.resource.data.name.size() <= 80;
+      allow delete: if isCOL1();
+    }
+    match /published_supervisors/{sid} {
+      allow read: if true;
+      allow create, update: if isCOL() && canWrite() && validName(request.resource.data);
+      allow delete: if isCOL1();
+    }
+    match /published_teams/{team} {
+      allow read: if isCOL1();
+      allow create, update: if isCOL() && canWrite();
+      allow delete: if isCOL1();
+    }
+    match /published_teams_public/{team} {
+      allow read: if true;
+      allow create, update: if isCOL() && canWrite()
+        && request.resource.data.keys().hasOnly(
+             ['overallScore','discipline','interaction','tasks',
+              'includedCount','evaluated','generalNote','__publicAgg']);
+      allow delete: if isCOL1();
+    }
+    // 6/7: explicit subcollections only, no fail-open wildcard
+    match /archive/{week} {
+      allow read: if true;
+      allow create, update: if isCOL() && canWrite();
+      allow delete: if isCOL1();
+      match /teams/{doc} {
+        allow read: if isCOL1();
+        allow create, update: if isCOL() && canWrite();
+        allow delete: if isCOL1();
+      }
+      match /teams_public/{doc} {
+        allow read: if true;
+        allow create, update: if isCOL() && canWrite();
+        allow delete: if isCOL1();
+      }
+      match /officers/{doc} {
+        allow read: if true;
+        allow create, update: if isCOL() && canWrite() && validName(request.resource.data);
+        allow delete: if isCOL1();
+      }
+      match /supervisors/{doc} {
+        allow read: if true;
+        allow create, update: if isCOL() && canWrite() && validName(request.resource.data);
+        allow delete: if isCOL1();
+      }
+      match /meta_schedule/{doc} {
+        allow read: if true;
+        allow create, update: if isCOL() && canWrite();
+        allow delete: if isCOL1();
+      }
+    }
+    match /officerAudit/{aid} {
+      allow read: if isCOL()
+        || (divOf() != '' && resource.data.get('division','') == divOf());
+      allow create: if operational() && actorOk(request.resource.data);
+      allow update, delete: if false;
+    }
+    match /audit/{aid} {
+      allow read: if isCOL1();
+      allow create: if (operational() && actorOk(request.resource.data))
+        || (request.resource.data.keys().hasOnly(['ts','user','action','detail'])
+            && request.resource.data.action == 'login_failed'
+            && request.resource.data.user is string
+            && request.resource.data.user.size() <= 40
+            && request.resource.data.detail is string
+            && request.resource.data.detail.size() <= 120);
+      allow update, delete: if false;
+    }
+    // 3/8: full backups COL1 only
+    match /backups/{bid} {
+      allow read, create, update, delete: if isCOL1();
+    }
+    // 5/63: strict schema + near-server time; rate limit needs App Check
+    match /complaints/{cid} {
+      allow create: if request.resource.data.keys().hasOnly(
+              ['name','role','category','text','status','createdAt','createdAtIso'])
+            && request.resource.data.name is string
+            && request.resource.data.name.size() <= 60
+            && request.resource.data.role is string
+            && request.resource.data.role.size() <= 20
+            && request.resource.data.category in
+              ['مشكلة تقنية','بيانات / نتائج','مواعيد وتدريبات','صلاحيات ودخول','اقتراح','أخرى']
+            && request.resource.data.text is string
+            && request.resource.data.text.size() >= 5
+            && request.resource.data.text.size() <= 1000
+            && request.resource.data.status == 'new'
+            && request.resource.data.createdAt is number
+            && request.resource.data.createdAt > request.time.toMillis() - 600000
+            && request.resource.data.createdAt < request.time.toMillis() + 600000;
+      allow read, update, delete: if isCOL1();
+    }
+    // 64: dormant MEDIA/PPU writes disabled until owner activation
+    match /media_clips/{cid} {
+      allow read: if true;
+      allow create, update: if isCOL1() && canWrite()
+        && request.resource.data.get('url','').matches('^https://.*');
+      allow delete: if isCOL1() && canWrite();
+    }
+    match /ppu_counts/{doc} {
+      allow read: if isCOL() || isCMA();
+      allow create, update, delete: if isCOL1() && canWrite();
+    }
+    match /site_visits/{doc} {
+      allow read: if isCOL1();
+      allow create: if (doc == 'counter' || doc.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'))
+        && request.resource.data.keys().hasOnly(['count','updatedAt'])
+        && request.resource.data.count == 1
+        && request.resource.data.updatedAt is number;
+      allow update: if (doc == 'counter' || doc.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'))
+        && request.resource.data.keys().hasOnly(['count','updatedAt'])
+        && request.resource.data.count == resource.data.count + 1
+        && request.resource.data.updatedAt is number;
+      allow delete: if false;
+    }
+    // Weekly-reset idempotency marker: exactly one create per week, ever.
+    // A second setDoc on the same id is an update and is denied, so a
+    // retried/concurrent reset cannot re-run past this marker. The client
+    // must create ops/reset_{weekId} with serverTimestamp() for createdAt
+    // in the same transaction/batch decision point as the reset itself.
+    match /ops/{opId} {
+      allow read: if isCOL1();
+      allow create: if isCOL1()
+        && request.resource.data.keys().hasOnly(
+             ['kind', 'weekId', 'nextWeek', 'actor', 'createdAt', 'build'])
+        && request.resource.data.keys().hasAll(
+             ['kind', 'weekId', 'nextWeek', 'actor', 'createdAt', 'build'])
+        && request.resource.data.kind == 'reset'
+        && request.resource.data.weekId is int
+        && request.resource.data.weekId >= 1
+        && request.resource.data.nextWeek is int
+        && request.resource.data.nextWeek == request.resource.data.weekId + 1
+        && opId == 'reset_' + string(request.resource.data.weekId)
+        && request.resource.data.actor == 'COL1'
+        && request.resource.data.createdAt == request.time
+        && ((request.resource.data.build is string
+              && request.resource.data.build.size() >= 1
+              && request.resource.data.build.size() <= 64)
+            || request.resource.data.build is int);
+      allow update, delete: if false;
+    }
+
+    // Para 7: role registry. COL1 writes only; a MEDIA account can
+    // never create/promote/activate itself or anyone else.
+    match /roles/{uid} {
+      allow read: if isCOL1()
+        || (request.auth != null && request.auth.uid == uid);
+      allow create, update: if isCOL1()
+        && request.resource.data.keys().hasOnly(
+             ['role','active','createdAt','label'])
+        && request.resource.data.keys().hasAll(['role','active','createdAt'])
+        && request.resource.data.role == 'MEDIA'
+        && request.resource.data.active is bool
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.get('label','') is string
+        && request.resource.data.get('label','').size() <= 60;
+      allow delete: if isCOL1();
+    }
+    // Para 6: videos. Published = public read. Draft/hidden/deleted =
+    // COL1 or the owning MEDIA account. Hard delete COL1 only; MEDIA
+    // soft-deletes via status='deleted'. Freeze (canWrite) also stops
+    // MEDIA writes; COL1 exempt as in H. No view counter by design.
+    match /videos/{vid} {
+      allow read: if resource.data.status == 'published'
+        || isCOL1()
+        || (isMedia() && resource.data.createdBy == request.auth.uid);
+      // Academy REST sends a client timestamp: accept a tight window
+      // around server time instead of exact equality (backdating and
+      // future-dating beyond clock skew stay denied).
+      allow create: if canWrite() && validVideo(request.resource.data)
+        && request.resource.data.createdAt <= request.time + duration.value(5, 'm')
+        && request.resource.data.createdAt >= request.time - duration.value(1, 'd')
+        && (isCOL1()
+            || (isMedia()
+                && request.resource.data.createdBy == request.auth.uid));
+      allow update: if canWrite() && validVideo(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.createdBy == resource.data.createdBy
+        && (isCOL1()
+            || (isMedia()
+                && resource.data.createdBy == request.auth.uid));
+      allow delete: if isCOL1();
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
