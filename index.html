@@ -29971,6 +29971,8 @@ body.viewer-mode.v230 #loginBtn{min-height:44px!important;height:44px;padding:0 
 #viewAcademy table{width:100%;table-layout:auto}
 #viewAcademy td{overflow-wrap:break-word;font-size:14px;line-height:1.6}
 @media(max-width:380px){#viewAcademy .ac-law{grid-template-columns:34px minmax(0,1fr) auto;gap:8px}#viewAcademy .ac-num{flex-basis:34px!important;width:34px!important;height:34px!important}}
+/* academy only: no top-3 podium / week-results hero above academy */
+body:has(#viewAcademy:not(.hidden)) #heroCard{display:none!important}
 </style>
 </body>
 </html>
