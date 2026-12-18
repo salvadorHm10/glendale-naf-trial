@@ -8827,6 +8827,11 @@ window.__NAF_BUILD__="audit92-stages2-6-client";
 #viewAcademy .ac-copy{float:left;background:var(--ac-card2);color:var(--ac-txt);border:1px solid var(--ac-line);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer}
 #viewAcademy table{width:100%;border-collapse:collapse}#viewAcademy td,#viewAcademy th{padding:11px 10px;border-bottom:1px solid var(--ac-line);text-align:right;line-height:1.7}
 #viewAcademy th{color:var(--ac-mut);font-size:13px}#viewAcademy .ac-mins{white-space:nowrap;color:#ffb224;font-weight:700}
+#viewAcademy .ac-code-group{margin:22px 0 10px;font-size:16px;font-weight:800;line-height:1.8}
+#viewAcademy .ac-code-group:first-child{margin-top:4px}
+#viewAcademy .ac-code-card code{color:inherit;font-family:inherit}
+#viewAcademy .ac-code-num{font-weight:800;direction:ltr;unicode-bidi:isolate}
+#viewAcademy .ac-code-mins{white-space:nowrap;color:#ffb224;font-weight:700;margin-inline-start:8px}
 #viewAcademy .ac-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 #viewAcademy .ac-chip{min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid var(--ac-line);background:var(--ac-card);color:var(--ac-txt);cursor:pointer;font-size:15px}
 #viewAcademy .ac-chip.on{background:var(--ac-acc);color:#111;font-weight:700;border-color:var(--ac-acc)}
@@ -8876,7 +8881,7 @@ window.__NAF_BUILD__="audit92-stages2-6-client";
 <p style="color:var(--mut);line-height:1.8">اضغط «نسخ» والصق في اللعبة. استبدل {اسمك} و{رتبتك} ببياناتك. <button class="ac-copy" data-copy-all="micro">نسخ كل المايكرو</button></p>
 <div id="ac-micros"></div>
 <h2 style="margin-top:26px">أكواد المخالفات ومدد السجن</h2><p style="color:var(--mut);line-height:1.8">زر «نسخ» بجانب كل كود. <button class="ac-copy" data-copy-all="codes">نسخ كل الأكواد</button></p>
-<div class="ac-card" style="padding:4px 16px"><table><thead><tr><th>الكود</th><th>المخالفة</th><th>المدة</th><th>نسخ</th></tr></thead><tbody id="ac-codes"></tbody></table></div>
+<div id="ac-codes"></div>
 </section>
 
 <section id="ac-s-video" class="ac-sec"><h2>الفيديو</h2>
@@ -28953,7 +28958,8 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 
 $("ac-laws").innerHTML=LAWS.map((l,i)=>`<div class="ac-card ac-law"><div class="ac-num">${i+1}</div><div style="flex:1"><h3>${esc(l[0])}</h3>${l[1]?`<p>${esc(l[1])}</p>`:""}<span class="ac-pen">العقوبة: ${esc(l[2])}</span></div><button class="ac-copy" data-copy-law="${i}" aria-label="نسخ القانون ${i+1}">نسخ</button></div>`).join("");
 $("ac-micros").innerHTML=MICROS.map((m,i)=>`<div class="ac-micro"><button class="ac-copy" data-copy="${i}">نسخ</button><code>${esc(m)}</code></div>`).join("");
-$("ac-codes").innerHTML=CODES.map((c,i)=>`<tr><td><b>${esc(c[0])}</b></td><td>${esc(c[1])}</td><td class="ac-mins">${esc(c[2])}</td><td><button class="ac-copy" data-copy-code="${i}" aria-label="نسخ الكود ${esc(c[0])}">نسخ</button></td></tr>`).join("");
+const CODE_GROUPS=[["1","ملاحظة: من 1.1 إلى 1.10 مخالفات جنحة (من رتبة 2 فما فوق)"],["2","ملاحظة: من 2.1 إلى 2.7 مخالفات انتهاك (من رتبة 3 فما فوق)"],["3","ملاحظة: من 3.1 إلى 3.6 جنائية (من رتبة 5 فما فوق)"]];
+$("ac-codes").innerHTML=CODE_GROUPS.map(g=>`<h3 class="ac-code-group">${esc(g[1])}</h3>`+CODES.map((c,i)=>c[0].startsWith(g[0]+".")?`<div class="ac-micro ac-code-card"><button class="ac-copy" data-copy-code="${i}" aria-label="نسخ الكود ${esc(c[0])}">نسخ</button><span class="ac-code-num">${esc(c[0])}</span> ${esc(c[1])}${c[2]?` <span class="ac-code-mins">${esc(c[2])}</span>`:""}</div>`:"").join("")).join("");
 $("ac-microCount").textContent=MICROS.length;$("ac-codeCount").textContent=CODES.length;
 async function acCopy(text,btn){
   let ok=false;
@@ -28974,7 +28980,7 @@ document.addEventListener("click",e=>{
   const all=e.target.closest("[data-copy-all]");if(all){
     if(all.dataset.copyAll==="laws")acCopy(LAWS.map((x,i)=>`${i+1}. ${x[0]}${x[1]?"\n"+x[1]:""}\nالعقوبة: ${x[2]}`).join("\n\n")+"\n\nكل تحذيرين يعادلان توبيخًا واحدًا. 3 توبيخات تعني الإزالة من منصب ضابط الشرطة.",all);
     else if(all.dataset.copyAll==="micro")acCopy(MICROS.join("\n"),all);
-    else acCopy(CODES.map(x=>`${x[0]} ${x[1]}${x[2]?" "+x[2]:""}`).join("\n"),all);}
+    else acCopy(CODE_GROUPS.map(g=>g[1]+"\n"+CODES.filter(x=>x[0].startsWith(g[0]+".")).map(x=>`${x[0]} ${x[1]}${x[2]?" "+x[2]:""}`).join("\n")).join("\n\n"),all);}
 });
 
 const TABS=[["home","الرئيسية","M4 11l8-7 8 7v9h-6v-6H10v6H4z"],["laws","القوانين","M7 3h10v18H7zM10 8h4M10 12h4M10 16h4"],
@@ -29827,7 +29833,7 @@ function enhance(){
   inp.addEventListener("input",function(){
    clearTimeout(timer);timer=setTimeout(function(){
     var q=norm(inp.value.trim());
-    $$("#viewAcademy .ac-micro,#viewAcademy .ac-law,#viewAcademy #ac-codes tr").forEach(function(el){
+    $$("#viewAcademy .ac-micro,#viewAcademy .ac-law,#viewAcademy .ac-code-card").forEach(function(el){
      el.style.display=(!q||norm(el.textContent).indexOf(q)>-1)?"":"none"});
    },200);
   });
