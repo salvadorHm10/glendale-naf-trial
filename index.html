@@ -29982,5 +29982,272 @@ body.viewer-mode.v230 #loginBtn{min-height:44px!important;height:44px;padding:0 
 /* academy only: no top-3 podium / week-results hero above academy */
 body:has(#viewAcademy:not(.hidden)) #heroCard{display:none!important}
 </style>
+<style id="honor-board-pink-gold">
+/* 2026-12-18 owner order: honor board (top supervision ranks) in the
+   site's current pink/gold identity (direction C), trial only.
+   Presentation layer only: reads the already-rendered ranked list
+   (#viewerAllSupervisionList, real published data as-is), never
+   recalculates, never writes. Original s38 podium stays in the DOM
+   (hidden while this board is shown) so rollback = remove this block.
+   Rollback flag: ?honor_board=0 */
+body.s38-on-supervision .s38-sup{display:none!important}
+body.results-stopped-viewer .hb-board{display:none!important}
+.hb-board{display:none;position:relative;width:min(100%,560px);box-sizing:border-box;margin:14px auto 8px;
+ padding:18px 12px 14px;overflow:hidden;text-align:center;
+ clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);
+ border:1px solid rgba(245,196,81,.55)}
+body.s38-on-supervision .hb-board{display:block}
+body.theme-dark .hb-board{background:linear-gradient(180deg,#2A0A1C,#1C0714 62%,#160B14);color:#FFF1F7;
+ box-shadow:0 18px 44px -18px rgba(225,29,99,.55)}
+body.theme-light .hb-board{background:linear-gradient(180deg,#FFF5F9,#FDE7F1 62%,#FFF8EC);color:#3B0A22;
+ box-shadow:0 18px 40px -20px rgba(225,29,99,.45)}
+.hb-siren{height:4px;border-radius:99px;margin:-6px 2px 12px;
+ background:linear-gradient(90deg,#E11D63,#F5C451 50%,#E11D63);background-size:200% 100%}
+.hb-board.hb-play .hb-siren{animation:hb-siren 2.4s linear 2}
+@keyframes hb-siren{to{background-position:-200% 0}}
+.hb-sky{position:absolute;inset:auto 0 0;width:100%;height:120px;opacity:.09;pointer-events:none}
+body.theme-light .hb-sky{opacity:.12}
+.hb-rings{position:absolute;inset:0;pointer-events:none;
+ background:repeating-radial-gradient(circle at 50% 112%,transparent 0 86px,rgba(245,196,81,.10) 86px 87px,transparent 87px 172px)}
+.hb-spot{position:absolute;top:-30%;left:50%;width:300px;height:140%;pointer-events:none;opacity:0;
+ transform:translateX(-50%) rotate(12deg);
+ background:linear-gradient(180deg,rgba(245,196,81,.22),transparent 72%);
+ clip-path:polygon(44% 0,56% 0,100% 100%,0 100%)}
+.hb-board.hb-play .hb-spot{animation:hb-sweep 2.6s ease-in-out 1}
+@keyframes hb-sweep{0%{opacity:0;transform:translateX(-150%) rotate(12deg)}
+ 35%{opacity:1}100%{opacity:0;transform:translateX(60%) rotate(12deg)}}
+.hb-head{position:relative;z-index:2}
+.hb-kicker{font-size:.7rem;font-weight:900;letter-spacing:.14em;color:#E11D63}
+body.theme-dark .hb-kicker{color:#F472B6}
+.hb-title{font-size:1.28rem;font-weight:900;line-height:1.35;margin:2px 0 0}
+.hb-title .hb-gold{color:#B45309}
+body.theme-dark .hb-title .hb-gold{color:#F5C451;text-shadow:0 0 22px rgba(245,196,81,.55)}
+.hb-sub{font-size:.78rem;font-weight:700;opacity:.82;margin-top:2px}
+.hb-tools{position:relative;z-index:2;display:flex;gap:8px;justify-content:center;margin-top:10px}
+.hb-tools button{min-height:36px;padding:0 14px;border-radius:999px;font:inherit;font-size:.78rem;
+ font-weight:800;cursor:pointer;border:1px solid rgba(245,196,81,.6);
+ background:rgba(225,29,99,.10);color:inherit}
+.hb-tools button:focus-visible{outline:3px solid #E11D63;outline-offset:2px}
+.hb-podium{position:relative;z-index:2;direction:ltr;display:grid;
+ grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;align-items:end;margin-top:16px}
+.hb-slot{direction:rtl;min-width:0;text-align:center}
+.hb-board.hb-play .hb-slot{animation:hb-rise .8s cubic-bezier(.2,.9,.3,1.15) both}
+.hb-board.hb-play .hb-slot:nth-child(3){animation-delay:.35s}
+.hb-board.hb-play .hb-slot:nth-child(2),.hb-board.hb-play .hb-slot:nth-child(4){animation-delay:.18s}
+@keyframes hb-rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.hb-officer{display:block;margin:0 auto;width:52px;height:auto}
+.hb-slot-1 .hb-officer{width:66px}
+.hb-slot-2 .hb-officer,.hb-slot-3 .hb-officer{width:58px}
+.hb-board.hb-play .hb-slot-1 .hb-officer{animation:hb-breathe 3s ease-in-out infinite}
+@keyframes hb-breathe{50%{transform:translateY(-3px)}}
+.hb-name{font-weight:900;font-size:.74rem;line-height:1.4;overflow-wrap:anywhere;min-height:2.1em;
+ display:flex;align-items:flex-end;justify-content:center}
+.hb-slot-1 .hb-name{font-size:.86rem}
+.hb-meta{font-size:.62rem;font-weight:700;opacity:.78;overflow-wrap:anywhere}
+.hb-pct{font-weight:900;font-size:.92rem;line-height:1.3;color:#BE185D;font-variant-numeric:tabular-nums}
+body.theme-dark .hb-pct{color:#F9A8C9}
+.hb-slot-1 .hb-pct{font-size:1.18rem;color:#B45309}
+body.theme-dark .hb-slot-1 .hb-pct{color:#F5C451;text-shadow:0 0 18px rgba(245,196,81,.7)}
+.hb-ped{margin-top:5px;border-radius:10px 10px 4px 4px;padding:5px 2px 7px;position:relative;
+ background:linear-gradient(180deg,#3B0A22,#20060F);color:#FDE7F1;
+ border:1px solid rgba(245,196,81,.45);border-bottom:0}
+body.theme-light .hb-ped{background:linear-gradient(180deg,#571133,#33081D)}
+.hb-ped::before{content:"";position:absolute;inset:0 0 auto;height:5px;border-radius:10px 10px 0 0;
+ background:linear-gradient(90deg,transparent,rgba(245,196,81,.85),transparent)}
+.hb-slot-1 .hb-ped{min-height:68px;background:linear-gradient(180deg,#7A4A05,#3A2403);border-color:#F5C451}
+.hb-slot-2 .hb-ped{min-height:56px}
+.hb-slot-3 .hb-ped{min-height:50px}
+.hb-slot-4 .hb-ped,.hb-slot-5 .hb-ped{min-height:44px}
+.hb-num{font-size:1.35rem;font-weight:900;line-height:1.15;color:#F5C451}
+.hb-slot-1 .hb-num{font-size:1.8rem}
+.hb-rank-lbl{font-size:.6rem;font-weight:800;opacity:.9}
+.hb-confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+.hb-confetti i{position:absolute;top:-8px;width:6px;height:9px;border-radius:2px;opacity:0}
+.hb-board.hb-play .hb-confetti i{animation:hb-fall 2.8s ease-in 1}
+@keyframes hb-fall{0%{opacity:0;transform:translateY(0) rotate(0)}
+ 12%{opacity:1}100%{opacity:0;transform:translateY(340px) rotate(560deg)}}
+.hb-rest{position:relative;z-index:2;margin-top:14px;text-align:start}
+.hb-rest-title{font-size:.78rem;font-weight:900;color:#BE185D;margin-bottom:6px;text-align:center}
+body.theme-dark .hb-rest-title{color:#F472B6}
+.hb-rest-row{display:flex;align-items:center;gap:10px;padding:7px 10px;border-top:1px solid rgba(225,29,99,.22);
+ font-size:.82rem;font-weight:700}
+.hb-rest-row .hb-rn{flex:0 0 30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+ font-weight:900;font-size:.78rem;background:rgba(225,29,99,.12);border:1px solid rgba(245,196,81,.55)}
+.hb-rest-row .hb-rname{flex:1;min-width:0;overflow-wrap:anywhere}
+.hb-rest-row .hb-rpct{font-weight:900;color:#BE185D;font-variant-numeric:tabular-nums}
+body.theme-dark .hb-rest-row .hb-rpct{color:#F9A8C9}
+.hb-wait{position:relative;z-index:2;padding:26px 10px 20px;font-weight:800;font-size:.92rem;opacity:.85}
+.hb-board.hb-still *,.hb-board.hb-still *::before,.hb-board.hb-still *::after{animation:none!important}
+@media(max-width:420px){
+ .hb-board{padding:16px 8px 12px}
+ .hb-podium{gap:4px}
+ .hb-officer{width:42px}.hb-slot-1 .hb-officer{width:54px}
+ .hb-slot-2 .hb-officer,.hb-slot-3 .hb-officer{width:48px}
+ .hb-name{font-size:.66rem}.hb-slot-1 .hb-name{font-size:.76rem}
+ .hb-pct{font-size:.8rem}.hb-slot-1 .hb-pct{font-size:1.02rem}
+ .hb-meta{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .hb-board *,.hb-board *::before,.hb-board *::after{animation:none!important}
+}
+/* star-of-week card joins the same identity */
+body.viewer-mode #honorBoardSection{border-color:rgba(245,196,81,.55)!important}
+body.viewer-mode #honorBoardSection .honor-badge{background:linear-gradient(90deg,#E11D63,#F5C451)!important;color:#fff!important}
+body.viewer-mode #honorBoardSection .honor-pct{color:#BE185D!important}
+body.viewer-mode.theme-dark #honorBoardSection .honor-pct{color:#F5C451!important}
+</style>
+<script id="honor-board-pink-gold-js">
+/* Honor board pink/gold — trial presentation layer. Data source is the
+   site's own rendered ranked supervision list (published snapshot);
+   names/percentages are copied as text exactly as shown there. */
+(function(){try{
+ if(/[?&]honor_board=0(?:&|$)/.test(location.search))return;
+ var head=document.querySelector('.hero-head');
+ var sup=document.getElementById('viewSupervision');
+ if(!head||!sup||document.getElementById('hbBoard'))return;
+ var board=document.createElement('section');
+ board.className='hb-board';board.id='hbBoard';
+ board.setAttribute('aria-label','لوحة الشرف — أوائل رتب الإشراف');
+ var sky='<svg class="hb-sky" viewBox="0 0 560 120" preserveAspectRatio="none" aria-hidden="true">'
+  +'<path fill="#E11D63" d="M0 120V78h34V52h22v26h30V38h26v40h36V60h24v18h34V30h28v48h38V56h24v22h32V44h26v34h36V64h24v14h34V36h26v42h36v42z"/></svg>';
+ function officerSVG(rank){
+  var trim=rank===1?'#F5C451':(rank===2?'#E7E5E4':(rank===3?'#FDBA74':'#F9A8C9'));
+  return '<svg class="hb-officer" viewBox="0 0 60 84" aria-hidden="true">'
+   +'<ellipse cx="30" cy="80" rx="17" ry="3.4" fill="rgba(0,0,0,.28)"/>'
+   +'<path d="M18 78V52h9v26zM33 78V52h9v26z" fill="#241016"/>'
+   +'<path d="M14 54c0-13 3-22 8-25h16c5 3 8 12 8 25l-4 3H18z" fill="#2E0A1B"/>'
+   +'<path d="M14 54c0-13 3-22 8-25l3 2c-4 4-6 12-6 23zM46 54c0-13-3-22-8-25l-3 2c4 4 6 12 6 23z" fill="#3B0A22"/>'
+   +'<rect x="17" y="52" width="26" height="4" fill="'+trim+'"/>'
+   +'<path d="M27 29h6l-3 12z" fill="#FFF1F7"/>'
+   +'<circle cx="24" cy="38" r="2.2" fill="'+trim+'"/><circle cx="37" cy="38" r="2.2" fill="'+trim+'"/>'
+   +'<path d="M20 30l-4-3h9zM40 30l4-3h-9z" fill="'+trim+'"/>'
+   +'<circle cx="30" cy="19" r="8.5" fill="#E8B48C"/>'
+   +'<path d="M21 17c0-6 4-9 9-9s9 3 9 9l3 2H18z" fill="#2E0A1B"/>'
+   +'<rect x="17" y="18.4" width="26" height="2.6" rx="1.3" fill="'+trim+'"/>'
+   +'<rect x="23" y="21" width="14" height="3" rx="1.5" fill="#160B14"/>'
+   +'</svg>';
+ }
+ board.innerHTML='<div class="hb-siren"></div>'+sky+'<div class="hb-rings"></div><div class="hb-spot"></div>'
+  +'<div class="hb-confetti" aria-hidden="true"></div>'
+  +'<div class="hb-head"><div class="hb-kicker">POLICE GLENDALE NAF</div>'
+  +'<h2 class="hb-title">لوحة الشرف — <span class="hb-gold">أوائل رتب الإشراف</span></h2>'
+  +'<div class="hb-sub">من النتائج المنشورة كما هي، دون أي إعادة حساب</div></div>'
+  +'<div class="hb-tools"><button type="button" class="hb-replay">أعد العرض</button>'
+  +'<button type="button" class="hb-motion" aria-pressed="false">إيقاف الحركة</button></div>'
+  +'<div class="hb-body"></div>';
+ var s38=document.getElementById('s38SupPodium');
+ if(s38&&s38.parentNode===head)head.insertBefore(board,s38.nextSibling);
+ else head.appendChild(board);
+ var bodyEl=board.querySelector('.hb-body');
+ var conf=board.querySelector('.hb-confetti');
+ var cols=['#E11D63','#F5C451','#F472B6','#FDE68A'];
+ for(var ci=0;ci<26;ci++){
+  var dot=document.createElement('i');
+  dot.style.left=(38+Math.random()*24)+'%';
+  dot.style.background=cols[ci%4];
+  dot.style.animationDelay=(Math.random()*0.7)+'s';
+  conf.appendChild(dot);
+ }
+ function play(){
+  if(board.classList.contains('hb-still'))return;
+  board.classList.remove('hb-play');
+  void board.offsetWidth;
+  board.classList.add('hb-play');
+ }
+ board.querySelector('.hb-replay').addEventListener('click',play);
+ var motionBtn=board.querySelector('.hb-motion');
+ motionBtn.addEventListener('click',function(){
+  var still=board.classList.toggle('hb-still');
+  motionBtn.setAttribute('aria-pressed',still?'true':'false');
+  motionBtn.textContent=still?'تشغيل الحركة':'إيقاف الحركة';
+  if(!still)play();
+ });
+ function readRanked(){
+  var rows=document.querySelectorAll('#viewerAllSupervisionList .viewer-row-card');
+  var out=[];
+  rows.forEach(function(r){
+   var title=r.querySelector('.viewer-row-title');
+   var pctEl=r.querySelector('.viewer-row-right');
+   if(!title||!pctEl)return;
+   var spans=title.querySelectorAll('span');
+   var name=spans.length>1?spans[1].textContent.trim():'';
+   var team=spans.length>2?spans[2].textContent.trim():'';
+   var pct=pctEl.textContent.trim();
+   if(name&&/%/.test(pct))out.push({name:name,team:team,pct:pct});
+  });
+  if(out.length)return out;
+  var cards=document.querySelectorAll('#top3Container .leader-card');
+  cards.forEach(function(c){
+   var n=c.querySelector('.leader-name');
+   var m=(c.textContent.match(/(\d{1,3})%/)||[])[1];
+   if(n&&m)out.push({name:n.textContent.trim(),team:'',pct:m+'%'});
+  });
+  return out;
+ }
+ var labels=['المركز الأول','المركز الثاني','المركز الثالث','المركز الرابع','المركز الخامس'];
+ var lastKey='';
+ function render(){
+  var data=readRanked();
+  var key=data.slice(0,10).map(function(d){return d.name+d.pct;}).join('|');
+  if(key===lastKey)return;
+  lastKey=key;
+  bodyEl.textContent='';
+  if(!data.length){
+   var wait=document.createElement('div');
+   wait.className='hb-wait';
+   wait.textContent='بانتظار نشر النتائج — ستظهر لوحة الشرف فور إشارة الإطلاق الرسمية.';
+   bodyEl.appendChild(wait);
+   return;
+  }
+  var podium=document.createElement('div');
+  podium.className='hb-podium';
+  [3,1,0,2,4].forEach(function(idx){
+   var d=data[idx];
+   var slot=document.createElement('div');
+   slot.className='hb-slot hb-slot-'+(idx+1);
+   if(!d){podium.appendChild(slot);return;}
+   var off=document.createElement('div');
+   off.innerHTML=officerSVG(idx+1);
+   slot.appendChild(off.firstChild);
+   var nm=document.createElement('div');nm.className='hb-name';nm.textContent=d.name;slot.appendChild(nm);
+   if(d.team){var mt=document.createElement('div');mt.className='hb-meta';mt.textContent=d.team;slot.appendChild(mt);}
+   var pc=document.createElement('div');pc.className='hb-pct';pc.textContent=d.pct;slot.appendChild(pc);
+   var ped=document.createElement('div');ped.className='hb-ped';
+   var num=document.createElement('div');num.className='hb-num';num.textContent=String(idx+1);ped.appendChild(num);
+   var lb=document.createElement('div');lb.className='hb-rank-lbl';lb.textContent=labels[idx];ped.appendChild(lb);
+   slot.appendChild(ped);
+   podium.appendChild(slot);
+  });
+  bodyEl.appendChild(podium);
+  if(data.length>5){
+   var rest=document.createElement('div');rest.className='hb-rest';
+   var rt=document.createElement('div');rt.className='hb-rest-title';
+   rt.textContent='المراكز 6 إلى '+Math.min(10,data.length);
+   rest.appendChild(rt);
+   data.slice(5,10).forEach(function(d,i){
+    var row=document.createElement('div');row.className='hb-rest-row';
+    var rn=document.createElement('span');rn.className='hb-rn';rn.textContent=String(i+6);row.appendChild(rn);
+    var rname=document.createElement('span');rname.className='hb-rname';
+    rname.textContent=d.name+(d.team?' — '+d.team:'');row.appendChild(rname);
+    var rp=document.createElement('span');rp.className='hb-rpct';rp.textContent=d.pct;row.appendChild(rp);
+    rest.appendChild(row);
+   });
+   bodyEl.appendChild(rest);
+  }
+  if(document.body.classList.contains('s38-on-supervision'))play();
+ }
+ var wasVisible=false;
+ function sync(){
+  render();
+  var vis=document.body.classList.contains('s38-on-supervision')
+   &&!document.body.classList.contains('results-stopped-viewer');
+  if(vis&&!wasVisible)play();
+  wasVisible=vis;
+ }
+ sync();
+ new MutationObserver(sync).observe(sup,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+ new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
+}catch(_){}})();
+</script>
 </body>
 </html>
