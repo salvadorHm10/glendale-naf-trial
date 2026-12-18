@@ -8682,6 +8682,7 @@ window.__NAF_BUILD__="audit92-stages2-6-client";
           <button type="button" class="ntp-tile" data-tab="supervision"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="9" r="5"/><path d="m9 13-2 8 5-3 5 3-2-8"/></svg><span>الإشراف</span></button>
           <button type="button" class="ntp-tile" data-tab="teams"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4a2 2 0 0 0 0 4h3M17 6h3a2 2 0 0 1 0 4h-3"/></svg><span>الفرق</span></button>
           <button type="button" class="ntp-tile" data-tab="officers"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg><span>الضباط</span></button>
+      <button type="button" class="mbn-item" data-goto-tab="academy"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg> <span>الأكاديمية</span></button>
         </div>
         <div class="hero-actions">
           <button type="button" class="btn btn-primary" id="heroGoOfficers">متابعة الضباط</button>
@@ -8734,6 +8735,7 @@ window.__NAF_BUILD__="audit92-stages2-6-client";
         <button id="tabSupervision" type="button" class="tab-btn" role="tab" aria-selected="false">رتب الإشراف</button>
         <button id="tabTeams" type="button" class="tab-btn" role="tab" aria-selected="false">تقييم الفرق</button>
         <button id="tabOfficers" type="button" class="tab-btn" role="tab" aria-selected="false">متابعة الضباط</button>
+        <button id="tabAcademy" type="button" class="tab-btn" role="tab" aria-selected="false">أكاديمية الشرطة</button>
       </div>
     </div>
 
@@ -8756,6 +8758,7 @@ window.__NAF_BUILD__="audit92-stages2-6-client";
         <button type="button" class="drawer-item" data-goto-tab="supervision"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.5 13 17 22l-5-3-5 3 1.5-9"/></svg> رتب الإشراف</button>
         <button type="button" class="drawer-item" data-goto-tab="teams"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a2 2 0 0 0 0 4h3M17 6h3a2 2 0 0 1 0 4h-3"/></svg> تقييم الفرق</button>
         <button type="button" class="drawer-item" data-goto-tab="officers"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="m9 11.5 2 2 4-4"/></svg> متابعة الضباط</button>
+        <button type="button" class="drawer-item" data-goto-tab="academy"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg> أكاديمية الشرطة</button>
       </nav>
       <div class="drawer-sep"></div>
       <div class="drawer-group-label">الحساب والطباعة</div>
@@ -8802,6 +8805,115 @@ window.__NAF_BUILD__="audit92-stages2-6-client";
       <button type="button" class="mbn-item" data-mirror="archiveBtn"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></svg> <span>الأرشيف</span></button>
     </nav>
 
+
+
+    <!-- academy integrated into trial clone: laws/micro/video/media studio -->
+    <section id="viewAcademy" class="hidden" aria-label="أكاديمية الشرطة">
+<style>/* academy integrated (trial) */
+#viewAcademy{--ac-card:#131c2e;--ac-card2:#182338;--ac-txt:#eef2f8;--ac-mut:#9fb0c7;--ac-acc:#d4a017;--ac-line:#24314d;color:var(--ac-txt)}
+#viewAcademy .ac-hero{background:linear-gradient(135deg,#16233d,#0e2a4a);border:1px solid var(--ac-line);border-radius:20px;padding:22px;margin-bottom:16px}
+#viewAcademy .ac-hero h2{margin:0 0 8px;font-size:26px}#viewAcademy .ac-hero p{color:var(--ac-mut);margin:0;line-height:1.8}
+#viewAcademy .ac-stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+#viewAcademy .ac-stat{background:var(--ac-card);border:1px solid var(--ac-line);border-radius:14px;padding:10px 16px;text-align:center;min-width:96px}
+#viewAcademy .ac-stat b{display:block;font-size:22px;color:var(--ac-acc)}#viewAcademy .ac-stat span{font-size:12px;color:var(--ac-mut)}
+#viewAcademy .ac-sec{display:none}#viewAcademy .ac-sec.on{display:block}
+#viewAcademy .ac-card{background:var(--ac-card);border:1px solid var(--ac-line);border-radius:16px;padding:16px;margin-bottom:12px}
+#viewAcademy .ac-law{display:flex;gap:12px}#viewAcademy .ac-num{flex:0 0 38px;height:38px;border-radius:12px;background:var(--ac-acc);color:#111;font-weight:800;display:grid;place-items:center}
+#viewAcademy .ac-law h3{margin:2px 0 6px;font-size:16px}#viewAcademy .ac-law p{margin:0 0 6px;color:var(--ac-mut);line-height:1.8}
+#viewAcademy .ac-pen{display:inline-block;background:#2a1408;color:#ffb224;border:1px solid #5c3a00;border-radius:999px;padding:3px 12px;font-size:13px}
+#viewAcademy .ac-note{background:#2a1408;border:1px solid #5c3a00;color:#ffd9a0;border-radius:16px;padding:14px;line-height:1.9}
+#viewAcademy .ac-micro{background:#0a0f1a;border:1px solid var(--ac-line);border-radius:12px;padding:12px 14px;margin-bottom:10px;line-height:1.9;word-break:break-word}
+#viewAcademy .ac-micro code{color:#7ee2a8;font-family:ui-monospace,monospace}
+#viewAcademy .ac-copy{float:left;background:var(--ac-card2);color:var(--ac-txt);border:1px solid var(--ac-line);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer}
+#viewAcademy table{width:100%;border-collapse:collapse}#viewAcademy td,#viewAcademy th{padding:11px 10px;border-bottom:1px solid var(--ac-line);text-align:right;line-height:1.7}
+#viewAcademy th{color:var(--ac-mut);font-size:13px}#viewAcademy .ac-mins{white-space:nowrap;color:#ffb224;font-weight:700}
+#viewAcademy .ac-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+#viewAcademy .ac-chip{min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid var(--ac-line);background:var(--ac-card);color:var(--ac-txt);cursor:pointer;font-size:15px}
+#viewAcademy .ac-chip.on{background:var(--ac-acc);color:#111;font-weight:700;border-color:var(--ac-acc)}
+#viewAcademy .ac-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+#viewAcademy .ac-vid{background:var(--ac-card);border:1px solid var(--ac-line);border-radius:16px;overflow:hidden}
+#viewAcademy .ac-thumb{aspect-ratio:16/9;background:linear-gradient(135deg,#1b2a47,#0e2a4a);display:grid;place-items:center;cursor:pointer;border:0;width:100%}
+#viewAcademy .ac-thumb svg{width:56px;height:56px}#viewAcademy .ac-b{padding:12px}
+#viewAcademy .ac-vid h3{margin:0 0 4px;font-size:15px}#viewAcademy .ac-vid p{margin:0;color:var(--ac-mut);font-size:13px;line-height:1.7}
+#viewAcademy .ac-tag{font-size:11px;background:var(--ac-card2);border:1px solid var(--ac-line);padding:2px 9px;border-radius:999px;color:var(--ac-mut)}
+#viewAcademy .ac-empty{text-align:center;color:var(--ac-mut);padding:44px 16px;line-height:2}
+#viewAcademy label{display:block;margin:12px 0 6px;color:var(--ac-mut);font-size:14px}
+#viewAcademy input,#viewAcademy select,#viewAcademy textarea{width:100%;min-height:48px;background:#0a0f1a;border:1px solid var(--ac-line);border-radius:12px;color:var(--ac-txt);padding:11px 14px;font-size:16px}
+#viewAcademy .ac-btn{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--ac-acc);color:#111;font-weight:800;font-size:16px;cursor:pointer;margin-top:16px}
+#viewAcademy .ac-btn2{background:var(--ac-card2);color:var(--ac-txt);border:1px solid var(--ac-line)}
+#viewAcademy .ac-msg{margin-top:12px;line-height:1.8}#viewAcademy .ac-msg.err{color:#ff8589}#viewAcademy .ac-msg.ok{color:#7ee2a8}
+#viewAcademy .ac-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;background:var(--ac-card);border:1px solid var(--ac-line);border-radius:16px;padding:6px}
+#viewAcademy .ac-tabs button{flex:1;min-width:64px;background:none;border:0;border-radius:12px;color:var(--ac-mut);padding:10px 2px 8px;min-height:60px;cursor:pointer;font-size:12px}
+#viewAcademy .ac-tabs button svg{display:block;margin:0 auto 3px;width:23px;height:23px}
+#viewAcademy .ac-tabs button.on{color:#111;background:var(--ac-acc);font-weight:700}
+#ac-player{border:1px solid #24314d;background:#131c2e;color:#eef2f8;border-radius:18px;width:min(920px,94vw);padding:14px}
+#ac-player::backdrop{background:rgba(0,0,0,.75)}#ac-player iframe,#ac-player video{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000}
+#viewAcademy .ac-search{margin-bottom:14px}
+@media(prefers-reduced-motion:reduce){#viewAcademy *{transition:none!important;animation:none!important}}
+</style>
+
+<div class="ac-hero">
+<h2>تعلّم قبل ما تنزل الميدان</h2>
+<p>قوانين الشرطة كاملة، مايكرو الفصيل جاهز للنسخ، وأكواد المخالفات بمددها، وفيديوهات تشرح كل قانون والمقابلات والسيناريوات واحداً واحداً.</p>
+<div class="ac-stats">
+<div class="ac-stat"><b>15</b><span>قانون شرطة</span></div>
+<div class="ac-stat"><b id="ac-microCount">—</b><span>مايكرو جاهز</span></div>
+<div class="ac-stat"><b id="ac-codeCount">—</b><span>كود مخالفة</span></div>
+<div class="ac-stat"><b id="ac-vidCount">—</b><span>فيديو منشور</span></div>
+</div>
+</div>
+
+<nav id="ac-tabs" class="ac-tabs" aria-label="أقسام الأكاديمية"></nav><section id="ac-s-home" class="ac-sec on">
+<div class="ac-card"><h3 style="margin-top:0">من أين تبدأ؟</h3>
+<p style="color:var(--mut);line-height:1.9">١) اقرأ <b>قوانين الشرطة الـ15</b> وعقوبة كل واحد. ٢) انسخ <b>المايكرو</b> الجاهز للعبة. ٣) احفظ <b>أكواد المخالفات</b> ومدد السجن. ٤) شاهد <b>الفيديوهات</b>: شرح القوانين، المقابلات، والسيناريوات.</p></div>
+<div class="ac-note">كل تحذيرين يعادلان توبيخًا واحدًا. 3 توبيخات تعني الإزالة من منصب ضابط الشرطة.</div>
+</section>
+
+<section id="ac-s-laws" class="ac-sec"><h2>قوانين الشرطة</h2><div id="ac-laws"></div>
+<div class="ac-note">كل تحذيرين يعادلان توبيخًا واحدًا. 3 توبيخات تعني الإزالة من منصب ضابط الشرطة.</div></section>
+
+<section id="ac-s-micro" class="ac-sec"><h2>مايكرو فصيل الشرطة</h2>
+<p style="color:var(--mut);line-height:1.8">اضغط «نسخ» والصق في اللعبة. استبدل {اسمك} و{رتبتك} ببياناتك.</p>
+<div id="ac-micros"></div>
+<h2 style="margin-top:26px">أكواد المخالفات ومدد السجن</h2>
+<div class="ac-card" style="padding:4px 16px"><table><thead><tr><th>الكود</th><th>المخالفة</th><th>المدة</th></tr></thead><tbody id="ac-codes"></tbody></table></div>
+</section>
+
+<section id="ac-s-video" class="ac-sec"><h2>الفيديو</h2>
+<div class="ac-chips" id="ac-vidChips"></div>
+<input class="ac-search" id="ac-vidSearch" type="search" placeholder="ابحث في الفيديوهات…" aria-label="بحث الفيديو">
+<div class="ac-grid" id="ac-vidGrid"></div>
+<div class="ac-empty" id="ac-vidEmpty" hidden>لا فيديوهات منشورة في هذا القسم بعد.<br>فريق الإعلام يرفعها من الاستوديو وستظهر هنا فوراً.</div>
+</section>
+
+<section id="ac-s-studio" class="ac-sec"><h2>استوديو الإعلام</h2>
+<div class="ac-card" id="ac-loginCard">
+<h3 style="margin-top:0">دخول حساب الإعلام</h3>
+<label>البريد</label><input id="ac-stEmail" type="email" autocomplete="username" placeholder="media1@glendale-naf.app">
+<label>كلمة المرور</label><input id="ac-stPass" type="password" autocomplete="current-password">
+<button class="ac-btn" id="ac-stLogin">دخول</button>
+<div class="ac-msg" id="ac-loginMsg" role="status"></div>
+</div>
+<div class="ac-card" id="ac-pubCard" hidden>
+<h3 style="margin-top:0">نشر فيديو</h3>
+<label>العنوان</label><input id="ac-vTitle" maxlength="120" placeholder="شرح القانون الأول: الاتهامات الزائفة">
+<label>القسم</label><select id="ac-vCat">
+<option value="laws">شرح القوانين</option><option value="interviews">المقابلات</option>
+<option value="scenarios">السيناريوات</option><option value="general">عام</option></select>
+<label>رابط الفيديو (YouTube أو Streamable أو MP4 مباشر — https فقط)</label>
+<input id="ac-vUrl" type="url" placeholder="https://www.youtube.com/watch?v=…">
+<label>وصف قصير</label><textarea id="ac-vDesc" maxlength="500" rows="3"></textarea>
+<label>الحالة</label><select id="ac-vStatus"><option value="published">منشور فوراً</option><option value="draft">مسودة</option></select>
+<button class="ac-btn" id="ac-vPublish">نشر</button>
+<div class="ac-msg" id="ac-pubMsg" role="status"></div>
+<h3>فيديوهاتي</h3><div id="ac-myVids"></div>
+<button class="ac-btn ac-btn2" id="ac-stLogout">خروج</button>
+</div>
+</section>
+
+<dialog id="ac-player"><div id="ac-playerBox"></div>
+<button class="btn btn2" id="ac-playerClose">إغلاق</button></dialog>
+    </section>
 
     <!-- v1.4.0: Honor board / Star of the week (visitors) -->
     <section id="honorBoardSection" class="panel honor-board hidden" aria-label="لوحة الشرف">
@@ -12829,7 +12941,7 @@ window.__NAF_BUILD__="audit92-stages2-6-client";
       const SESSION_REMEMBERED_KEY = "glendale_active_remembered";
       const REMEMBER_MAX_AGE_MS = 30 * 24 * 3600 * 1000;
       const ALLOWED_ROLES = new Set(["COL1", "COL2", "CMA1", "CMA2", "FBI1", "FBI2", "SOF1", "SOF2", "SWAT1", "SWAT2", "FTO1", "FTO2"]);
-      const ALLOWED_TABS = new Set(["supervision", "teams", "schedule", "officers"]);
+      const ALLOWED_TABS = new Set(["supervision", "teams", "schedule", "officers", "academy"]);
 
       // v16.3.8: the stored role alone is NOT trusted. A session token binds
       // the role to the role's hash + a per-session random salt, so writing a
@@ -18076,6 +18188,7 @@ window.__NAF_BUILD__="audit92-stages2-6-client";
         const tabTeams = document.getElementById("tabTeams");
         const tabSchedule = document.getElementById("tabSchedule");
         const tabOfficers = document.getElementById("tabOfficers");
+        const tabAcademy = document.getElementById("tabAcademy");
         const viewSup = document.getElementById("viewSupervision");
         const viewTeams = document.getElementById("viewTeams");
         const viewSchedule = document.getElementById("viewSchedule");
@@ -18087,6 +18200,7 @@ window.__NAF_BUILD__="audit92-stages2-6-client";
         const isTeams = activeTab === "teams";
         const isSchedule = activeTab === "schedule";
         const isOfficers = activeTab === "officers";
+        const isAcademy = activeTab === "academy";
         const hideOtherTabs = isLeaderRole(currentRole);
 
         if (tabSup) {
@@ -18109,6 +18223,11 @@ window.__NAF_BUILD__="audit92-stages2-6-client";
           tabOfficers.setAttribute("aria-selected", String(isOfficers));
           tabOfficers.classList.toggle("hidden", currentRole === "VIEWER");
         }
+        if (tabAcademy) {
+          tabAcademy.classList.toggle("active", isAcademy);
+          tabAcademy.setAttribute("aria-selected", String(isAcademy));
+          tabAcademy.classList.toggle("hidden", hideOtherTabs);
+        }
         // v1.4.0: the mobile bottom bar and the drawer highlight the same
         // active section as the top tabs.
         document.querySelectorAll(".mobile-bottom-nav [data-goto-tab], #drawer [data-goto-tab]").forEach((b) => {
@@ -18124,7 +18243,7 @@ window.__NAF_BUILD__="audit92-stages2-6-client";
         // v1.4.0 (QA fix): same rule for the tab items themselves — the
         // officers tab is hidden for viewers and for leaders the other
         // tabs are hidden, so their bottom-bar items hide as well.
-        const mbnTabMap = { schedule: "tabSchedule", supervision: "tabSupervision", teams: "tabTeams", officers: "tabOfficers" };
+        const mbnTabMap = { schedule: "tabSchedule", supervision: "tabSupervision", teams: "tabTeams", officers: "tabOfficers", academy: "tabAcademy" };
         document.querySelectorAll(".mobile-bottom-nav [data-goto-tab]").forEach((b) => {
           const tg = document.getElementById(mbnTabMap[b.getAttribute("data-goto-tab")] || "");
           b.classList.toggle("hidden", !tg || tg.classList.contains("hidden"));
@@ -18137,7 +18256,7 @@ window.__NAF_BUILD__="audit92-stages2-6-client";
         document.querySelectorAll(".ntp-tile").forEach((b) => b.classList.toggle("active", b.getAttribute("data-tab") === activeTab));
         document.querySelectorAll('.ntp-tile[data-tab="supervision"]').forEach((b) => b.classList.toggle("hidden", isLeaderRole(currentRole)));
         const _sbc = document.getElementById("sbCurrent");
-        if (_sbc) _sbc.textContent = ({ schedule: "المواعيد والتدريبات", supervision: "رتب الإشراف", teams: "تقييم الفرق", officers: "متابعة الضباط" })[activeTab] || "";
+        if (_sbc) _sbc.textContent = ({ schedule: "المواعيد والتدريبات", supervision: "رتب الإشراف", teams: "تقييم الفرق", officers: "متابعة الضباط", academy: "أكاديمية الشرطة" })[activeTab] || "";
         const _heroNextWrap = document.getElementById("heroNextWrap");
         if (_heroNextWrap) _heroNextWrap.classList.toggle("hidden", activeTab !== "schedule");
         const _activeTabBtn = document.querySelector(".tabs-group .tab-btn.active");
@@ -18158,6 +18277,8 @@ window.__NAF_BUILD__="audit92-stages2-6-client";
         if (viewTeams) viewTeams.classList.toggle("hidden", !isTeams);
         if (viewSchedule) viewSchedule.classList.toggle("hidden", !isSchedule);
         if (viewOfficers) viewOfficers.classList.toggle("hidden", !isOfficers);
+        const viewAcademy = document.getElementById("viewAcademy");
+        if (viewAcademy) viewAcademy.classList.toggle("hidden", !isAcademy);
         if (kpiSection) kpiSection.classList.toggle("hidden", !isSup); // v1.9.3: supervisors stats live on the supervision page only (was a global strip in v4.0.1)
         // v2.1: the publish box is visible on every tab (incl. schedule)
         // for COL/CMA and division leaders; the week comparison stays
@@ -18188,7 +18309,7 @@ window.__NAF_BUILD__="audit92-stages2-6-client";
         // v17: hero chip shows the week + active tab name.
         const heroChip = document.getElementById("heroChipText");
         if (heroChip) {
-          const tabNames = { schedule: "المواعيد والتدريبات", supervision: "رتب الإشراف", teams: "تقييم الفرق", officers: "متابعة الضباط" };
+          const tabNames = { schedule: "المواعيد والتدريبات", supervision: "رتب الإشراف", teams: "تقييم الفرق", officers: "متابعة الضباط", academy: "أكاديمية الشرطة" };
           const wNum = getViewWeekNumber();
           heroChip.textContent = `الأسبوع ${wNum} • ${tabNames[activeTab] || tabNames.schedule}`;
         }
@@ -18402,7 +18523,7 @@ window.__NAF_BUILD__="audit92-stages2-6-client";
         document.querySelectorAll("#drawer [data-goto-tab]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const tab = btn.getAttribute("data-goto-tab");
-            const map = { schedule: "tabSchedule", supervision: "tabSupervision", teams: "tabTeams", officers: "tabOfficers" };
+            const map = { schedule: "tabSchedule", supervision: "tabSupervision", teams: "tabTeams", officers: "tabOfficers", academy: "tabAcademy" };
             const target = document.getElementById(map[tab]);
             if (target) target.click();
             closeDrawer();
@@ -22578,6 +22699,13 @@ ${cmaOwnOnly ? othersHtml : `
           renderTabs();
           try { renderHonorBoard(); } catch (_) {}
           renderOfficers();
+        });
+
+        document.getElementById("tabAcademy")?.addEventListener("click", () => {
+          activeTab = "academy";
+          saveSessionTab(activeTab);
+          renderTabs();
+          try { renderHonorBoard(); } catch (_) {}
         });
 
         document.getElementById("dedicatedAddScheduleBtn")?.addEventListener("click", () => {
@@ -28757,6 +28885,195 @@ if(detail&&window.MutationObserver){
   new MutationObserver(function(){render();}).observe(detail,{childList:true,attributes:true,attributeFilter:["class"]});
 }
 document.addEventListener("click",function(){setTimeout(render,60);},true);
+})();
+</script>
+<script>/* academy integrated */
+(()=>{
+
+const LAWS=[
+["اتهامات زائفة/بلا أساس ضد مدني","ماذا يعني ذلك؟ إذا قام شرطي بتقييد/سجن/مهاجمة شخص باستخدام الصاعق الكهربائي أو السلاح دون سبب وجيه، سيتم إزالته من منصبه.","فصل الضابط ومعاقبته وفقًا لقوانين الدولة."],
+["احتجاز و/أو سجن مدني بدون سبب","","فصل الضابط ومعاقبته وفقًا لقوانين الدولة."],
+["مهاجمة المدنيين بالأسلحة أو الأيدي أو الصاعق الكهربائي دون سبب تمثيلي","","فصل الضابط."],
+["التصرف بطريقة غير محترمة تجاه الزملاء والمدنيين","ماذا يعني ذلك؟ يُعتبر التصرف غير المحترم: الوقاحة، الإهانات، وأي سلوك غير متسامح.","توبيخ واحد."],
+["استخدام الأسلحة النارية/القوة البدنية/المعدات الخاصة دون تحذير","ماذا يعني ذلك؟ قبل إطلاق النار، استخدام الصاعق، أو الهجوم، يجب أن تحذر المدني بشأن ذلك. مثال: \"سيدي، إذا لم تتوقف، سأستخدم الصاعق\".","توبيخ واحد."],
+["عدم مراعاة التسلسل الهرمي/عدم اتباع أوامر الرؤساء في الرتبة","","توبيخ واحد."],
+["انتهاك قوانين الدولة (قواعد الخادم)","","توبيخ واحد + العقوبة المنصوص عليها في قانون الدولة."],
+["استخدام مركبات الشركة لأغراض شخصية","","توبيخ واحد."],
+["استخدام المركبات الشخصية لتنفيذ مهام الشرطة","","توبيخ واحد."],
+["إهانة اللاعبين/موظفي الفصيل (إذا لم يكن ذلك جزءًا من التمثيل)","","توبيخ واحد."],
+["اعتقال شخص دون إبداء سبب","ماذا يعني ذلك؟ قبل اعتقال أي شخص يجب أن تذكر السبب في الدردشة الصوتية أو النصية. مثال: \"مرحبًا سيدي! أنت معتقل لارتكابك 3 مخالفات مدنية. لديك الحق في التزام الصمت\".","تحذير واحد."],
+["عدم الرد على الرسائل في Discord، أو عدم المشاركة في أنشطة الشرطة، أو عدم تنفيذ المهام التي يطلبها فريق دعم الدولة أو قائد فصيل الشرطة","","تحذير واحد."],
+["اعتقال شخص دون لقطة شاشة لقائمة مخالفاته","ماذا يعني ذلك؟ إذا قمت بنشاط البحث عن المطلوبين، يجب عليك التقاط لقطة شاشة للأشخاص الذين لديهم مخالفات قبل البدء. هذا لصالحك.","تحذير واحد."],
+["عدم تقديم معلومات حول الأشخاص المعتقلين","","تحذير واحد."],
+["عدم لعب دور تمثيلي صحيح","ماذا يعني ذلك؟ اللعب التمثيلي هو تقليد شخصية وسلوك شخص مختلف عن نفسك، بالنسبة لك - أن تكون شرطيًا. تخيل أنك شرطي في الحياة الواقعية. على سبيل المثال، قبل اعتقال شخص ما، تأكد من قول \"أقوم باعتقالك لهذا السبب. لديك الحق في التزام الصمت\". دائمًا قل \"سيدي\" و\"من فضلك\"، وقم بتأدية دور الشرطي.","تحذير واحد."]];
+const MICROS=[
+"/me 1. !!!! تحذير الشرطة هنا إذا لم تتوقفوا فسأستخدم الصاعق ضدكم",
+"/me 2. !!! سيدي/سيدتي اخفضوا أسلحتكم وإلا سنستخدم الصاعق ضدكم",
+"/me 3. !!! تواجدك لأكثر من دقيقة داخل المنطقة يتسبب في اعتقالك !! يرجى المغادرة الآن أو سوف يتم اعتقالك",
+"/me 4. مرحبا سيدي/سيدتي، أحتاج إلى رؤية بطاقتك التعريفية (جواز السفر، رخصة السلاح، رخصة القيادة)، يرجى التعاون معنا",
+"/me 5. بطاقتك التعريفية نظيفة، شكرا سيدي/سيدتي على دعمكم، أتمنى لكم يوما سعيدا",
+"/me 6. أنا الضابط {اسمك} سيدي/سيدتي أنا أعتقلك بسبب مخالفتك للأنظمة والقوانين السارية في الدولة. لديك الحق في التزام الصمت والحصول على محام",
+"/n 7. للانضمام إلى فصيل الشرطة: يجب أن تكون بمستوى 6+ وأن يكون لديك معرفة أساسية باللغة العربية وقواعد لعب الأدوار الشائعة وأن تكون قد درست قواعد الفصيل من الخادم الرسمي ONE STATE NA /n",
+"/me 8. مرحبا، أنا ضابط الشرطة {اسمك} {رتبتك} كيف يمكنني مساعدتك، سيدي/سيدتي؟",
+"/me سأذكر مخالفتك وسبب اعتقالك",
+"/me هذا سبب اعتقالك والآن إلى السجن"];
+const CODES=[
+["1.1","الاستيلاء على مؤسسات الدولة","+20 دقيقة"],["1.2","الاستيلاء على السلطة بالقوة","+20 دقيقة"],
+["1.3","أخذ الرهائن أو الاختطاف","+20 دقيقة"],["1.4","الاصطدام المميت بالمشاة","+20 دقيقة"],
+["1.5","محاولة السرقة","+20 دقيقة"],["1.6","سرقة موظف حكومي","+10 دقائق"],
+["1.7","الدخول غير المنسق إلى الأراضي المحمية بالقانون","+20 دقيقة"],["1.8","الاصطدام بالمشاة","+20 دقيقة"],
+["1.9","إشهار سلاح في مكان عام","+20 دقيقة"],["1.10","رشوة ضابط شرطة","+20 دقيقة"],
+["2.1","إتلاف ممتلكات الدولة","+10 دقائق"],["2.2","الأضرار أو إتلاف الممتلكات الخاصة","+10 دقائق"],
+["2.3","مكالمات كاذبة للشرطة أو خدمات الطوارئ","+10 دقائق"],
+["2.4","الفجور (تشغيل الموسيقى بعد أن يطلب منك إيقاف تشغيلها أو البصق في وجه شخص ما، إلخ)","+10 دقائق"],
+["2.5","التهديد بالقتل","+10 دقائق"],["2.6","إهانة موظف حكومي",""],
+["2.7","الابتزاز","+10 دقائق"],["3.1","مقاومة الاعتقال","+5 دقائق"],
+["3.2","عصيان ضابط شرطة","+5 دقائق"],["3.3","المساعدة في مقاومة الاعتقال","+5 دقائق"],
+["3.4","انتهاك قواعد المرور: القيادة في المسار المعاكس، الاصطدام بالأعمدة، تجاوز الإشارات الحمراء","+5 دقائق"],
+["3.5","الاعتداء على مدني بالضرب","+5 دقائق"],
+["3.6","رفض تقديم المستندات المطلوبة: بطاقة الهوية، ومستندات السيارة، ورخص الأسلحة","+5 دقائق"]];
+const CATS={all:"الكل",laws:"شرح القوانين",interviews:"المقابلات",scenarios:"السيناريوات",general:"عام"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+$("ac-laws").innerHTML=LAWS.map((l,i)=>`<div class="ac-card law"><div class="ac-num">${i+1}</div><div><h3>${esc(l[0])}</h3>${l[1]?`<p>${esc(l[1])}</p>`:""}<span class="ac-pen">العقوبة: ${esc(l[2])}</span></div></div>`).join("");
+$("ac-micros").innerHTML=MICROS.map((m,i)=>`<div class="ac-micro"><button class="ac-copy" data-copy="${i}">نسخ</button><code>${esc(m)}</code></div>`).join("");
+$("ac-codes").innerHTML=CODES.map(c=>`<tr><td><b>${esc(c[0])}</b></td><td>${esc(c[1])}</td><td class="ac-mins">${esc(c[2])}</td></tr>`).join("");
+$("ac-microCount").textContent=MICROS.length;$("ac-codeCount").textContent=CODES.length;
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-copy]");if(!b)return;
+  try{await navigator.clipboard.writeText(MICROS[+b.dataset.copy]);b.textContent="تم النسخ ✓";}
+  catch{b.textContent="انسخ يدوياً";}
+  setTimeout(()=>b.textContent="نسخ",1800);
+});
+
+const TABS=[["home","الرئيسية","M4 11l8-7 8 7v9h-6v-6H10v6H4z"],["laws","القوانين","M7 3h10v18H7zM10 8h4M10 12h4M10 16h4"],
+["micro","المايكرو","M5 5h14v10H9l-4 4z"],["video","الفيديو","M4 6h16v12H4zM10 9.5l5 2.5-5 2.5z"],
+["studio","الاستوديو","M12 3v10M8 9l4 4 4-4M5 17h14v4H5z"]];
+$("ac-tabs").innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" class="${t[0]==="home"?"on":""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="${t[2]}"/></svg>${t[1]}</button>`).join("");
+$("ac-tabs").addEventListener("click",e=>{
+  const b=e.target.closest("[data-tab]");if(!b)return;
+  document.querySelectorAll("#ac-tabs button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll("#viewAcademy .ac-sec").forEach(s=>s.classList.toggle("on",s.id==="ac-s-"+b.dataset.tab));
+  document.getElementById("viewAcademy").scrollIntoView({block:"start"});
+});
+
+/* Firebase staging config is read at runtime from the trial site's own index.html
+   (same origin), so no key is duplicated in this file and it can never point
+   at production: projectId must be the staging project or everything stops. */
+let CFG=null,TOKEN=null,UID=null,VIDEOS=[],curCat="all";
+async function loadCfg(){
+  if(CFG)return CFG;
+  const html=document.documentElement.innerHTML;
+  const pick=k=>{const m=html.match(new RegExp(k+'\\s*:\\s*"([^"]+)"'));return m?m[1]:null};
+  CFG={apiKey:pick("apiKey"),projectId:pick("projectId")};
+  if(CFG.projectId!=="glendale-naf-staging"||!CFG.apiKey)throw new Error("إعداد staging غير متاح");
+  return CFG;
+}
+const fsUrl=p=>`https://firestore.googleapis.com/v1/projects/${CFG.projectId}/databases/(default)/documents/${p}`;
+function fval(f){if(!f)return"";return f.stringValue??f.integerValue??f.booleanValue??""}
+async function loadVideos(){
+  try{
+    await loadCfg();
+    const r=await fetch(fsUrl("videos?pageSize=100"));
+    if(!r.ok)throw new Error("videos "+r.status);
+    const j=await r.json();
+    VIDEOS=(j.documents||[]).map(d=>{const f=d.fields||{};return{id:d.name.split("/").pop(),
+      title:fval(f.title),description:fval(f.description),category:fval(f.category)||"general",
+      url:fval(f.url),status:fval(f.status),pinned:fval(f.pinned)===true,createdBy:fval(f.createdBy)}})
+      .filter(v=>v.status==="published"&&/^https:\/\//.test(v.url))
+      .sort((a,b)=>(b.pinned-a.pinned));
+  }catch{VIDEOS=[]}
+  $("ac-vidCount").textContent=VIDEOS.length;renderVideos();
+}
+$("ac-vidChips").innerHTML=Object.entries(CATS).map(([k,v])=>`<button class="ac-chip ${k==="all"?"on":""}" data-cat="${k}">${v}</button>`).join("");
+$("ac-vidChips").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(!b)return;
+  curCat=b.dataset.cat;document.querySelectorAll("#ac-vidChips .chip").forEach(x=>x.classList.toggle("on",x===b));renderVideos()});
+$("ac-vidSearch").addEventListener("input",renderVideos);
+function renderVideos(){
+  const q=$("ac-vidSearch").value.trim();
+  const list=VIDEOS.filter(v=>(curCat==="all"||v.category===curCat)&&(!q||(v.title+v.description).includes(q)));
+  $("ac-vidEmpty").hidden=list.length>0;
+  $("ac-vidGrid").innerHTML=list.map(v=>`<div class="ac-vid">
+    <button class="ac-thumb" data-play="${esc(v.id)}" aria-label="تشغيل ${esc(v.title)}">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="rgba(212,160,23,.92)"/><path d="M10 8.5l6 3.5-6 3.5z" fill="#111"/></svg></button>
+    <div class="ac-b"><span class="ac-tag">${esc(CATS[v.category]||v.category)}</span>${v.pinned?' <span class="ac-tag">مثبّت</span>':""}
+    <h3>${esc(v.title)}</h3><p>${esc(v.description)}</p></div></div>`).join("");
+}
+function embedUrl(u){
+  let m=u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/);
+  if(m)return{type:"iframe",src:"https://www.youtube-nocookie.com/embed/"+m[1]+"?autoplay=1"};
+  m=u.match(/streamable\.com\/(?:e\/)?([\w-]+)/);
+  if(m)return{type:"iframe",src:"https://streamable.com/e/"+m[1]+"?autoplay=1"};
+  if(/\.mp4($|\?)/i.test(u))return{type:"video",src:u};
+  return null;
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-play]");if(!b)return;
+  const v=VIDEOS.find(x=>x.id===b.dataset.play);if(!v)return;
+  const em=embedUrl(v.url);if(!em)return;
+  $("ac-playerBox").innerHTML=em.type==="iframe"
+    ?`<iframe src="${esc(em.src)}" allow="autoplay;fullscreen" allowfullscreen title="${esc(v.title)}"></iframe>`
+    :`<video src="${esc(em.src)}" controls autoplay playsinline></video>`;
+  $("ac-player").showModal();
+});
+function closePlayer(){$("ac-playerBox").innerHTML="";$("ac-player").close()}
+$("ac-player").addEventListener("click",e=>{if(e.target===$("ac-player"))closePlayer()});
+
+/* Media studio: Firebase Auth REST (staging) + Firestore videos write.
+   Server rules (candidate K) are the authority: MEDIA via roles/{uid}. */
+$("ac-stLogin").addEventListener("click",async()=>{
+  const msg=$("ac-loginMsg");msg.className="ac-msg";msg.textContent="جارٍ الدخول…";
+  try{
+    await loadCfg();
+    const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${CFG.apiKey}`,
+      {method:"POST",headers:{"Content-Type":"application/json"},
+       body:JSON.stringify({email:$("ac-stEmail").value.trim(),password:$("ac-stPass").value,returnSecureToken:true})});
+    const j=await r.json();
+    if(!r.ok)throw new Error("بيانات الدخول غير صحيحة");
+    TOKEN=j.idToken;UID=j.localId;$("ac-stPass").value="";
+    $("ac-loginCard").hidden=true;$("ac-pubCard").hidden=false;msg.textContent="";
+    loadMine();
+  }catch(err){msg.className="ac-msg err";msg.textContent=err.message}
+});
+$("ac-stLogout").addEventListener("click",()=>{TOKEN=null;UID=null;
+  $("ac-loginCard").hidden=false;$("ac-pubCard").hidden=true});
+$("ac-vPublish").addEventListener("click",async()=>{
+  const msg=$("ac-pubMsg");msg.className="ac-msg";
+  const title=$("ac-vTitle").value.trim(),url=$("ac-vUrl").value.trim();
+  if(!title||!/^https:\/\//.test(url)||!embedUrl(url)){
+    msg.className="ac-msg err";msg.textContent="العنوان مطلوب والرابط يجب أن يكون https من YouTube أو Streamable أو MP4 مباشر.";return}
+  msg.textContent="جارٍ النشر…";
+  try{
+    const fields={title:{stringValue:title},description:{stringValue:$("ac-vDesc").value.trim()},
+      category:{stringValue:$("ac-vCat").value},url:{stringValue:url},
+      status:{stringValue:$("ac-vStatus").value},pinned:{booleanValue:false},
+      createdBy:{stringValue:UID},createdAt:{timestampValue:new Date().toISOString()}};
+    const r=await fetch(fsUrl("videos"),{method:"POST",
+      headers:{"Content-Type":"application/json",Authorization:"Bearer "+TOKEN},
+      body:JSON.stringify({fields})});
+    if(!r.ok)throw new Error("رفض الخادم النشر ("+r.status+") — تأكد أن حسابك إعلام مفعّل على التجريبي.");
+    msg.className="ac-msg ok";msg.textContent="تم النشر ✓ سيظهر في قسم الفيديو.";
+    $("ac-vTitle").value="";$("ac-vUrl").value="";$("ac-vDesc").value="";
+    loadVideos();loadMine();
+  }catch(err){msg.className="ac-msg err";msg.textContent=err.message}
+});
+async function loadMine(){
+  const box=$("ac-myVids");box.innerHTML="<p style='color:var(--mut)'>جارٍ التحميل…</p>";
+  try{
+    const r=await fetch(fsUrl("videos?pageSize=100"),{headers:{Authorization:"Bearer "+TOKEN}});
+    if(!r.ok)throw new Error(r.status);
+    const j=await r.json();
+    const mine=(j.documents||[]).map(d=>{const f=d.fields||{};return{title:fval(f.title),
+      category:fval(f.category),status:fval(f.status),createdBy:fval(f.createdBy)}})
+      .filter(v=>v.createdBy===UID);
+    box.innerHTML=mine.length?mine.map(v=>`<div class="ac-micro">${esc(v.title)} <span class="ac-tag">${esc(CATS[v.category]||v.category)}</span> <span class="ac-tag">${v.status==="published"?"منشور":"مسودة"}</span></div>`).join("")
+      :"<p style='color:var(--mut)'>لا فيديوهات بعد.</p>";
+  }catch{box.innerHTML="<p style='color:var(--mut)'>تعذّر تحميل القائمة.</p>"}
+}
+loadVideos();
+document.getElementById("ac-playerClose")?.addEventListener("click",closePlayer);
+
 })();
 </script>
 </body>
