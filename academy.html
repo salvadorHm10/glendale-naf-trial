@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="naf-env" content="staging">
+<title>أكاديمية الشرطة — Police Glendale NAF (تجريبي)</title>
+<style>
+:root{--bg:#0b1220;--card:#131c2e;--card2:#182338;--txt:#eef2f8;--mut:#9fb0c7;--acc:#d4a017;--acc2:#2f6fed;--bad:#e5484d;--ok:#30a46c;--line:#24314d;--r:16px}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--txt);padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:20;background:rgba(11,18,32,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:12px}
+.shield{width:40px;height:40px;flex:0 0 40px}
+h1{font-size:19px;margin:0}h1 small{display:block;font-size:12px;color:var(--mut);font-weight:400}
+.env{margin-inline-start:auto;background:#3a2b00;color:#ffd34d;border:1px solid #6b5200;padding:4px 10px;border-radius:999px;font-size:12px}
+main{max-width:980px;margin:0 auto;padding:16px}
+.hero{background:linear-gradient(135deg,#16233d,#0e2a4a);border:1px solid var(--line);border-radius:20px;padding:22px;margin-bottom:16px}
+.hero h2{margin:0 0 8px;font-size:26px}.hero p{color:var(--mut);margin:0;line-height:1.8}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 16px;text-align:center;min-width:96px}
+.stat b{display:block;font-size:22px;color:var(--acc)}.stat span{font-size:12px;color:var(--mut)}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.law{display:flex;gap:12px}.num{flex:0 0 38px;height:38px;border-radius:12px;background:var(--acc);color:#111;font-weight:800;display:grid;place-items:center}
+.law h3{margin:2px 0 6px;font-size:16px}.law p{margin:0 0 6px;color:var(--mut);line-height:1.8}
+.pen{display:inline-block;background:#2a1408;color:#ffb224;border:1px solid #5c3a00;border-radius:999px;padding:3px 12px;font-size:13px}
+.note{background:#2a1408;border:1px solid #5c3a00;color:#ffd9a0;border-radius:var(--r);padding:14px;line-height:1.9}
+.micro{background:#0a0f1a;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;line-height:1.9;word-break:break-word}
+.micro code{color:#7ee2a8;font-family:ui-monospace,monospace}
+.copy{float:left;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer}
+table{width:100%;border-collapse:collapse}td,th{padding:11px 10px;border-bottom:1px solid var(--line);text-align:right;line-height:1.7}
+th{color:var(--mut);font-size:13px}.mins{white-space:nowrap;color:#ffb224;font-weight:700}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--txt);cursor:pointer;font-size:15px}
+.chip.on{background:var(--acc);color:#111;font-weight:700;border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.vid{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.thumb{aspect-ratio:16/9;background:linear-gradient(135deg,#1b2a47,#0e2a4a);display:grid;place-items:center;cursor:pointer;border:0;width:100%}
+.thumb svg{width:56px;height:56px}
+.vid .b{padding:12px}.vid h3{margin:0 0 4px;font-size:15px}.vid p{margin:0;color:var(--mut);font-size:13px;line-height:1.7}
+.tag{font-size:11px;background:var(--card2);border:1px solid var(--line);padding:2px 9px;border-radius:999px;color:var(--mut)}
+.empty{text-align:center;color:var(--mut);padding:44px 16px;line-height:2}
+label{display:block;margin:12px 0 6px;color:var(--mut);font-size:14px}
+input,select,textarea{width:100%;min-height:48px;background:#0a0f1a;border:1px solid var(--line);border-radius:12px;color:var(--txt);padding:11px 14px;font-size:16px}
+.btn{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--acc);color:#111;font-weight:800;font-size:16px;cursor:pointer;margin-top:16px}
+.btn2{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.msg{margin-top:12px;line-height:1.8}.msg.err{color:#ff8589}.msg.ok{color:#7ee2a8}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:rgba(11,18,32,.97);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:10px 2px 8px;min-height:64px;cursor:pointer;font-size:12px}
+nav button svg{display:block;margin:0 auto 3px;width:23px;height:23px}
+nav button.on{color:var(--acc);font-weight:700}
+dialog{border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:18px;width:min(920px,94vw);padding:14px}
+dialog::backdrop{background:rgba(0,0,0,.75)}dialog iframe,dialog video{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000}
+.search{margin-bottom:14px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+<svg class="shield" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3l16 5v14c0 11-7 19-16 23C15 41 8 33 8 22V8z" fill="#16233d" stroke="#d4a017" stroke-width="2.5"/><path d="M24 12l3.2 6.5 7.2 1-5.2 5 1.2 7.1L24 28.2l-6.4 3.4L18.8 24.5l-5.2-5 7.2-1z" fill="#d4a017"/></svg>
+<h1>أكاديمية الشرطة<small>Police Glendale NAF — القوانين والمايكرو والفيديو</small></h1>
+<span class="env">تجريبي</span>
+</header>
+<main>
+<div class="hero">
+<h2>تعلّم قبل ما تنزل الميدان</h2>
+<p>قوانين الشرطة كاملة، مايكرو الفصيل جاهز للنسخ، وأكواد المخالفات بمددها، وفيديوهات تشرح كل قانون والمقابلات والسيناريوات واحداً واحداً.</p>
+<div class="stats">
+<div class="stat"><b>15</b><span>قانون شرطة</span></div>
+<div class="stat"><b id="microCount">—</b><span>مايكرو جاهز</span></div>
+<div class="stat"><b id="codeCount">—</b><span>كود مخالفة</span></div>
+<div class="stat"><b id="vidCount">—</b><span>فيديو منشور</span></div>
+</div>
+</div>
+
+<section id="s-home" class="on">
+<div class="card"><h3 style="margin-top:0">من أين تبدأ؟</h3>
+<p style="color:var(--mut);line-height:1.9">١) اقرأ <b>قوانين الشرطة الـ15</b> وعقوبة كل واحد. ٢) انسخ <b>المايكرو</b> الجاهز للعبة. ٣) احفظ <b>أكواد المخالفات</b> ومدد السجن. ٤) شاهد <b>الفيديوهات</b>: شرح القوانين، المقابلات، والسيناريوات.</p></div>
+<div class="note">كل تحذيرين يعادلان توبيخًا واحدًا. 3 توبيخات تعني الإزالة من منصب ضابط الشرطة.</div>
+</section>
+
+<section id="s-laws"><h2>قوانين الشرطة</h2><div id="laws"></div>
+<div class="note">كل تحذيرين يعادلان توبيخًا واحدًا. 3 توبيخات تعني الإزالة من منصب ضابط الشرطة.</div></section>
+
+<section id="s-micro"><h2>مايكرو فصيل الشرطة</h2>
+<p style="color:var(--mut);line-height:1.8">اضغط «نسخ» والصق في اللعبة. استبدل {اسمك} و{رتبتك} ببياناتك.</p>
+<div id="micros"></div>
+<h2 style="margin-top:26px">أكواد المخالفات ومدد السجن</h2>
+<div class="card" style="padding:4px 16px"><table><thead><tr><th>الكود</th><th>المخالفة</th><th>المدة</th></tr></thead><tbody id="codes"></tbody></table></div>
+</section>
+
+<section id="s-video"><h2>الفيديو</h2>
+<div class="chips" id="vidChips"></div>
+<input class="search" id="vidSearch" type="search" placeholder="ابحث في الفيديوهات…" aria-label="بحث الفيديو">
+<div class="grid" id="vidGrid"></div>
+<div class="empty" id="vidEmpty" hidden>لا فيديوهات منشورة في هذا القسم بعد.<br>فريق الإعلام يرفعها من الاستوديو وستظهر هنا فوراً.</div>
+</section>
+
+<section id="s-studio"><h2>استوديو الإعلام</h2>
+<div class="card" id="loginCard">
+<h3 style="margin-top:0">دخول حساب الإعلام</h3>
+<label>البريد</label><input id="stEmail" type="email" autocomplete="username" placeholder="media1@glendale-naf.app">
+<label>كلمة المرور</label><input id="stPass" type="password" autocomplete="current-password">
+<button class="btn" id="stLogin">دخول</button>
+<div class="msg" id="loginMsg" role="status"></div>
+</div>
+<div class="card" id="pubCard" hidden>
+<h3 style="margin-top:0">نشر فيديو</h3>
+<label>العنوان</label><input id="vTitle" maxlength="120" placeholder="شرح القانون الأول: الاتهامات الزائفة">
+<label>القسم</label><select id="vCat">
+<option value="laws">شرح القوانين</option><option value="interviews">المقابلات</option>
+<option value="scenarios">السيناريوات</option><option value="general">عام</option></select>
+<label>رابط الفيديو (YouTube أو Streamable أو MP4 مباشر — https فقط)</label>
+<input id="vUrl" type="url" placeholder="https://www.youtube.com/watch?v=…">
+<label>وصف قصير</label><textarea id="vDesc" maxlength="500" rows="3"></textarea>
+<label>الحالة</label><select id="vStatus"><option value="published">منشور فوراً</option><option value="draft">مسودة</option></select>
+<button class="btn" id="vPublish">نشر</button>
+<div class="msg" id="pubMsg" role="status"></div>
+<h3>فيديوهاتي</h3><div id="myVids"></div>
+<button class="btn btn2" id="stLogout">خروج</button>
+</div>
+</section>
+</main>
+
+<dialog id="player"><div id="playerBox"></div>
+<button class="btn btn2" onclick="closePlayer()">إغلاق</button></dialog>
+
+<nav id="tabs" aria-label="أقسام الأكاديمية"></nav>
+
+<script>
+"use strict";
+const LAWS=[
+["اتهامات زائفة/بلا أساس ضد مدني","ماذا يعني ذلك؟ إذا قام شرطي بتقييد/سجن/مهاجمة شخص باستخدام الصاعق الكهربائي أو السلاح دون سبب وجيه، سيتم إزالته من منصبه.","فصل الضابط ومعاقبته وفقًا لقوانين الدولة."],
+["احتجاز و/أو سجن مدني بدون سبب","","فصل الضابط ومعاقبته وفقًا لقوانين الدولة."],
+["مهاجمة المدنيين بالأسلحة أو الأيدي أو الصاعق الكهربائي دون سبب تمثيلي","","فصل الضابط."],
+["التصرف بطريقة غير محترمة تجاه الزملاء والمدنيين","ماذا يعني ذلك؟ يُعتبر التصرف غير المحترم: الوقاحة، الإهانات، وأي سلوك غير متسامح.","توبيخ واحد."],
+["استخدام الأسلحة النارية/القوة البدنية/المعدات الخاصة دون تحذير","ماذا يعني ذلك؟ قبل إطلاق النار، استخدام الصاعق، أو الهجوم، يجب أن تحذر المدني بشأن ذلك. مثال: \"سيدي، إذا لم تتوقف، سأستخدم الصاعق\".","توبيخ واحد."],
+["عدم مراعاة التسلسل الهرمي/عدم اتباع أوامر الرؤساء في الرتبة","","توبيخ واحد."],
+["انتهاك قوانين الدولة (قواعد الخادم)","","توبيخ واحد + العقوبة المنصوص عليها في قانون الدولة."],
+["استخدام مركبات الشركة لأغراض شخصية","","توبيخ واحد."],
+["استخدام المركبات الشخصية لتنفيذ مهام الشرطة","","توبيخ واحد."],
+["إهانة اللاعبين/موظفي الفصيل (إذا لم يكن ذلك جزءًا من التمثيل)","","توبيخ واحد."],
+["اعتقال شخص دون إبداء سبب","ماذا يعني ذلك؟ قبل اعتقال أي شخص يجب أن تذكر السبب في الدردشة الصوتية أو النصية. مثال: \"مرحبًا سيدي! أنت معتقل لارتكابك 3 مخالفات مدنية. لديك الحق في التزام الصمت\".","تحذير واحد."],
+["عدم الرد على الرسائل في Discord، أو عدم المشاركة في أنشطة الشرطة، أو عدم تنفيذ المهام التي يطلبها فريق دعم الدولة أو قائد فصيل الشرطة","","تحذير واحد."],
+["اعتقال شخص دون لقطة شاشة لقائمة مخالفاته","ماذا يعني ذلك؟ إذا قمت بنشاط البحث عن المطلوبين، يجب عليك التقاط لقطة شاشة للأشخاص الذين لديهم مخالفات قبل البدء. هذا لصالحك.","تحذير واحد."],
+["عدم تقديم معلومات حول الأشخاص المعتقلين","","تحذير واحد."],
+["عدم لعب دور تمثيلي صحيح","ماذا يعني ذلك؟ اللعب التمثيلي هو تقليد شخصية وسلوك شخص مختلف عن نفسك، بالنسبة لك - أن تكون شرطيًا. تخيل أنك شرطي في الحياة الواقعية. على سبيل المثال، قبل اعتقال شخص ما، تأكد من قول \"أقوم باعتقالك لهذا السبب. لديك الحق في التزام الصمت\". دائمًا قل \"سيدي\" و\"من فضلك\"، وقم بتأدية دور الشرطي.","تحذير واحد."]];
+const MICROS=[
+"/me 1. !!!! تحذير الشرطة هنا إذا لم تتوقفوا فسأستخدم الصاعق ضدكم",
+"/me 2. !!! سيدي/سيدتي اخفضوا أسلحتكم وإلا سنستخدم الصاعق ضدكم",
+"/me 3. !!! تواجدك لأكثر من دقيقة داخل المنطقة يتسبب في اعتقالك !! يرجى المغادرة الآن أو سوف يتم اعتقالك",
+"/me 4. مرحبا سيدي/سيدتي، أحتاج إلى رؤية بطاقتك التعريفية (جواز السفر، رخصة السلاح، رخصة القيادة)، يرجى التعاون معنا",
+"/me 5. بطاقتك التعريفية نظيفة، شكرا سيدي/سيدتي على دعمكم، أتمنى لكم يوما سعيدا",
+"/me 6. أنا الضابط {اسمك} سيدي/سيدتي أنا أعتقلك بسبب مخالفتك للأنظمة والقوانين السارية في الدولة. لديك الحق في التزام الصمت والحصول على محام",
+"/n 7. للانضمام إلى فصيل الشرطة: يجب أن تكون بمستوى 6+ وأن يكون لديك معرفة أساسية باللغة العربية وقواعد لعب الأدوار الشائعة وأن تكون قد درست قواعد الفصيل من الخادم الرسمي ONE STATE NA /n",
+"/me 8. مرحبا، أنا ضابط الشرطة {اسمك} {رتبتك} كيف يمكنني مساعدتك، سيدي/سيدتي؟",
+"/me سأذكر مخالفتك وسبب اعتقالك",
+"/me هذا سبب اعتقالك والآن إلى السجن"];
+const CODES=[
+["1.1","الاستيلاء على مؤسسات الدولة","+20 دقيقة"],["1.2","الاستيلاء على السلطة بالقوة","+20 دقيقة"],
+["1.3","أخذ الرهائن أو الاختطاف","+20 دقيقة"],["1.4","الاصطدام المميت بالمشاة","+20 دقيقة"],
+["1.5","محاولة السرقة","+20 دقيقة"],["1.6","سرقة موظف حكومي","+10 دقائق"],
+["1.7","الدخول غير المنسق إلى الأراضي المحمية بالقانون","+20 دقيقة"],["1.8","الاصطدام بالمشاة","+20 دقيقة"],
+["1.9","إشهار سلاح في مكان عام","+20 دقيقة"],["1.10","رشوة ضابط شرطة","+20 دقيقة"],
+["2.1","إتلاف ممتلكات الدولة","+10 دقائق"],["2.2","الأضرار أو إتلاف الممتلكات الخاصة","+10 دقائق"],
+["2.3","مكالمات كاذبة للشرطة أو خدمات الطوارئ","+10 دقائق"],
+["2.4","الفجور (تشغيل الموسيقى بعد أن يطلب منك إيقاف تشغيلها أو البصق في وجه شخص ما، إلخ)","+10 دقائق"],
+["2.5","التهديد بالقتل","+10 دقائق"],["2.6","إهانة موظف حكومي",""],
+["2.7","الابتزاز","+10 دقائق"],["3.1","مقاومة الاعتقال","+5 دقائق"],
+["3.2","عصيان ضابط شرطة","+5 دقائق"],["3.3","المساعدة في مقاومة الاعتقال","+5 دقائق"],
+["3.4","انتهاك قواعد المرور: القيادة في المسار المعاكس، الاصطدام بالأعمدة، تجاوز الإشارات الحمراء","+5 دقائق"],
+["3.5","الاعتداء على مدني بالضرب","+5 دقائق"],
+["3.6","رفض تقديم المستندات المطلوبة: بطاقة الهوية، ومستندات السيارة، ورخص الأسلحة","+5 دقائق"]];
+const CATS={all:"الكل",laws:"شرح القوانين",interviews:"المقابلات",scenarios:"السيناريوات",general:"عام"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+$("laws").innerHTML=LAWS.map((l,i)=>`<div class="card law"><div class="num">${i+1}</div><div><h3>${esc(l[0])}</h3>${l[1]?`<p>${esc(l[1])}</p>`:""}<span class="pen">العقوبة: ${esc(l[2])}</span></div></div>`).join("");
+$("micros").innerHTML=MICROS.map((m,i)=>`<div class="micro"><button class="copy" data-copy="${i}">نسخ</button><code>${esc(m)}</code></div>`).join("");
+$("codes").innerHTML=CODES.map(c=>`<tr><td><b>${esc(c[0])}</b></td><td>${esc(c[1])}</td><td class="mins">${esc(c[2])}</td></tr>`).join("");
+$("microCount").textContent=MICROS.length;$("codeCount").textContent=CODES.length;
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-copy]");if(!b)return;
+  try{await navigator.clipboard.writeText(MICROS[+b.dataset.copy]);b.textContent="تم النسخ ✓";}
+  catch{b.textContent="انسخ يدوياً";}
+  setTimeout(()=>b.textContent="نسخ",1800);
+});
+
+const TABS=[["home","الرئيسية","M4 11l8-7 8 7v9h-6v-6H10v6H4z"],["laws","القوانين","M7 3h10v18H7zM10 8h4M10 12h4M10 16h4"],
+["micro","المايكرو","M5 5h14v10H9l-4 4z"],["video","الفيديو","M4 6h16v12H4zM10 9.5l5 2.5-5 2.5z"],
+["studio","الاستوديو","M12 3v10M8 9l4 4 4-4M5 17h14v4H5z"]];
+$("tabs").innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" class="${t[0]==="home"?"on":""}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="${t[2]}"/></svg>${t[1]}</button>`).join("");
+$("tabs").addEventListener("click",e=>{
+  const b=e.target.closest("[data-tab]");if(!b)return;
+  document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll("main section").forEach(s=>s.classList.toggle("on",s.id==="s-"+b.dataset.tab));
+  window.scrollTo({top:0});
+});
+
+/* Firebase staging config is read at runtime from the trial site's own index.html
+   (same origin), so no key is duplicated in this file and it can never point
+   at production: projectId must be the staging project or everything stops. */
+let CFG=null,TOKEN=null,UID=null,VIDEOS=[],curCat="all";
+async function loadCfg(){
+  if(CFG)return CFG;
+  const html=await(await fetch("index.html",{cache:"no-store"})).text();
+  const pick=k=>{const m=html.match(new RegExp(k+'\\s*:\\s*"([^"]+)"'));return m?m[1]:null};
+  CFG={apiKey:pick("apiKey"),projectId:pick("projectId")};
+  if(CFG.projectId!=="glendale-naf-staging"||!CFG.apiKey)throw new Error("إعداد staging غير متاح");
+  return CFG;
+}
+const fsUrl=p=>`https://firestore.googleapis.com/v1/projects/${CFG.projectId}/databases/(default)/documents/${p}`;
+function fval(f){if(!f)return"";return f.stringValue??f.integerValue??f.booleanValue??""}
+async function loadVideos(){
+  try{
+    await loadCfg();
+    const r=await fetch(fsUrl("videos?pageSize=100"));
+    if(!r.ok)throw new Error("videos "+r.status);
+    const j=await r.json();
+    VIDEOS=(j.documents||[]).map(d=>{const f=d.fields||{};return{id:d.name.split("/").pop(),
+      title:fval(f.title),description:fval(f.description),category:fval(f.category)||"general",
+      url:fval(f.url),status:fval(f.status),pinned:fval(f.pinned)===true,createdBy:fval(f.createdBy)}})
+      .filter(v=>v.status==="published"&&/^https:\/\//.test(v.url))
+      .sort((a,b)=>(b.pinned-a.pinned));
+  }catch{VIDEOS=[]}
+  $("vidCount").textContent=VIDEOS.length;renderVideos();
+}
+$("vidChips").innerHTML=Object.entries(CATS).map(([k,v])=>`<button class="chip ${k==="all"?"on":""}" data-cat="${k}">${v}</button>`).join("");
+$("vidChips").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(!b)return;
+  curCat=b.dataset.cat;document.querySelectorAll("#vidChips .chip").forEach(x=>x.classList.toggle("on",x===b));renderVideos()});
+$("vidSearch").addEventListener("input",renderVideos);
+function renderVideos(){
+  const q=$("vidSearch").value.trim();
+  const list=VIDEOS.filter(v=>(curCat==="all"||v.category===curCat)&&(!q||(v.title+v.description).includes(q)));
+  $("vidEmpty").hidden=list.length>0;
+  $("vidGrid").innerHTML=list.map(v=>`<div class="vid">
+    <button class="thumb" data-play="${esc(v.id)}" aria-label="تشغيل ${esc(v.title)}">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="rgba(212,160,23,.92)"/><path d="M10 8.5l6 3.5-6 3.5z" fill="#111"/></svg></button>
+    <div class="b"><span class="tag">${esc(CATS[v.category]||v.category)}</span>${v.pinned?' <span class="tag">مثبّت</span>':""}
+    <h3>${esc(v.title)}</h3><p>${esc(v.description)}</p></div></div>`).join("");
+}
+function embedUrl(u){
+  let m=u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/);
+  if(m)return{type:"iframe",src:"https://www.youtube-nocookie.com/embed/"+m[1]+"?autoplay=1"};
+  m=u.match(/streamable\.com\/(?:e\/)?([\w-]+)/);
+  if(m)return{type:"iframe",src:"https://streamable.com/e/"+m[1]+"?autoplay=1"};
+  if(/\.mp4($|\?)/i.test(u))return{type:"video",src:u};
+  return null;
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-play]");if(!b)return;
+  const v=VIDEOS.find(x=>x.id===b.dataset.play);if(!v)return;
+  const em=embedUrl(v.url);if(!em)return;
+  $("playerBox").innerHTML=em.type==="iframe"
+    ?`<iframe src="${esc(em.src)}" allow="autoplay;fullscreen" allowfullscreen title="${esc(v.title)}"></iframe>`
+    :`<video src="${esc(em.src)}" controls autoplay playsinline></video>`;
+  $("player").showModal();
+});
+function closePlayer(){$("playerBox").innerHTML="";$("player").close()}
+$("player").addEventListener("click",e=>{if(e.target===$("player"))closePlayer()});
+
+/* Media studio: Firebase Auth REST (staging) + Firestore videos write.
+   Server rules (candidate K) are the authority: MEDIA via roles/{uid}. */
+$("stLogin").addEventListener("click",async()=>{
+  const msg=$("loginMsg");msg.className="msg";msg.textContent="جارٍ الدخول…";
+  try{
+    await loadCfg();
+    const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${CFG.apiKey}`,
+      {method:"POST",headers:{"Content-Type":"application/json"},
+       body:JSON.stringify({email:$("stEmail").value.trim(),password:$("stPass").value,returnSecureToken:true})});
+    const j=await r.json();
+    if(!r.ok)throw new Error("بيانات الدخول غير صحيحة");
+    TOKEN=j.idToken;UID=j.localId;$("stPass").value="";
+    $("loginCard").hidden=true;$("pubCard").hidden=false;msg.textContent="";
+    loadMine();
+  }catch(err){msg.className="msg err";msg.textContent=err.message}
+});
+$("stLogout").addEventListener("click",()=>{TOKEN=null;UID=null;
+  $("loginCard").hidden=false;$("pubCard").hidden=true});
+$("vPublish").addEventListener("click",async()=>{
+  const msg=$("pubMsg");msg.className="msg";
+  const title=$("vTitle").value.trim(),url=$("vUrl").value.trim();
+  if(!title||!/^https:\/\//.test(url)||!embedUrl(url)){
+    msg.className="msg err";msg.textContent="العنوان مطلوب والرابط يجب أن يكون https من YouTube أو Streamable أو MP4 مباشر.";return}
+  msg.textContent="جارٍ النشر…";
+  try{
+    const fields={title:{stringValue:title},description:{stringValue:$("vDesc").value.trim()},
+      category:{stringValue:$("vCat").value},url:{stringValue:url},
+      status:{stringValue:$("vStatus").value},pinned:{booleanValue:false},
+      createdBy:{stringValue:UID},createdAt:{timestampValue:new Date().toISOString()}};
+    const r=await fetch(fsUrl("videos"),{method:"POST",
+      headers:{"Content-Type":"application/json",Authorization:"Bearer "+TOKEN},
+      body:JSON.stringify({fields})});
+    if(!r.ok)throw new Error("رفض الخادم النشر ("+r.status+") — تأكد أن حسابك إعلام مفعّل على التجريبي.");
+    msg.className="msg ok";msg.textContent="تم النشر ✓ سيظهر في قسم الفيديو.";
+    $("vTitle").value="";$("vUrl").value="";$("vDesc").value="";
+    loadVideos();loadMine();
+  }catch(err){msg.className="msg err";msg.textContent=err.message}
+});
+async function loadMine(){
+  const box=$("myVids");box.innerHTML="<p style='color:var(--mut)'>جارٍ التحميل…</p>";
+  try{
+    const r=await fetch(fsUrl("videos?pageSize=100"),{headers:{Authorization:"Bearer "+TOKEN}});
+    if(!r.ok)throw new Error(r.status);
+    const j=await r.json();
+    const mine=(j.documents||[]).map(d=>{const f=d.fields||{};return{title:fval(f.title),
+      category:fval(f.category),status:fval(f.status),createdBy:fval(f.createdBy)}})
+      .filter(v=>v.createdBy===UID);
+    box.innerHTML=mine.length?mine.map(v=>`<div class="micro">${esc(v.title)} <span class="tag">${esc(CATS[v.category]||v.category)}</span> <span class="tag">${v.status==="published"?"منشور":"مسودة"}</span></div>`).join("")
+      :"<p style='color:var(--mut)'>لا فيديوهات بعد.</p>";
+  }catch{box.innerHTML="<p style='color:var(--mut)'>تعذّر تحميل القائمة.</p>"}
+}
+loadVideos();
+</script>
+</body>
+</html>
