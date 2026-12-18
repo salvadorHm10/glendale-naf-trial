@@ -29239,5 +29239,58 @@ setInterval(function(){if(document.body.classList.contains("home-mode"))refresh(
 window.__goHome=goHome;
 })();
 </script>
+<!-- viewer direction C (rose/gold) approved by owner 2026-12-18: presentation only, viewer role only, trial/staging. No data/permission/function change. Rollback: remove this block. -->
+<style id="viewer-dir-c-rose-gold">
+@view-transition{navigation:auto}
+body.viewer-mode{--dir-c-rose:#E11D63;--dir-c-gold:#F5C451;--radius-xl:14px;--radius-lg:12px;--radius-md:10px;--radius-sm:8px;--hm-r:14px}
+body.viewer-mode.theme-dark{--bg-base:#160B14;--bg-surface:#1D0F1B;--bg-card:#22101F;--bg-card-hover:#2A1530;--bg-elevated:#2E1730;--bg-input:#1A0C18;--border:rgba(225,29,99,.24);--border-strong:rgba(245,196,81,.5);--text-main:#FFF1F7;--text-sub:#F3D9E6;--text-muted:#D8B4C8;--accent:#F43F7F;--accent-soft:rgba(225,29,99,.16);--purple:#F472B6;--purple-soft:rgba(244,114,182,.16);--cyan:#F5C451;--cyan-soft:rgba(245,196,81,.14);--amber:#F5C451;--amber-soft:rgba(245,196,81,.14);--shadow:0 14px 36px rgba(0,0,0,.5)}
+body.viewer-mode:not(.theme-dark){--bg-base:#FFF7FA;--bg-surface:#FFFDFE;--bg-card:#FFFFFF;--bg-card-hover:#FFF1F6;--bg-elevated:#FDECF3;--bg-input:#FFFFFF;--border:rgba(190,24,93,.18);--border-strong:rgba(180,83,9,.45);--text-main:#2B0F22;--text-sub:#5B2A44;--text-muted:#7A4A63;--accent:#BE185D;--accent-soft:rgba(225,29,99,.1);--purple:#DB2777;--purple-soft:rgba(219,39,119,.1);--cyan:#B45309;--cyan-soft:rgba(245,196,81,.2);--amber:#B45309;--amber-soft:rgba(245,196,81,.2);--shadow:0 1px 2px rgba(80,7,36,.06),0 8px 24px rgba(80,7,36,.08)}
+body.viewer-mode{background:var(--bg-base);color:var(--text-main)}
+body.viewer-mode ::selection{background:color-mix(in srgb,var(--dir-c-rose) 35%,transparent)}
+body.viewer-mode :focus-visible{outline:2px solid var(--dir-c-rose);outline-offset:2px}
+body.viewer-mode .top-header,body.viewer-mode .nav-bar{border-bottom:1px solid var(--border-strong)!important;background:color-mix(in srgb,var(--bg-card) 86%,transparent)!important;backdrop-filter:blur(12px)}
+body.viewer-mode .tab-btn.active,body.viewer-mode .btn-primary,body.viewer-mode .btn-cyan{background:linear-gradient(135deg,var(--dir-c-rose),#9D174D)!important;border-color:var(--dir-c-rose)!important;color:#fff!important;box-shadow:inset 0 -2px 0 var(--dir-c-gold)}
+body.viewer-mode .mobile-bottom-nav{border-top:1px solid var(--border-strong)!important;background:color-mix(in srgb,var(--bg-card) 94%,transparent)!important;backdrop-filter:blur(12px)}
+body.viewer-mode .mbn-item.active{color:var(--accent)!important;background:var(--accent-soft)!important;border-color:var(--border-strong)!important}
+body.viewer-mode .panel,body.viewer-mode .team-card,body.viewer-mode .honor-card,body.viewer-mode .kpi-card,body.viewer-mode .hm-card,body.viewer-mode .hm-stat{border-color:var(--border)!important;border-radius:var(--radius-lg)!important}
+body.viewer-mode .hm-hero{background:linear-gradient(135deg,color-mix(in oklch,var(--dir-c-rose) 32%,var(--bg-card)),var(--bg-card) 55%,color-mix(in oklch,var(--dir-c-gold) 26%,var(--bg-card)))!important;border:1px solid var(--border-strong)!important;border-radius:16px}
+body.viewer-mode .hm-live span{background:var(--accent-soft);color:var(--accent);border:1px solid var(--border)}
+body.viewer-mode #hmClock{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+body.viewer-mode .hm-ico{background:linear-gradient(135deg,var(--accent-soft),var(--cyan-soft));color:var(--accent);border:1px solid var(--border)}
+body.viewer-mode .hm-go{border-color:var(--border-strong);color:var(--accent)}
+body.viewer-mode .hm-go:hover,body.viewer-mode .hm-card:hover{border-color:var(--border-strong)!important}
+body.viewer-mode .hm-card{transition:transform .18s cubic-bezier(.2,.8,.2,1),border-color .16s ease;content-visibility:auto;contain-intrinsic-size:auto 180px}
+body.viewer-mode .hm-card:hover{transform:translateY(-4px)}
+body.viewer-mode .hm-stat b{color:var(--accent);font-variant-numeric:tabular-nums}
+body.viewer-mode .s35-pod:first-child,body.viewer-mode .honor-card:first-child{border:1.5px solid var(--dir-c-gold)!important}
+body.viewer-mode .s35-crown{color:var(--dir-c-gold)}
+@keyframes dirCFLoat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+body.viewer-mode .s35-pod svg,body.viewer-mode .honor-card svg{animation:dirCFLoat 3.2s ease-in-out infinite}
+body.viewer-mode #nafComplaintFabV2{background:linear-gradient(135deg,var(--dir-c-rose),#9D174D)!important;border:1px solid var(--dir-c-gold)!important;color:#fff!important}
+body.viewer-mode .drawer-item.active{background:var(--accent-soft)!important;color:var(--text-main)!important}
+@supports (animation-timeline:scroll()){
+ html:has(body.viewer-mode)::before{content:"";position:fixed;top:0;inset-inline-start:0;height:3px;width:100%;z-index:999;transform-origin:right;background:linear-gradient(90deg,var(--dir-c-gold),var(--dir-c-rose));animation:dirCProgress linear both;animation-timeline:scroll(root)}
+ @keyframes dirCProgress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+}
+@media (prefers-reduced-motion:reduce){body.viewer-mode .hm-card,body.viewer-mode .s35-pod svg,body.viewer-mode .honor-card svg{animation:none!important;transition:none!important}html:has(body.viewer-mode)::before{animation:none!important}}
+body.viewer-mode .hm-hero h2,body.viewer-mode .hm-card h3,body.viewer-mode .panel-title{color:var(--text-main)!important}
+@media print{body.viewer-mode{background:#fff!important;color:#2B0F22!important}}
+</style>
+<script id="viewer-dir-c-js">
+(function(){"use strict";
+document.documentElement.setAttribute("data-dir","c");
+function tick(){
+ if(!document.body.classList.contains("viewer-mode"))return;
+ var el=document.getElementById("hmClock"); if(!el)return;
+ try{
+  var tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";
+  var t=new Intl.DateTimeFormat("ar",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(new Date());
+  el.textContent=t+(tz?" • بتوقيت منطقتك "+tz:" • بتوقيت منطقتك");
+  el.title="الساعة بتوقيت منطقة الزائر";
+ }catch(_){el.textContent="تعذّر قراءة وقت جهازك";}
+}
+tick();setInterval(tick,1000);
+})();
+</script>
 </body>
 </html>
