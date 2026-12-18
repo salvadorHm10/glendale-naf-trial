@@ -8869,14 +8869,14 @@ window.__NAF_BUILD__="audit92-stages2-6-client";
 <div class="ac-note">كل تحذيرين يعادلان توبيخًا واحدًا. 3 توبيخات تعني الإزالة من منصب ضابط الشرطة.</div>
 </section>
 
-<section id="ac-s-laws" class="ac-sec"><h2>قوانين الشرطة</h2><div id="ac-laws"></div>
+<section id="ac-s-laws" class="ac-sec"><h2>قوانين الشرطة</h2><p style="color:var(--mut);line-height:1.8">زر «نسخ» بجانب كل قانون، أو انسخ القوانين كلها مرة واحدة. <button class="ac-copy" data-copy-all="laws">نسخ كل القوانين</button></p><div id="ac-laws"></div>
 <div class="ac-note">كل تحذيرين يعادلان توبيخًا واحدًا. 3 توبيخات تعني الإزالة من منصب ضابط الشرطة.</div></section>
 
 <section id="ac-s-micro" class="ac-sec"><h2>مايكرو فصيل الشرطة</h2>
-<p style="color:var(--mut);line-height:1.8">اضغط «نسخ» والصق في اللعبة. استبدل {اسمك} و{رتبتك} ببياناتك.</p>
+<p style="color:var(--mut);line-height:1.8">اضغط «نسخ» والصق في اللعبة. استبدل {اسمك} و{رتبتك} ببياناتك. <button class="ac-copy" data-copy-all="micro">نسخ كل المايكرو</button></p>
 <div id="ac-micros"></div>
-<h2 style="margin-top:26px">أكواد المخالفات ومدد السجن</h2>
-<div class="ac-card" style="padding:4px 16px"><table><thead><tr><th>الكود</th><th>المخالفة</th><th>المدة</th></tr></thead><tbody id="ac-codes"></tbody></table></div>
+<h2 style="margin-top:26px">أكواد المخالفات ومدد السجن</h2><p style="color:var(--mut);line-height:1.8">زر «نسخ» بجانب كل كود. <button class="ac-copy" data-copy-all="codes">نسخ كل الأكواد</button></p>
+<div class="ac-card" style="padding:4px 16px"><table><thead><tr><th>الكود</th><th>المخالفة</th><th>المدة</th><th>نسخ</th></tr></thead><tbody id="ac-codes"></tbody></table></div>
 </section>
 
 <section id="ac-s-video" class="ac-sec"><h2>الفيديو</h2>
@@ -8889,7 +8889,7 @@ window.__NAF_BUILD__="audit92-stages2-6-client";
 <section id="ac-s-studio" class="ac-sec"><h2>استوديو الإعلام</h2>
 <div class="ac-card" id="ac-loginCard">
 <h3 style="margin-top:0">دخول حساب الإعلام</h3>
-<label>البريد</label><input id="ac-stEmail" type="email" autocomplete="username" placeholder="media1@glendale-naf.app">
+<label>البريد</label><input id="ac-stEmail" type="email" autocomplete="username" value="media1@glendale-naf.app" placeholder="media1@glendale-naf.app">
 <label>كلمة المرور</label><input id="ac-stPass" type="password" autocomplete="current-password">
 <button class="ac-btn" id="ac-stLogin">دخول</button>
 <div class="ac-msg" id="ac-loginMsg" role="status"></div>
@@ -17877,6 +17877,8 @@ window.__NAF_BUILD__="audit92-stages2-6-client";
             return "قائد FTO (FTO1)";
           case "FTO2":
             return "نائب FTO (FTO2)";
+          case "MEDIA1":
+            return "الإعلام (MEDIA1)";
           default:
             return "المشاهد";
         }
@@ -17917,7 +17919,8 @@ window.__NAF_BUILD__="audit92-stages2-6-client";
           { value: "SWAT1", label: "قائد SWAT (SWAT1)" },
           { value: "SWAT2", label: "نائب SWAT (SWAT2)" },
           { value: "FTO1", label: "قائد FTO (FTO1)" },
-          { value: "FTO2", label: "نائب FTO (FTO2)" }
+          { value: "FTO2", label: "نائب FTO (FTO2)" },
+          { value: "MEDIA1", label: "الإعلام (MEDIA1) — استوديو الأكاديمية" }
         ]
       };
       let loginCategory = "leadership";
@@ -23269,7 +23272,18 @@ ${cmaOwnOnly ? othersHtml : `
             authOk = !!(window.__nafAuth && typeof window.__nafAuth.signIn === "function" && await window.__nafAuth.signIn(roleSel, codeVal));
           } catch (_) { authOk = false; }
 
-          if (authOk) {
+          if (authOk && roleSel === "MEDIA1") {
+            // Media is not an operational role: stay viewer server-side,
+            // open the academy studio with the same Auth session.
+            clearLoginLock();
+            logLoginAttempt(roleSel, true);
+            closeModal("loginModal");
+            document.dispatchEvent(new CustomEvent("naf-media-login"));
+            const acBtn = document.getElementById("tabAcademy");
+            if (acBtn) acBtn.click();
+            setTimeout(() => { const st = document.querySelector('#ac-tabs [data-tab="studio"]'); if (st) st.click(); }, 350);
+            showToast("تم تسجيل الدخول بصلاحية: الإعلام (MEDIA1)");
+          } else if (authOk) {
             clearLoginLock();
             logLoginAttempt(roleSel, true);
             currentRole = roleSel;
@@ -26353,6 +26367,7 @@ ${cmaOwnOnly ? othersHtml : `
       },
       async signOut() { try { await signOut(auth); } catch (_) {} },
       uid() { return auth.currentUser ? auth.currentUser.uid : ""; },
+      async token() { try { return auth.currentUser ? await auth.currentUser.getIdToken() : ""; } catch (_) { return ""; } },
       role() { return (auth.currentUser && EMAIL_TO_ROLE[auth.currentUser.email || ""]) || ""; }
     };
     onAuthStateChanged(auth, (user) => {
@@ -28936,15 +28951,30 @@ const CATS={all:"الكل",laws:"شرح القوانين",interviews:"المقا
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-$("ac-laws").innerHTML=LAWS.map((l,i)=>`<div class="ac-card law"><div class="ac-num">${i+1}</div><div><h3>${esc(l[0])}</h3>${l[1]?`<p>${esc(l[1])}</p>`:""}<span class="ac-pen">العقوبة: ${esc(l[2])}</span></div></div>`).join("");
+$("ac-laws").innerHTML=LAWS.map((l,i)=>`<div class="ac-card ac-law"><div class="ac-num">${i+1}</div><div style="flex:1"><h3>${esc(l[0])}</h3>${l[1]?`<p>${esc(l[1])}</p>`:""}<span class="ac-pen">العقوبة: ${esc(l[2])}</span></div><button class="ac-copy" data-copy-law="${i}" aria-label="نسخ القانون ${i+1}">نسخ</button></div>`).join("");
 $("ac-micros").innerHTML=MICROS.map((m,i)=>`<div class="ac-micro"><button class="ac-copy" data-copy="${i}">نسخ</button><code>${esc(m)}</code></div>`).join("");
-$("ac-codes").innerHTML=CODES.map(c=>`<tr><td><b>${esc(c[0])}</b></td><td>${esc(c[1])}</td><td class="ac-mins">${esc(c[2])}</td></tr>`).join("");
+$("ac-codes").innerHTML=CODES.map((c,i)=>`<tr><td><b>${esc(c[0])}</b></td><td>${esc(c[1])}</td><td class="ac-mins">${esc(c[2])}</td><td><button class="ac-copy" data-copy-code="${i}" aria-label="نسخ الكود ${esc(c[0])}">نسخ</button></td></tr>`).join("");
 $("ac-microCount").textContent=MICROS.length;$("ac-codeCount").textContent=CODES.length;
-document.addEventListener("click",async e=>{
-  const b=e.target.closest("[data-copy]");if(!b)return;
-  try{await navigator.clipboard.writeText(MICROS[+b.dataset.copy]);b.textContent="تم النسخ ✓";}
-  catch{b.textContent="انسخ يدوياً";}
-  setTimeout(()=>b.textContent="نسخ",1800);
+async function acCopy(text,btn){
+  let ok=false;
+  try{await navigator.clipboard.writeText(text);ok=true}catch(_){
+    try{const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+      document.body.appendChild(ta);ta.focus();ta.select();ok=document.execCommand("copy");ta.remove();}catch(__){}
+  }
+  if(btn){const old=btn.dataset.label||btn.textContent;btn.dataset.label=old;
+    btn.textContent=ok?"تم النسخ ✓":"انسخ يدوياً";setTimeout(()=>btn.textContent=old,1800);}
+  return ok;
+}
+document.addEventListener("click",e=>{
+  const m=e.target.closest("[data-copy]");if(m){acCopy(MICROS[+m.dataset.copy],m);return}
+  const l=e.target.closest("[data-copy-law]");if(l){const i=+l.dataset.copyLaw;
+    acCopy(`${i+1}. ${LAWS[i][0]}${LAWS[i][1]?"\n"+LAWS[i][1]:""}\nالعقوبة: ${LAWS[i][2]}`,l);return}
+  const c=e.target.closest("[data-copy-code]");if(c){const x=CODES[+c.dataset.copyCode];
+    acCopy(`${x[0]} ${x[1]}${x[2]?" "+x[2]:""}`,c);return}
+  const all=e.target.closest("[data-copy-all]");if(all){
+    if(all.dataset.copyAll==="laws")acCopy(LAWS.map((x,i)=>`${i+1}. ${x[0]}${x[1]?"\n"+x[1]:""}\nالعقوبة: ${x[2]}`).join("\n\n")+"\n\nكل تحذيرين يعادلان توبيخًا واحدًا. 3 توبيخات تعني الإزالة من منصب ضابط الشرطة.",all);
+    else if(all.dataset.copyAll==="micro")acCopy(MICROS.join("\n"),all);
+    else acCopy(CODES.map(x=>`${x[0]} ${x[1]}${x[2]?" "+x[2]:""}`).join("\n"),all);}
 });
 
 const TABS=[["home","الرئيسية","M4 11l8-7 8 7v9h-6v-6H10v6H4z"],["laws","القوانين","M7 3h10v18H7zM10 8h4M10 12h4M10 16h4"],
@@ -28998,7 +29028,7 @@ async function loadVideos(){
 }
 $("ac-vidChips").innerHTML=Object.entries(CATS).map(([k,v])=>`<button class="ac-chip ${k==="all"?"on":""}" data-cat="${k}">${v}</button>`).join("");
 $("ac-vidChips").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(!b)return;
-  curCat=b.dataset.cat;document.querySelectorAll("#ac-vidChips .chip").forEach(x=>x.classList.toggle("on",x===b));renderVideos()});
+  curCat=b.dataset.cat;document.querySelectorAll("#ac-vidChips .ac-chip").forEach(x=>x.classList.toggle("on",x===b));renderVideos()});
 $("ac-vidSearch").addEventListener("input",renderVideos);
 function renderVideos(){
   const q=$("ac-vidSearch").value.trim();
@@ -29046,6 +29076,7 @@ $("ac-stLogin").addEventListener("click",async()=>{
     loadMine();
   }catch(err){msg.className="ac-msg err";msg.textContent=err.message}
 });
+[$("ac-stEmail"),$("ac-stPass")].forEach(el=>el&&el.addEventListener("keydown",e=>{if(e.key==="Enter")$("ac-stLogin").click()}));
 $("ac-stLogout").addEventListener("click",()=>{TOKEN=null;UID=null;
   $("ac-loginCard").hidden=false;$("ac-pubCard").hidden=true});
 $("ac-vPublish").addEventListener("click",async()=>{
@@ -29079,6 +29110,11 @@ async function loadMine(){
       :"<p style='color:var(--mut)'>لا فيديوهات بعد.</p>";
   }catch{box.innerHTML="<p style='color:var(--mut)'>تعذّر تحميل القائمة.</p>"}
 }
+document.addEventListener("naf-media-login",async()=>{
+  try{TOKEN=await window.__nafAuth.token();UID=window.__nafAuth.uid();
+    if(TOKEN&&UID){$("ac-loginCard").hidden=true;$("ac-pubCard").hidden=false;loadMine();}
+  }catch(_){}
+});
 loadVideos();
 document.getElementById("ac-playerClose")?.addEventListener("click",closePlayer);
 
@@ -29166,7 +29202,7 @@ var CARDS=[
  {tab:"teams",icon:"teams",title:"تقييم الفرق",sub:"أفضل فرقة هذا الأسبوع",snip:function(){var n=txt("honorTeamName"),p=txt("honorTeamPct");return n&&n!=="—"?("<b>"+n+"</b> "+p+" — "+txt("honorTeamMeta")):"ترتيب الفرق ونسب الانضباط والتفاعل والمهام."}},
  {tab:"supervision",icon:"supervision",title:"رتب الإشراف",sub:"نجم الأسبوع",snip:function(){var n=txt("honorSupName"),p=txt("honorSupPct");return n&&n!=="—"?("<b>"+n+"</b> "+p+" — "+txt("honorSupMeta")):"رتب المشرفين وحضورهم وتقاريرهم."}},
  {tab:"officers",icon:"officers",title:"متابعة الضباط",sub:"حضور ومهام كل فرقة",snip:function(){return "جداول حضور الضباط ومهامهم لكل فرقة، محدّثة من قادة الفرق."}},
- {tab:"academy",icon:"academy",title:"أكاديمية الشرطة",sub:"قوانين • مايكرو • فيديو",wide:true,snip:function(){var l=document.querySelector("#ac-laws .ac-card");return "15 قانوناً بعقوباتها، مايكرو جاهز للنسخ، أكواد المخالفات، وفيديوهات شرح القوانين والمقابلات والسيناريوات."+(l?" أولها: "+l.textContent.trim().replace(/\s+/g," ").slice(0,110)+"…":"")}}
+ {tab:"academy",icon:"academy",title:"أكاديمية الشرطة",sub:"قوانين • مايكرو • فيديو",wide:true,snip:function(){var l=document.querySelector("#ac-laws .ac-card h3");return "15 قانوناً بعقوباتها وزر نسخ لكل قانون، مايكرو جاهز للنسخ، أكواد المخالفات، وفيديوهات شرح القوانين والمقابلات والسيناريوات."+(l?" أولها: "+l.textContent.trim():"")}}
 ];
 function build(){
  var g=document.getElementById("hmGrid"); if(!g||g.children.length)return;
@@ -29182,7 +29218,7 @@ function refresh(){
  var w=txt("weekNumberBadge"); if(w)document.getElementById("hmWeek").textContent=w.replace("▾","").trim();
  var ck=txt("heroClock")||txt("liveClockBadge"); if(ck)document.getElementById("hmClock").textContent=ck;
  var pb=txt("heroPublishTxt")||txt("publishBadge"); if(pb)document.getElementById("hmPub").textContent=pb;
- [["hmKpiTotal","kpiTotal"],["hmKpiLeaders","kpiLeaders"],["hmKpiReports","kpiWeeklyDone"],["hmKpiAvg","kpiAvgScore"]].forEach(function(p){var v=txt(p[1]);if(v)document.getElementById(p[0]).textContent=v;});
+ [["hmKpiTotal","kpiTotal"],["hmKpiLeaders","kpiLeaders"],["hmKpiReports","kpiWeeklyDone"],["hmKpiAvg","kpiAvgScore"]].forEach(function(p){var v=txt(p[1]);if(v&&v!=="—"&&v!=="0"&&v!=="0%")document.getElementById(p[0]).textContent=v;});
  var hw=txt("heroWeekNum"); if(hw&&hw!=="—")document.getElementById("hmTitle").textContent="نتائج الأسبوع "+hw+" — Police Glendale NAF";
 }
 function goTab(tab){

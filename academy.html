@@ -82,10 +82,10 @@ dialog::backdrop{background:rgba(0,0,0,.75)}dialog iframe,dialog video{width:100
 <div class="note">كل تحذيرين يعادلان توبيخًا واحدًا. 3 توبيخات تعني الإزالة من منصب ضابط الشرطة.</div></section>
 
 <section id="s-micro"><h2>مايكرو فصيل الشرطة</h2>
-<p style="color:var(--mut);line-height:1.8">اضغط «نسخ» والصق في اللعبة. استبدل {اسمك} و{رتبتك} ببياناتك.</p>
+<p style="color:var(--mut);line-height:1.8">اضغط «نسخ» والصق في اللعبة. استبدل {اسمك} و{رتبتك} ببياناتك. <button class="ac-copy" data-copy-all="micro">نسخ كل المايكرو</button></p>
 <div id="micros"></div>
-<h2 style="margin-top:26px">أكواد المخالفات ومدد السجن</h2>
-<div class="card" style="padding:4px 16px"><table><thead><tr><th>الكود</th><th>المخالفة</th><th>المدة</th></tr></thead><tbody id="codes"></tbody></table></div>
+<h2 style="margin-top:26px">أكواد المخالفات ومدد السجن</h2><p style="color:var(--mut);line-height:1.8">زر «نسخ» بجانب كل كود. <button class="ac-copy" data-copy-all="codes">نسخ كل الأكواد</button></p>
+<div class="card" style="padding:4px 16px"><table><thead><tr><th>الكود</th><th>المخالفة</th><th>المدة</th><th>نسخ</th></tr></thead><tbody id="codes"></tbody></table></div>
 </section>
 
 <section id="s-video"><h2>الفيديو</h2>
@@ -98,7 +98,7 @@ dialog::backdrop{background:rgba(0,0,0,.75)}dialog iframe,dialog video{width:100
 <section id="s-studio"><h2>استوديو الإعلام</h2>
 <div class="card" id="loginCard">
 <h3 style="margin-top:0">دخول حساب الإعلام</h3>
-<label>البريد</label><input id="stEmail" type="email" autocomplete="username" placeholder="media1@glendale-naf.app">
+<label>البريد</label><input id="stEmail" type="email" autocomplete="username" value="media1@glendale-naf.app" placeholder="media1@glendale-naf.app">
 <label>كلمة المرور</label><input id="stPass" type="password" autocomplete="current-password">
 <button class="btn" id="stLogin">دخول</button>
 <div class="msg" id="loginMsg" role="status"></div>
@@ -178,11 +178,26 @@ $("laws").innerHTML=LAWS.map((l,i)=>`<div class="card law"><div class="num">${i+
 $("micros").innerHTML=MICROS.map((m,i)=>`<div class="micro"><button class="copy" data-copy="${i}">نسخ</button><code>${esc(m)}</code></div>`).join("");
 $("codes").innerHTML=CODES.map(c=>`<tr><td><b>${esc(c[0])}</b></td><td>${esc(c[1])}</td><td class="mins">${esc(c[2])}</td></tr>`).join("");
 $("microCount").textContent=MICROS.length;$("codeCount").textContent=CODES.length;
-document.addEventListener("click",async e=>{
-  const b=e.target.closest("[data-copy]");if(!b)return;
-  try{await navigator.clipboard.writeText(MICROS[+b.dataset.copy]);b.textContent="تم النسخ ✓";}
-  catch{b.textContent="انسخ يدوياً";}
-  setTimeout(()=>b.textContent="نسخ",1800);
+async function acCopy(text,btn){
+  let ok=false;
+  try{await navigator.clipboard.writeText(text);ok=true}catch(_){
+    try{const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+      document.body.appendChild(ta);ta.focus();ta.select();ok=document.execCommand("copy");ta.remove();}catch(__){}
+  }
+  if(btn){const old=btn.dataset.label||btn.textContent;btn.dataset.label=old;
+    btn.textContent=ok?"تم النسخ ✓":"انسخ يدوياً";setTimeout(()=>btn.textContent=old,1800);}
+  return ok;
+}
+document.addEventListener("click",e=>{
+  const m=e.target.closest("[data-copy]");if(m){acCopy(MICROS[+m.dataset.copy],m);return}
+  const l=e.target.closest("[data-copy-law]");if(l){const i=+l.dataset.copyLaw;
+    acCopy(`${i+1}. ${LAWS[i][0]}${LAWS[i][1]?"\n"+LAWS[i][1]:""}\nالعقوبة: ${LAWS[i][2]}`,l);return}
+  const c=e.target.closest("[data-copy-code]");if(c){const x=CODES[+c.dataset.copyCode];
+    acCopy(`${x[0]} ${x[1]}${x[2]?" "+x[2]:""}`,c);return}
+  const all=e.target.closest("[data-copy-all]");if(all){
+    if(all.dataset.copyAll==="laws")acCopy(LAWS.map((x,i)=>`${i+1}. ${x[0]}${x[1]?"\n"+x[1]:""}\nالعقوبة: ${x[2]}`).join("\n\n")+"\n\nكل تحذيرين يعادلان توبيخًا واحدًا. 3 توبيخات تعني الإزالة من منصب ضابط الشرطة.",all);
+    else if(all.dataset.copyAll==="micro")acCopy(MICROS.join("\n"),all);
+    else acCopy(CODES.map(x=>`${x[0]} ${x[1]}${x[2]?" "+x[2]:""}`).join("\n"),all);}
 });
 
 const TABS=[["home","الرئيسية","M4 11l8-7 8 7v9h-6v-6H10v6H4z"],["laws","القوانين","M7 3h10v18H7zM10 8h4M10 12h4M10 16h4"],
