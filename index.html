@@ -29344,7 +29344,60 @@ tick();setInterval(tick,1000);
 </script>
 <!-- viewer-230 layer (trial only, presentation only, viewer role only).
      Implements the reachable part of directives 1-1308 as ONE removable
-     block before </body>: delete this block to roll back. No data, no
+     block before <!-- BRAND_V2 مقر الفصيل 2026-12-18 trial only. A=closer to owner photo, B=lighter.
+     ?brand=a|b ; rollback ?brand_v2=0 or delete block. Presentation only. -->
+<style id="brand-v2-hq">
+:root{--hq-navy:#050B1E;--hq-blue:#1E6BFF;--hq-red:#E11D2E;--hq-gold:#D4A437;--hq-silver:#C7D2E0}
+body.brand-v2 .hb-board{color:#F4F7FF;border-color:rgba(212,164,55,.65);
+ background:linear-gradient(180deg,rgba(5,11,30,.62),rgba(5,11,30,.88) 68%,#050B1E),
+ image-set(url("assets/brand-v2/hq-a-828.webp") 1x,url("assets/brand-v2/hq-a-1280.webp") 2x) center 18%/cover no-repeat,#050B1E!important}
+body.brand-v2.brand-b .hb-board{background:linear-gradient(180deg,rgba(5,11,30,.45),rgba(5,11,30,.80) 68%,#0A1633),
+ image-set(url("assets/brand-v2/hq-b-828.webp") 1x,url("assets/brand-v2/hq-b-1280.webp") 2x) center 18%/cover no-repeat,#0A1633!important}
+body.brand-v2 .hb-kicker{color:#F5C451}
+body.brand-v2 .hb-name,body.brand-v2 .hb-meta,body.brand-v2 .hb-sub{text-shadow:0 1px 8px #000,0 0 2px #000}
+body.brand-v2 .hb-pct{color:#F5C451}
+body.brand-v2 .hb-siren{background:linear-gradient(90deg,var(--hq-red),var(--hq-blue) 50%,var(--hq-red));background-size:200% 100%}
+body.brand-v2 .hb-rest{background:rgba(5,11,30,.82);border-radius:12px;padding:10px}
+body.brand-v2 .hb-rest-title,body.brand-v2 .hb-rest-row .hb-rpct{color:#F5C451}
+body.brand-v2 .hm-hero{position:relative;border-radius:20px;padding:26px 14px 20px;overflow:hidden;
+ color:#F4F7FF;border:1px solid rgba(212,164,55,.55);
+ background:linear-gradient(180deg,rgba(5,11,30,.55),rgba(5,11,30,.85)),
+ image-set(url("assets/brand-v2/hq-a-828.webp") 1x,url("assets/brand-v2/hq-a-1280.webp") 2x) center 30%/cover no-repeat,#050B1E!important}
+body.brand-v2.brand-b .hm-hero{background:linear-gradient(180deg,rgba(5,11,30,.25),rgba(5,11,30,.72)),
+ image-set(url("assets/brand-v2/hq-b-828.webp") 1x,url("assets/brand-v2/hq-b-1280.webp") 2x) center 30%/cover no-repeat,#0A1633!important}
+body.brand-v2 .hm-hero p{color:#E7EEF9;text-shadow:0 1px 8px #000}body.brand-v2 .hm-hero h2{color:#fff!important;text-shadow:0 2px 12px #000}body.brand-v2 .hm-live span{background:rgba(5,11,30,.72);color:#F5C451;border:1px solid rgba(212,164,55,.5)}
+.hq-ab{position:relative;z-index:3;display:flex;gap:6px;justify-content:center;margin-top:10px}
+.hq-ab button{min-height:36px;padding:0 16px;border-radius:999px;font:inherit;font-size:.78rem;font-weight:900;cursor:pointer;
+ border:1px solid rgba(212,164,55,.7);background:rgba(5,11,30,.75);color:#F4F7FF}
+.hq-ab button[aria-pressed="true"]{background:linear-gradient(90deg,#B8860B,#D4A437);color:#050B1E}
+@media(prefers-reduced-motion:reduce){body.brand-v2 *{animation:none!important}}
+</style>
+<script id="brand-v2-hq-js">
+(function(){try{
+ if(/[?&]brand_v2=0(?:&|$)/.test(location.search))return;
+ var m=location.search.match(/[?&]brand=([ab])(?:&|$)/);
+ var saved=null;try{saved=localStorage.getItem('naf-brand-v2')}catch(e){}
+ var cur=m?m[1]:(saved==='b'?'b':'a');
+ function apply(v){cur=v;document.body.classList.add('brand-v2');
+  document.body.classList.toggle('brand-b',v==='b');
+  try{localStorage.setItem('naf-brand-v2',v)}catch(e){}
+  document.querySelectorAll('.hq-ab button').forEach(function(b){
+   b.setAttribute('aria-pressed',b.dataset.brand===v?'true':'false')});}
+ function mount(host){if(!host||host.querySelector('.hq-ab'))return;
+  var d=document.createElement('div');d.className='hq-ab';
+  d.setAttribute('role','group');d.setAttribute('aria-label','نسخة الهوية');
+  [['a','A مقر الفصيل'],['b','B أخف']].forEach(function(p){
+   var b=document.createElement('button');b.type='button';b.dataset.brand=p[0];
+   b.textContent=p[1];b.addEventListener('click',function(){apply(p[0])});d.appendChild(b)});
+  host.appendChild(d)}
+ apply(cur);
+ var tries=0;var iv=setInterval(function(){tries++;
+  mount(document.querySelector('.hm-hero'));
+  mount(document.getElementById('hbBoard'));
+  if(document.querySelectorAll('.hq-ab').length>=2||tries>40)clearInterval(iv);apply(cur)},500);
+}catch(e){}})();
+</script>
+</body>: delete this block to roll back. No data, no
      permission, no save/publish logic touched. Colours follow the later
      owner-approved direction C (rose/gold, 2026-12-18), which overrides
      the purple palette in directives 230-237. !important is used only to
