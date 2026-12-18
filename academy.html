@@ -210,13 +210,23 @@ async function loadCfg(){
 }
 const fsUrl=p=>`https://firestore.googleapis.com/v1/projects/${CFG.projectId}/databases/(default)/documents/${p}`;
 function fval(f){if(!f)return"";return f.stringValue??f.integerValue??f.booleanValue??""}
+/* Rules are not filters: an unconstrained list of videos is denied (403)
+   because drafts are not public. Query with the exact predicate the rules
+   allow: status=="published" for viewers, createdBy==uid for the studio. */
+async function queryVideos(field,value,token){
+  const r=await fetch(`https://firestore.googleapis.com/v1/projects/${CFG.projectId}/databases/(default)/documents:runQuery`,
+    {method:"POST",headers:Object.assign({"Content-Type":"application/json"},token?{Authorization:"Bearer "+token}:{}),
+     body:JSON.stringify({structuredQuery:{from:[{collectionId:"videos"}],
+       where:{fieldFilter:{field:{fieldPath:field},op:"EQUAL",value:{stringValue:value}}},limit:100}})});
+  if(!r.ok)throw new Error("videos "+r.status);
+  const j=await r.json();
+  return (Array.isArray(j)?j:[]).filter(x=>x.document).map(x=>x.document);
+}
 async function loadVideos(){
   try{
     await loadCfg();
-    const r=await fetch(fsUrl("videos?pageSize=100"));
-    if(!r.ok)throw new Error("videos "+r.status);
-    const j=await r.json();
-    VIDEOS=(j.documents||[]).map(d=>{const f=d.fields||{};return{id:d.name.split("/").pop(),
+    const docs=await queryVideos("status","published");
+    VIDEOS=docs.map(d=>{const f=d.fields||{};return{id:d.name.split("/").pop(),
       title:fval(f.title),description:fval(f.description),category:fval(f.category)||"general",
       url:fval(f.url),status:fval(f.status),pinned:fval(f.pinned)===true,createdBy:fval(f.createdBy)}})
       .filter(v=>v.status==="published"&&/^https:\/\//.test(v.url))
@@ -299,10 +309,8 @@ $("vPublish").addEventListener("click",async()=>{
 async function loadMine(){
   const box=$("myVids");box.innerHTML="<p style='color:var(--mut)'>جارٍ التحميل…</p>";
   try{
-    const r=await fetch(fsUrl("videos?pageSize=100"),{headers:{Authorization:"Bearer "+TOKEN}});
-    if(!r.ok)throw new Error(r.status);
-    const j=await r.json();
-    const mine=(j.documents||[]).map(d=>{const f=d.fields||{};return{title:fval(f.title),
+    const docs=await queryVideos("createdBy",UID,TOKEN);
+    const mine=docs.map(d=>{const f=d.fields||{};return{title:fval(f.title),
       category:fval(f.category),status:fval(f.status),createdBy:fval(f.createdBy)}})
       .filter(v=>v.createdBy===UID);
     box.innerHTML=mine.length?mine.map(v=>`<div class="micro">${esc(v.title)} <span class="tag">${esc(CATS[v.category]||v.category)}</span> <span class="tag">${v.status==="published"?"منشور":"مسودة"}</span></div>`).join("")
