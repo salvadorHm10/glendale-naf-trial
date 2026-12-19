@@ -32451,6 +32451,49 @@ new MutationObserver(queue).observe(document.body,{childList:true,subtree:true})
 run();
 })();
 </script>
+<style id="ops-countdown-css">
+/* operations-schedule countdown (trial only, owner 2026-12-19): the next-
+   appointment countdown sits at the top of جدول العمليات, flat navy/gold,
+   readable light+dark. Presentation only; rollback: ?ops_cd=0 */
+#viewSchedule #nextAppointmentCard.ops-cd{display:block!important;direction:rtl;text-align:start;margin:0 0 14px;padding:16px;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+ background:linear-gradient(180deg,#0B3D91,#050B1E 78%)!important;color:#F4F7FF!important}
+#viewSchedule #nextAppointmentCard.ops-cd.hidden{display:none!important}
+#nextAppointmentCard.ops-cd .next-appt-label{color:#F5C451!important;font-weight:900;
+ font-size:.8rem;letter-spacing:.04em}
+#nextAppointmentCard.ops-cd .next-appt-title{color:#fff!important;font-weight:900;
+ font-size:1.35rem;line-height:1.35;margin:2px 0}
+#nextAppointmentCard.ops-cd .next-appt-meta{color:#C7D2E0!important;font-size:.85rem;font-weight:700}
+#nextAppointmentCard.ops-cd .count{display:grid!important;grid-template-columns:repeat(4,1fr);
+ gap:8px;margin-top:12px;background:transparent!important;border:0!important;direction:ltr}
+#nextAppointmentCard.ops-cd .count .cell{background:rgba(255,255,255,.08)!important;
+ border:0!important;border-top:3px solid #C0954B!important;border-radius:0!important;
+ padding:10px 4px 8px!important;text-align:center}
+#nextAppointmentCard.ops-cd .count .num{display:block;color:#fff!important;font-size:30px;
+ font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+#nextAppointmentCard.ops-cd .count .unit{display:block;color:#F5C451!important;
+ font-size:.72rem;font-weight:800;margin-top:2px}
+@media(max-width:420px){#nextAppointmentCard.ops-cd .count .num{font-size:25px}
+ #nextAppointmentCard.ops-cd .next-appt-title{font-size:1.18rem}}
+</style>
+<script id="ops-countdown-js">
+(function(){"use strict";
+if(/[?&]ops_cd=0/.test(location.search))return;
+function place(){
+ var view=document.getElementById("viewSchedule");
+ var card=document.getElementById("nextAppointmentCard");
+ if(!view||!card)return;
+ card.classList.add("ops-cd");
+ var banner=view.querySelector(":scope > .v21-place");
+ if(banner){if(card.previousElementSibling!==banner)banner.after(card);}
+ else if(card.parentNode!==view)view.insertBefore(card,view.firstChild);
+}
+var busy=false;
+function queue(){if(busy)return;busy=true;requestAnimationFrame(function(){busy=false;place();});}
+new MutationObserver(queue).observe(document.body,{childList:true,subtree:true});
+place();
+})();
+</script>
 </body>
 
 

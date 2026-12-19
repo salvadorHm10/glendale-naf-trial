@@ -356,4 +356,11 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("sup-chars shared models one file",idx.includes("sirdracula:3,zyairrandell:3,myali:3")&&idx.includes("assets/supervision/model-"));
   ok("sup-chars rollback flag",idx.includes("sup_chars=0"));
 }
+// Owner 2026-12-19: operations schedule countdown at top.
+{
+  ok("ops-countdown layer once",(idx.match(/ops-countdown-css/g)||[]).length===1&&(idx.match(/ops-countdown-js/g)||[]).length===1);
+  ok("ops countdown under place banner",idx.includes("banner.after(card)"));
+  ok("ops countdown hidden respected",idx.includes("#nextAppointmentCard.ops-cd.hidden{display:none!important}"));
+  ok("ops countdown rollback flag",idx.includes("ops_cd=0"));
+}
 console.log(`\n${pass} owner regression tests passed`);
