@@ -177,4 +177,16 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("up button survives fab-hide", idx.includes("body.viewer-mode.v230.v230-fab-hide .v230-top.show{opacity:1!important"));
   ok("no asymmetric container gutter for floaters", !idx.includes("body.viewer-mode .container{padding-inline-end:58px!important}"));
 }
+
+// Owner 2026-12-19 06:30: top bar "classic" giant pills -> slim modern
+// glass command bar on phone + desktop.
+{
+  ok("modern topbar layer present once", (idx.match(/modern-topbar-2026-12-19-css/g)||[]).length===1);
+  ok("topbar slim 56px glass", idx.includes("min-height:56px!important") && idx.includes("backdrop-filter:blur(14px)"));
+  ok("login compact 38px radius10 not pill", idx.includes("body .top-header #loginBtn{\n height:38px!important") && idx.includes("border-radius:10px!important;font-size:13.5px"));
+  ok("week chip small ghost with live dot", idx.includes("body .top-header #weekNumberBadge::before") && idx.includes("height:32px!important;padding:0 11px"));
+  ok("desktop topbar roomier 62px", idx.includes("@media(min-width:1024px)") && idx.includes("min-height:62px!important"));
+  ok("phone topbar one row, clock hidden", idx.includes("@media(max-width:640px)") && idx.includes("#cmdkBtn:not(.hidden),body .top-header #drawerBtn:not(.hidden){display:none!important}"));
+  ok("light topbar white glass", idx.includes("body:not(.theme-dark) .top-header{\n background:linear-gradient(180deg,rgba(255,255,255,.92)"));
+}
 console.log(`\n${pass} owner regression tests passed`);

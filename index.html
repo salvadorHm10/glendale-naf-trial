@@ -31274,5 +31274,95 @@ body.viewer-mode.v230 .v230-top,body .v230-top{width:44px!important;height:44px!
 /* up button must not vanish with the complaint hide-on-scroll state */
 body.viewer-mode.v230.v230-fab-hide .v230-top.show{opacity:1!important;pointer-events:auto!important}
 </style>
+<!-- modern-topbar-2026-12-19 (trial only): owner "classic" screenshots.
+     Slim glass command bar, phone + desktop. Presentation only,
+     no feature/permission/data change. Rollback: delete this block. -->
+<style id="modern-topbar-2026-12-19-css">
+/* ---- bar shell: slim, glass, hairline gold base, no giant pills ---- */
+body .top-header{
+ display:flex!important;align-items:center!important;gap:10px!important;
+ min-height:56px!important;box-sizing:border-box!important;
+ padding:7px max(12px,env(safe-area-inset-left)) 7px max(12px,env(safe-area-inset-right))!important;
+ padding-top:calc(7px + env(safe-area-inset-top))!important;
+ background:linear-gradient(180deg,rgba(10,26,56,.92),rgba(5,15,38,.94))!important;
+ -webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);
+ border:0!important;border-bottom:1px solid rgba(192,149,75,.45)!important;
+ box-shadow:0 10px 30px -18px rgba(0,0,0,.75),inset 0 1px 0 rgba(199,210,224,.10)!important;
+ color:#F4F7FF!important}
+body:not(.theme-dark) .top-header{
+ background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(238,243,251,.94))!important;
+ border-bottom:1px solid rgba(146,110,40,.45)!important;
+ box-shadow:0 10px 28px -20px rgba(11,61,145,.45)!important;color:#0A1633!important}
+/* brand: logo + two-line name, compact */
+body .top-header .tb-brand{display:flex!important;align-items:center!important;gap:9px!important;min-width:0!important;flex:0 0 auto!important}
+body .top-header .brand-logo-img{width:36px!important;height:36px!important;flex:0 0 36px!important;object-fit:contain!important}
+body .top-header .tb-names{display:block!important;min-width:0!important;line-height:1.15!important}
+body .top-header .brand-title{font-size:15px!important;font-weight:800!important;letter-spacing:.2px!important;
+ white-space:nowrap!important;color:inherit!important;margin:0!important}
+body .top-header .tb-sub{font-size:11px!important;font-weight:600!important;white-space:nowrap!important;
+ color:#9FB4D8!important}
+body:not(.theme-dark) .top-header .tb-sub{color:#43597F!important}
+/* week: small ghost chip with live dot, not a huge capsule */
+body .top-header #weekNumberBadge{
+ height:32px!important;padding:0 11px!important;border-radius:9px!important;
+ font-size:12.5px!important;font-weight:800!important;white-space:nowrap!important;
+ display:inline-flex!important;align-items:center!important;gap:7px!important;
+ background:rgba(30,107,255,.14)!important;color:#F5C451!important;
+ border:1px solid rgba(192,149,75,.55)!important;box-shadow:none!important}
+body:not(.theme-dark) .top-header #weekNumberBadge{background:rgba(11,61,145,.08)!important;color:#0B3D91!important}
+body .top-header #weekNumberBadge::before{content:"";width:7px;height:7px;border-radius:50%;
+ background:#2EE66B;box-shadow:0 0 0 3px rgba(46,230,107,.22);flex:0 0 auto}
+/* actions cluster */
+body .top-header .tb-actions{display:flex!important;align-items:center!important;gap:7px!important;
+ margin-inline-start:auto!important;flex:0 0 auto!important}
+body .top-header #loginBtn{
+ height:38px!important;min-height:38px!important;padding:0 16px!important;
+ border-radius:10px!important;font-size:13.5px!important;font-weight:800!important;
+ background-image:linear-gradient(135deg,#1E6BFF,#0B3D91)!important;color:#fff!important;
+ border:1px solid rgba(245,196,81,.65)!important;
+ box-shadow:0 6px 16px -8px rgba(30,107,255,.8),inset 0 1px 0 rgba(255,255,255,.25)!important}
+body .top-header #themeToggleBtn,body .top-header #drawerBtn:not(.hidden),body .top-header #headerLogoutBtn:not(.hidden),body .top-header #cmdkBtn:not(.hidden){width:auto!important;min-width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;
+ padding:0!important;border-radius:10px!important;display:inline-flex!important;
+ align-items:center!important;justify-content:center!important;
+ background:rgba(199,210,224,.10)!important;color:inherit!important;
+ border:1px solid rgba(199,210,224,.28)!important;box-shadow:none!important}
+body:not(.theme-dark) .top-header #themeToggleBtn,body:not(.theme-dark) .top-header #drawerBtn,
+body:not(.theme-dark) .top-header #headerLogoutBtn,body:not(.theme-dark) .top-header #cmdkBtn{
+ background:rgba(11,61,145,.07)!important;border-color:rgba(11,61,145,.22)!important;color:#0B3D91!important}
+body .top-header #loginBtn:active,body .top-header #themeToggleBtn:active{transform:scale(.97)}
+/* clock / role / date: quiet mono chips (desktop) */
+body .top-header #liveClockBadge,body .top-header #roleChip,body .top-header #liveDateBadge{
+ height:32px!important;padding:0 10px!important;border-radius:9px!important;
+ font-size:12px!important;font-weight:700!important;font-variant-numeric:tabular-nums!important;
+ display:inline-flex!important;align-items:center!important;white-space:nowrap!important;
+ background:rgba(199,210,224,.08)!important;color:#C7D2E0!important;
+ border:1px solid rgba(199,210,224,.22)!important;box-shadow:none!important}
+body:not(.theme-dark) .top-header #liveClockBadge,body:not(.theme-dark) .top-header #roleChip,
+body:not(.theme-dark) .top-header #liveDateBadge{background:rgba(11,61,145,.06)!important;color:#43597F!important;border-color:rgba(11,61,145,.18)!important}
+body .top-header .tb-chips{display:none!important}
+/* desktop: roomier, centered measure, subtitle + clock visible */
+@media(min-width:1024px){
+ body .top-header{min-height:62px!important;padding-inline:max(28px,calc((100vw - 1480px)/2))!important}
+ body .top-header .brand-logo-img{width:42px!important;height:42px!important;flex-basis:42px!important}
+ body .top-header .brand-title{font-size:17px!important}
+ body .top-header #loginBtn{height:40px!important;padding:0 22px!important;font-size:14px!important}
+ body .top-header #themeToggleBtn,body .top-header #drawerBtn{width:40px!important;height:40px!important}
+}
+/* phone: one slim row, name truncates, week chip shrinks, no wrap */
+@media(max-width:640px){
+ body .top-header{min-height:54px!important;gap:7px!important;padding-inline:10px!important}
+ body .top-header .brand-logo-img{width:32px!important;height:32px!important;flex-basis:32px!important}
+ body .top-header .tb-sub{display:none!important}
+ body .top-header .tb-names{display:none!important}
+ body .top-header .brand-title{font-size:13px!important;max-width:24vw!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ body .top-header #weekNumberBadge{height:30px!important;padding:0 8px!important;font-size:11.5px!important;max-width:30vw!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ body .top-header #liveClockBadge,body .top-header #liveDateBadge,body .top-header #roleChip,body .top-header #cmdkBtn:not(.hidden),body .top-header #drawerBtn:not(.hidden){display:none!important}
+ body .top-header #loginBtn{height:36px!important;padding:0 12px!important;font-size:12.5px!important}
+ body .top-header #themeToggleBtn,body .top-header #drawerBtn,body .top-header #headerLogoutBtn{
+  width:36px!important;height:36px!important;min-width:36px!important}
+}
+@media(max-width:380px){body .top-header .brand-title{display:none!important}}
+@media(prefers-reduced-motion:reduce){body .top-header *{transition:none!important}}
+</style>
 </body>
 </html>
