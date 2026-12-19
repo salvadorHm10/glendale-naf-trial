@@ -32388,6 +32388,69 @@ body.viewer-mode .top-header #drawerBtn,
 body.viewer-mode .top-header #cmdkBtn{min-width:44px!important;min-height:44px!important}
 body.viewer-mode .top-header #weekNumberBadge{min-height:44px!important}
 </style>
+<style id="sup-chars-css">
+/* supervision realistic characters (trial only, owner package 2026-12-19):
+   each supervision officer shows own portrait model in honor hall +
+   supervision evaluation. Presentation only. Rollback: ?sup_chars=0 */
+.hb-officer-img.sup-char{aspect-ratio:4/5;object-position:center 6%;background:#fff}
+.hb-rest-av.sup-char{flex-basis:40px;width:40px;height:50px;border-radius:999px 999px 10px 10px;object-position:center 6%;background:#fff}
+.sup-char-av{width:52px;height:65px;object-fit:cover;object-position:center 6%;background:#fff;
+ border-radius:999px 999px 12px 12px;border:2px solid rgba(192,149,75,.85);
+ box-shadow:0 8px 18px -8px rgba(0,0,0,.7);vertical-align:middle;margin-inline-end:10px}
+#honorSupCard .sup-char-av{width:64px;height:80px}
+</style>
+<script id="sup-chars-js">
+(function(){"use strict";
+if(/[?&]sup_chars=0/.test(location.search))return;
+/* owner README mapping: 30 names -> 22 models (shared model = one file),
+   plus site-name aliases (Sandra/Zahra/Mimi/Seniora spellings) */
+var MAP={mssandra:1,sandra:1,mohebtj:2,sirdracula:3,zyairrandell:3,myali:3,
+abdullahbasra:4,generalomar:5,karrarterry:6,abbassneser:7,mrharber:4,
+fouadlam:8,imzahra:9,zahra:9,mrabdulwahab:10,mrabdelwaheb:10,siirjoo:11,
+shabovolk:2,colonaldz:12,coloneldz:12,mimikh:13,mimi:13,missmoon:14,
+thesineora:15,sineora:15,seniora:15,dodo:16,yousifmu:17,generaljwad:17,
+mnnoo:18,generalnmr:19,mrasef:16,sirmady:20,mrbmw:17,siirwiliam:21,
+siirwilliam:21,mrabukayan:21,abukayan:21,mrkaro:22};
+function norm(s){return (s||"").toLowerCase().replace(/[^a-z0-9]/g,"");}
+function srcFor(name){var n=MAP[norm(name)];return n?"assets/supervision/model-"+(n<10?"0":"")+n+".webp?v=20261219-sup1":null;}
+function swap(img,name){
+ var src=srcFor(name);if(!src||!img)return;
+ if(img.dataset.supName===norm(name))return;
+ img.dataset.supName=norm(name);img.classList.add("sup-char");
+ img.alt=name;img.src=src;
+}
+function addAv(container,name,before){
+ var src=srcFor(name);if(!src||!container)return;
+ var old=container.querySelector(":scope > img.sup-char-av");
+ if(old){swap(old,name);return;}
+ var img=document.createElement("img");
+ img.className="sup-char-av";img.loading="lazy";img.alt=name;
+ img.dataset.supName=norm(name);img.src=src;
+ if(before&&before.parentNode===container)container.insertBefore(img,before);
+ else container.insertBefore(img,container.firstChild);
+}
+function run(){
+ document.querySelectorAll(".hb-slot").forEach(function(slot){
+  var nm=slot.querySelector(".hb-name");
+  if(nm)swap(slot.querySelector("img.hb-officer-img"),nm.textContent.trim());
+ });
+ document.querySelectorAll(".hb-rest-row").forEach(function(row){
+  var rn=row.querySelector(".hb-rname");
+  if(rn)swap(row.querySelector("img.hb-rest-av"),rn.textContent.split(" — ")[0].trim());
+ });
+ document.querySelectorAll(".leader-card").forEach(function(card){
+  var ln=card.querySelector(".leader-name");
+  if(ln&&srcFor(ln.textContent.trim()))addAv(card,ln.textContent.trim(),card.firstChild);
+ });
+ var hs=document.getElementById("honorSupName"),hc=document.getElementById("honorSupCard");
+ if(hs&&hc&&srcFor(hs.textContent.trim()))addAv(hc,hs.textContent.trim(),hc.firstChild);
+}
+var busy=false;
+function queue(){if(busy)return;busy=true;requestAnimationFrame(function(){busy=false;run();});}
+new MutationObserver(queue).observe(document.body,{childList:true,subtree:true});
+run();
+})();
+</script>
 </body>
 
 

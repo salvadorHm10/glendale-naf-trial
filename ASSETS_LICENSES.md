@@ -9,3 +9,10 @@ Owner-supplied generated pack (45 images). Optimized WebP copies in
 fictional GLENDALE signage in some scenes is not the official logo; no real
 agency names/seals or brand logos found in visual checks; small US flags in
 plaza verticals; medal ribbons cropped at top; textures not seamless (unused).
+
+## Supervision realistic characters (2026-12-19)
+- `assets/supervision/model-01..22.webp`: owner-supplied package
+  `supervision-characters-realistic` (22 portrait models, 30 names,
+  shared models reused per owner README mapping). Resized to 480px WebP
+  for the trial site; faces/uniforms unchanged. Source PNGs are chest-up
+  portraits on white (no alpha), displayed in arched gold frames.

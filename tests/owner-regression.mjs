@@ -349,4 +349,11 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("week badge single status dot (no ::before dot)",idx.includes('id="viewer-sweep50-css"')&&idx.includes("body.viewer-mode .top-header #weekNumberBadge::before{content:none!important}"));
   ok("topbar touch targets 44px viewer",idx.includes("#themeToggleBtn")&&idx.includes("min-width:44px!important;min-height:44px!important"));
 }
+// Owner 2026-12-19: supervision realistic characters package.
+{
+  ok("sup-chars layer once",(idx.match(/sup-chars-css/g)||[]).length===1&&(idx.match(/sup-chars-js/g)||[]).length===1);
+  ok("sup-chars female aliases mapped",idx.includes("sandra:1")&&idx.includes("zahra:9")&&idx.includes("mimi:13")&&idx.includes("missmoon:14")&&idx.includes("seniora:15"));
+  ok("sup-chars shared models one file",idx.includes("sirdracula:3,zyairrandell:3,myali:3")&&idx.includes("assets/supervision/model-"));
+  ok("sup-chars rollback flag",idx.includes("sup_chars=0"));
+}
 console.log(`\n${pass} owner regression tests passed`);
