@@ -31796,6 +31796,49 @@ html[data-theme="dark"] .cc-date,body.dark .cc-date{background:#0D2142;border-co
  setInterval(function(){if(userNav||!saved||saved==="home"||current()===saved){var p=current();if(p)save(p);}},1500);
 })();
 </script>
+<!-- floaters-unified-theme-2026-12-19 (trial only): owner screenshot —
+     complaint button fixed, up-arrow SAME shape and colour as complaint,
+     both harmonised with light and dark appearance. One shared design:
+     light theme = light surface/navy icon, dark theme = navy surface/
+     gold icon. Positions unchanged (complaint left, up right, same line).
+     Presentation only. Rollback: delete this block. -->
+<style id="floaters-unified-theme-css">
+/* shared shape/size/line for BOTH floaters */
+body.viewer-mode.v230 #nafComplaintFabV2,body.viewer-mode #nafComplaintFabV2,body #nafComplaintFabV2,
+body.viewer-mode.v230 .v230-top,body.nav-unified .v230-top,body .v230-top{
+ position:fixed!important;width:48px!important;height:48px!important;
+ min-width:48px!important;min-height:48px!important;margin:0!important;padding:0!important;
+ border-radius:16px!important;align-items:center!important;justify-content:center!important;
+ bottom:calc(var(--pf-nav,76px) + 12px + env(safe-area-inset-bottom))!important;
+ transition:background .25s ease,color .25s ease,border-color .25s ease,box-shadow .25s ease,transform .15s ease!important}
+/* complaint fixed LEFT, up RIGHT — same line */
+body #nafComplaintFabV2{left:calc(12px + env(safe-area-inset-left))!important;right:auto!important;
+ inset-inline-end:calc(12px + env(safe-area-inset-left))!important;inset-inline-start:auto!important}
+body .v230-top{right:calc(12px + env(safe-area-inset-right))!important;left:auto!important;
+ inset-inline-start:calc(12px + env(safe-area-inset-right))!important;inset-inline-end:auto!important;
+ font-size:20px!important;font-weight:800!important;line-height:1!important}
+@media(min-width:821px){body #nafComplaintFabV2,body .v230-top{bottom:20px!important}}
+/* LIGHT appearance: identical light surface, navy icon, gold hairline.
+   Specificity raised above the older dock/complaint-page layers. */
+body.viewer-mode.v230:not(.theme-dark) #nafComplaintFabV2,body.nav-unified:not(.theme-dark) #nafComplaintFabV2,body:not(.theme-dark) #nafComplaintFabV2,
+body.viewer-mode.v230:not(.theme-dark) .v230-top,body.nav-unified:not(.theme-dark) .v230-top,body:not(.theme-dark) .v230-top{
+ background:linear-gradient(145deg,#FFFFFF,#E7EFFC)!important;color:#0B2A5B!important;
+ border:1px solid rgba(192,149,75,.8)!important;
+ box-shadow:0 10px 24px -10px rgba(5,21,49,.45),inset 0 1px 0 #fff!important}
+body.viewer-mode.v230:not(.theme-dark) #nafComplaintFabV2 svg path,body:not(.theme-dark) #nafComplaintFabV2 svg path{fill:rgba(18,58,122,.10)!important;stroke:#0B2A5B!important}
+body.viewer-mode.v230:not(.theme-dark) #nafComplaintFabV2 svg circle,body:not(.theme-dark) #nafComplaintFabV2 svg circle{fill:#B8860B!important}
+/* DARK appearance: identical navy surface, gold icon, gold hairline */
+body.viewer-mode.v230.theme-dark #nafComplaintFabV2,body.nav-unified.theme-dark #nafComplaintFabV2,body.theme-dark #nafComplaintFabV2,
+body.viewer-mode.v230.theme-dark .v230-top,body.nav-unified.theme-dark .v230-top,body.theme-dark .v230-top{
+ background:linear-gradient(145deg,#123A7A,#051531)!important;color:#F5C451!important;
+ border:1px solid rgba(245,196,81,.65)!important;
+ box-shadow:0 10px 24px -10px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.18)!important}
+body.viewer-mode.v230.theme-dark #nafComplaintFabV2 svg path,body.theme-dark #nafComplaintFabV2 svg path{fill:rgba(245,196,81,.14)!important;stroke:#F5C451!important}
+body.viewer-mode.v230.theme-dark #nafComplaintFabV2 svg circle,body.theme-dark #nafComplaintFabV2 svg circle{fill:#F5C451!important}
+#nafComplaintFabV2 svg{width:23px!important;height:23px!important}
+#nafComplaintFabV2:active,body .v230-top:active{transform:scale(.96)}
+@media(prefers-reduced-motion:reduce){#nafComplaintFabV2,body .v230-top{transition:none!important}}
+</style>
 </body>
 
 

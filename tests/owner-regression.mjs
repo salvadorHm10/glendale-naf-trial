@@ -262,4 +262,14 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("results segmented selector removed",!idx.includes('seg.className="v230-seg"')&&!idx.includes('aria-label","أقسام النتائج"'));
   ok("teams+supervision pages kept",idx.includes('id="viewTeams"')&&idx.includes('id="viewSupervision"'));
 }
+// Owner 2026-12-19: complaint fixed + up-arrow same shape/colour,
+// both harmonised with light and dark appearance.
+{
+  ok("floaters-unified-theme layer once",(idx.match(/floaters-unified-theme-css/g)||[]).length===1);
+  ok("both floaters shared 48px/16px shape",idx.includes("body.viewer-mode.v230 #nafComplaintFabV2,body.viewer-mode #nafComplaintFabV2,body #nafComplaintFabV2,\nbody.viewer-mode.v230 .v230-top")&&idx.includes("border-radius:16px!important;align-items:center!important"));
+  ok("light theme identical surface both",idx.includes("body.viewer-mode.v230:not(.theme-dark) #nafComplaintFabV2")&&idx.includes("body.viewer-mode.v230:not(.theme-dark) .v230-top")&&idx.includes("background:linear-gradient(145deg,#FFFFFF,#E7EFFC)!important;color:#0B2A5B!important"));
+  ok("dark theme identical surface both",idx.includes("body.viewer-mode.v230.theme-dark #nafComplaintFabV2")&&idx.includes("body.viewer-mode.v230.theme-dark .v230-top")&&idx.includes("background:linear-gradient(145deg,#123A7A,#051531)!important;color:#F5C451!important"));
+  ok("complaint icon follows theme",idx.includes("body.theme-dark #nafComplaintFabV2 svg path{fill:rgba(245,196,81,.14)!important;stroke:#F5C451!important}")&&idx.includes("body:not(.theme-dark) #nafComplaintFabV2 svg circle{fill:#B8860B!important}"));
+  ok("complaint fixed left up right same line",idx.includes("body #nafComplaintFabV2{left:calc(12px + env(safe-area-inset-left))!important")&&idx.includes("body .v230-top{right:calc(12px + env(safe-area-inset-right))!important"));
+}
 console.log(`\n${pass} owner regression tests passed`);
