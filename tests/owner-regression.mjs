@@ -78,7 +78,7 @@ for (const [name, html] of [["index", idx], ["academy", acd]]) {
   ok(`${name}: no unversioned icon/logo ref`, !/(?:icons\/icon-192\.png|assets\/logo\/glendale-naf-logo-(?:256|512)\.webp)"/.test(html));
 }
 ok("manifest icons versioned + maskable", man.includes("icon-maskable-512.png?v=20261219-logo2") && man.includes('"purpose": "maskable"'));
-ok("sw cache bumped for updated identity images", sw.includes("glendale-naf-trial-img2-20261219"));
+ok("sw cache bumped for updated identity images", sw.includes("glendale-naf-trial-r2-20261219"));
 ok("sw precaches versioned icons", sw.includes("favicon.ico?v=20261219-logo2") && sw.includes("apple-touch-icon-180.png?v=20261219-logo2"));
 
 // Owner screenshot 2026-12-19: export buttons white-on-white in light theme;
@@ -437,4 +437,15 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
 // Owner 2026-12-19 video: desktop all-teams rows full width, paired.
 { ok("perf all-teams full-width layout", idx.includes("#perfAllTeams .s47-layout{width:100%}"));
   ok("perf all-teams desktop two columns", idx.includes("#perfAllTeams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))")); }
+// R2 owner decisions 2026-12-19: CSP, pending approval, extracted assets.
+{ for (const [name, html] of [["index", idx], ["academy", acd]]) {
+  ok("csp meta " + name, html.includes('http-equiv="Content-Security-Policy"') && html.includes("object-src 'none'"));
+  ok("pending status " + name, html.includes('value="pending"') && html.includes("بانتظار الموافقة") && html.includes("اعتماد وإظهار"));
+  ok("media publish gate " + name, html.includes("mediaAutoPublish") && html.includes("canPublish()"));
+} }
+{ ok("no base64 images in index", !/data:image\/[^"']*;base64,/.test(idx));
+  for (const a of ["assets/export/export-art.jpg","assets/teams/team-fbi.webp","assets/teams/team-sof.webp","assets/teams/team-swat.webp","assets/teams/team-fto.webp","assets/teams/team-ppu.webp","assets/teams/team-media.webp"])
+    ok("extracted asset " + a, idx.includes(a) && sw.includes(a));
+  ok("export waits for art decode", idx.includes("art.decode()"));
+  ok("archive summary shadow flag", idx.includes("archive_summary_shadow=1")); }
 console.log(`\n${pass} owner regression tests passed`);
