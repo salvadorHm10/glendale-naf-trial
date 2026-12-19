@@ -33130,6 +33130,58 @@ new MutationObserver(function(){clearTimeout(sync._t);sync._t=setTimeout(sync,12
  .observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
 })();
 </script>
+<!-- honor-team-logo-2026-12-19 (trial only): owner screenshot — best-team
+     card in the honor board gets the winning team's own current logo at
+     the top, mirroring the supervision portrait beside it. Presentation
+     only: reads the rendered team name, writes no data, team logos
+     themselves unchanged. Rollback: ?honor_team_logo=0 -->
+<style id="honor-team-logo-css">
+#honorTeamCard .honor-team-logo{display:block;width:80px;height:80px;object-fit:contain;
+ align-self:flex-start;margin:0 0 2px;padding:4px;box-sizing:border-box;border-radius:50%;
+ border:2px solid rgba(192,149,75,.85);background:radial-gradient(circle at 50% 35%,#123a70,#051430);
+ box-shadow:0 8px 18px -8px rgba(0,0,0,.7)}
+body.theme-light #honorTeamCard .honor-team-logo{background:radial-gradient(circle at 50% 35%,#ffffff,#dbe7fb)}
+</style>
+<script id="honor-team-logo-js">
+(function(){"use strict";
+if(/[?&]honor_team_logo=0/.test(location.search))return;
+var LOGOS={FBI:"assets/teams/team-fbi.webp?v=20261219-debt1",
+SOF:"assets/teams/team-sof.webp?v=20261219-debt1",
+SWAT:"assets/teams/team-swat.webp?v=20261219-debt1",
+FTO:"assets/teams/team-fto.webp?v=20261219-debt1",
+PPU:"assets/teams/team-ppu.webp?v=20261219-debt1",
+MEDIA:"assets/teams/team-media.webp?v=20261219-debt1"};
+var AR=[["FBI","الفرقة الاستخبارتية"],["SWAT","التدخل السريع"],
+["SOF","القوات الخاصة"],["FTO","التدريب الميداني"],
+["PPU","حاملين الشارة"],["MEDIA","الإعلام"]];
+function codeOf(text){
+ text=String(text||"");
+ for(var i=0;i<AR.length;i++){
+  if(text.indexOf(AR[i][1])>-1||new RegExp("\\b"+AR[i][0]+"\\b").test(text))return AR[i][0];
+ }
+ if(/اعلام/.test(text))return "MEDIA";
+ return null;
+}
+function run(){
+ var card=document.getElementById("honorTeamCard");
+ var name=document.getElementById("honorTeamName");
+ if(!card||!name)return;
+ var code=codeOf(name.textContent);
+ var cur=card.querySelector(":scope > img.honor-team-logo");
+ if(!code){if(cur)cur.remove();return;}
+ if(cur&&cur.dataset.team===code)return;
+ if(cur)cur.remove();
+ var img=document.createElement("img");
+ img.className="honor-team-logo";img.loading="lazy";img.decoding="async";
+ img.dataset.team=code;img.src=LOGOS[code];img.alt="شعار فرقة "+code;
+ card.insertBefore(img,card.firstChild);
+}
+var busy=false;
+function queue(){if(busy)return;busy=true;requestAnimationFrame(function(){busy=false;run();});}
+new MutationObserver(queue).observe(document.body,{childList:true,subtree:true,characterData:true});
+run();
+})();
+</script>
 </body>
 
 

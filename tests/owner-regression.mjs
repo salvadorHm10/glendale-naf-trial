@@ -493,4 +493,13 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("home init no 400ms delay",!idx.includes("setTimeout(init,400)"));
   ok("owner-fix observer next frame",idx.includes("run._q=true")&&!idx.includes("run._t=setTimeout(run,250)"));
   ok("hero title starts settled",idx.includes('<h2 id="hmTitle">نتائج الأسبوع</h2>')); }
+// Owner 2026-12-19 screenshot: winning team logo atop honor best-team card,
+// mirroring the supervision portrait; current team logos, unchanged.
+{ ok("honor-team-logo layer once",(idx.match(/honor-team-logo-css/g)||[]).length===1&&(idx.match(/honor-team-logo-js/g)||[]).length===1);
+  ok("honor-team-logo rollback flag",idx.includes("honor_team_logo=0"));
+  ok("honor-team-logo reads rendered name only",idx.includes('getElementById("honorTeamName")')&&idx.includes('getElementById("honorTeamCard")'));
+  for (const t of ["fbi","sof","swat","fto","ppu","media"])
+    ok("honor-team-logo current logo "+t,idx.includes('assets/teams/team-'+t+'.webp?v=20261219-debt1'));
+  ok("honor-team-logo arabic names mapped",idx.includes('"الفرقة الاستخبارتية"')&&idx.includes('"حاملين الشارة"'));
+  ok("honor-team-logo updates/removes on change",idx.includes("cur.dataset.team===code")&&idx.includes("if(!code){if(cur)cur.remove();return;}")); }
 console.log(`\n${pass} owner regression tests passed`);
