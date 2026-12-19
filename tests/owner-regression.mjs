@@ -238,4 +238,10 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("one merged welcome message",idx.includes("إلى القيادة. اختر موضوع رسالتك")&&!idx.includes("setTimeout(function(){addMsg('اختر موضوع"));
   ok("pick-problem rows",idx.includes("اختر مشكلتك")&&idx.includes(".cc-chip::after"));
 }
+// Owner 2026-12-19: shrink gaps in supervisor cards.
+{
+  ok("sup-cards-compact layer once",(idx.match(/sup-cards-compact-css/g)||[]).length===1);
+  ok("supervision cards tighter",idx.includes("#viewSupervision .viewer-all-list{gap:6px!important}")&&idx.includes("#viewSupervision .viewer-row-card{padding:8px 10px!important"));
+  ok("honor cards tighter",idx.includes("#honorBoardSection .honor-grid{gap:6px!important}"));
+}
 console.log(`\n${pass} owner regression tests passed`);

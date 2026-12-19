@@ -31586,6 +31586,33 @@ html[data-theme="dark"] .cc-date,body.dark .cc-date{background:#0D2142;border-co
  setTimeout(function(){clearInterval(iv)},20000);
 })();
 </script>
+
+<!-- sup-cards-compact-2026-12-19 (trial only): owner asked to shrink the
+     gaps in supervisor cards. Presentation only: tighter panel/card
+     padding and grid gaps in supervision + honor board, nothing removed.
+     Rollback: delete block. -->
+<style id="sup-cards-compact-css">
+#viewSupervision .panel{margin-bottom:10px!important;padding:12px!important}
+#viewSupervision .panel-header{margin-bottom:8px!important;padding-bottom:6px!important}
+#viewSupervision .top3-grid{gap:8px!important}
+#viewSupervision .leader-card{padding:10px!important;gap:5px!important}
+#viewSupervision .leader-bottom{padding-top:5px!important}
+#viewSupervision .viewer-all-list{gap:6px!important}
+#viewSupervision .viewer-row-card{padding:8px 10px!important;gap:6px!important}
+#viewSupervision .viewer-row-main,#viewSupervision .viewer-row-right{gap:2px!important}
+#honorBoardSection{padding:12px!important;margin-bottom:10px!important}
+#honorBoardSection .panel-header{margin-bottom:8px!important;padding-bottom:6px!important}
+#honorBoardSection .honor-grid{gap:6px!important}
+#honorBoardSection .honor-card{padding:8px 10px!important;gap:4px!important}
+@media(max-width:640px){
+ #viewSupervision .panel{padding:10px!important;margin-bottom:8px!important}
+ #viewSupervision .top3-grid{gap:6px!important}
+ #viewSupervision .leader-card{padding:8px!important}
+ #viewSupervision .viewer-all-list{gap:5px!important}
+ #viewSupervision .viewer-row-card{padding:7px 9px!important}
+}
+</style>
 </body>
+
 
 </html>
