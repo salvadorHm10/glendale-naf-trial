@@ -32100,6 +32100,24 @@ body.perf-on.perf-supervision #perfFlow .hb-rest{display:none!important}
 /* Owner 2026-12-19: choice tiles stay pinned under the podium (teams)
    and under the honor five (supervision) so switching needs no return
    to the landing. JS moves the tiles under #top3TeamsSection. */
+/* Owner 2026-12-19 video: tiles clipped at bottom of سجل الأداء.
+   Root: container padding-bottom is 0 and the footer carries the
+   bottom-bar clearance, but perf states hide the footer, so the page
+   ended behind the fixed bottom bar with no scroll room. Restore
+   clearance in perf states + compact the phone landing so 1-2-3
+   fits above the bar without scrolling on typical phones. */
+@media(max-width:820px){
+ body.viewer-mode.v230.perf-on .container,body.nav-unified.perf-on .container,body.perf-on .container{padding-bottom:calc(var(--pf-nav,76px) + 28px + env(safe-area-inset-bottom))!important}
+}
+@media(max-width:759px){
+ #perfFlow .perf-scene{height:164px}
+ #perfFlow .perf-cap{padding:26px 16px 10px;font-size:1.28rem}
+ #perfFlow #honorBoardSection{margin-top:8px}
+ .perf-choice{margin:10px auto 4px}
+}
+@media(max-width:759px) and (max-height:700px){
+ #perfFlow .perf-scene{height:138px}
+}
 </style>
 <script id="perf-flow-js">
 (function(){
@@ -32319,10 +32337,17 @@ body:has(#s-home:not(.on))>.hero,body:has(#s-home:not(.on)) main>.hero{display:n
  border-radius:999px;padding:3px 12px;margin-bottom:10px}
 .vfp-info h3{margin:0 0 8px;font-size:22px;line-height:1.5;color:#fff}
 .vfp-info .vfp-desc{color:#b9c7dd;line-height:1.9;font-size:15px}
+/* Owner 2026-12-19: small close button (36px circle) + small
+   download pill for direct-file videos. */
 #ac-playerClose,#player>button{position:absolute!important;top:calc(10px + env(safe-area-inset-top));
- inset-inline-end:12px;z-index:3;width:auto!important;min-width:88px;min-height:48px;border-radius:999px!important;
+ inset-inline-end:12px;z-index:3;width:36px!important;height:36px!important;min-width:36px!important;
+ min-height:36px!important;padding:0!important;border-radius:50%!important;font-size:20px;line-height:1;
+ display:flex;align-items:center;justify-content:center;
  background:rgba(5,11,24,.88)!important;color:#fff!important;border:1px solid rgba(245,196,81,.6)!important;
  font-weight:800;cursor:pointer;backdrop-filter:blur(6px)}
+.vfp-dl{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:7px 14px;
+ border-radius:999px;border:1px solid rgba(245,196,81,.6);color:#f5c451!important;
+ font-size:13px;font-weight:800;text-decoration:none;background:rgba(5,11,24,.6)}
 @media(max-width:640px){
  #ac-vidGrid,#vidGrid{grid-template-columns:1fr!important;gap:24px!important}
  #ac-vidGrid .ac-vid,#vidGrid .vid{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
@@ -32334,6 +32359,8 @@ body:has(#s-home:not(.on))>.hero,body:has(#s-home:not(.on)) main>.hero{display:n
 /* Append title/category/description under the full player from the card
    already rendered (textContent/clone of sanitised description only). */
 (function(){
+ document.querySelectorAll("#ac-playerClose,#player>button").forEach(function(x){
+  x.textContent="\u00D7";x.setAttribute("aria-label","إغلاق");x.title="إغلاق";});
  document.addEventListener("click",function(e){
   var b=e.target.closest&&e.target.closest("[data-play]");if(!b)return;
   setTimeout(function(){
@@ -32350,6 +32377,13 @@ body:has(#s-home:not(.on))>.hero,body:has(#s-home:not(.on)) main>.hero{display:n
    var d=card.querySelector(".ac-desc,.desc");
    if(d&&d.textContent.trim()){var dd=document.createElement("div");dd.className="vfp-desc";
     dd.appendChild(d.cloneNode(true));info.appendChild(dd);}
+   if(media&&(media.currentSrc||media.src)){var dl=document.createElement("a");
+    dl.className="vfp-dl";dl.textContent="تحميل الفيديو";
+    var src=media.currentSrc||media.src;
+    if(/^https:\/\/res\.cloudinary\.com\//.test(src))
+     src=src.replace("/upload/","/upload/fl_attachment/");
+    dl.href=src;dl.setAttribute("download","");dl.target="_blank";dl.rel="noopener";
+    info.appendChild(dl);}
    box.appendChild(info);
   },0);
  });
