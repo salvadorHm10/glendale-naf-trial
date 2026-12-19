@@ -32251,6 +32251,13 @@ new MutationObserver(run).observe(document.body,
 run();
 })();
 </script>
+<style id="academy-home-image-css">
+/* Owner 2026-12-19: academy image/hero only on academy الرئيسية.
+   Laws/micro/video/studio open as independent pages without it. */
+#viewAcademy:has(>#ac-s-home:not(.on))>.v21-place,
+#viewAcademy:has(>#ac-s-home:not(.on))>.ac-hero{display:none!important}
+body:has(#s-home:not(.on))>.hero,body:has(#s-home:not(.on)) main>.hero{display:none!important}
+</style>
 </body>
 
 

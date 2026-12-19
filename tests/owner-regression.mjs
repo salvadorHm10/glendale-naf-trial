@@ -308,4 +308,10 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("perf supervision no banner honor five evaluations only",idx.includes("body.perf-on.perf-supervision .perf-scene,body.perf-on.perf-supervision #perfStarSlot")&&idx.includes("body.perf-on.perf-supervision #perfFlow .hb-rest{display:none!important}")&&idx.includes("body.perf-on.perf-supervision #top3SupervisionSection,"));
   ok("perf supervision scrolls to honor top",idx.includes('c==="teams"?"viewTeams":"perfFlow"'));
 }
+// Owner 2026-12-19: academy image/hero only on academy home.
+{
+  ok("academy-home-image layer once both pages",(idx.match(/academy-home-image-css/g)||[]).length===1&&(acd.match(/academy-home-image-css/g)||[]).length===1);
+  ok("academy banner+hero hidden off home",idx.includes("#viewAcademy:has(>#ac-s-home:not(.on))>.v21-place")&&idx.includes("#viewAcademy:has(>#ac-s-home:not(.on))>.ac-hero{display:none!important}"));
+  ok("standalone academy hero hidden off home",acd.includes("body:has(#s-home:not(.on)) main>.hero{display:none!important}"));
+}
 console.log(`\n${pass} owner regression tests passed`);
