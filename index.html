@@ -8881,7 +8881,7 @@ window.__NAF_BUILD__="audit92-stages2-6-client";
 <div class="ac-note">كل تحذيرين يعادلان توبيخًا واحدًا. 3 توبيخات تعني الإزالة من منصب ضابط الشرطة.</div>
 </section>
 
-<section id="ac-s-laws" class="ac-sec"><h2>قوانين الشرطة</h2><p style="color:var(--mut);line-height:1.8">زر «نسخ» بجانب كل قانون، أو انسخ القوانين كلها مرة واحدة. <button class="ac-copy" data-copy-all="laws">نسخ كل القوانين</button></p><div id="ac-laws"></div>
+<section id="ac-s-laws" class="ac-sec"><h2>قوانين الشرطة</h2><p style="color:var(--mut);line-height:1.8">قوانين فصيل الشرطة للقراءة فقط.</p><div id="ac-laws"></div>
 <div class="ac-note">كل تحذيرين يعادلان توبيخًا واحدًا. 3 توبيخات تعني الإزالة من منصب ضابط الشرطة.</div></section>
 
 <section id="ac-s-micro" class="ac-sec"><h2>مايكرو فصيل الشرطة</h2>
@@ -28968,7 +28968,7 @@ const CATS={all:"الكل",laws:"شرح القوانين",interviews:"المقا
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-$("ac-laws").innerHTML=LAWS.map((l,i)=>`<div class="ac-card ac-law"><div class="ac-num">${i+1}</div><div style="flex:1"><h3>${esc(l[0])}</h3>${l[1]?`<p>${esc(l[1])}</p>`:""}<span class="ac-pen">العقوبة: ${esc(l[2])}</span></div><button class="ac-copy" data-copy-law="${i}" aria-label="نسخ القانون ${i+1}">نسخ</button></div>`).join("");
+$("ac-laws").innerHTML=LAWS.map((l,i)=>`<div class="ac-card ac-law"><div class="ac-num">${i+1}</div><div style="flex:1"><h3>${esc(l[0])}</h3>${l[1]?`<p>${esc(l[1])}</p>`:""}<span class="ac-pen">العقوبة: ${esc(l[2])}</span></div></div>`).join("");
 $("ac-micros").innerHTML=MICROS.map((m,i)=>`<div class="ac-micro"><button class="ac-copy" data-copy="${i}">نسخ</button><code>${esc(m)}</code></div>`).join("");
 const CODE_GROUPS=[["1","ملاحظة: من 1.1 إلى 1.10 مخالفات جنحة (من رتبة 2 فما فوق)"],["2","ملاحظة: من 2.1 إلى 2.7 مخالفات انتهاك (من رتبة 3 فما فوق)"],["3","ملاحظة: من 3.1 إلى 3.6 جنائية (من رتبة 5 فما فوق)"]];
 $("ac-codes").innerHTML=CODE_GROUPS.map(g=>`<h3 class="ac-code-group">${esc(g[1])}</h3>`+CODES.map((c,i)=>c[0].startsWith(g[0]+".")?`<div class="ac-micro ac-code-card"><button class="ac-copy" data-copy-code="${i}" aria-label="نسخ الكود ${esc(c[0])}">نسخ</button><span class="ac-code-num">${esc(c[0])}</span> ${esc(c[1])}${c[2]?` <span class="ac-code-mins">${esc(c[2])}</span>`:""}</div>`:"").join("")).join("");
@@ -28985,13 +28985,10 @@ async function acCopy(text,btn){
 }
 document.addEventListener("click",e=>{
   const m=e.target.closest("[data-copy]");if(m){acCopy(MICROS[+m.dataset.copy],m);return}
-  const l=e.target.closest("[data-copy-law]");if(l){const i=+l.dataset.copyLaw;
-    acCopy(`${i+1}. ${LAWS[i][0]}${LAWS[i][1]?"\n"+LAWS[i][1]:""}\nالعقوبة: ${LAWS[i][2]}`,l);return}
   const c=e.target.closest("[data-copy-code]");if(c){const x=CODES[+c.dataset.copyCode];
     acCopy(`${x[0]} ${x[1]}${x[2]?" "+x[2]:""}`,c);return}
   const all=e.target.closest("[data-copy-all]");if(all){
-    if(all.dataset.copyAll==="laws")acCopy(LAWS.map((x,i)=>`${i+1}. ${x[0]}${x[1]?"\n"+x[1]:""}\nالعقوبة: ${x[2]}`).join("\n\n")+"\n\nكل تحذيرين يعادلان توبيخًا واحدًا. 3 توبيخات تعني الإزالة من منصب ضابط الشرطة.",all);
-    else if(all.dataset.copyAll==="micro")acCopy(MICROS.join("\n"),all);
+    if(all.dataset.copyAll==="micro")acCopy(MICROS.join("\n"),all);
     else acCopy(CODE_GROUPS.map(g=>g[1]+"\n"+CODES.filter(x=>x[0].startsWith(g[0]+".")).map(x=>`${x[0]} ${x[1]}${x[2]?" "+x[2]:""}`).join("\n")).join("\n\n"),all);}
 });
 

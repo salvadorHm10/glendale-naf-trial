@@ -203,13 +203,10 @@ async function acCopy(text,btn){
 }
 document.addEventListener("click",e=>{
   const m=e.target.closest("[data-copy]");if(m){acCopy(MICROS[+m.dataset.copy],m);return}
-  const l=e.target.closest("[data-copy-law]");if(l){const i=+l.dataset.copyLaw;
-    acCopy(`${i+1}. ${LAWS[i][0]}${LAWS[i][1]?"\n"+LAWS[i][1]:""}\nالعقوبة: ${LAWS[i][2]}`,l);return}
   const c=e.target.closest("[data-copy-code]");if(c){const x=CODES[+c.dataset.copyCode];
     acCopy(`${x[0]} ${x[1]}${x[2]?" "+x[2]:""}`,c);return}
   const all=e.target.closest("[data-copy-all]");if(all){
-    if(all.dataset.copyAll==="laws")acCopy(LAWS.map((x,i)=>`${i+1}. ${x[0]}${x[1]?"\n"+x[1]:""}\nالعقوبة: ${x[2]}`).join("\n\n")+"\n\nكل تحذيرين يعادلان توبيخًا واحدًا. 3 توبيخات تعني الإزالة من منصب ضابط الشرطة.",all);
-    else if(all.dataset.copyAll==="micro")acCopy(MICROS.join("\n"),all);
+    if(all.dataset.copyAll==="micro")acCopy(MICROS.join("\n"),all);
     else acCopy(CODE_GROUPS.map(g=>g[1]+"\n"+CODES.filter(x=>x[0].startsWith(g[0]+".")).map(x=>`${x[0]} ${x[1]}${x[2]?" "+x[2]:""}`).join("\n")).join("\n\n"),all);}
 });
 

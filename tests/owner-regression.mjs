@@ -202,4 +202,13 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("dock gap 8px stacked", idx.includes("bottom:calc(var(--pf-nav,76px) + 68px"));
   ok("week/time/results chips deleted from bar", idx.includes("body .top-header #weekNumberBadge,body .top-header #liveClockBadge,") && idx.includes("body .top-header #liveDateBadge{display:none!important}"));
 }
+
+// Owner order 2026-12-19: laws read-only, delete law copy buttons
+// (micro/codes copy stays).
+{
+  ok("no per-law copy button", !idx.includes("data-copy-law") && !acd.includes("data-copy-law"));
+  ok("no copy-all-laws button", !idx.includes("نسخ كل القوانين") && !acd.includes("نسخ كل القوانين"));
+  ok("laws labelled read-only", idx.includes("قوانين فصيل الشرطة للقراءة فقط."));
+  ok("micro/codes copy kept", idx.includes('data-copy-all="micro"') && idx.includes('data-copy-all="codes"'));
+}
 console.log(`\n${pass} owner regression tests passed`);
