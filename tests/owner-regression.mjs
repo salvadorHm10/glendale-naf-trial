@@ -431,4 +431,7 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("account logout kept " + name, name === "academy" || (html.includes('id="logoutBtn"') && html.includes('id="headerLogoutBtn"')));
   ok("add video kept " + name, html.includes(">إضافة الفيديو</button>"));
 } }
+// Owner 2026-12-19 video: desktop all-teams rows full width, paired.
+{ ok("perf all-teams full-width layout", idx.includes("#perfAllTeams .s47-layout{width:100%}"));
+  ok("perf all-teams desktop two columns", idx.includes("#perfAllTeams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))")); }
 console.log(`\n${pass} owner regression tests passed`);

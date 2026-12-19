@@ -32100,6 +32100,16 @@ body.theme-dark.perf-on.perf-teams #top3TeamsContainer .s51-rank{
  background:linear-gradient(180deg,#1E3A8A,#0B2A5B);color:#F5C451}
 #perfAllTeams{display:none}
 body.perf-on.perf-teams #perfAllTeams{display:block}
+/* Owner 2026-12-19 video (desktop mode): all-teams rows squeezed into
+   the right half with a huge empty left side. Root: .viewer-row-card is
+   flex, so .s47-layout shrank to fit-content and stuck to the RTL start;
+   only the long-note team stretched full width. Force full-width layout;
+   on desktop pair teams in two columns filling the width. */
+body.perf-on.perf-teams #perfAllTeams .viewer-row-card{display:block!important}
+body.perf-on.perf-teams #perfAllTeams .s47-layout{width:100%}
+@media(min-width:900px){
+ body.perf-on.perf-teams #perfAllTeams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 28px}
+}
 /* Owner 2026-12-19: supervision choice = independent page, no banner:
    honor top five only, then جميع التقييمات only. */
 body.perf-on.perf-supervision .perf-scene,body.perf-on.perf-supervision #perfStarSlot,
