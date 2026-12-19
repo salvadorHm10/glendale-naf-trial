@@ -189,4 +189,17 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("phone topbar one row, clock hidden", idx.includes("@media(max-width:640px)") && idx.includes("#cmdkBtn:not(.hidden),body .top-header #drawerBtn:not(.hidden){display:none!important}"));
   ok("light topbar white glass", idx.includes("body:not(.theme-dark) .top-header{\n background:linear-gradient(180deg,rgba(255,255,255,.92)"));
 }
+
+// Owner screenshots 2026-12-19 06:33: void under footer + mismatched
+// up/complaint floaters -> single clearance, one unified dock design.
+{
+  ok("floaters-footer layer present once", (idx.match(/floaters-footer-fix-2026-12-19-css/g)||[]).length===1);
+  ok("no stacked container void on mobile", idx.includes("body.viewer-mode.v230 .container,body.nav-unified .container,body.viewer-mode .container{padding-bottom:0!important}"));
+  ok("footer single bar clearance", idx.includes("padding-bottom:calc(var(--pf-nav,76px) + 18px"));
+  ok("floaters identical 48px dock", idx.includes("body.viewer-mode.v230 #nafComplaintFabV2") && idx.includes("width:48px!important;height:48px!important") && idx.includes("border-radius:16px!important"));
+  ok("floaters same gradient/border", idx.includes("background:linear-gradient(145deg,#123A7A,#051531)!important") && idx.includes("border:1px solid rgba(245,196,81,.65)!important"));
+  ok("complaint icon gold line, no multicolour dots", idx.includes("#nafComplaintFabV2 svg circle{fill:#F5C451!important}"));
+  ok("dock gap 8px stacked", idx.includes("bottom:calc(var(--pf-nav,76px) + 68px"));
+  ok("week/time/results chips deleted from bar", idx.includes("body .top-header #weekNumberBadge,body .top-header #liveClockBadge,") && idx.includes("body .top-header #liveDateBadge{display:none!important}"));
+}
 console.log(`\n${pass} owner regression tests passed`);
