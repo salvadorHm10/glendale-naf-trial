@@ -295,10 +295,12 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("perf landing hides lists until choice",idx.includes("body.perf-on.perf-none #viewTeams,body.perf-on.perf-none #viewSupervision"));
   ok("perf choice buttons teams+supervision",idx.includes('"تقييم الفرق","أفضل 3 فرق ثم كل الفرق"')&&idx.includes('"تقييم رتب الإشراف","أوائل الإشراف ثم جميع التقييمات"'));
   ok("perf scene full-bleed top",idx.includes("#perfFlow .perf-scene{position:relative;width:100vw")&&idx.includes("plaza-night-v.webp?v=20261219-img2"));
+  ok("perf honor best team+rank only",idx.includes("body.perf-on:not(.perf-supervision) #perfHonorSlot{display:none!important}")&&idx.includes("body.perf-on #perfStarSlot #honorBoardSection{display:block!important}"));
+  ok("perf small square tiles both themes",idx.includes("grid-template-columns:repeat(2,132px)")&&idx.includes("aspect-ratio:1/1")&&idx.includes("body.theme-dark .perf-choice button{"));
   ok("perf honor before choice",idx.includes("flow.appendChild(scene);flow.appendChild(honorSlot)")&&idx.includes("body.perf-on #perfFlow .hb-board{display:block!important"));
   ok("perf results nav resets to landing",idx.includes('[data-v230="results"]')&&idx.includes("choice=null"));
   ok("perf podium order 2-1-3 framed",idx.includes("body.perf-on.perf-teams #top3TeamsContainer .rank-1{order:2")&&idx.includes("border-radius:30px 30px 18px 18px!important"));
   ok("perf viewer only + rollback",idx.includes('classList.contains("viewer-mode")')&&idx.includes("perf_flow=0"));
-  ok("perf landing only 1-2-3",idx.includes("body.perf-on.perf-none #perfStarSlot,body.perf-on.perf-none .nav-bar")&&idx.includes("body.perf-on.perf-none .site-footer{display:none!important}"));
+  ok("perf landing only 1-2-3",idx.includes("body.perf-on.perf-none .nav-bar")&&idx.includes("body.perf-on.perf-none .site-footer{display:none!important}"));
 }
 console.log(`\n${pass} owner regression tests passed`);

@@ -31952,7 +31952,7 @@ body.perf-on.perf-none #kpiSection{display:none!important}
 /* Owner 2026-12-19 (focus 1-2-3): pressing سجل الأداء shows ONLY
    1 scene image, 2 honor board, 3 the two choices. Everything else
    (star board, tabs, notes, banners, footer) waits until a choice. */
-body.perf-on.perf-none #perfStarSlot,body.perf-on.perf-none .nav-bar,
+body.perf-on.perf-none .nav-bar,
 body.perf-on.perf-none #rolePermissionNote,body.perf-on.perf-none #saveHealthBox,
 body.perf-on.perf-none #archiveViewBanner,body.perf-on.perf-none #adminPublishAndShareSection,
 body.perf-on.perf-none #viewOfficers,body.perf-on.perf-none #viewSchedule,
@@ -31968,18 +31968,34 @@ body.perf-on.perf-none .site-footer{display:none!important}
  background:linear-gradient(180deg,transparent,rgba(5,11,30,.94));font-weight:900;font-size:1.45rem}
 #perfFlow .perf-cap small{display:block;font-size:.82rem;font-weight:700;color:#C7D2E0;margin-top:2px}
 body.perf-on #perfFlow .hb-board{display:block!important;margin-top:0}
-body.perf-on.results-stopped-viewer #perfFlow .hb-board{display:none!important}
+body.perf-on:not(.perf-supervision) #perfHonorSlot{display:none!important}
+body.perf-on.results-stopped-viewer #perfFlow .hb-board,
+body.perf-on.results-stopped-viewer #perfStarSlot{display:none!important}
+/* Owner 2026-12-19: honor board = best team + best supervision rank ONLY */
 #perfFlow #honorBoardSection{margin-top:14px}
-.perf-choice{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:760px;
- margin:20px auto 6px;padding-inline:2px}
-.perf-choice button{font:inherit;cursor:pointer;text-align:center;min-height:76px;
- border-radius:18px;padding:14px 10px;font-weight:900;font-size:1.05rem;
- background:linear-gradient(135deg,#1E6BFF,#0B3D91 55%,#051531);color:#fff;
- border:1.5px solid rgba(192,149,75,.85);box-shadow:0 14px 30px -18px rgba(5,21,49,.7)}
-.perf-choice button small{display:block;font-size:.74rem;font-weight:700;color:#C7D2E0;margin-top:4px}
-.perf-choice button[aria-pressed="true"]{outline:3px solid rgba(245,196,81,.9);outline-offset:2px}
+body.perf-on #perfStarSlot #honorBoardSection{display:block!important}
+body.perf-on #perfStarSlot .honor-actions{display:none!important}
+body.perf-on #perfStarSlot .honor-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* Owner 2026-12-19: small coordinated square tiles, not big bars */
+.perf-choice{display:grid;grid-template-columns:repeat(2,132px);justify-content:center;
+ gap:12px;max-width:320px;margin:16px auto 8px;padding-inline:2px}
+.perf-choice button{font:inherit;cursor:pointer;text-align:center;aspect-ratio:1/1;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+ border-radius:20px;padding:12px 8px;font-weight:900;font-size:.95rem;line-height:1.35;
+ background:linear-gradient(160deg,#FFFFFF,#E8F0FE);color:#0B2A5B;
+ border:1.5px solid rgba(192,149,75,.8);box-shadow:0 10px 22px -16px rgba(11,61,145,.5)}
+.perf-choice button svg{width:30px;height:30px;color:#B8860B;flex:none}
+.perf-choice button small{display:block;font-size:.68rem;font-weight:700;color:#47608A}
+body.theme-dark .perf-choice button{background:linear-gradient(160deg,#10295C,#050B1E);
+ color:#F4F7FF;border-color:rgba(245,196,81,.65);box-shadow:0 10px 22px -16px rgba(0,0,0,.8)}
+body.theme-dark .perf-choice button svg{color:#F5C451}
+body.theme-dark .perf-choice button small{color:#C7D2E0}
+.perf-choice button[aria-pressed="true"]{outline:3px solid rgba(245,196,81,.9);outline-offset:2px;
+ background:linear-gradient(160deg,#1E6BFF,#0B3D91);color:#fff}
+.perf-choice button[aria-pressed="true"] svg,.perf-choice button[aria-pressed="true"] small{color:#F5C451}
 .perf-choice button:focus-visible{outline:3px solid #F5C451;outline-offset:2px}
-@media(max-width:420px){.perf-choice{gap:9px}.perf-choice button{font-size:.96rem;min-height:70px}}
+@media(min-width:760px){.perf-choice{grid-template-columns:repeat(2,148px);max-width:360px}}
+@media(max-width:360px){.perf-choice{grid-template-columns:repeat(2,120px);gap:10px}}
 /* teams choice: أفضل 3 فرق podium first (owner screenshot 1) */
 body.perf-on.perf-teams #top3TeamsSection .panel-title{font-size:1.35rem;text-align:center;width:100%}
 body.perf-on.perf-teams #top3TeamsContainer{display:grid!important;
@@ -32041,7 +32057,10 @@ function build(){
   ["supervision","تقييم رتب الإشراف","أوائل الإشراف ثم جميع التقييمات"]].forEach(function(it){
   var b=document.createElement("button");b.type="button";
   b.dataset.perfChoice=it[0];b.setAttribute("aria-pressed","false");
-  b.textContent=it[1];
+  b.innerHTML=it[0]==="teams"
+   ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a2 2 0 0 0 0 4h3M17 6h3a2 2 0 0 1 0 4h-3"/></svg>'
+   :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="m12 8 1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z"/></svg>';
+  var lb=document.createElement("span");lb.textContent=it[1];b.appendChild(lb);
   var s=document.createElement("small");s.textContent=it[2];b.appendChild(s);
   b.addEventListener("click",function(){pick(it[0],true);});
   ch.appendChild(b);
