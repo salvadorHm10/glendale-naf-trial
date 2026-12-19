@@ -396,4 +396,7 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
     ok("publish refresh on success not timer " + name, !html.includes("load()},2500)") && html.includes("tries>40"));
   }
 }
+// Owner 2026-12-19: remove studio publish heading text.
+{ for (const [name, html] of [["index", idx], ["academy", acd]])
+  ok("studio publish heading removed " + name, !html.includes(">نشر فيديو</h3>")); }
 console.log(`\n${pass} owner regression tests passed`);
