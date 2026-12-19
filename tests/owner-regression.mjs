@@ -78,7 +78,7 @@ for (const [name, html] of [["index", idx], ["academy", acd]]) {
   ok(`${name}: no unversioned icon/logo ref`, !/(?:icons\/icon-192\.png|assets\/logo\/glendale-naf-logo-(?:256|512)\.webp)"/.test(html));
 }
 ok("manifest icons versioned + maskable", man.includes("icon-maskable-512.png?v=20261219-logo2") && man.includes('"purpose": "maskable"'));
-ok("sw cache bumped for new logo", sw.includes("glendale-naf-trial-logo2-20261219"));
+ok("sw cache bumped for updated identity images", sw.includes("glendale-naf-trial-img2-20261219"));
 ok("sw precaches versioned icons", sw.includes("favicon.ico?v=20261219-logo2") && sw.includes("apple-touch-icon-180.png?v=20261219-logo2"));
 
 // Owner screenshot 2026-12-19: export buttons white-on-white in light theme;
@@ -137,4 +137,14 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("no maroon/pink/purple hue anywhere (navy/gold only)"+(bad.length?": "+bad.slice(0,5).join(", "):""), bad.length===0);
 }
 
+// Owner 2026-12-19: updated image pack (one real logo per scene); site/team logos unchanged.
+{
+  const {statSync}=await import("node:fs");
+  for (const n of ["plaza-night-h","plaza-night-v","plaza-day-h","plaza-day-v","operations-h","operations-v","honor-h","honor-v","academy-h","academy-v","media-h","media-v","gate-h","gate-v","records-h","records-v","restricted-h","restricted-v"]) {
+    const p=new URL("../assets/identity/"+n+".webp",import.meta.url);
+    ok(`updated scene ${n} <=140KB`, existsSync(p) && statSync(p).size<=140000);
+  }
+  ok("scene refs versioned img2 (cache-bust)", idx.includes("plaza-night-v.webp?v=20261219-img2") && idx.includes("gate-h.webp?v=20261219-img2") && acd.includes("plaza-day-v.webp?v=20261219-img2"));
+  ok("no unversioned scene ref", !/identity\/(plaza|operations|honor|academy|media|gate|records|restricted)-[hv]\.webp"/.test(idx+acd));
+}
 console.log(`\n${pass} owner regression tests passed`);

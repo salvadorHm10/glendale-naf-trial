@@ -59,7 +59,7 @@ dialog::backdrop{background:rgba(0,0,0,.75)}dialog iframe,dialog video{width:100
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=20261219-logo2">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png?v=20261219-logo2">
 <link rel="manifest" href="manifest.webmanifest?v=20261219-logo2">
-<meta property="og:image" content="https://salvadorhm10.github.io/glendale-naf-trial/glendale-naf-og.png?v=20261219-logo2">
+<meta property="og:image" content="https://salvadorhm10.github.io/glendale-naf-trial/glendale-naf-og.png?v=20261219-img2">
 </head>
 <body>
 <header>
@@ -512,7 +512,7 @@ body .btn-primary,body .btn.btn-cyan,body.viewer-mode .btn[data-export-table],bo
 body .btn-primary:hover,body .btn.btn-cyan:hover{background-image:linear-gradient(135deg,#3D84FF,#0B3D91)!important}
 #nafComplaintFabV2{background:linear-gradient(135deg,#0B3D91,#051531)!important;border:2px solid var(--id-gold)!important;color:#fff!important}
 body.viewer-mode .hb-board,body.theme-light .hb-board,body.theme-dark .hb-board{
- background:linear-gradient(180deg,rgba(5,11,30,.55),rgba(5,11,30,.92) 70%,#050B1E),url("assets/identity/honor-v.webp") center 20%/cover no-repeat,#050B1E!important;
+ background:linear-gradient(180deg,rgba(5,11,30,.55),rgba(5,11,30,.92) 70%,#050B1E),url("assets/identity/honor-v.webp?v=20261219-img2") center 20%/cover no-repeat,#050B1E!important;
  color:#F4F7FF!important;border-color:rgba(192,149,75,.7)!important}
 .hb-siren{background:linear-gradient(90deg,var(--id-siren),var(--id-electric) 50%,var(--id-siren))!important;background-size:200% 100%!important}
 .hb-kicker,.hb-pct,.hb-rest-title,.hb-rest-row .hb-rpct{color:var(--id-gold-hi)!important}
@@ -521,10 +521,10 @@ body.viewer-mode #honorBoardSection .honor-badge{background:linear-gradient(90de
 body.viewer-mode #honorBoardSection .honor-pct{color:#8A6414!important}
 body.theme-dark.viewer-mode #honorBoardSection .honor-pct{color:var(--id-gold-hi)!important}
 /* hero = plaza scene (night dark / day light), text on navy plate below image strip */
-body.brand-v2 .hm-hero::before{background-image:url("assets/identity/plaza-night-v.webp")!important;background-size:cover!important;background-position:center 30%!important}
-body.brand-v2:not(.theme-dark) .hm-hero::before{background-image:url("assets/identity/plaza-day-v.webp")!important}
-@media(min-width:760px){body.brand-v2 .hm-hero::before{background-image:url("assets/identity/plaza-night-h.webp")!important}
- body.brand-v2:not(.theme-dark) .hm-hero::before{background-image:url("assets/identity/plaza-day-h.webp")!important}}
+body.brand-v2 .hm-hero::before{background-image:url("assets/identity/plaza-night-v.webp?v=20261219-img2")!important;background-size:cover!important;background-position:center 30%!important}
+body.brand-v2:not(.theme-dark) .hm-hero::before{background-image:url("assets/identity/plaza-day-v.webp?v=20261219-img2")!important}
+@media(min-width:760px){body.brand-v2 .hm-hero::before{background-image:url("assets/identity/plaza-night-h.webp?v=20261219-img2")!important}
+ body.brand-v2:not(.theme-dark) .hm-hero::before{background-image:url("assets/identity/plaza-day-h.webp?v=20261219-img2")!important}}
 /* place headers */
 .v21-place{position:relative;height:132px;border-radius:16px;overflow:hidden;margin:0 0 14px;border:1px solid rgba(192,149,75,.6);background:#050B1E}
 .v21-place img{width:100%;height:100%;object-fit:cover;object-position:center 35%;display:block}
@@ -564,8 +564,8 @@ function places(){
   var v=document.getElementById(p[0]);if(!v||v.querySelector(":scope > .v21-place"))return;
   var d=document.createElement("div");d.className="v21-place";
   var img=document.createElement("img");img.loading="lazy";img.alt=p[2];
-  img.src="assets/identity/"+p[1]+"-v.webp";
-  img.srcset="assets/identity/"+p[1]+"-v.webp 828w, assets/identity/"+p[1]+"-h.webp 1280w";
+  img.src="assets/identity/"+p[1]+"-v.webp?v=20261219-img2";
+  img.srcset="assets/identity/"+p[1]+"-v.webp?v=20261219-img2 828w, assets/identity/"+p[1]+"-h.webp?v=20261219-img2 1280w";
   img.sizes="(min-width:760px) 1280px, 100vw";
   var cap=document.createElement("div");cap.className="v21-cap";cap.textContent=p[2];
   var sm=document.createElement("small");sm.textContent=p[3];cap.appendChild(sm);
