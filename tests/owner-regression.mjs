@@ -561,4 +561,17 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("export officers total+merged rank",idx.includes('headOut.splice(keep.indexOf(meetCi)+1,0,"المجموع")')&&idx.includes('replace(/^Rank\\s*/i,"الرتبة ")'));
   ok("export status chips incl majaz",idx.includes('"مجاز"')&&idx.includes('show:"✦"'));
   ok("export reads rendered table grid",idx.includes("function tableGrid(section)")&&idx.includes('getAttribute("colspan")')); }
+// Owner 2026-12-19: leadership cockpit (COL/CMA) — no «سجل الأداء»
+// entry; رتب الإشراف / متابعة الضباط / تقييم الفرق are direct titles.
+{ ok("perf-split rollback flag",idx.includes("perf_split=0"));
+  ok("perf-split leadership roles only",idx.includes("/^(COL1|COL2|CMA1|CMA2)$/.test(role())")&&idx.includes("/^(COL|CMA)-[12]$/"));
+  ok("perf-split three direct titles",idx.includes('["supervision","رتب الإشراف"],["officers","متابعة الضباط"],["teams","تقييم الفرق"]'));
+  ok("perf-split results hidden for leadership",idx.includes('if(k==="results")show=show&&!split;'));
+  ok("perf-split three gated by existing tabs",idx.includes('if(k==="supervision"||k==="teams")show=show&&split;')&&idx.includes('supervision:"tabSupervision",teams:"tabTeams"'));
+  ok("perf-split officers leaders kept",idx.includes('show=show&&(split||/^(FBI|SOF|SWAT|FTO)[12]$/.test(r))'));
+  ok("perf-split active mapping",idx.includes('tabTeams:"teams"')&&idx.includes('tabSupervision:"supervision"'));
+  ok("perf-split sheet duplicates removed",idx.includes('splitRole()&&goto&&{supervision:1,officers:1}[goto]'));
+  ok("perf-split teams caption renamed/restored",idx.includes('var want=split?"تقييم الفرق":cap.dataset.perfOrig;'));
+  ok("perf-split viewer perf flow intact",idx.includes('id="perf-flow-js"')&&idx.includes('"النتائج":"سجل الأداء"'));
+  ok("perf-split six titles fit css",idx.includes("body.lead-perf-split .nu-nav-item{font-size:10.5px!important")); }
 console.log(`\n${pass} owner regression tests passed`);
