@@ -387,7 +387,7 @@ $("stLogin").addEventListener("click",async()=>{
    unsigned preset name from the owner Console before merging; upload
    fails closed while the placeholder is present. A preset name is public
    client config, not a secret: its Console restrictions are the guard. */
-const CLOUDINARY_UPLOAD_PRESET="__REPLACE_WITH_RESTRICTED_PRESET__";
+const CLOUDINARY_UPLOAD_PRESET="academy-restricted";
 /* Production videos rules accept Cloudinary URLs only under the
    academy/ folder, so an upload landing elsewhere (old/wrong preset)
    must fail closed here instead of saving a document rules reject. */
@@ -404,7 +404,7 @@ function uploadVideo(){return new Promise(resolve=>{
   if(!/^video\//.test(f.type||"")){msg.className="msg err";msg.textContent="الملف ليس فيديو.";resolve(false);return}
   if(f.size>100*1024*1024){msg.className="msg err";msg.textContent="الحجم أكبر من 100MB — قصّر الفيديو أو ارفعه رابطاً.";resolve(false);return}
   if(CLOUDINARY_UPLOAD_PRESET.startsWith("__REPLACE")){msg.className="msg err";msg.textContent="الرفع غير مهيأ بعد — preset غير مربوط.";resolve(false);return}
-  const fd=new FormData();fd.append("file",f);fd.append("upload_preset",CLOUDINARY_UPLOAD_PRESET);
+  const fd=new FormData();fd.append("file",f);fd.append("upload_preset",CLOUDINARY_UPLOAD_PRESET);fd.append("folder","academy");
   const xhr=new XMLHttpRequest();
   xhr.open("POST","https://api.cloudinary.com/v1_1/pvsusrk2/video/upload");
   prog.hidden=false;prog.value=0;msg.textContent="جارٍ الرفع… 0%";
@@ -440,7 +440,7 @@ function uploadThumb(){return new Promise(resolve=>{
   if(!/^image\//.test(f.type||"")){msg.className="msg err";msg.textContent="الملف ليس صورة.";resolve(false);return}
   if(f.size>10*1024*1024){msg.className="msg err";msg.textContent="الصورة أكبر من 10MB.";resolve(false);return}
   if(CLOUDINARY_UPLOAD_PRESET.startsWith("__REPLACE")){msg.className="msg err";msg.textContent="الرفع غير مهيأ بعد — preset غير مربوط.";resolve(false);return}
-  const fd=new FormData();fd.append("file",f);fd.append("upload_preset",CLOUDINARY_UPLOAD_PRESET);
+  const fd=new FormData();fd.append("file",f);fd.append("upload_preset",CLOUDINARY_UPLOAD_PRESET);fd.append("folder","academy");
   const xhr=new XMLHttpRequest();
   xhr.open("POST","https://api.cloudinary.com/v1_1/pvsusrk2/image/upload");
   msg.textContent="جارٍ رفع الصورة…";
