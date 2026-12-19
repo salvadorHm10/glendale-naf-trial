@@ -34,7 +34,7 @@ const tok = (n) => (idx.match(new RegExp(n + ":\\s*(#[0-9A-Fa-f]{6})")) || [])[1
 const bg = tok("--of-hb-bg");
 for (const n of ["--of-hb-text", "--of-hb-sub", "--of-hb-gold", "--of-hb-rose"])
   ok(`honor ${n} contrast >=4.5 on board bg`, contrast(tok(n), bg) >= 4.5);
-ok("honor board forced dark in light theme", /body\.theme-light \.hb-board/.test(idx) && idx.includes("--of-hb-bg:#160B14"));
+ok("honor board forced dark in light theme", /body\.theme-light \.hb-board/.test(idx) && idx.includes("--of-hb-bg:#0a0d14"));
 
 // P0-4: week sections exist once; hero/KPI hidden on week page
 for (const id of ["viewSchedule", "scheduleKpiSummary", "dedicatedScheduleCardsContainer", "nextAppointmentCard", "kpiSection", "heroCard"])
@@ -115,5 +115,26 @@ ok("gate banner on login modal", idx.includes("v21-gate-banner") && idx.includes
 ok("gate keeps site logo unchanged", idx.includes('logo.src="assets/logo/glendale-naf-logo-256.webp?v=20261219-logo2"'));
 ok("unit badges do not replace team logos", !/unit-(intelligence|tactical|patrol|supervision|badge-holders|field-training|special-operations)\.webp/.test(idx.split('identity-v21-step2')[1]||""));
 ok("step2 rollback flag", idx.includes("v21_step2"));
+
+// Owner 2026-12-19: maroon/pink abandoned everywhere -> navy/gold only.
+// No pink/maroon/purple hue (255-352) may return in index or academy;
+// siren/danger red (hue >352 or <12) is identity and stays.
+{
+  const hueOf=(r,g,b)=>{r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;
+    if(!d) return [0,0]; let h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4; h*=60; if(h<0)h+=360;
+    return [h, mx?d/mx:0];};
+  const bad=[];
+  for (const [name,src] of [["index",idx],["academy",acd]]) {
+    for (const m of src.matchAll(/#([0-9a-fA-F]{6})\b/g)) {
+      const [h,sat]=hueOf(parseInt(m[1].slice(0,2),16),parseInt(m[1].slice(2,4),16),parseInt(m[1].slice(4,6),16));
+      if (h>=255&&h<=352&&sat>=0.04) bad.push(name+" #"+m[1]);
+    }
+    for (const m of src.matchAll(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/g)) {
+      const [h,sat]=hueOf(+m[1],+m[2],+m[3]);
+      if (h>=255&&h<=352&&sat>=0.04) bad.push(name+" rgb("+m[1]+","+m[2]+","+m[3]+")");
+    }
+  }
+  ok("no maroon/pink/purple hue anywhere (navy/gold only)"+(bad.length?": "+bad.slice(0,5).join(", "):""), bad.length===0);
+}
 
 console.log(`\n${pass} owner regression tests passed`);
