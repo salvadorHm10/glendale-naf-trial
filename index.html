@@ -31400,15 +31400,15 @@ body.viewer-mode.v230 .v230-top,body .v230-top{bottom:calc(var(--pf-nav,76px) + 
 body .hm-live{display:none!important}
 </style>
 <!-- floaters-split-2026-12-19 (trial only): owner asked why both floaters
-     sit on one side. Complaint stays left, up-arrow moves right, same
+     sit on one side. Owner then reversed: up-arrow left, complaint right, same
      level above the bottom bar, same dock design. Presentation only.
      Rollback: delete block. -->
 <style id="floaters-split-2026-12-19-css">
-body #nafComplaintFabV2{left:calc(12px + env(safe-area-inset-left))!important;right:auto!important;
- inset-inline-start:auto!important;inset-inline-end:auto!important;
+body.viewer-mode.v230 #nafComplaintFabV2,body.viewer-mode #nafComplaintFabV2,body #nafComplaintFabV2{right:calc(12px + env(safe-area-inset-right))!important;left:auto!important;
+ inset-inline-start:calc(12px + env(safe-area-inset-right))!important;inset-inline-end:auto!important;
  bottom:calc(var(--pf-nav,76px) + 12px + env(safe-area-inset-bottom))!important}
-body .v230-top{right:calc(12px + env(safe-area-inset-right))!important;left:auto!important;
- inset-inline-start:auto!important;inset-inline-end:auto!important;
+body.viewer-mode.v230 .v230-top,body.nav-unified .v230-top,body .v230-top{left:calc(12px + env(safe-area-inset-left))!important;right:auto!important;
+ inset-inline-start:auto!important;inset-inline-end:calc(12px + env(safe-area-inset-left))!important;
  bottom:calc(var(--pf-nav,76px) + 12px + env(safe-area-inset-bottom))!important}
 @media(min-width:821px){
  body #nafComplaintFabV2{bottom:20px!important}

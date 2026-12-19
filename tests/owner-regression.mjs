@@ -215,8 +215,8 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
 // up-arrow right), same level.
 {
   ok("floaters-split layer present once", (idx.match(/floaters-split-2026-12-19-css/g)||[]).length===1);
-  ok("complaint pinned left", idx.includes("body #nafComplaintFabV2{left:calc(12px + env(safe-area-inset-left))!important;right:auto!important;"));
-  ok("up-arrow pinned right", idx.includes("body .v230-top{right:calc(12px + env(safe-area-inset-right))!important;left:auto!important;"));
+  ok("complaint pinned right (owner reversed)", idx.includes("body #nafComplaintFabV2{right:calc(12px + env(safe-area-inset-right))!important;left:auto!important;"));
+  ok("up-arrow pinned left (owner reversed)", idx.includes("body .v230-top{left:calc(12px + env(safe-area-inset-left))!important;right:auto!important;"));
   ok("both floaters same level", (idx.match(/bottom:calc\(var\(--pf-nav,76px\) \+ 12px \+ env\(safe-area-inset-bottom\)\)!important\}/g)||[]).length>=2);
 }
 // Owner video 2026-12-19: complaint opens as chat from POLICE GLENDALE
