@@ -299,5 +299,6 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("perf results nav resets to landing",idx.includes('[data-v230="results"]')&&idx.includes("choice=null"));
   ok("perf podium order 2-1-3 framed",idx.includes("body.perf-on.perf-teams #top3TeamsContainer .rank-1{order:2")&&idx.includes("border-radius:30px 30px 18px 18px!important"));
   ok("perf viewer only + rollback",idx.includes('classList.contains("viewer-mode")')&&idx.includes("perf_flow=0"));
+  ok("perf landing only 1-2-3",idx.includes("body.perf-on.perf-none #perfStarSlot,body.perf-on.perf-none .nav-bar")&&idx.includes("body.perf-on.perf-none .site-footer{display:none!important}"));
 }
 console.log(`\n${pass} owner regression tests passed`);

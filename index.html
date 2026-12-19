@@ -31949,6 +31949,15 @@ body.perf-on #heroCard{display:none!important}
 body.perf-on #viewTeams>.v21-place,body.perf-on #viewSupervision>.v21-place{display:none!important}
 body.perf-on.perf-none #viewTeams,body.perf-on.perf-none #viewSupervision,
 body.perf-on.perf-none #kpiSection{display:none!important}
+/* Owner 2026-12-19 (focus 1-2-3): pressing سجل الأداء shows ONLY
+   1 scene image, 2 honor board, 3 the two choices. Everything else
+   (star board, tabs, notes, banners, footer) waits until a choice. */
+body.perf-on.perf-none #perfStarSlot,body.perf-on.perf-none .nav-bar,
+body.perf-on.perf-none #rolePermissionNote,body.perf-on.perf-none #saveHealthBox,
+body.perf-on.perf-none #archiveViewBanner,body.perf-on.perf-none #adminPublishAndShareSection,
+body.perf-on.perf-none #viewOfficers,body.perf-on.perf-none #viewSchedule,
+body.perf-on.perf-none #viewAcademy,body.perf-on.perf-none footer,
+body.perf-on.perf-none .site-footer{display:none!important}
 #perfFlow .perf-scene{position:relative;width:100vw;max-width:100vw;
  margin-inline:calc(50% - 50vw);height:210px;overflow:hidden;background:#050B1E}
 @media(min-width:760px){#perfFlow .perf-scene{height:280px}}
