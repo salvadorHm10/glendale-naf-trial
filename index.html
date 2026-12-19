@@ -33272,6 +33272,60 @@ new MutationObserver(queue).observe(document.body,{childList:true,subtree:true,c
 run();
 })();
 </script>
+<!-- hq-remove-staff (trial only, owner order 2026-12-19): delete the
+     المقر (home) page from the command cockpit for ALL leadership and
+     team-leader accounts (COL1/COL2/CMA1/CMA2/MEDIA1 + FBI/SOF/SWAT/FTO
+     leaders). The viewer keeps المقر unchanged. Presentation/navigation
+     only; no data, permission or value change. Rollback: ?hq_staff=0 -->
+<style id="hq-remove-staff-css">
+body.staff-mode #tabHome,body.staff-mode .nu-nav-item[data-nu="home"],
+body.staff-mode [data-goto-home]{display:none!important}
+body.staff-mode #viewHome{display:none!important}
+</style>
+<script id="hq-remove-staff-js">
+(function(){"use strict";
+if(/[?&]hq_staff=0(?:&|$)/.test(location.search))return;
+function role(){try{return (window.__nafAuth&&window.__nafAuth.role&&window.__nafAuth.role())||""}catch(e){return ""}}
+function staff(){return document.body.classList.contains("staff-mode")}
+function landingId(){
+ var r=role();
+ if(/^(FBI|SOF|SWAT|FTO)[12]$/.test(r))return "tabOfficers";
+ if(r==="MEDIA1")return "tabAcademy";
+ return "tabSchedule";
+}
+function goLanding(){
+ var ids=[landingId(),"tabOfficers","tabSchedule","tabTeams","tabAcademy"];
+ for(var i=0;i<ids.length;i++){
+  var t=document.getElementById(ids[i]);
+  if(t&&!t.classList.contains("hidden")){t.click();return}
+ }
+}
+function enforce(){
+ if(!staff())return;
+ if(!document.body.classList.contains("home-mode"))return;
+ document.body.classList.remove("home-mode");
+ var a=document.querySelector(".tab-btn.active");
+ /* keep the account's current/last page when it is a real visible tab
+    (leaders: officers, forced by renderTabs; COL/CMA: session page);
+    only force a landing when home was the active "tab" */
+ if(!a||a.id==="tabHome"||a.classList.contains("hidden"))goLanding();
+}
+/* no home entry can be activated by a staff account, even programmatically */
+document.addEventListener("click",function(e){
+ if(!staff())return;
+ var t=e.target.closest&&e.target.closest('#tabHome,[data-goto-home],.nu-nav-item[data-nu="home"]');
+ if(t){e.preventDefault();e.stopPropagation();enforce();goLanding();}
+},true);
+var origGoHome=window.__goHome;
+window.__goHome=function(){
+ if(staff()){document.body.classList.remove("home-mode");goLanding();return}
+ if(origGoHome)origGoHome();
+};
+enforce();
+new MutationObserver(enforce).observe(document.body,{attributes:true,attributeFilter:["class"]});
+setInterval(enforce,1500);
+})();
+</script>
 </body>
 
 

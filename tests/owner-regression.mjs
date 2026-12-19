@@ -515,4 +515,14 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
     ok("honor-team-logo current logo "+t,idx.includes('assets/teams/team-'+t+'.webp?v=20261219-debt1'));
   ok("honor-team-logo arabic names mapped",idx.includes('"الفرقة الاستخبارتية"')&&idx.includes('"حاملين الشارة"'));
   ok("honor-team-logo updates/removes on change",idx.includes("cur.dataset.team===code")&&idx.includes("if(!code){if(cur)cur.remove();return;}")); }
+// Owner 2026-12-19: المقر page deleted from the command cockpit for all
+// leadership + team-leader accounts; viewer keeps it unchanged.
+{ ok("hq-remove layer once",(idx.match(/hq-remove-staff-css/g)||[]).length===1&&(idx.match(/hq-remove-staff-js/g)||[]).length===1);
+  ok("hq-remove rollback flag",idx.includes("hq_staff=0"));
+  ok("hq-remove hides home entries for staff only",idx.includes('body.staff-mode #tabHome,body.staff-mode .nu-nav-item[data-nu="home"]')&&idx.includes("body.staff-mode [data-goto-home]{display:none!important}")&&idx.includes("body.staff-mode #viewHome{display:none!important}"));
+  ok("hq-remove viewer home untouched",idx.includes('id="viewHome"')&&idx.includes("body.home-mode #viewHome{display:block}"));
+  ok("hq-remove leaders land officers",idx.includes('if(/^(FBI|SOF|SWAT|FTO)[12]$/.test(r))return "tabOfficers";'));
+  ok("hq-remove media lands academy",idx.includes('if(r==="MEDIA1")return "tabAcademy";'));
+  ok("hq-remove exits home-mode for staff",idx.includes('if(!document.body.classList.contains("home-mode"))return;')&&idx.includes('document.body.classList.remove("home-mode");'));
+  ok("hq-remove goHome guarded for staff",idx.includes("var origGoHome=window.__goHome;")&&idx.includes("if(origGoHome)origGoHome();")); }
 console.log(`\n${pass} owner regression tests passed`);
