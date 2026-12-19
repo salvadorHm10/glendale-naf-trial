@@ -257,4 +257,9 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("splash skipped on restore",idx.includes("html.naf-restoring body #splashScreen{display:none!important}"));
   ok("page saver + restore enforcement",idx.includes("refresh-restore-saver-js")&&idx.includes("restore enforcement"));
 }
+// Owner 2026-12-19: delete الوحدات/ضباط الإشراف segmented selector.
+{
+  ok("results segmented selector removed",!idx.includes('seg.className="v230-seg"')&&!idx.includes('aria-label","أقسام النتائج"'));
+  ok("teams+supervision pages kept",idx.includes('id="viewTeams"')&&idx.includes('id="viewSupervision"'));
+}
 console.log(`\n${pass} owner regression tests passed`);

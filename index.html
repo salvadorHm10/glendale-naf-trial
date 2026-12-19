@@ -30099,17 +30099,7 @@ function enhance(){
  $$("#viewAcademy .ac-copy").forEach(function(b,i){
   if(!b.getAttribute("aria-label"))b.setAttribute("aria-label",(b.textContent||"نسخ").replace(/\s+/g," ").trim()+" "+(i+1));
  });
- /* results segmented control (523,587) */
- [["viewTeams","results"],["viewSupervision","supervision"]].forEach(function(pair){
-  var host=document.getElementById(pair[0]);if(!host||$(".v230-seg",host))return;
-  var seg=document.createElement("div");seg.className="v230-seg";seg.setAttribute("role","tablist");seg.setAttribute("aria-label","أقسام النتائج");
-  [["results","الفرق"],["supervision","المشرفون"]].forEach(function(it){
-   var b=document.createElement("button");b.type="button";b.setAttribute("role","tab");
-   b.setAttribute("aria-selected",pair[1]===it[0]?"true":"false");b.textContent=it[1];
-   b.addEventListener("click",function(){go(it[0])});seg.appendChild(b);
-  });
-  host.insertBefore(seg,host.firstChild);
- });
+ /* owner 2026-12-19: results segmented (الوحدات/ضباط الإشراف) removed */
  /* add-to-calendar from the existing countdown target (366,475) */
  var card=$("#nextAppointmentCard");
  if(card&&!$(".v230-ics",card)){
