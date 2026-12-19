@@ -8778,6 +8778,7 @@ window.__NAF_BUILD__="audit92-stages2-6-client";
         <button type="button" class="drawer-item hidden" data-mirror="hideResultsBtn" data-col-only="1"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 10 8 10 8a13.16 13.16 0 0 1-1.67 2.68M6.61 6.61A13.53 13.53 0 0 0 2 12s3 8 10 8a9.74 9.74 0 0 0 5.39-1.61M2 2l20 20M9.88 9.88a3 3 0 1 0 4.24 4.24"/></svg> إخفاء النتائج</button>
         <button type="button" class="drawer-item hidden" data-mirror="stopResultsBtn" data-col-only="1"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 8h8v8H8z"/></svg> <span id="drawerStopResultsLabel">إيقاف عرض النتائج عن المشاهد</span></button>
         <button type="button" class="drawer-item hidden" data-mirror="saveWeekArchiveBtn" data-col-only="1"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/></svg> أرشفة الأسبوع الحالي</button>
+        <button type="button" class="drawer-item hidden" id="drawerStudioBtn" data-col-only="1"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v10M8 9l4 4 4-4M5 17h14v4H5z"/></svg> استوديو الإعلام</button>
       </nav>
       <div class="drawer-sep"></div>
       <button type="button" class="drawer-group-label drawer-adv-toggle" id="drawerAdvToggle" data-col-only="1" aria-expanded="false" aria-controls="drawerAdvNav">أدوات متقدمة <svg class="icon drawer-adv-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
@@ -8907,6 +8908,11 @@ window.__NAF_BUILD__="audit92-stages2-6-client";
 <option value="scenarios">السيناريوات</option><option value="general">عام</option></select>
 <label>رابط الفيديو (YouTube أو Streamable أو MP4 مباشر — https فقط)</label>
 <input id="ac-vUrl" type="url" placeholder="https://www.youtube.com/watch?v=…">
+<label>أو ارفع فيديو مباشرة من جهازك (حتى 100MB)</label>
+<input id="ac-vFile" type="file" accept="video/*">
+<button class="ac-btn ac-btn2" id="ac-vUpload" type="button">رفع الملف</button>
+<progress id="ac-vProg" max="100" value="0" hidden style="width:100%;height:14px"></progress>
+<div class="ac-msg" id="ac-upMsg" role="status"></div>
 <label>وصف قصير</label><textarea id="ac-vDesc" maxlength="500" rows="3"></textarea>
 <label>الحالة</label><select id="ac-vStatus"><option value="published">منشور فوراً</option><option value="draft">مسودة</option></select>
 <button class="ac-btn" id="ac-vPublish">نشر</button>
@@ -29085,6 +29091,43 @@ $("ac-stLogin").addEventListener("click",async()=>{
 [$("ac-stEmail"),$("ac-stPass")].forEach(el=>el&&el.addEventListener("keydown",e=>{if(e.key==="Enter")$("ac-stLogin").click()}));
 $("ac-stLogout").addEventListener("click",()=>{TOKEN=null;UID=null;
   $("ac-loginCard").hidden=false;$("ac-pubCard").hidden=true});
+/* Direct upload (owner order 2026-12-19, trial only): unsigned Cloudinary
+   preset preserved 2026-12-12 (free plan, no card). Upload UI exists only
+   inside the signed-in studio card; rules K already allow source=upload
+   with a res.cloudinary.com url for COL1 / owning MEDIA. No secret here:
+   unsigned preset only. Rollback: remove this block + the file input. */
+let AC_UPLOADED=null;
+$("ac-vUrl").addEventListener("input",()=>{if(AC_UPLOADED&&$("ac-vUrl").value.trim()!==AC_UPLOADED.url)AC_UPLOADED=null});
+$("ac-vUpload").addEventListener("click",()=>{
+  const msg=$("ac-upMsg"),prog=$("ac-vProg"),f=$("ac-vFile").files&&$("ac-vFile").files[0];
+  msg.className="ac-msg";
+  if(!f){msg.className="ac-msg err";msg.textContent="اختر ملف فيديو أولاً.";return}
+  if(!/^video\//.test(f.type||"")){msg.className="ac-msg err";msg.textContent="الملف ليس فيديو.";return}
+  if(f.size>100*1024*1024){msg.className="ac-msg err";msg.textContent="الحجم أكبر من 100MB — قصّر الفيديو أو ارفعه رابطاً.";return}
+  const fd=new FormData();fd.append("file",f);fd.append("upload_preset","glendale-naf-media");
+  const xhr=new XMLHttpRequest();
+  xhr.open("POST","https://api.cloudinary.com/v1_1/pvsusrk2/video/upload");
+  prog.hidden=false;prog.value=0;msg.textContent="جارٍ الرفع… 0%";
+  xhr.upload.onprogress=e=>{if(e.lengthComputable){const pc=Math.round(e.loaded/e.total*100);prog.value=pc;msg.textContent="جارٍ الرفع… "+pc+"%"}};
+  xhr.onload=()=>{
+    prog.hidden=true;
+    try{
+      const j=JSON.parse(xhr.responseText||"{}");
+      if(xhr.status<200||xhr.status>=300||!j.secure_url)throw new Error(j.error&&j.error.message||("HTTP "+xhr.status));
+      const url=String(j.secure_url);
+      if(!/^https:\/\/res\.cloudinary\.com\//.test(url))throw new Error("رابط رفع غير متوقع");
+      const pid=String(j.public_id||"");
+      const ext=(String(j.format||"mp4").replace(/[^A-Za-z0-9]/g,"")||"mp4");
+      const sp="media/"+pid+"."+ext;
+      AC_UPLOADED={url:url,storagePath:/^media\/[A-Za-z0-9_-]+(\/[A-Za-z0-9_-]+)*\.[A-Za-z0-9]+$/.test(sp)?sp:""};
+      $("ac-vUrl").value=url;
+      if(!$("ac-vTitle").value.trim())$("ac-vTitle").value=f.name.replace(/\.[^.]+$/,"").slice(0,120);
+      msg.className="ac-msg ok";msg.textContent="تم الرفع ✓ راجع العنوان والقسم ثم اضغط «نشر».";
+    }catch(err){msg.className="ac-msg err";msg.textContent="فشل الرفع: "+err.message}
+  };
+  xhr.onerror=()=>{prog.hidden=true;msg.className="ac-msg err";msg.textContent="فشل الرفع — تحقق من الاتصال وحاول مجدداً."};
+  xhr.send(fd);
+});
 $("ac-vPublish").addEventListener("click",async()=>{
   const msg=$("ac-pubMsg");msg.className="ac-msg";
   const title=$("ac-vTitle").value.trim(),url=$("ac-vUrl").value.trim();
@@ -29096,12 +29139,14 @@ $("ac-vPublish").addEventListener("click",async()=>{
       category:{stringValue:$("ac-vCat").value},url:{stringValue:url},
       status:{stringValue:$("ac-vStatus").value},pinned:{booleanValue:false},
       createdBy:{stringValue:UID},createdAt:{timestampValue:new Date().toISOString()}};
+    if(AC_UPLOADED&&AC_UPLOADED.url===url&&AC_UPLOADED.storagePath){
+      fields.source={stringValue:"upload"};fields.storagePath={stringValue:AC_UPLOADED.storagePath};}
     const r=await fetch(fsUrl("videos"),{method:"POST",
       headers:{"Content-Type":"application/json",Authorization:"Bearer "+TOKEN},
       body:JSON.stringify({fields})});
     if(!r.ok)throw new Error("رفض الخادم النشر ("+r.status+") — تأكد أن حسابك إعلام مفعّل على التجريبي.");
     msg.className="ac-msg ok";msg.textContent="تم النشر ✓ سيظهر في قسم الفيديو.";
-    $("ac-vTitle").value="";$("ac-vUrl").value="";$("ac-vDesc").value="";
+    $("ac-vTitle").value="";$("ac-vUrl").value="";$("ac-vDesc").value="";AC_UPLOADED=null;$("ac-vFile").value="";
     loadVideos();loadMine();
   }catch(err){msg.className="ac-msg err";msg.textContent=err.message}
 });
@@ -30308,6 +30353,213 @@ body.viewer-mode.theme-dark #honorBoardSection .honor-pct{color:#F5C451!importan
  new MutationObserver(sync).observe(sup,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
 }catch(_){}})();
+</script>
+<!-- nav-unified-all (trial only, owner order 2026-12-19): every signed-in
+     account gets the SAME menu as the viewer (bottom bar
+     الرئيسية/الأسبوع/النتائج/الأكاديمية/المزيد + More sheet), nothing else
+     changes. The sheet proxies the drawer's own items, respecting each
+     role's existing visibility (hidden class / data-col-only=COL1 /
+     mirror target) — no permission or function change, no feature lost:
+     publish/codes/studio/complaints/visits stay exactly where their role
+     already had them, now reached through «المزيد» like the viewer.
+     Viewer keeps the v230 layer untouched. Rollback: ?nav_unified=0
+     or delete this block. -->
+<style id="nav-unified-css">
+body.nav-unified{
+ --hdr:56px;--nav:64px;
+ --v-rose:#BE185D;--v-rose-strong:#9D174D;--v-gold:#B45309;--v-gold-bright:#F5C451;
+ --v-bar:#FFFFFF;--v-card:#FFFFFF;--v-raised:#FDECF3;--v-line:rgba(190,24,93,.22);
+ --v-text:#2B0F22;--v-muted:#6D3A56;--v-accent-soft:rgba(225,29,99,.10);
+ --v-s2:8px;--v-s3:12px;--v-s4:16px;--v-s6:24px;--v-r:12px;--v-r-lg:20px;--v-r-pill:999px;
+ --v-sh2:0 8px 24px rgba(80,7,36,.12);--v-sh3:0 18px 48px rgba(80,7,36,.22);
+ --v-t2:200ms;--v-ease:cubic-bezier(.2,.8,.2,1);
+ --v-z-bar:50;--v-z-sheet:80;
+}
+body.nav-unified.theme-dark{
+ --v-rose:#F43F7F;--v-rose-strong:#E11D63;--v-gold:#F5C451;--v-gold-bright:#F5C451;
+ --v-bar:#22101F;--v-card:#22101F;--v-raised:#2E1730;--v-line:rgba(245,196,81,.28);
+ --v-text:#FFF1F7;--v-muted:#E3C2D6;--v-accent-soft:rgba(225,29,99,.18);
+ --v-sh2:none;--v-sh3:0 18px 48px rgba(0,0,0,.55);
+}
+body.nav-unified .mobile-bottom-nav{display:none!important}
+body.nav-unified .drawer,body.nav-unified .drawer-backdrop{display:none!important}
+.nu-nav{display:none}
+body.nav-unified .nu-nav{display:none}
+@media(max-width:820px){
+ body.nav-unified .nav-bar{display:none!important}
+ body.nav-unified .nu-nav{display:flex;position:fixed;inset-inline:0;bottom:0;z-index:var(--v-z-bar);
+  background:var(--v-bar);border-top:1px solid var(--v-line);
+  padding-bottom:env(safe-area-inset-bottom)}
+ body.nav-unified .container{padding-bottom:calc(var(--nav) + var(--v-s6) + env(safe-area-inset-bottom))!important}
+}
+.nu-nav-item{flex:1 1 0;min-width:48px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+ background:none;border:0;color:var(--v-muted);font:inherit;font-size:11px;font-weight:700;cursor:pointer;padding:6px 2px}
+.nu-nav-item span{white-space:nowrap;line-height:1.2}
+.nu-nav-item svg{width:24px;height:24px;max-width:24px;max-height:24px;flex:0 0 auto}
+.nu-nav-item:active{transform:scale(.97)}
+.nu-nav-item[aria-current="page"]{color:var(--v-rose);background:var(--v-accent-soft);box-shadow:inset 0 2px 0 var(--v-gold-bright)}
+.nu-backdrop{position:fixed;inset:0;z-index:var(--v-z-sheet);background:rgba(20,5,16,.5);opacity:0;pointer-events:none;transition:opacity var(--v-t2) ease}
+.nu-backdrop.open{opacity:1;pointer-events:auto}
+.nu-sheet{position:fixed;inset-inline:0;bottom:0;z-index:calc(var(--v-z-sheet) + 1);max-height:85dvh;overflow-y:auto;overscroll-behavior:contain;
+ background:var(--v-bar);color:var(--v-text);border-radius:var(--v-r-lg) var(--v-r-lg) 0 0;box-shadow:var(--v-sh3);
+ padding:8px var(--v-s4) calc(var(--v-s6) + env(safe-area-inset-bottom));
+ transform:translateY(105%);visibility:hidden;transition:transform var(--v-t2) var(--v-ease),visibility var(--v-t2)}
+.nu-sheet.open{transform:none;visibility:visible}
+@media(min-width:821px){.nu-sheet{inset-inline:auto;inset-inline-end:var(--v-s4);bottom:var(--v-s4);width:min(420px,92vw);border-radius:var(--v-r-lg);border:1px solid var(--v-line)}}
+.nu-grab{width:44px;height:5px;border-radius:var(--v-r-pill);background:var(--v-line);margin:6px auto 12px}
+.nu-sheet-head{display:flex;align-items:center;gap:var(--v-s3);margin-bottom:var(--v-s2)}
+.nu-sheet-head h2{margin:0;font-size:18px;line-height:1.3;flex:1}
+.nu-sheet-sub{color:var(--v-muted);font-size:13px;margin:0 0 var(--v-s3)}
+.nu-sheet-group{font-size:12px;font-weight:700;color:var(--v-muted);margin:var(--v-s4) 0 var(--v-s2)}
+.nu-sheet-item{display:flex;align-items:center;gap:var(--v-s3);width:100%;min-height:56px;padding:10px var(--v-s3);
+ background:none;border:0;border-radius:var(--v-r);color:var(--v-text);font:inherit;font-weight:700;text-align:start;cursor:pointer}
+.nu-sheet-item:hover{background:var(--v-accent-soft)}
+.nu-sheet-item svg{width:24px;height:24px;max-width:24px;max-height:24px;flex:0 0 auto;color:var(--v-rose)}
+.nu-sheet-foot{margin-top:var(--v-s4);font-size:12px;color:var(--v-muted);text-align:center;line-height:1.7}
+.nu-close{min-width:44px;min-height:44px;border:1px solid var(--v-line);background:var(--v-raised);color:var(--v-text);border-radius:var(--v-r);cursor:pointer;font-size:16px}
+body.nu-lock{overflow:hidden;overscroll-behavior:none}
+@media print{body.nav-unified .nu-nav,body.nav-unified .nu-sheet,body.nav-unified .nu-backdrop{display:none!important}}
+</style>
+<script id="nav-unified-js">
+(function(){"use strict";
+if(/[?&]nav_unified=0(?:&|$)/.test(location.search))return;
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function staff(){return document.body&&!document.body.classList.contains("viewer-mode")}
+function role(){try{return (window.__nafAuth&&window.__nafAuth.role&&window.__nafAuth.role())||""}catch(e){return ""}}
+var ICONS={
+ home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+ week:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>',
+ results:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a2 2 0 0 0 2 4h1M17 6h3a2 2 0 0 1-2 4h-1"/>',
+ academy:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+ officers:'<path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="m9 11.5 2 2 4-4"/>',
+ more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'};
+function svg(k){return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[k]+'</svg>'}
+var TABS={home:"tabHome",week:"tabSchedule",results:"tabTeams",academy:"tabAcademy",officers:"tabOfficers"};
+var nav=document.createElement("nav");nav.className="nu-nav";nav.setAttribute("aria-label","التنقل الرئيسي");
+[["home","الرئيسية"],["week","الأسبوع"],["results","النتائج"],["academy","الأكاديمية"],["officers","الضباط"],["more","المزيد"]].forEach(function(it){
+ var b=document.createElement("button");b.type="button";b.className="nu-nav-item";b.dataset.nu=it[0];
+ b.innerHTML=svg(it[0])+"<span>"+it[1]+"</span>";b.setAttribute("aria-label",it[1]);
+ b.addEventListener("click",function(){
+  if(it[0]==="more"){openSheet(b);return}
+  var t=document.getElementById(TABS[it[0]]);
+  if(t&&!t.classList.contains("hidden"))t.click();
+  window.scrollTo({top:0});sync();
+ });
+ nav.appendChild(b);
+});
+document.body.appendChild(nav);
+var backdrop=document.createElement("div");backdrop.className="nu-backdrop";backdrop.setAttribute("aria-hidden","true");
+var sheet=document.createElement("div");sheet.className="nu-sheet";sheet.setAttribute("role","dialog");
+sheet.setAttribute("aria-modal","true");sheet.setAttribute("aria-labelledby","nuSheetTitle");sheet.setAttribute("aria-hidden","true");
+sheet.innerHTML='<div class="nu-grab" aria-hidden="true"></div>'+
+ '<div class="nu-sheet-head"><h2 id="nuSheetTitle">المزيد — Police Glendale NAF</h2>'+
+ '<button type="button" class="nu-close" aria-label="إغلاق القائمة">✕</button></div>'+
+ '<p class="nu-sheet-sub"></p><div class="nu-sheet-body"></div>'+
+ '<div class="nu-sheet-foot">مجتمع غير رسمي من المعجبين • OneState • v2.0.0</div>';
+document.body.appendChild(backdrop);document.body.appendChild(sheet);
+backdrop.addEventListener("click",function(){closeSheet()});
+$(".nu-close",sheet).addEventListener("click",function(){closeSheet()});
+var lastFocus=null,sheetPushed=false;
+function itemVisible(el){
+ if(el.classList.contains("hidden"))return false;
+ var r0=role(),g0=el.getAttribute("data-goto-tab");
+ if(r0&&/^(FBI|SOF|SWAT|FTO)[12]$/.test(r0)&&g0&&g0!=="officers")return false;
+ if(r0&&(el.getAttribute("data-mirror")==="loginBtn"||el.id==="drawerLeaderLoginBtn"))return false;
+ if(el.hasAttribute("data-col-only")&&role()!=="COL1")return false;
+ var m=el.getAttribute("data-mirror");
+ if(m){var t=document.getElementById(m);if(!t||t.classList.contains("hidden"))return false}
+ return true;
+}
+function sheetItem(label,iconSvg,onClick){
+ var b=document.createElement("button");b.type="button";b.className="nu-sheet-item";
+ if(iconSvg)b.appendChild(iconSvg);
+ var s=document.createElement("span");s.textContent=label;b.appendChild(s);
+ b.addEventListener("click",function(){closeSheet(true);setTimeout(onClick,30)});
+ return b;
+}
+function buildSheet(){
+ var body=$(".nu-sheet-body",sheet);body.innerHTML="";
+ var r=role();
+ $(".nu-sheet-sub",sheet).textContent=r?("أنت مسجّل دخولك بصلاحية "+r):"القائمة";
+ var browse=[],tools=[],seen={};
+ $$("#drawer .drawer-item").forEach(function(el){
+  var goto=el.getAttribute("data-goto-tab");
+  if(goto&&{schedule:1,teams:1,academy:1}[goto])return; /* in bottom bar, like viewer */
+  if(el.hasAttribute("data-goto-home"))return;
+  if(!itemVisible(el))return;
+  var label=(el.textContent||"").replace(/\s+/g," ").trim();if(!label||seen[label])return;seen[label]=1;
+  var ic=el.querySelector("svg");var clone=ic?ic.cloneNode(true):null;
+  if(clone){clone.setAttribute("width","24");clone.setAttribute("height","24")}
+  var item=sheetItem(label,clone,function(){el.click()});
+  (goto||/أرشيف|أسابيع/.test(label)?browse:tools).push(item);
+ });
+ [["themeToggleBtn","المظهر: فاتح / داكن"],["nafShareBtn","مشاركة ملخص الأسبوع"]].forEach(function(x){
+  var el=document.getElementById(x[0]);if(!el||seen[x[1]]||el.classList.contains("hidden"))return;
+  seen[x[1]]=1;tools.push(sheetItem(x[1],null,function(){el.click()}));
+ });
+ [["التصفح والأسابيع",browse],["الحساب والأدوات",tools]].forEach(function(g){
+  if(!g[1].length)return;
+  var h=document.createElement("div");h.className="nu-sheet-group";h.textContent=g[0];body.appendChild(h);
+  g[1].forEach(function(i){body.appendChild(i)});
+ });
+}
+function openSheet(from){
+ if(!staff())return;
+ buildSheet();lastFocus=from||document.activeElement;
+ sheet.classList.add("open");backdrop.classList.add("open");sheet.setAttribute("aria-hidden","false");
+ document.body.classList.add("nu-lock");
+ try{history.pushState({nuSheet:1},"");sheetPushed=true}catch(e){}
+ var f=$(".nu-sheet-item",sheet)||$(".nu-close",sheet);if(f)f.focus();
+}
+function closeSheet(skipHistory){
+ if(!sheet.classList.contains("open"))return;
+ sheet.classList.remove("open");backdrop.classList.remove("open");sheet.setAttribute("aria-hidden","true");
+ document.body.classList.remove("nu-lock");
+ if(sheetPushed&&!skipHistory){sheetPushed=false;try{history.back()}catch(e){}}
+ sheetPushed=false;
+ if(lastFocus&&lastFocus.focus)lastFocus.focus();
+}
+window.addEventListener("popstate",function(){if(sheet.classList.contains("open"))closeSheet(true)});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&sheet.classList.contains("open"))closeSheet()});
+/* drawer button opens the same sheet for staff, like the viewer */
+document.addEventListener("click",function(e){
+ if(!staff())return;
+ var t=e.target.closest&&e.target.closest("#drawerBtn,#mbnDrawerBtn");
+ if(t){e.preventDefault();e.stopPropagation();openSheet(t)}
+},true);
+/* COL1 studio entry (drawer item, data-col-only) */
+document.addEventListener("click",function(e){
+ var t=e.target.closest&&e.target.closest("#drawerStudioBtn");
+ if(!t)return;
+ if(role()!=="COL1")return;
+ document.dispatchEvent(new CustomEvent("naf-media-login"));
+ var ac=document.getElementById("tabAcademy");if(ac)ac.click();
+ setTimeout(function(){var st=document.querySelector('#ac-tabs [data-tab="studio"]');if(st)st.click()},350);
+});
+function sync(){
+ var on=staff();
+ document.body.classList.toggle("nav-unified",on);
+ if(!on){if(sheet.classList.contains("open"))closeSheet(true);return}
+ /* nav items follow the role's existing tab visibility (leaders: officers
+    only) — same bar, no tab a role could not already open */
+ $$(".nu-nav-item",nav).forEach(function(b){
+  var k=b.dataset.nu,show=true;
+  if(TABS[k]&&k!=="home"){var t=document.getElementById(TABS[k]);show=!!t&&!t.classList.contains("hidden")}
+  if(k==="officers"){var r=role();show=show&&/^(FBI|SOF|SWAT|FTO)[12]$/.test(r)}
+  b.style.display=show?"":"none";
+ });
+ var cur=document.body.classList.contains("home-mode")?"home":null;
+ if(!cur){var a=$(".tab-btn.active");var map={tabSchedule:"week",tabTeams:"results",tabAcademy:"academy",tabSupervision:"results",tabOfficers:"officers",tabHome:"home"};
+  if(a&&map[a.id])cur=map[a.id]}
+ $$(".nu-nav-item",nav).forEach(function(b){
+  if(b.dataset.nu===cur)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");
+ });
+}
+sync();
+new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:["class"]});
+setInterval(sync,1500);
+})();
 </script>
 </body>
 </html>
