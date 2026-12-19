@@ -31079,5 +31079,118 @@ new MutationObserver(run).observe(document.body,{childList:true,subtree:true});
 run();
 })();
 </script>
+<style id="identity-v21-step2-css">
+/* v2.1 step 2: honor-hall officers + entrance gate. Presentation only.
+   Site logo and team logos unchanged (owner decision 2026-12-19);
+   unit badges do NOT replace team logos. Rollback: ?v21_step2=0 */
+/* honor podium: real officer portraits instead of vector figures */
+.hb-figure{position:relative;display:block;margin:0 auto;width:58px}
+.hb-slot-1 .hb-figure{width:78px}
+.hb-slot-2 .hb-figure,.hb-slot-3 .hb-figure{width:66px}
+.hb-officer-img{display:block;width:100%;aspect-ratio:1;object-fit:cover;object-position:center 12%;
+ border-radius:999px 999px 14px 14px;border:2px solid rgba(192,149,75,.85);
+ background:radial-gradient(120% 90% at 50% 0%,#123a7d,#050B1E 72%);
+ box-shadow:0 10px 22px -10px rgba(0,0,0,.8)}
+.hb-slot-1 .hb-officer-img{border-color:#F5C451;box-shadow:0 0 0 2px rgba(245,196,81,.35),0 14px 28px -10px rgba(0,0,0,.85)}
+.hb-medal{position:absolute;bottom:-7px;inset-inline-end:-7px;width:27px;height:27px;object-fit:contain;
+ filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
+.hb-slot-1 .hb-medal{width:32px;height:32px}
+.hb-board.hb-play .hb-slot-1 .hb-figure{animation:hb-breathe 3s ease-in-out infinite}
+.hb-rest-av{flex:0 0 34px;width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:center 12%;
+ border:1.5px solid rgba(192,149,75,.8);background:radial-gradient(120% 90% at 50% 0%,#123a7d,#050B1E 72%)}
+@media(max-width:420px){
+ .hb-figure{width:48px}.hb-slot-1 .hb-figure{width:64px}
+ .hb-slot-2 .hb-figure,.hb-slot-3 .hb-figure{width:55px}
+ .hb-medal{width:22px;height:22px}.hb-slot-1 .hb-medal{width:26px;height:26px}
+}
+/* entrance gate: login modal = headquarters gate */
+#loginModal.v21-gate{background:linear-gradient(180deg,rgba(5,11,30,.62),rgba(5,11,30,.88)),
+ url("assets/identity/gate-v.webp") center 30%/cover no-repeat,#050B1E!important}
+@media(min-width:760px){#loginModal.v21-gate{background:linear-gradient(180deg,rgba(5,11,30,.55),rgba(5,11,30,.86)),
+ url("assets/identity/gate-h.webp") center 35%/cover no-repeat,#050B1E!important}}
+#loginModal .v21-gate-banner{position:relative;margin:-22px -22px 16px;height:138px;overflow:hidden;
+ border-radius:var(--radius-xl) var(--radius-xl) 0 0;background:#050B1E}
+#loginModal .v21-gate-banner img.v21-gate-img{width:100%;height:100%;object-fit:cover;object-position:center 32%;display:block}
+#loginModal .v21-gate-banner::after{content:"";position:absolute;inset-inline:0;bottom:0;height:4px;
+ background:linear-gradient(90deg,#E11D2E,#1E6BFF 50%,#E11D2E)}
+#loginModal .v21-gate-cap{position:absolute;inset-inline:0;bottom:0;padding:30px 18px 12px;color:#F4F7FF;
+ background:linear-gradient(180deg,transparent,rgba(5,11,30,.94));font-weight:900;font-size:1.18rem;
+ display:flex;align-items:center;gap:10px}
+#loginModal .v21-gate-cap img{width:44px;height:44px;object-fit:contain;flex:0 0 auto;
+ filter:drop-shadow(0 4px 10px rgba(0,0,0,.7))}
+#loginModal .v21-gate-cap small{display:block;font-size:.76rem;font-weight:700;color:#C7D2E0}
+#loginModal .modal-title{color:#0A1633!important}
+body.theme-dark #loginModal .modal-title{color:#F4F7FF!important}
+@media(max-width:420px){#loginModal .v21-gate-banner{height:118px}}
+@media(prefers-reduced-motion:reduce){.hb-board .hb-figure{animation:none!important}}
+</style>
+<script id="identity-v21-step2-js">
+(function(){
+if(/[?&](identity_v21|v21_step2)=0/.test(location.search))return;
+var MEDALS={1:"medal-gold",2:"medal-silver",3:"medal-bronze"};
+function officerImg(n,cls){
+ var img=document.createElement("img");
+ img.className=cls;img.loading="lazy";img.alt="";
+ img.src="assets/identity/officer-"+n+".webp";
+ return img;
+}
+function officers(){
+ document.querySelectorAll(".hb-slot").forEach(function(slot){
+  if(slot.dataset.v21officer)return;
+  var m=(slot.className.match(/hb-slot-(\d)/)||[])[1];
+  var svg=slot.querySelector("svg.hb-officer");
+  if(!m||!svg)return;
+  var rank=parseInt(m,10);
+  var fig=document.createElement("span");fig.className="hb-figure";
+  fig.appendChild(officerImg(((rank-1)%6)+1,"hb-officer-img"));
+  if(MEDALS[rank]){
+   var med=document.createElement("img");
+   med.className="hb-medal";med.loading="lazy";med.alt="";
+   med.src="assets/identity/"+MEDALS[rank]+".webp";
+   fig.appendChild(med);
+  }
+  svg.replaceWith(fig);
+  slot.dataset.v21officer="1";
+ });
+ document.querySelectorAll(".hb-rest-row").forEach(function(row){
+  if(row.dataset.v21officer)return;
+  var rn=row.querySelector(".hb-rn");
+  var rank=rn?parseInt(rn.textContent,10):0;
+  if(!rank)return;
+  row.insertBefore(officerImg(((rank-1)%6)+1,"hb-rest-av"),row.firstChild);
+  row.dataset.v21officer="1";
+ });
+}
+function gate(){
+ var modal=document.getElementById("loginModal");
+ if(!modal||modal.dataset.v21gate)return;
+ var box=modal.querySelector(".modal-box");
+ if(!box)return;
+ modal.classList.add("v21-gate");
+ var banner=document.createElement("div");banner.className="v21-gate-banner";
+ var img=document.createElement("img");img.className="v21-gate-img";img.alt="";
+ img.src="assets/identity/gate-h.webp";
+ var cap=document.createElement("div");cap.className="v21-gate-cap";
+ var logo=document.createElement("img");logo.alt="";
+ logo.src="assets/logo/glendale-naf-logo-256.webp?v=20261219-logo2";
+ var txt=document.createElement("span");
+ txt.textContent="بوابة المقر";
+ var sm=document.createElement("small");
+ sm.textContent="تصريح الدخول — Police Glendale NAF";
+ txt.appendChild(sm);
+ cap.appendChild(logo);cap.appendChild(txt);
+ banner.appendChild(img);banner.appendChild(cap);
+ box.insertBefore(banner,box.firstChild);
+ var title=document.getElementById("loginModalTitle");
+ if(title&&title.firstChild&&title.firstChild.nodeType===3)
+  title.firstChild.textContent="تصريح الدخول حسب الدور ";
+ modal.dataset.v21gate="1";
+}
+var busy=false;
+function run(){if(busy)return;busy=true;requestAnimationFrame(function(){busy=false;officers();gate();});}
+new MutationObserver(run).observe(document.body,{childList:true,subtree:true});
+run();
+})();
+</script>
 </body>
 </html>

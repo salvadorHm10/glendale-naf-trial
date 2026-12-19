@@ -105,4 +105,15 @@ for (const n of ["plaza-night-v","plaza-day-v","operations-v","honor-v","academy
   ok(`identity asset ${n} exists`, existsSync(new URL("../assets/identity/"+n+".webp", import.meta.url)));
 ok("police labels map", idx.includes('"الرئيسية":"المقر"') && idx.includes('"النتائج":"سجل الأداء"'));
 
+// v2.1 step 2: honor officers + entrance gate; logos unchanged
+ok("step2 layer present", idx.includes('id="identity-v21-step2-css"') && idx.includes('id="identity-v21-step2-js"'));
+ok("honor officers use officer portraits", idx.includes('"assets/identity/officer-"+n+".webp"') && idx.includes("hb-officer-img"));
+ok("honor medals 1-3", idx.includes('1:"medal-gold"') && idx.includes('2:"medal-silver"') && idx.includes('3:"medal-bronze"'));
+for (const n of ["officer-1","officer-2","officer-3","officer-4","officer-5","officer-6","medal-gold","medal-silver","medal-bronze","gate-v","gate-h"])
+  ok(`step2 asset ${n} exists`, existsSync(new URL("../assets/identity/"+n+".webp", import.meta.url)));
+ok("gate banner on login modal", idx.includes("v21-gate-banner") && idx.includes("بوابة المقر") && idx.includes('assets/identity/gate-h.webp'));
+ok("gate keeps site logo unchanged", idx.includes('logo.src="assets/logo/glendale-naf-logo-256.webp?v=20261219-logo2"'));
+ok("unit badges do not replace team logos", !/unit-(intelligence|tactical|patrol|supervision|badge-holders|field-training|special-operations)\.webp/.test(idx.split('identity-v21-step2')[1]||""));
+ok("step2 rollback flag", idx.includes("v21_step2"));
+
 console.log(`\n${pass} owner regression tests passed`);
