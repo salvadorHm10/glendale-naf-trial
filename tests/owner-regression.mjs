@@ -448,4 +448,12 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
     ok("extracted asset " + a, idx.includes(a) && sw.includes(a));
   ok("export waits for art decode", idx.includes("art.decode()"));
   ok("archive summary shadow flag", idx.includes("archive_summary_shadow=1")); }
+// Owner 2026-12-19 video: desktop page transition professional.
+{ ok("desktop-transition layer once",(idx.match(/desktop-transition-css/g)||[]).length===1&&(idx.match(/desktop-transition-js/g)||[]).length===1);
+  ok("desktop-transition rollback flag",idx.includes("desktop_transition=0"));
+  ok("desktop-transition enter fade-rise",idx.includes("@keyframes dt-rise")&&idx.includes("dt-enter"));
+  ok("desktop-transition reduced motion",idx.includes("prefers-reduced-motion:reduce")&&idx.includes(".dt-enter{animation:none"));
+  ok("desktop tab bar one place (perfFlow after nav)",idx.includes("nav.after(flow)"));
+  ok("desktop perf pick instant top, no smooth glide",idx.includes('window.innerWidth>820')&&idx.includes('behavior:"instant"'));
+  ok("phone perf scroll kept smooth",idx.includes('v.scrollIntoView({behavior:"smooth",block:"start"})')); }
 console.log(`\n${pass} owner regression tests passed`);

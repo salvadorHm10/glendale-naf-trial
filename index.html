@@ -29448,7 +29448,12 @@ function refresh(){
 function goTab(tab){
  document.body.classList.remove("home-mode");
  var btn=document.getElementById({schedule:"tabSchedule",teams:"tabTeams",supervision:"tabSupervision",officers:"tabOfficers",academy:"tabAcademy"}[tab]);
- if(btn)btn.click(); window.scrollTo({top:0,behavior:"smooth"});
+ if(btn)btn.click();
+ /* Owner 2026-12-19 video (desktop): no long smooth glide to the top
+    on page change; desktop lands at the top instantly under the
+    enter fade. Phones keep the smooth return. */
+ if(window.innerWidth>820){try{window.scrollTo({top:0,behavior:"instant"});}catch(e){window.scrollTo(0,0);}}
+ else window.scrollTo({top:0,behavior:"smooth"});
 }
 function goHome(){
  build();refresh();document.body.classList.add("home-mode");
@@ -32220,8 +32225,14 @@ function pick(c,scroll){
  var tab=document.getElementById(c==="teams"?"tabTeams":"tabSupervision");
  if(tab&&activeTab()!==c){suppress=true;tab.click();suppress=false;}
  sync();
- if(scroll){var v=document.getElementById(c==="teams"?"viewTeams":"perfFlow");
-  if(v)setTimeout(function(){v.scrollIntoView({behavior:"smooth",block:"start"});},60);}
+ if(scroll){
+  /* Owner 2026-12-19 video (desktop): the smooth scrollIntoView made
+     the whole page glide up after choosing — unprofessional. Desktop
+     jumps straight to the top under the enter fade (desktop-transition
+     layer); phones keep the gentle scroll to the chosen list. */
+  if(window.innerWidth>820){try{window.scrollTo({top:0,behavior:"instant"});}catch(e){window.scrollTo(0,0);}}
+  else{var v=document.getElementById(c==="teams"?"viewTeams":"perfFlow");
+   if(v)setTimeout(function(){v.scrollIntoView({behavior:"smooth",block:"start"});},60);}}
 }
 var TEAM_NAMES={FBI:"الفرقة الاستخباراتية",SOF:"القوات الخاصة",SWAT:"التدخل السريع",
  FTO:"التدريب الميداني",PPU:"حاملين الشارة"};
@@ -32998,6 +33009,78 @@ setInterval(syncOfficersEntry,1500);syncOfficersEntry();
 document.querySelectorAll("button").forEach(function(b){
   if(!b.textContent.trim()&&!b.getAttribute("aria-label")&&!b.querySelector("svg,img"))b.style.display="none";
 });
+})();
+</script>
+<style id="desktop-transition-css">
+/* Owner 2026-12-19 video (desktop mode): switching pages was an
+   instant cut and the content jumped/rised to the top with no
+   transition — "غير احترافي". Desktop viewer now lands at the top
+   instantly and the incoming page fades/rises in professionally.
+   Phones and logged-in roles untouched. Rollback ?desktop_transition=0 */
+@media(min-width:821px){
+ body.viewer-mode .dt-enter{animation:dt-rise .38s cubic-bezier(.22,.9,.28,1) both}
+ @keyframes dt-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+}
+@media(prefers-reduced-motion:reduce){
+ body.viewer-mode .dt-enter{animation:none!important}
+}
+</style>
+<script id="desktop-transition-js">
+(function(){
+if(/[?&]desktop_transition=0/.test(location.search))return;
+function desktop(){return window.innerWidth>820}
+function reduced(){return window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches}
+/* Keep the tab bar in ONE place on desktop: #perfFlow sits before the
+   hero, so in perf supervision/landing the tabs appeared BELOW the
+   honor board + tiles, while on teams/schedule they sit at the top —
+   the bar jumped between pages. Desktop: perfFlow after the tab bar.
+   Phone: original place (tab bar hidden in perf states there). */
+var wasDesktop=null;
+function place(){
+ var flow=document.getElementById("perfFlow");if(!flow)return;
+ var nav=document.querySelector(".nav-bar"),hero=document.getElementById("heroCard");
+ if(desktop()){if(nav&&flow.previousElementSibling!==nav)nav.after(flow);}
+ else if(hero&&flow.nextElementSibling!==hero)hero.parentNode.insertBefore(flow,hero);
+}
+function placeIfCrossed(){
+ var d=desktop();if(d===wasDesktop)return;wasDesktop=d;place();
+}
+place();wasDesktop=desktop();
+var rzT=null;
+window.addEventListener("resize",function(){clearTimeout(rzT);rzT=setTimeout(placeIfCrossed,120);});
+/* Professional enter: after a page switch, fade/rise the incoming
+   page in. Scroll already landed at the top instantly (perf pick /
+   goTab / v230 go), so nothing glides or jumps visibly. */
+function enter(){
+ if(!desktop()||reduced())return;
+ if(!document.body.classList.contains("viewer-mode"))return;
+ var targets=[];
+ if(document.body.classList.contains("home-mode")){
+  var h=document.getElementById("viewHome");if(h)targets.push(h);
+ }else{
+  if(document.body.classList.contains("perf-on")){
+   var f=document.getElementById("perfFlow");
+   if(f&&getComputedStyle(f).display!=="none")targets.push(f);
+  }
+  ["viewSchedule","viewSupervision","viewTeams","viewAcademy"].forEach(function(id){
+   var v=document.getElementById(id);
+   if(v&&!v.classList.contains("hidden"))targets.push(v);
+  });
+ }
+ targets.forEach(function(t){
+  t.classList.remove("dt-enter");void t.offsetWidth;t.classList.add("dt-enter");
+  t.addEventListener("animationend",function h2(){t.classList.remove("dt-enter");
+   t.removeEventListener("animationend",h2);});
+ });
+}
+document.addEventListener("click",function(e){
+ if(!e.target.closest||!desktop())return;
+ var hit=e.target.closest(".tab-btn,[data-goto-tab],[data-perf-choice],[data-v230],[data-nu],.ntp-tile,[data-goto-home]");
+ if(!hit)return;
+ /* same-tab click = deliberate scroll-to-top; leave it alone */
+ if(hit.classList&&hit.classList.contains("tab-btn")&&hit.classList.contains("active"))return;
+ setTimeout(function(){place();enter();},50);
+},true);
 })();
 </script>
 </body>
