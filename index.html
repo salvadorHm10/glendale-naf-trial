@@ -8969,12 +8969,10 @@ html.naf-restoring body #splashScreen{display:none!important}
 <input id="ac-vUrl" type="url" placeholder="https://www.youtube.com/watch?v=…">
 <label>أو اختر فيديو من جهازك (حتى 100MB — يُرفع تلقائياً عند ضغط «إضافة الفيديو»)</label>
 <input id="ac-vFile" type="file" accept="video/*">
-<button class="ac-btn ac-btn2" id="ac-vUpload" type="button">رفع الملف</button>
 <progress id="ac-vProg" max="100" value="0" hidden style="width:100%;height:14px"></progress>
 <div class="ac-msg" id="ac-upMsg" role="status"></div>
 <label>صورة مصغّرة للفيديو (اختياري — تُرفع تلقائياً عند ضغط «إضافة الفيديو»)</label>
 <input id="ac-vThumbFile" type="file" accept="image/*">
-<button class="ac-btn ac-btn2" id="ac-vThumbUpload" type="button">رفع الصورة المصغّرة</button>
 <div class="ac-msg" id="ac-vThumbMsg" role="status"></div>
 <img id="ac-vThumbPrev" alt="معاينة الصورة المصغّرة" hidden style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;margin-top:10px">
 <label>أو رابط صورة مصغّرة جاهز (Cloudinary فقط)</label>
@@ -29240,13 +29238,12 @@ function acUploadVideo(){return new Promise(resolve=>{
       AC_UPLOADED={url:url,storagePath:/^media\/[A-Za-z0-9_-]+(\/[A-Za-z0-9_-]+)*\.[A-Za-z0-9]+$/.test(sp)?sp:""};
       $("ac-vUrl").value=url;
       if(!$("ac-vTitle").value.trim())$("ac-vTitle").value=f.name.replace(/\.[^.]+$/,"").slice(0,120);
-      msg.className="ac-msg ok";msg.textContent="تم الرفع ✓ راجع العنوان والقسم ثم اضغط «إضافة الفيديو».";AC_VSIG=acFileSig(f);resolve(true);
+      msg.className="ac-msg ok";msg.textContent="تم رفع الفيديو ✓ جارٍ الإضافة…";AC_VSIG=acFileSig(f);resolve(true);
     }catch(err){msg.className="ac-msg err";msg.textContent="فشل الرفع: "+err.message;resolve(false)}
   };
   xhr.onerror=()=>{prog.hidden=true;msg.className="ac-msg err";msg.textContent="فشل الرفع — تحقق من الاتصال وحاول مجدداً.";resolve(false)};
   xhr.send(fd);
 });}
-$("ac-vUpload").addEventListener("click",()=>{acUploadVideo();});
 /* Thumbnail upload (owner 2026-12-19, trial): same unsigned preset,
    image endpoint; rules K already allow thumb on res.cloudinary.com. */
 $("ac-vThumbUrl").addEventListener("input",()=>{const u=$("ac-vThumbUrl").value.trim();
@@ -29268,12 +29265,11 @@ function acUploadThumb(){return new Promise(resolve=>{
       const url=String(j.secure_url);
       if(!/^https:\/\/res\.cloudinary\.com\//.test(url))throw new Error("رابط رفع غير متوقع");
       $("ac-vThumbUrl").value=url;$("ac-vThumbUrl").dispatchEvent(new Event("input"));
-      msg.className="ac-msg ok";msg.textContent="تم رفع الصورة المصغّرة ✓ ستُحفظ مع الفيديو عند الإضافة.";AC_TSIG=acFileSig(f);resolve(true);
+      msg.className="ac-msg ok";msg.textContent="تم رفع الصورة المصغّرة ✓ جارٍ الإضافة…";AC_TSIG=acFileSig(f);resolve(true);
     }catch(err){msg.className="ac-msg err";msg.textContent="فشل رفع الصورة: "+err.message;resolve(false)}};
   xhr.onerror=()=>{msg.className="ac-msg err";msg.textContent="فشل رفع الصورة — تحقق من الاتصال.";resolve(false)};
   xhr.send(fd);
 });}
-$("ac-vThumbUpload").addEventListener("click",()=>{acUploadThumb();});
 $("ac-vPublish").addEventListener("click",async()=>{
   const msg=$("ac-pubMsg"),btn=$("ac-vPublish");
   if(AC_BUSY)return;AC_BUSY=true;btn.disabled=true;msg.className="ac-msg";

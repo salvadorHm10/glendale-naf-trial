@@ -420,4 +420,9 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("audit-fix no ctrl-k label",idx.includes("html body .cmdk-kbd"));
   ok("audit-fix officers entry sync",idx.includes("syncOfficersEntry"));
   ok("audit-fix bottom clearance",idx.includes("padding-bottom:calc(92px")); }
+// Owner 2026-12-19: manual upload buttons removed; add auto-uploads.
+{ for (const [name, html] of [["index", idx], ["academy", acd]]) {
+  ok("no manual upload buttons " + name, !html.includes(">رفع الملف</button>") && !html.includes(">رفع الصورة المصغّرة</button>") && !html.includes("vUpload") && !html.includes("vThumbUpload"));
+  ok("auto upload fns kept " + name, html.includes("جارٍ رفع الفيديو ثم الإضافة تلقائياً") && html.includes(">إضافة الفيديو</button>"));
+} }
 console.log(`\n${pass} owner regression tests passed`);

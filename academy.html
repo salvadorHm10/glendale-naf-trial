@@ -119,12 +119,10 @@ dialog::backdrop{background:rgba(0,0,0,.75)}dialog iframe,dialog video{width:100
 <input id="vUrl" type="url" placeholder="https://www.youtube.com/watch?v=…">
 <label>أو اختر فيديو من جهازك (حتى 100MB — يُرفع تلقائياً عند ضغط «إضافة الفيديو»)</label>
 <input id="vFile" type="file" accept="video/*">
-<button class="btn btn2" id="vUpload" type="button">رفع الملف</button>
 <progress id="vProg" max="100" value="0" hidden style="width:100%;height:14px"></progress>
 <div class="msg" id="upMsg" role="status"></div>
 <label>صورة مصغّرة للفيديو (اختياري — تُرفع تلقائياً عند ضغط «إضافة الفيديو»)</label>
 <input id="vThumbFile" type="file" accept="image/*">
-<button class="btn btn2" id="vThumbUpload" type="button">رفع الصورة المصغّرة</button>
 <div class="msg" id="vThumbMsg" role="status"></div>
 <img id="vThumbPrev" alt="معاينة الصورة المصغّرة" hidden style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;margin-top:10px">
 <label>أو رابط صورة مصغّرة جاهز (Cloudinary فقط)</label>
@@ -403,13 +401,12 @@ function uploadVideo(){return new Promise(resolve=>{
       UPLOADED={url:url,storagePath:/^media\/[A-Za-z0-9_-]+(\/[A-Za-z0-9_-]+)*\.[A-Za-z0-9]+$/.test(sp)?sp:""};
       $("vUrl").value=url;
       if(!$("vTitle").value.trim())$("vTitle").value=f.name.replace(/\.[^.]+$/,"").slice(0,120);
-      msg.className="msg ok";msg.textContent="تم الرفع ✓ راجع العنوان والقسم ثم اضغط «إضافة الفيديو».";VSIG=fileSig(f);resolve(true);
+      msg.className="msg ok";msg.textContent="تم رفع الفيديو ✓ جارٍ الإضافة…";VSIG=fileSig(f);resolve(true);
     }catch(err){msg.className="msg err";msg.textContent="فشل الرفع: "+err.message;resolve(false)}
   };
   xhr.onerror=()=>{prog.hidden=true;msg.className="msg err";msg.textContent="فشل الرفع — تحقق من الاتصال وحاول مجدداً.";resolve(false)};
   xhr.send(fd);
 });}
-$("vUpload").addEventListener("click",()=>{uploadVideo();});
 /* Thumbnail upload (owner 2026-12-19, trial): same unsigned preset,
    image endpoint; rules K already allow thumb on res.cloudinary.com. */
 $("vThumbUrl").addEventListener("input",()=>{const u=$("vThumbUrl").value.trim();
@@ -431,12 +428,11 @@ function uploadThumb(){return new Promise(resolve=>{
       const url=String(j.secure_url);
       if(!/^https:\/\/res\.cloudinary\.com\//.test(url))throw new Error("رابط رفع غير متوقع");
       $("vThumbUrl").value=url;$("vThumbUrl").dispatchEvent(new Event("input"));
-      msg.className="msg ok";msg.textContent="تم رفع الصورة المصغّرة ✓ ستُحفظ مع الفيديو عند الإضافة.";TSIG=fileSig(f);resolve(true);
+      msg.className="msg ok";msg.textContent="تم رفع الصورة المصغّرة ✓ جارٍ الإضافة…";TSIG=fileSig(f);resolve(true);
     }catch(err){msg.className="msg err";msg.textContent="فشل رفع الصورة: "+err.message;resolve(false)}};
   xhr.onerror=()=>{msg.className="msg err";msg.textContent="فشل رفع الصورة — تحقق من الاتصال.";resolve(false)};
   xhr.send(fd);
 });}
-$("vThumbUpload").addEventListener("click",()=>{uploadThumb();});
 $("vPublish").addEventListener("click",async()=>{
   const msg=$("pubMsg"),btn=$("vPublish");
   if(BUSY)return;BUSY=true;btn.disabled=true;msg.className="msg";
