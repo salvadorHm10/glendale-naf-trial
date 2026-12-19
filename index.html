@@ -31415,5 +31415,84 @@ body .v230-top{right:calc(12px + env(safe-area-inset-right))!important;left:auto
  body .v230-top{bottom:20px!important}
 }
 </style>
+
+<!-- complaint-chat-2026-12-19 (trial only): owner video order — opening
+     complaint shows a chat from POLICE GLENDALE NAF with logo, auto
+     welcome reply and quick options. Same fields/IDs/send logic and
+     complaints collection; presentation only. Rollback: delete block. -->
+<style id="complaint-chat-css">
+#nafComplaintBack .naf-modal{padding:0!important;overflow:hidden;border-radius:22px!important;max-width:440px;width:calc(100vw - 24px)}
+#nafComplaintBack h3,#nafComplaintBack .naf-sub{display:none!important}
+.cc-head{display:flex;align-items:center;gap:12px;padding:14px 16px;background:linear-gradient(135deg,#0B2A5B,#051531);color:#fff;border-bottom:2px solid #F5C451}
+.cc-head img{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid #F5C451;background:#051531}
+.cc-head b{font-size:1rem;letter-spacing:.4px;display:block}
+.cc-head small{color:#BFD4F5;display:flex;align-items:center;gap:6px}
+.cc-head small::before{content:"";width:8px;height:8px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 3px rgba(34,197,94,.25)}
+.cc-body{padding:16px;background:linear-gradient(180deg,rgba(11,42,91,.06),transparent);display:flex;flex-direction:column;gap:10px;max-height:46vh;overflow:auto}
+.cc-msg{align-self:flex-start;max-width:88%;background:var(--card,#fff);border:1px solid var(--border,#dbe4f0);border-radius:16px;border-start-start-radius:4px;padding:10px 13px;line-height:1.7;font-size:.93rem;box-shadow:0 4px 14px -8px rgba(5,21,49,.35)}
+.cc-msg.me{align-self:flex-end;background:linear-gradient(135deg,#123A7A,#0B2A5B);color:#fff;border:none;border-radius:16px;border-end-end-radius:4px}
+.cc-msg .cc-auto{display:block;font-size:.68rem;color:#B8860B;font-weight:800;margin-bottom:2px}
+.cc-typing{align-self:flex-start;background:var(--card,#fff);border:1px solid var(--border,#dbe4f0);border-radius:16px;padding:10px 14px;display:none;gap:4px}
+.cc-typing.on{display:flex}.cc-typing i{width:7px;height:7px;border-radius:50%;background:#8aa6cc;animation:ccb 1s infinite}
+.cc-typing i:nth-child(2){animation-delay:.15s}.cc-typing i:nth-child(3){animation-delay:.3s}
+@keyframes ccb{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-4px);opacity:1}}
+@media(prefers-reduced-motion:reduce){.cc-typing i{animation:none}}
+.cc-chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 6px}
+.cc-chip{border:1.5px solid #123A7A;color:#123A7A;background:transparent;border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer;min-height:40px}
+.cc-chip.sel{background:linear-gradient(135deg,#123A7A,#051531);color:#F5C451;border-color:#F5C451}
+html[data-theme="dark"] .cc-chip,body.dark .cc-chip{color:#BFD4F5;border-color:#3D6DB5}
+#nafComplaintBack .naf-field{padding:0 16px}
+#nafComplaintBack .naf-field:has(#nafComplaintCat){display:none!important}
+#nafComplaintBack .naf-actions{padding:6px 16px 16px}
+#nafComplaintText{border-radius:16px!important;min-height:84px}
+#nafComplaintSend{border-radius:999px!important}
+</style>
+<script id="complaint-chat-js">
+(function(){
+ var CATS=["مشكلة تقنية","بيانات / نتائج","مواعيد وتدريبات","صلاحيات ودخول","اقتراح","أخرى"];
+ function build(){
+  var back=document.getElementById('nafComplaintBack'); if(!back) return false;
+  var modal=back.querySelector('.naf-modal'); if(!modal||modal.dataset.cc) return !!modal;
+  modal.dataset.cc='1';
+  var head=document.createElement('div'); head.className='cc-head';
+  head.innerHTML='<img src="assets/logo/glendale-naf-logo-256.webp?v=20261219-logo2" alt="شعار Police Glendale NAF"><div><b>POLICE GLENDALE NAF</b><small>رد تلقائي — القيادة تستلم رسالتك</small></div>';
+  modal.insertBefore(head,modal.firstChild);
+  var body=document.createElement('div'); body.className='cc-body'; body.id='ccBody';
+  body.innerHTML='<div class="cc-typing" id="ccTyping"><i></i><i></i><i></i></div>';
+  head.after(body);
+  var chips=document.createElement('div'); chips.className='cc-chips'; chips.id='ccChips';
+  CATS.forEach(function(c){var b=document.createElement('button');b.type='button';b.className='cc-chip';b.textContent=c;
+   b.onclick=function(){var sel=document.getElementById('nafComplaintCat'); if(sel)sel.value=c;
+    chips.querySelectorAll('.cc-chip').forEach(function(x){x.classList.toggle('sel',x===b)});
+    addMsg(c,true); setTimeout(function(){addMsg('تمام، اخترت «'+c+'». اكتب تفاصيل رسالتك في الأسفل واضغط إرسال، وستصل إلى القيادة مباشرة.');},450);
+    var t=document.getElementById('nafComplaintText'); if(t)t.focus();};
+   chips.appendChild(b);});
+  body.after(chips);
+  var ta=document.getElementById('nafComplaintText');
+  if(ta)ta.placeholder='اكتب رسالتك إلى القيادة…';
+  var send=document.getElementById('nafComplaintSend');
+  if(send)send.textContent='إرسال الرسالة';
+  return true;
+ }
+ function addMsg(text,me){var body=document.getElementById('ccBody');if(!body)return;
+  var d=document.createElement('div');d.className='cc-msg'+(me?' me':'');
+  if(!me){var a=document.createElement('span');a.className='cc-auto';a.textContent='رد تلقائي';d.appendChild(a);}
+  d.appendChild(document.createTextNode(text));body.appendChild(d);body.scrollTop=body.scrollHeight;}
+ var greeted=false;
+ function greet(){ if(greeted)return; greeted=true;
+  var ty=document.getElementById('ccTyping'); if(ty)ty.classList.add('on');
+  setTimeout(function(){ if(ty)ty.classList.remove('on');
+   addMsg('أهلاً بك في مقر Police Glendale NAF. هذه دردشة الشكاوى والرسائل إلى القيادة.');
+   setTimeout(function(){addMsg('اختر موضوع رسالتك من الخيارات التالية، ثم اكتب التفاصيل وسنستلمها فوراً.');},500);
+  },700);
+ }
+ var iv=setInterval(function(){ if(build()){clearInterval(iv);
+   var back=document.getElementById('nafComplaintBack');
+   new MutationObserver(function(){ if(back.classList.contains('open'))greet(); })
+     .observe(back,{attributes:true,attributeFilter:['class']});
+ }},300);
+ setTimeout(function(){clearInterval(iv)},20000);
+})();
+</script>
 </body>
 </html>

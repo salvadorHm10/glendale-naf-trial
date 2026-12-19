@@ -219,4 +219,13 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("up-arrow pinned right", idx.includes("body .v230-top{right:calc(12px + env(safe-area-inset-right))!important;left:auto!important;"));
   ok("both floaters same level", (idx.match(/bottom:calc\(var\(--pf-nav,76px\) \+ 12px \+ env\(safe-area-inset-bottom\)\)!important\}/g)||[]).length>=2);
 }
+// Owner video 2026-12-19: complaint opens as chat from POLICE GLENDALE
+// NAF with logo, auto welcome reply and quick options.
+{
+  ok("complaint chat layer once", (idx.match(/complaint-chat-css/g)||[]).length===1);
+  ok("chat header sender + logo", idx.includes("POLICE GLENDALE NAF</b>") && idx.includes("glendale-naf-logo-256.webp"));
+  ok("auto welcome reply", idx.includes("أهلاً بك في مقر Police Glendale NAF") && idx.includes("رد تلقائي"));
+  ok("quick options set category", idx.includes("cc-chip") && idx.includes("sel.value=c"));
+  ok("same send fields kept", idx.includes('id="nafComplaintText"') && idx.includes('id="nafComplaintSend"'));
+}
 console.log(`\n${pass} owner regression tests passed`);
