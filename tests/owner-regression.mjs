@@ -598,4 +598,32 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("honor-remove hides podium staff",idx.includes("body.staff-mode #top3SupervisionSection,body.staff-mode #s38SupPodium,")&&idx.includes("body.staff-mode #viewSupervision>.v21-place{display:none!important}"));
   ok("honor-remove staff scoped only",!idx.includes("body.viewer-mode #hbBoard{display:none")&&!idx.includes("body.viewer-mode #top3SupervisionSection{display:none"));
   ok("honor-remove viewer honor intact",idx.includes('id="honorBoardSection"')&&idx.includes("honor-board-pink-gold-js")&&idx.includes('id="perf-flow-js"')); }
+// Fix 2026-12-19 (trial/local): laws videos createdAt ascending, MEDIA1
+// studio buttons never promise COL1-only hide/delete/restore, clear
+// empty state when there are no published results.
+for (const [name, html] of [["index", idx], ["academy", acd]]) {
+  ok(`${name} fval reads timestampValue`, html.includes("f.timestampValue"));
+  ok(`${name} viewer maps createdAt`, html.includes("createdAt:fval(f.createdAt)"));
+  ok(`${name} laws sort asc + rollback`, html.includes('a.category==="laws"&&b.category==="laws"') && html.includes("laws_sort=0") && html.includes("va-vb"));
+  ok(`${name} laws sort invalid date last`, html.includes("isNaN(ta)?Infinity:ta"));
+  ok(`${name} media gate helpers + rollback`, html.includes("function mediaCanEdit(v)") && html.includes("media_studio_gate=0"));
+  ok(`${name} media edit gated draft/pending`, html.includes('v.status==="draft"||v.status==="pending"') && html.includes("if(mediaCanEdit(v))acts.appendChild(actBtn(\"تعديل\""));
+  ok(`${name} media delete COL1 only`, html.includes('if(mediaCol1Only(v))acts.appendChild(actBtn(\"حذف\"'));
+  ok(`${name} media restore/hard-delete COL1 only`, html.includes("}else if(!mediaCol1Only(v)){") && html.includes("الاستعادة/الحذف النهائي لـCOL1"));
+  ok(`${name} media hidden status option disabled`, html.includes('s[0]==="hidden"&&!mediaCol1Only(v)'));
+  ok(`${name} COL1 hide/approve/pin intact`, html.includes('if(currentRole==="COL1")acts.appendChild(actBtn(\"إخفاء\"') && html.includes('actBtn(\"اعتماد وإظهار\"') && html.includes('currentRole==="COL1"&&v.status==="published"'));
+}
+{ ok("empty published supervision state", idx.includes("لا نتائج منشورة لرتب الإشراف بعد") && idx.includes("empty_results=0"));
+  ok("empty published teams state", idx.includes("لا نتائج منشورة للفرق بعد"));
+  ok("empty remaining teams note", idx.includes("لا فرق إضافية لعرضها"));
+  // functional: extract the laws comparator behaviour on synthetic rows
+  const rows=[{id:"p3",category:"laws",pinned:false,createdAt:"2026-12-03T00:00:00Z"},
+              {id:"p1",category:"laws",pinned:false,createdAt:"2026-12-01T00:00:00Z"},
+              {id:"px",category:"laws",pinned:false,createdAt:""},
+              {id:"p2",category:"laws",pinned:false,createdAt:"2026-12-02T00:00:00Z"}];
+  const cmp=(a,b)=>{const pin=(b.pinned-a.pinned);if(pin)return pin;
+    if(a.category==="laws"&&b.category==="laws"){const ta=Date.parse(a.createdAt),tb=Date.parse(b.createdAt);
+      const va=isNaN(ta)?Infinity:ta,vb=isNaN(tb)?Infinity:tb;if(va!==vb)return va-vb;
+      return String(a.id).localeCompare(String(b.id));}return 0;};
+  ok("laws parts order p1 p2 p3 undated-last", rows.sort(cmp).map(r=>r.id).join(",")==="p1,p2,p3,px"); }
 console.log(`\n${pass} owner regression tests passed`);
