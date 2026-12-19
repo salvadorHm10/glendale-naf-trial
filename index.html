@@ -32025,7 +32025,7 @@ body.perf-on.perf-teams #top3TeamsContainer .rank-1 .s40-card-logo{
    1-6 flat (screenshot 2 shape) only. Scene/honor/tiles wait on the
    landing; سجل الأداء in the bottom bar returns there. */
 body.perf-on.perf-teams .perf-scene,body.perf-on.perf-teams #perfStarSlot,
-body.perf-on.perf-teams .perf-choice,body.perf-on.perf-teams .nav-bar,
+body.perf-on.perf-teams .nav-bar,
 body.perf-on.perf-teams #top3Last3WeeksTeams,body.perf-on.perf-teams footer,
 body.perf-on.perf-teams .site-footer,
 body.perf-on.perf-teams #viewerRemainingTeamsList{display:none!important}
@@ -32053,13 +32053,16 @@ body.perf-on.perf-teams #perfAllTeams{display:block}
 /* Owner 2026-12-19: supervision choice = independent page, no banner:
    honor top five only, then جميع التقييمات only. */
 body.perf-on.perf-supervision .perf-scene,body.perf-on.perf-supervision #perfStarSlot,
-body.perf-on.perf-supervision .perf-choice,body.perf-on.perf-supervision .nav-bar,
+body.perf-on.perf-supervision .nav-bar,
 body.perf-on.perf-supervision #top3SupervisionSection,
 body.perf-on.perf-supervision #top3Last3WeeksSup,
 body.perf-on.perf-supervision #kpiSection,body.perf-on.perf-supervision footer,
 body.perf-on.perf-supervision .site-footer,
 body.perf-on.perf-supervision #perfFlow .hb-rest{display:none!important}
 @media(prefers-reduced-motion:reduce){.perf-choice button{transition:none!important}}
+/* Owner 2026-12-19: choice tiles stay pinned under the podium (teams)
+   and under the honor five (supervision) so switching needs no return
+   to the landing. JS moves the tiles under #top3TeamsSection. */
 </style>
 <script id="perf-flow-js">
 (function(){
@@ -32213,7 +32216,11 @@ function sync(){
   if(star){store(star);var ss=document.getElementById("perfStarSlot");
    if(star.parentNode!==ss)ss.appendChild(star);}
  }else{restore(hb);restore(star);}
- f.querySelectorAll("[data-perf-choice]").forEach(function(b){
+ var ch=document.querySelector(".perf-choice"); /* may sit under podium */
+ if(ch&&on&&choice==="teams"){var pod=document.getElementById("top3TeamsSection");
+  if(pod&&ch.previousElementSibling!==pod)pod.after(ch);}
+ else if(ch&&ch.parentNode!==f)f.appendChild(ch);
+ document.querySelectorAll("[data-perf-choice]").forEach(function(b){
   b.setAttribute("aria-pressed",b.dataset.perfChoice===choice?"true":"false");});
  var title=document.querySelector("#top3TeamsSection .panel-title");
  if(title){

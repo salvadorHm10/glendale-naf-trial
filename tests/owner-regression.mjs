@@ -314,4 +314,10 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("academy banner+hero hidden off home",idx.includes("#viewAcademy:has(>#ac-s-home:not(.on))>.v21-place")&&idx.includes("#viewAcademy:has(>#ac-s-home:not(.on))>.ac-hero{display:none!important}"));
   ok("standalone academy hero hidden off home",acd.includes("body:has(#s-home:not(.on)) main>.hero{display:none!important}"));
 }
+// Owner 2026-12-19: choice tiles pinned under podium / honor five.
+{
+  ok("perf tiles not hidden after choice",!idx.includes("body.perf-on.perf-teams .perf-choice")&&!idx.includes("body.perf-on.perf-supervision .perf-choice"));
+  ok("perf tiles moved under podium",idx.includes('if(pod&&ch.previousElementSibling!==pod)pod.after(ch);'));
+  ok("perf tiles return to flow otherwise",idx.includes("else if(ch&&ch.parentNode!==f)f.appendChild(ch);"));
+}
 console.log(`\n${pass} owner regression tests passed`);
