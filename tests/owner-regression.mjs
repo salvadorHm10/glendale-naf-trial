@@ -374,4 +374,16 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("ops countdown hidden respected",idx.includes("#nextAppointmentCard.ops-cd.hidden{display:none!important}"));
   ok("ops countdown rollback flag",idx.includes("ops_cd=0"));
 }
+// Owner 2026-12-19: professional media studio (search + edit videos).
+{
+  for (const [name, html] of [["index", idx], ["academy", acd]]) {
+    ok("pro-studio layer once " + name, (html.match(/pro-studio-css/g) || []).length === 1 && (html.match(/pro-studio-js/g) || []).length === 1);
+    ok("pro-studio rollback flag " + name, html.includes("pro_studio=0"));
+    ok("pro-studio search+filter+sort " + name, html.includes("ps-search") && html.includes("سلة المحذوفات") && html.includes("الأحدث أولاً"));
+    ok("pro-studio edit drawer patch " + name, html.includes("تعديل الفيديو") && html.includes("updateMask.fieldPaths=") && html.includes('method:"PATCH"'));
+    ok("pro-studio soft delete + restore " + name, html.includes('status:{stringValue:"deleted"}') && html.includes("deletedAt:{nullValue:null}"));
+    ok("pro-studio staging guard " + name, html.includes('c.projectId==="glendale-naf-staging"'));
+    ok("pro-studio no download feature " + name, !html.includes("fl_attachment") && html.includes('controlsList","nodownload"'));
+  }
+}
 console.log(`\n${pass} owner regression tests passed`);
