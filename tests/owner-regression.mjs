@@ -574,4 +574,14 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("perf-split teams caption renamed/restored",idx.includes('var want=split?"تقييم الفرق":cap.dataset.perfOrig;'));
   ok("perf-split viewer perf flow intact",idx.includes('id="perf-flow-js"')&&idx.includes('"النتائج":"سجل الأداء"'));
   ok("perf-split six titles fit css",idx.includes("body.lead-perf-split .nu-nav-item{font-size:10.5px!important")); }
+// Owner 2026-12-19: delete رتب الإشراف board from the cockpit for all
+// staff accounts; viewer keeps it in سجل الأداء.
+{ ok("sup-remove layer once",(idx.match(/sup-remove-staff-css/g)||[]).length===1&&(idx.match(/sup-remove-staff-js/g)||[]).length===1);
+  ok("sup-remove rollback flag",idx.includes("sup_staff=0"));
+  ok("sup-remove hides staff entries",idx.includes('body.staff-mode #tabSupervision,body.staff-mode .nu-nav-item[data-nu="supervision"]')&&idx.includes('body.staff-mode [data-goto-tab="supervision"]{display:none!important}'));
+  ok("sup-remove hides staff panel",idx.includes("body.staff-mode #viewSupervision{display:none!important}"));
+  ok("sup-remove guards activation",idx.includes("closest('#tabSupervision,[data-goto-tab=\"supervision\"],.nu-nav-item[data-nu=\"supervision\"]')"));
+  ok("sup-remove sheet entry removed",idx.includes('trim()==="رتب الإشراف")b.remove()'));
+  ok("sup-remove landing redirect",idx.includes('a.id==="tabSupervision")goLanding()'));
+  ok("sup-remove viewer supervision intact",idx.includes('id="viewSupervision"')&&idx.includes('id="tabSupervision"')&&idx.includes('id="perf-flow-js"')); }
 console.log(`\n${pass} owner regression tests passed`);
