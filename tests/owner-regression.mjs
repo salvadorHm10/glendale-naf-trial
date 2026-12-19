@@ -584,7 +584,9 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("sched-btns semantic colours",idx.includes(".btn#dedicatedAddScheduleBtn{order:1;background:#15803d")&&idx.includes(".btn#hideScheduleBtn{order:3;background:#b45309")&&idx.includes(".btn#copyScheduleSummaryBtn{order:5;background:#0f766e")&&idx.includes('background:#217346')&&idx.includes('background:#854d0e'));
   ok("sched-btns publish royal gold",idx.includes("linear-gradient(135deg,#0B3D91,#082C6B)")&&idx.includes("border:2px solid #C0954B"));
   ok("sched-btns reset danger outline both themes",idx.includes("color:#b91c1c!important;border:1.5px solid #dc2626")&&idx.includes("body.theme-dark #viewSchedule .panel-header .btn#dedicatedResetScheduleBtn"));
-  ok("sched-btns touch 48px",idx.includes("body #viewSchedule .panel-header .btn{min-height:48px!important")); }
+  ok("sched-btns touch 48px",idx.includes("body #viewSchedule .panel-header .btn{min-height:48px!important"));
+  ok("sched-btns viewer three harmonised navy gold",idx.includes("body.viewer-mode #viewSchedule .panel-header .btn#copyScheduleSummaryBtn{background:linear-gradient(135deg,#123E7C,#0B2A5B)")&&idx.includes('body.viewer-mode #viewSchedule .panel-header .btn.btn-cyan[data-export-table="schedule"]{background:linear-gradient(135deg,#0B3D91,#082C6B)')&&idx.includes('body.viewer-mode #viewSchedule .panel-header .btn.btn-cyan[data-export-image-btn="schedule"]{background:linear-gradient(135deg,#1B4F9C,#0B2A5B)'));
+  ok("sched-btns staff colours unchanged",idx.includes(".btn#copyScheduleSummaryBtn{order:5;background:#0f766e")&&idx.includes('background:#217346')&&idx.includes('background:#854d0e')); }
 // Owner correction 2026-12-19: restore رتب الإشراف page in the cockpit
 // (sup-remove-staff deleted); delete ONLY لوحة الشرف (honor/podium with
 // supervision leaders) from the cockpit for staff; viewer keeps it.
