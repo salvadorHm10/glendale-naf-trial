@@ -244,4 +244,17 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("supervision cards tighter",idx.includes("#viewSupervision .viewer-all-list{gap:6px!important}")&&idx.includes("#viewSupervision .viewer-row-card{padding:8px 10px!important"));
   ok("honor cards tighter",idx.includes("#honorBoardSection .honor-grid{gap:6px!important}"));
 }
+// Owner 2026-12-19: desktop top bar/titles/logos + refresh restore no flicker.
+{
+  ok("desktop-topbar layer once",(idx.match(/desktop-topbar-titles-css/g)||[]).length===1);
+  ok("header one row no wrap",idx.includes("body .top-header{flex-wrap:nowrap!important"));
+  ok("VIEWER chip hidden respected",idx.includes("body .top-header #roleChip.hidden"));
+  ok("week single dot",idx.includes("body .top-header #weekNumberBadge::before{content:none!important}"));
+  ok("clock dot clear of seconds",idx.includes("#liveClockBadge::before{left:9px!important"));
+  ok("tab icons real size no padding",idx.includes(".tab-btn svg{width:22px!important;height:22px!important;max-width:22px!important;max-height:22px!important;\n  padding:0!important"));
+  ok("home+academy icons injected",idx.includes('tabHome:')&&idx.includes('tabAcademy:'));
+  ok("refresh restore head gate",idx.includes("refresh-restore-css")&&idx.includes('naf_page_v21')&&idx.includes("naf-restoring"));
+  ok("splash skipped on restore",idx.includes("html.naf-restoring body #splashScreen{display:none!important}"));
+  ok("page saver + restore enforcement",idx.includes("refresh-restore-saver-js")&&idx.includes("restore enforcement"));
+}
 console.log(`\n${pass} owner regression tests passed`);

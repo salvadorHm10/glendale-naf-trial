@@ -8582,6 +8582,60 @@ window.__NAF_BUILD__="audit92-stages2-6-client";
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
+<!-- refresh-restore-2026-12-19 (trial only): owner "keep the page on
+     refresh, no flicker". Runs in <head> before first paint: resolves
+     saved theme + page, paints matching background, skips splash on
+     restore, holds body invisible (matching bg) until theme+page are
+     actually applied, then fades in once. Failsafe reveals anyway. -->
+<style id="refresh-restore-css">
+html{background:#eef2f8}
+html[data-naf-theme="dark"]{background:#060b14}
+html.naf-restoring body{opacity:0!important}
+html.naf-ready body{opacity:1!important;transition:opacity .14s ease-out}
+html.naf-restoring body #splashScreen{display:none!important}
+@media(prefers-reduced-motion:reduce){html.naf-ready body{transition:none}}
+</style>
+<script id="refresh-restore-js">
+(function(){
+ var d=document.documentElement;
+ try{
+  var pref=null;try{pref=localStorage.getItem("glendale_theme_pref_v1");}catch(_){}
+  var role=null;try{role=sessionStorage.getItem("glendale_active_role");}catch(_){}
+  var theme=pref==="light"||pref==="dark"?pref:pref==="auto"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):(role?"dark":"light");
+  d.dataset.nafTheme=theme;
+  d.style.background=theme==="dark"?"#060b14":"#eef2f8";
+  var page=null;try{page=localStorage.getItem("naf_page_v21");}catch(_){}
+  if(!page){try{page=sessionStorage.getItem("glendale_active_tab");}catch(_){}}
+  var allowed={home:1,schedule:1,supervision:1,teams:1,officers:1,academy:1};
+  if(!allowed[page])page=null;
+  if(page)d.dataset.nafPage=page;
+  if(page&&page!=="home"){try{sessionStorage.setItem("glendale_active_tab",page);}catch(_){}}
+  var navType="navigate";
+  try{var nav=performance.getEntriesByType("navigation")[0];if(nav)navType=nav.type;}catch(_){}
+  if(page||navType==="reload")d.classList.add("naf-restoring");
+  if("scrollRestoration" in history)history.scrollRestoration="manual";
+  var t0=Date.now();
+  var iv=setInterval(function(){
+   var b=document.body;if(!b)return;
+   var themed=b.classList.contains("theme-light")||b.classList.contains("theme-dark");
+   var pageOk=true;
+   if(page==="home")pageOk=b.classList.contains("home-mode");
+   else if(page){
+     var id={schedule:"tabSchedule",supervision:"tabSupervision",teams:"tabTeams",officers:"tabOfficers",academy:"tabAcademy"}[page];
+     var btn=document.getElementById(id);
+     pageOk=!b.classList.contains("home-mode")&&!!btn&&btn.classList.contains("active");
+   }
+   if((themed&&pageOk)||Date.now()-t0>1800){
+     clearInterval(iv);
+     if(navType==="reload"){try{var y=+sessionStorage.getItem("naf_scroll_v21");if(y>0)scrollTo(0,y);}catch(_){}}
+     d.classList.add("naf-ready");
+     setTimeout(function(){d.classList.remove("naf-restoring");},220);
+   }
+  },30);
+ }catch(_){d.classList.add("naf-ready");}
+})();
+</script>
+<noscript><style>html.naf-restoring body{opacity:1!important}</style></noscript>
 </head>
 <body>
     <!-- Splash screen (v16.3.22) — loading screen like the OneState promo page -->
@@ -31340,7 +31394,7 @@ body .top-header .tb-chips{display:none!important}
 /* desktop: roomier, centered measure, subtitle + clock visible */
 @media(min-width:1024px){
  body .top-header{min-height:62px!important;padding-inline:max(28px,calc((100vw - 1480px)/2))!important}
- body .top-header .brand-logo-img{width:42px!important;height:42px!important;flex-basis:42px!important}
+ body .top-header .brand-logo-img{width:42px!important;height:42px!important;min-height:42px!important;max-height:42px!important;flex-basis:42px!important}
  body .top-header .brand-title{font-size:17px!important}
  body .top-header #loginBtn{height:40px!important;padding:0 22px!important;font-size:14px!important}
  body .top-header #themeToggleBtn,body .top-header #drawerBtn{width:40px!important;height:40px!important}
@@ -31612,6 +31666,146 @@ html[data-theme="dark"] .cc-date,body.dark .cc-date{background:#0D2142;border-co
  #viewSupervision .viewer-row-card{padding:7px 9px!important}
 }
 </style>
+<!-- desktop-topbar-titles-2026-12-19 (trial only): owner desktop-mode
+     screenshot 06:57. Header wrapped to two rows with a void, VIEWER chip
+     forced visible, double live dots, clock dot over the seconds, search
+     label clipped, tab icons shrunk to coloured dots (24px box + 10px
+     padding), home/academy tabs iconless, giant empty tab cards, small
+     page titles. One desktop layer >=641px; phone untouched.
+     Presentation only. Rollback: delete block. -->
+<style id="desktop-topbar-titles-css">
+@media(min-width:641px){
+ /* ---- top bar: ONE row at every desktop width, no wrap, no void ---- */
+ body .top-header{flex-wrap:nowrap!important;min-height:64px!important;gap:12px!important}
+ body .top-header .hidden,body .top-header #roleChip.hidden,body .top-header #liveClockBadge.hidden,body .top-header #liveDateBadge.hidden{display:none!important}
+ body .top-header .tb-brand{flex:0 0 auto!important;min-width:0!important}
+ body .top-header .brand-logo-img{width:48px!important;height:48px!important;min-height:48px!important;max-height:48px!important;flex:0 0 48px!important;align-self:center!important}
+ body .top-header .brand-title{font-size:18px!important;line-height:1.15!important}
+ body .top-header .tb-sub{font-size:11.5px!important}
+ /* week: one live dot only (markup span kept, CSS dot removed) */
+ body .top-header #weekNumberBadge::before{content:none!important}
+ body .top-header #weekNumberBadge{height:36px!important;font-size:13px!important}
+ /* clock: room for its pulse dot, never over the seconds */
+ body .top-header #liveClockBadge{padding:0 12px 0 28px!important;height:36px!important}
+ body .top-header #liveClockBadge::before{left:9px!important;right:auto!important;inset-inline-start:auto!important}
+ body .top-header #liveDateBadge{height:36px!important}
+ body .top-header .tb-actions{flex:0 1 auto!important;min-width:0!important;margin-inline-start:auto!important}
+ body .top-header #cmdkBtn{flex:0 1 390px!important;width:auto!important;min-width:0!important;height:40px!important;
+  padding:0 14px!important;justify-content:flex-start!important;gap:8px!important}
+ body .top-header #cmdkBtn .cmdk-btn-label{display:block!important;flex:1 1 auto!important;min-width:0!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;text-align:start!important;font-size:12.5px!important}
+ body .top-header #cmdkBtn .cmdk-kbd{display:inline-flex!important;flex:0 0 auto!important;
+  font-size:10.5px!important;padding:2px 6px!important;border-radius:6px!important;
+  border:1px solid rgba(146,110,40,.45)!important;color:#8A6A24!important;background:rgba(245,196,81,.12)!important}
+ body.theme-dark .top-header #cmdkBtn .cmdk-kbd{color:#F5C451!important}
+ /* narrow desktop / phone desktop-mode (~980px): compact, still one row */
+ @media(max-width:1180px){
+  body .top-header{gap:8px!important;padding-inline:14px!important}
+  body .top-header .brand-logo-img{width:42px!important;height:42px!important;min-height:42px!important;max-height:42px!important;flex-basis:42px!important}
+  body .top-header .brand-title{font-size:15.5px!important}
+  body .top-header .tb-sub{font-size:10.5px!important}
+  body .top-header #liveDateBadge,body .top-header #liveClockBadge{display:none!important}
+  body .top-header #cmdkBtn{flex:0 0 40px!important;width:40px!important;padding:0!important;justify-content:center!important}
+  body .top-header #cmdkBtn .cmdk-btn-label,body .top-header #cmdkBtn .cmdk-kbd{display:none!important}
+  body .top-header #loginBtn{padding:0 14px!important}
+ }
+ /* ---- page tabs: compact row, real icons, aligned titles ---- */
+ body .nav-bar{margin-top:10px!important}
+ body .nav-bar .tabs-group{display:flex!important;gap:8px!important;padding:6px!important;
+  border-radius:16px!important;background:rgba(11,61,145,.05)!important;border:1px solid rgba(146,110,40,.35)!important}
+ body.theme-dark .nav-bar .tabs-group{background:rgba(10,26,56,.55)!important;border-color:rgba(192,149,75,.35)!important}
+ body .nav-bar .tabs-group .tab-btn{flex:1 1 0!important;min-width:0!important;min-height:52px!important;
+  flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:9px!important;
+  padding:9px 10px!important;border-radius:12px!important;font-size:14.5px!important;font-weight:700!important;
+  line-height:1.25!important;white-space:nowrap!important;background:transparent!important;border:1px solid transparent!important}
+ body .nav-bar .tabs-group .tab-btn svg{width:22px!important;height:22px!important;max-width:22px!important;max-height:22px!important;
+  padding:0!important;border-radius:0!important;background:none!important;flex:0 0 22px!important}
+ body .nav-bar .tabs-group #tabHome svg{color:#B8860B!important}
+ body .nav-bar .tabs-group #tabSchedule svg{color:#D9481F!important;background:none!important}
+ body .nav-bar .tabs-group #tabSupervision svg{color:#1E6BFF!important;background:none!important}
+ body .nav-bar .tabs-group #tabTeams svg{color:#0B3D91!important;background:none!important}
+ body .nav-bar .tabs-group #tabAcademy svg{color:#0E7A5F!important;background:none!important}
+ body .nav-bar .tabs-group #tabOfficers svg{color:#12A150!important;background:none!important}
+ body.theme-dark .nav-bar .tabs-group #tabHome svg{color:#F5C451!important}
+ body.theme-dark .nav-bar .tabs-group #tabTeams svg{color:#7FB2FF!important}
+ body.theme-dark .nav-bar .tabs-group #tabAcademy svg{color:#3ED6AE!important}
+ body .nav-bar .tabs-group .tab-btn:hover{background:rgba(30,107,255,.08)!important}
+ body .nav-bar .tabs-group .tab-btn.active{background:linear-gradient(135deg,#1E6BFF,#0B3D91)!important;color:#fff!important;
+  border-color:rgba(245,196,81,.7)!important;box-shadow:0 8px 20px -10px rgba(11,61,145,.8)!important}
+ body .nav-bar .tabs-group .tab-btn.active svg{color:#F5C451!important}
+ @media(max-width:900px){
+  body .nav-bar .tabs-group .tab-btn{font-size:12.5px!important;gap:6px!important;padding:8px 6px!important}
+  body .nav-bar .tabs-group .tab-btn svg{width:19px!important;height:19px!important;flex-basis:19px!important}
+ }
+ /* ---- page titles: one clear hierarchy on every page ---- */
+ body .hero-h1{font-size:clamp(24px,2.6vw,32px)!important;font-weight:900!important;line-height:1.3!important;letter-spacing:0!important}
+ body .hm-hero h2{font-size:clamp(24px,2.6vw,32px)!important;font-weight:900!important}
+ body .panel-header h2,body .panel-header h3{font-size:19px!important;font-weight:900!important}
+ body .sched-section-title{font-size:17px!important}
+ body.theme-light .sched-section-title{color:#0A2A5E!important}
+ body .s35-podium-cap{font-size:16px!important;color:#8A6A24!important}
+ body.theme-dark .s35-podium-cap{color:#F5C451!important}
+ /* loading text was violet; navy/gold identity only */
+ body .s35-pod .pod-name,body .s35-pod [class*="load"]{color:#43597F!important}
+ body.theme-dark .s35-pod .pod-name{color:#C7D2E0!important}
+ /* team / honor logos: same size, contained, never stretched or clipped */
+ body.viewer-mode.v230 .team-card img,body.viewer-mode.v230 .honor-card img,body.viewer-mode.v230 .s35-pod img{
+  width:76px!important;height:76px!important;object-fit:contain!important;padding:5px!important;box-sizing:border-box!important;
+  border-radius:50%!important;border:1px solid rgba(146,110,40,.45)!important;background:#fff!important}
+ body.theme-dark.viewer-mode.v230 .team-card img,body.theme-dark.viewer-mode.v230 .honor-card img,
+ body.theme-dark.viewer-mode.v230 .s35-pod img{background:#0A1A38!important;border-color:rgba(192,149,75,.5)!important}
+}
+</style>
+<script id="desktop-topbar-titles-js">
+(function(){
+ var ICONS={
+  tabHome:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>',
+  tabAcademy:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>'};
+ function fix(){Object.keys(ICONS).forEach(function(id){var b=document.getElementById(id);
+   if(b&&!b.querySelector('svg'))b.insertAdjacentHTML('afterbegin',ICONS[id]);});}
+ fix();var iv=setInterval(fix,700);setTimeout(function(){clearInterval(iv);fix();},20000);
+})();
+</script>
+<script id="refresh-restore-saver-js">
+(function(){
+ var MAP={tabHome:"home",tabSchedule:"schedule",tabSupervision:"supervision",tabTeams:"teams",tabOfficers:"officers",tabAcademy:"academy"};
+ function save(p){try{localStorage.setItem("naf_page_v21",p);
+   if(p!=="home")sessionStorage.setItem("glendale_active_tab",p);}catch(_){}}
+ function current(){
+   if(document.body.classList.contains("home-mode"))return "home";
+   var a=document.querySelector(".nav-bar .tab-btn.active");
+   return a&&MAP[a.id]?MAP[a.id]:null;}
+ document.addEventListener("click",function(e){
+   var b=e.target.closest&&e.target.closest(".nav-bar .tab-btn,.mobile-bottom-nav [data-goto-tab],[data-goto-home]");
+   if(!b)return;
+   if(b.hasAttribute&&b.hasAttribute("data-goto-home")){save("home");return;}
+   var p=MAP[b.id]||b.getAttribute("data-goto-tab");
+   if(p)save(p);
+ },true);
+ var last=0;
+ addEventListener("scroll",function(){var n=Date.now();if(n-last<250)return;last=n;
+   try{sessionStorage.setItem("naf_scroll_v21",String(Math.round(scrollY)));}catch(_){}},{passive:true});
+ // restore enforcement: home layer forces home-mode on load; if a
+ // non-home page was saved, take it back before reveal (no flicker).
+ var saved=null;try{saved=localStorage.getItem("naf_page_v21");}catch(_){}
+ var userNav=false;
+ document.addEventListener("click",function(e){
+   if(e.target.closest&&e.target.closest(".nav-bar .tab-btn,.mobile-bottom-nav [data-goto-tab],[data-goto-home]"))userNav=true;},true);
+ if(saved&&saved!=="home"&&MAP[Object.keys(MAP).find(function(k){return MAP[k]===saved;})]){
+   var btnId=Object.keys(MAP).find(function(k){return MAP[k]===saved;});
+   var tries=0;
+   var enforce=setInterval(function(){
+     tries++;
+     var btn=document.getElementById(btnId);
+     if(userNav||tries>24){clearInterval(enforce);return;}
+     if(document.body.classList.contains("home-mode"))document.body.classList.remove("home-mode");
+     if(btn&&!btn.classList.contains("active"))btn.click();
+     if(btn&&btn.classList.contains("active")&&!document.body.classList.contains("home-mode")&&tries>3)clearInterval(enforce);
+   },250);
+ }
+ setInterval(function(){if(userNav||!saved||saved==="home"||current()===saved){var p=current();if(p)save(p);}},1500);
+})();
+</script>
 </body>
 
 
