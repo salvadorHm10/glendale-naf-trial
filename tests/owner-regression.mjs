@@ -442,6 +442,7 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
 // R2 owner decisions 2026-12-19: CSP, pending approval, extracted assets.
 { for (const [name, html] of [["index", idx], ["academy", acd]]) {
   ok("csp meta " + name, html.includes('http-equiv="Content-Security-Policy"') && html.includes("object-src 'none'"));
+  ok("csp media-src allowlist " + name, html.includes("media-src 'self' blob: https://res.cloudinary.com;") && !html.includes("media-src 'self' blob: https:;"));
   ok("pending status " + name, html.includes('value="pending"') && html.includes("بانتظار الموافقة") && html.includes("اعتماد وإظهار"));
   ok("media publish gate " + name, html.includes("mediaAutoPublish") && html.includes("canPublish()"));
 } }
@@ -480,7 +481,11 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("r3 touch checkbox 44 custom", idx.includes("#loginRememberMe{appearance:none") && idx.includes("width:44px!important;height:44px!important"));
   ok("r3 loginBtn unclipped", idx.includes("#loginBtn{overflow:visible!important"));
   ok("r3 eval-role-name wraps", idx.includes(".eval-role-name{white-space:normal!important"));
-  ok("r3 offline single banner + clearance", idx.includes("body.v230-off #offlineBanner{display:none!important}") && idx.includes("r3-offline .container{margin-top:76px!important}"));
+  ok("r3 offline single banner + in-flow clearance", idx.includes("body.v230-off #offlineBanner{display:none!important}") && idx.includes("html.r3-a11y .v230-offline{position:static!important") && idx.includes("html.r3-a11y #offlineBanner{position:static!important") && idx.includes('hdr.insertAdjacentElement("afterend",off)') && !idx.includes("r3-offline body{padding-top:76px!important}"));
+  ok("r3 active nav contrast aria-current", idx.includes('.v230-nav-item[aria-current="page"] span,') && idx.includes('.nu-nav-item[aria-current="page"] span{color:#a8c6ff!important}') && idx.includes('.nu-nav-item[aria-current="page"] span{color:#5c3500!important}'));
+  ok("r3 cmdk 44 width <=1180", idx.includes("@media(max-width:1180px)") && idx.includes("flex:0 0 44px!important;width:44px!important;min-width:44px!important"));
+  ok("r3 bottom clearance + schedule compaction", idx.includes("scroll-padding-bottom:calc(108px") && idx.includes("#viewSchedule>.panel{padding-top:12px!important}") && idx.includes("#dedicatedScheduleAdminActions{gap:6px!important}"));
+  ok("r3 danger red contrast both themes", idx.includes(".nu-danger .nu-sheet-item span{color:#b91c1c!important}") && idx.includes(".nu-danger .nu-sheet-item span{color:#fca5a5!important}"));
   ok("r3 vibrate needs user activation", idx.includes("navigator.userActivation.hasBeenActive"));
   ok("r3 sheet item accessible name", idx.includes('b.setAttribute("aria-label",label||'));
   for (const a of ["assets/identity/academy-v.webp","assets/identity/operations-v.webp","assets/identity/honor-v.webp","assets/identity/gate-v.webp","assets/identity/records-v.webp","assets/identity/officer-1.webp","assets/identity/medal-gold.webp"])

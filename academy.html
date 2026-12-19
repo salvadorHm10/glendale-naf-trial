@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdn.jsdelivr.net https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com https://i.ytimg.com; media-src 'self' blob: https:; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://streamable.com https://*.firebaseapp.com; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://api.cloudinary.com https://apis.google.com https://www.googleapis.com; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdn.jsdelivr.net https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com https://i.ytimg.com; media-src 'self' blob: https://res.cloudinary.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://streamable.com https://*.firebaseapp.com; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://api.cloudinary.com https://apis.google.com https://www.googleapis.com; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="naf-env" content="staging">
 <title>أكاديمية الشرطة — Police Glendale NAF (تجريبي)</title>
@@ -1126,14 +1126,41 @@ html.r3-a11y body.theme-dark .s61-chip b{color:#fca5a5!important}
 html.r3-a11y .naf-modal label{color:#0f1628!important}
 html.r3-a11y body:not(.theme-dark) .hb-kicker,html.r3-a11y body:not(.theme-dark) .hb-pct,
 html.r3-a11y body:not(.theme-dark) .hb-rest-title,html.r3-a11y body:not(.theme-dark) .hb-rest-row .hb-rpct{color:#92400e!important}
-html.r3-a11y body:not(.theme-dark) .v230-nav-item[aria-current="page"] span,html.r3-a11y body:not(.theme-dark) .nu-nav-item[aria-current="page"] span{color:#0b3d91!important}
-html.r3-a11y body.theme-dark .v230-nav-item[aria-current="page"] span,html.r3-a11y body.theme-dark .nu-nav-item[aria-current="page"] span{color:#a2bcf9!important}
+html.r3-a11y .v230-nav-item.on span,html.r3-a11y .v230-nav button.on span,
+html.r3-a11y .nu-nav button.on span{color:#184abe!important}
+/* D02b active nav label: state is aria-current="page", not .on (the .on
+   rule above never matched). Dark blue #3f75f4 was 3.86:1, light gold
+   #F5C451 on the royal tint was 1.19:1; both now >=4.5:1 (measured).
+   Merge reconcile: light v230 keeps royal #0b3d91, light nu keeps
+   deep gold #5c3500, dark both #a8c6ff. */
+html.r3-a11y body.theme-dark .v230-nav-item[aria-current="page"],
+html.r3-a11y body.theme-dark .v230-nav-item[aria-current="page"] span,
+html.r3-a11y body.theme-dark .nu-nav-item[aria-current="page"],
+html.r3-a11y body.theme-dark .nu-nav-item[aria-current="page"] span{color:#a8c6ff!important}
+html.r3-a11y body:not(.theme-dark) .v230-nav-item[aria-current="page"],
+html.r3-a11y body:not(.theme-dark) .v230-nav-item[aria-current="page"] span{color:#0b3d91!important}
+html.r3-a11y body:not(.theme-dark) .nu-nav-item[aria-current="page"],
+html.r3-a11y body:not(.theme-dark) .nu-nav-item[aria-current="page"] span{color:#5c3500!important}
+/* D02c danger-zone red label (COL1 drawer/sheet): #E11D2E was
+   4.26:1 light / 3.74:1 dark; per-theme reds now >=4.5:1 with margin
+   (light #b91c1c ~5.8:1 on the tinted sheet, dark #fca5a5 ~9:1). */
+html.r3-a11y body:not(.theme-dark) .nu-danger summary,
+html.r3-a11y body:not(.theme-dark) .nu-danger .nu-sheet-item,
+html.r3-a11y body:not(.theme-dark) .nu-danger .nu-sheet-item span{color:#b91c1c!important}
+html.r3-a11y body.theme-dark .nu-danger summary,
+html.r3-a11y body.theme-dark .nu-danger .nu-sheet-item,
+html.r3-a11y body.theme-dark .nu-danger .nu-sheet-item span{color:#fca5a5!important}
 /* D14/D15/D16 touch targets >=44px */
 html.r3-a11y #weekNumberBadge{min-height:44px!important}
 html.r3-a11y body .top-header #headerLogoutBtn:not(.hidden),html.r3-a11y body .top-header #themeToggleBtn,
 html.r3-a11y body .top-header #drawerBtn:not(.hidden),html.r3-a11y #mbnDrawerBtn{
  min-width:44px!important;width:44px!important;min-height:44px!important;height:44px!important;flex-basis:44px!important}
 html.r3-a11y body .top-header #cmdkBtn:not(.hidden){min-height:44px!important;height:44px!important;min-width:44px!important}
+/* D16b cmdk icon-only width 40 -> 44 at <=1180 (desktop search bar untouched) */
+@media(max-width:1180px){
+ html.r3-a11y body .top-header #cmdkBtn:not(.hidden){
+  flex:0 0 44px!important;width:44px!important;min-width:44px!important}
+}
 html.r3-a11y button.btn-sm,html.r3-a11y .xs-btn,html.r3-a11y .toggle-btn,
 html.r3-a11y .hb-replay,html.r3-a11y .hb-motion,html.r3-a11y .ps-chip{min-height:44px!important}
 html.r3-a11y .ac-copy,html.r3-a11y button.copy{min-height:44px!important;min-width:44px!important}
@@ -1151,16 +1178,50 @@ html.r3-a11y #loginRememberMe:focus-visible{outline:3px solid rgba(29,88,225,.55
 html.r3-a11y #loginBtn{overflow:visible!important;text-overflow:clip!important;min-width:max-content!important;flex:none!important}
 html.r3-a11y .eval-role-name{white-space:normal!important;overflow:visible!important;
  text-overflow:clip!important;overflow-wrap:anywhere}
-/* D11 offline banner: one banner only + content clearance while it is up */
+/* D11 offline banners IN FLOW (not fixed, not renamed): the viewer banner
+   node is moved into .container after the header by the R3 script below,
+   so it reserves real top space, pushes content down and scrolls away —
+   it can never overlay academy search/tabs at any scroll position.
+   The staff banner already sits in .container before .nav-bar; making it
+   static gives the same guarantee. One banner only in viewer mode. */
 html.r3-a11y body.v230-off #offlineBanner{display:none!important}
-html.r3-a11y.r3-offline .container{margin-top:76px!important}
-html.r3-a11y.r3-offline .nav-bar{top:132px!important}
+html.r3-a11y .v230-offline{position:static!important;inset-inline:auto!important;
+ top:auto!important;margin:0 0 10px!important;box-shadow:none!important}
+html.r3-a11y #offlineBanner{position:static!important;inset-inline:auto!important;
+ top:auto!important;margin:0 0 10px!important;box-shadow:none!important}
+@media print{
+ html.r3-a11y .v230-offline,html.r3-a11y #offlineBanner{display:none!important}
+}
+/* D12 bottom clearance + schedule header compaction (<=820px): real
+   scroll clearance above the fixed bottom nav, toast lifted clear of
+   the nav, and the schedule admin actions compacted (44px touch kept)
+   so the schedule-publish button ends above the nav at 390x844 instead of under it. */
+@media(max-width:820px){
+ html.r3-a11y{scroll-padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))}
+ html.r3-a11y body{padding-bottom:calc(108px + env(safe-area-inset-bottom,0px))!important}
+ html.r3-a11y body .toast-wrap{bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+ html.r3-a11y body:not(.viewer-mode) #viewSchedule>.panel{padding-top:12px!important}
+ html.r3-a11y body:not(.viewer-mode) #viewSchedule .panel-header{gap:8px!important}
+ html.r3-a11y body:not(.viewer-mode) #viewSchedule .panel-title{font-size:19px!important}
+ html.r3-a11y #viewSchedule .panel-header>div:last-child,
+ html.r3-a11y #dedicatedScheduleAdminActions{gap:6px!important}
+ html.r3-a11y #viewSchedule .panel-header .btn-sm{
+  padding-inline:10px!important;font-size:.82rem!important;min-height:44px!important}
+}
 </style>
 <script id="r3-a11y-js">
 (function(){
 if(/[?&]r3_a11y=0/.test(location.search))return;
 document.documentElement.classList.add("r3-a11y");
 function sync(){
+ /* D11: viewer offline banner into natural flow inside .container,
+    right after the header — reserves top space instead of overlaying. */
+ var off=document.querySelector(".v230-offline");
+ var cont=document.querySelector(".container");
+ var hdr=cont?cont.querySelector(".top-header"):null;
+ if(off&&cont&&hdr&&off.parentElement!==cont){
+  hdr.insertAdjacentElement("afterend",off);
+ }
  var b=document.getElementById("offlineBanner");
  var up=document.body.classList.contains("v230-off")||
    (b&&!b.classList.contains("hidden")&&getComputedStyle(b).display!=="none");
