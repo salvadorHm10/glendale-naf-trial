@@ -11,7 +11,7 @@
   var ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
   if(!ios&&window.CSS&&CSS.supports&&CSS.supports("-webkit-touch-callout","none")&&navigator.maxTouchPoints>0)ios=true;
   if(ios)document.documentElement.classList.add("naf-ios");
-  window.__NAF_BUILD__="v2.0.0-ios23";
+  window.__NAF_BUILD__="v2.1.0";
 }catch(_){}})();
 </script>
 <!--
@@ -8854,7 +8854,7 @@ html.naf-restoring body #splashScreen{display:none!important}
         <button type="button" class="drawer-item hidden" id="drawerAuditLogBtn" data-col-only="1"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg> سجل التعديلات</button>
         <button type="button" class="drawer-item hidden" id="drawerBackupsBtn" data-col-only="1"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg> مركز الاسترجاع</button>
       </nav>
-      <div class="drawer-foot">One State • GLENDALE NAF<br />v2.0.0</div>
+      <div class="drawer-foot">One State • GLENDALE NAF<br />v2.1.0</div>
     </aside>
 
     <!-- v1.4.0: fixed mobile bottom navigation (one-hand use) -->
@@ -9420,7 +9420,7 @@ html.naf-restoring body #splashScreen{display:none!important}
     <!-- V17 footer -->
     <footer class="site-footer">
       <div class="site-footer-title">Police Glendale NAF <span class="site-footer-sep">•</span> فصيل الشرطة - شمال افريقيا</div>
-      <div class="site-footer-sub">One State - By: Nirmo Dz - <span class="site-footer-ver">v2.0.0 • iOS-23</span></div>
+      <div class="site-footer-sub">One State - By: Nirmo Dz - <span class="site-footer-ver">v2.1.0</span></div>
       <div class="site-footer-copy" dir="ltr">Copyright © <span id="copyYears">2026</span> Police Glendale NAF. All rights reserved.</div>
       <div class="site-footer-trademark" dir="ltr">OneState® is a registered trademark of Chillbase LTD. This is an unofficial fan-made community site.</div>
     </footer>
@@ -9430,7 +9430,7 @@ html.naf-restoring body #splashScreen{display:none!important}
   <div id="loginModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
     <div class="modal-box">
       <div class="modal-header">
-        <h3 id="loginModalTitle" class="modal-title">تسجيل الدخول حسب الدور <span style="font-size:0.7rem;color:var(--text-muted);font-weight:700;">v2.0.0</span></h3>
+        <h3 id="loginModalTitle" class="modal-title">تسجيل الدخول حسب الدور <span style="font-size:0.7rem;color:var(--text-muted);font-weight:700;">v2.1.0</span></h3>
         <button type="button" class="btn btn-sm" data-close-modal="loginModal">✕</button>
       </div>
       <form id="loginForm" class="modal-body">
@@ -28198,13 +28198,6 @@ setInterval(tick,900);
 </script>
 
 
-<script>
-/* Stage 69: footer version stamp without iOS-23 (display text only). */
-(function(){function fix(){var v=document.querySelector('.site-footer-ver');
-  if(v&&/iOS-23/.test(v.textContent))v.textContent=v.textContent.replace(/\s*•\s*iOS-23/,'');}
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();
-  setTimeout(fix,1200);})();
-</script>
 
 <script>
 /* Stage 70: hide exact-duplicate schedule cards and calendar chips. */
@@ -29919,7 +29912,7 @@ sheet.innerHTML='<div class="v230-grab" aria-hidden="true"></div>'+
  '<div class="v230-sheet-head"><h2 id="v230SheetTitle">المزيد — Police Glendale NAF</h2>'+
  '<button type="button" class="v230-close" aria-label="إغلاق القائمة">✕</button></div>'+
  '<p class="v230-sheet-sub">أنت تتصفح كمشاهد — النتائج المنشورة فقط</p><div class="v230-sheet-body"></div>'+
- '<div class="v230-sheet-foot">مجتمع غير رسمي من المعجبين • OneState • v2.0.0</div>';
+ '<div class="v230-sheet-foot">مجتمع غير رسمي من المعجبين • OneState • v2.1.0</div>';
 document.body.appendChild(backdrop);document.body.appendChild(sheet);
 backdrop.addEventListener("click",closeSheet);
 $(".v230-close",sheet).addEventListener("click",closeSheet);
@@ -30665,7 +30658,7 @@ sheet.innerHTML='<div class="nu-grab" aria-hidden="true"></div>'+
  '<div class="nu-sheet-head"><h2 id="nuSheetTitle">المزيد — Police Glendale NAF</h2>'+
  '<button type="button" class="nu-close" aria-label="إغلاق القائمة">✕</button></div>'+
  '<p class="nu-sheet-sub"></p><div class="nu-sheet-body"></div>'+
- '<div class="nu-sheet-foot">مجتمع غير رسمي من المعجبين • OneState • v2.0.0</div>';
+ '<div class="nu-sheet-foot">مجتمع غير رسمي من المعجبين • OneState • v2.1.0</div>';
 document.body.appendChild(backdrop);document.body.appendChild(sheet);
 backdrop.addEventListener("click",function(){closeSheet()});
 $(".nu-close",sheet).addEventListener("click",function(){closeSheet()});
@@ -33083,6 +33076,26 @@ document.addEventListener("click",function(e){
 },true);
 })();
 </script>
+
+<!-- v2.1 footer identity: hierarchy, readable sizes, both themes. Presentation only. Rollback: delete block. -->
+<style id="footer-v21-css">
+body .site-footer{max-width:760px;margin-inline:auto;text-align:center;line-height:1.75}
+body .site-footer-title{font-size:1.06rem;font-weight:900;letter-spacing:.01em;text-wrap:balance}
+body .site-footer-sub{font-size:.86rem;font-weight:600;margin-top:5px;text-wrap:balance}
+body .site-footer-ver{font-weight:900;white-space:nowrap}
+body .site-footer-copy{font-size:.78rem;font-weight:600;margin-top:12px;text-wrap:balance}
+body .site-footer-trademark{font-size:.72rem;margin-top:4px;text-wrap:balance}
+body.theme-light .site-footer-copy,body.viewer-mode:not(.theme-dark) .site-footer-copy{color:#475569!important}
+body.theme-light .site-footer-trademark,body.viewer-mode:not(.theme-dark) .site-footer-trademark{color:#5b6b82!important}
+body.theme-dark .site-footer-copy{color:#aebdd2!important}
+body.theme-dark .site-footer-trademark{color:#93a5bd!important}
+@media(max-width:480px){
+ body .site-footer-title{font-size:.98rem}
+ body .site-footer-sub{font-size:.82rem}
+ body .site-footer-copy{font-size:.74rem}
+ body .site-footer-trademark{font-size:.68rem;line-height:1.65}
+}
+</style>
 </body>
 
 

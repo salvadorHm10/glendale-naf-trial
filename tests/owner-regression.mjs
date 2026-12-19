@@ -456,4 +456,12 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("desktop tab bar one place (perfFlow after nav)",idx.includes("nav.after(flow)"));
   ok("desktop perf pick instant top, no smooth glide",idx.includes('window.innerWidth>820')&&idx.includes('behavior:"instant"'));
   ok("phone perf scroll kept smooth",idx.includes('v.scrollIntoView({behavior:"smooth",block:"start"})')); }
+// v2.1 gate 2026-12-19: footer identity, no runtime text-fix flash.
+{ ok("footer v2.1.0 stamp", idx.includes('<span class="site-footer-ver">v2.1.0</span>'));
+  ok("build stamp v2.1.0", idx.includes('window.__NAF_BUILD__="v2.1.0"'));
+  ok("no iOS-23 visible stamp", !idx.includes('v2.0.0 • iOS-23'));
+  ok("stage69 footer fix script gone", !idx.includes('Stage 69: footer version stamp'));
+  ok("footer v21 layer once", (idx.match(/footer-v21-css/g)||[]).length===1);
+  ok("trademark line kept", idx.includes('OneState® is a registered trademark of Chillbase LTD'));
+  ok("sheet foots v2.1.0", (idx.match(/OneState • v2\.1\.0/g)||[]).length===2); }
 console.log(`\n${pass} owner regression tests passed`);
