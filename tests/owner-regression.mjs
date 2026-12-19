@@ -386,4 +386,14 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
     ok("pro-studio no download feature " + name, !html.includes("fl_attachment") && html.includes('controlsList","nodownload"'));
   }
 }
+// Owner 2026-12-19: studio quick-link publish (mobile share links).
+{
+  for (const [name, html] of [["index", idx], ["academy", acd]]) {
+    ok("link normalize once " + name, (html.match(/function normalizeVideoUrl/g) || []).length === 1);
+    ok("link normalize mobile youtube " + name, html.includes("(m|music)\\.youtube\\.com"));
+    ok("link normalize streamable www " + name, html.includes("www\\.streamable\\.com"));
+    ok("link embed live " + name, html.includes("embed\\/|live\\/"));
+    ok("publish refresh on success not timer " + name, !html.includes("load()},2500)") && html.includes("tries>40"));
+  }
+}
 console.log(`\n${pass} owner regression tests passed`);

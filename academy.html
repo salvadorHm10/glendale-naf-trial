@@ -306,7 +306,7 @@ function thumbHtml(v,cls){
   var u=String(v.url||""),m,play='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="rgba(212,160,23,.92)"/><path d="M10 8.5l6 3.5-6 3.5z" fill="#111"/></svg>';
   if(/^https:\/\/(res\.cloudinary\.com|i\.ytimg\.com)\//.test(String(v.thumb||"")))
     return '<img class="vid-thumb-img" loading="lazy" decoding="async" alt="" src="'+esc(v.thumb)+'" onerror="this.remove()">'+play;
-  if((m=u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/)))
+  if((m=u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{6,})/)))
     return '<img class="vid-thumb-img" loading="lazy" decoding="async" alt="" src="https://i.ytimg.com/vi/'+m[1]+'/hqdefault.jpg" onerror="this.remove()">'+play;
   if(/^https:\/\/res\.cloudinary\.com\//.test(u)&&/\.mp4($|\?)/i.test(u))
     return '<img class="vid-thumb-img" loading="lazy" decoding="async" alt="" src="'+esc(u.replace("/video/upload/","/video/upload/so_1,w_640,c_limit/").replace(/\.mp4($|\?)/i,".jpg$1"))+'" onerror="this.remove()">'+play;
@@ -324,8 +324,16 @@ function renderVideos(){
     <div class="b"><span class="tag">${esc(CATS[v.category]||v.category)}</span>${v.pinned?' <span class="tag">مثبّت</span>':""}
     <h3>${esc(v.title)}</h3><div class="desc">${mdLite(v.description)}</div></div></div>`).join("");
 }
+function normalizeVideoUrl(u){
+  u=String(u||"").trim();
+  u=u.replace(/^https:\/\/(m|music)\.youtube\.com\//,"https://www.youtube.com/");
+  u=u.replace(/^https:\/\/www\.streamable\.com\//,"https://streamable.com/");
+  var m=u.match(/^https:\/\/(?:www\.)?youtube\.com\/live\/([\w-]{6,})/);
+  if(m)u="https://www.youtube.com/watch?v="+m[1];
+  return u;
+}
 function embedUrl(u){
-  let m=u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/);
+  let m=u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{6,})/);
   if(m)return{type:"iframe",src:"https://www.youtube-nocookie.com/embed/"+m[1]+"?autoplay=1"};
   m=u.match(/streamable\.com\/(?:e\/)?([\w-]+)/);
   if(m)return{type:"iframe",src:"https://streamable.com/e/"+m[1]+"?autoplay=1"};
@@ -427,7 +435,7 @@ $("vThumbUpload").addEventListener("click",()=>{
 });
 $("vPublish").addEventListener("click",async()=>{
   const msg=$("pubMsg");msg.className="msg";
-  const title=$("vTitle").value.trim(),url=$("vUrl").value.trim();
+  const title=$("vTitle").value.trim();const url=normalizeVideoUrl($("vUrl").value);$("vUrl").value=url;
   if(!title||!/^https:\/\//.test(url)||!embedUrl(url)){
     msg.className="msg err";msg.textContent="العنوان مطلوب والرابط يجب أن يكون https من YouTube أو Streamable أو MP4 مباشر.";return}
   msg.textContent="جارٍ النشر…";
@@ -822,7 +830,7 @@ function thumbNode(v){
   var b=el("button","ps-thumb");b.type="button";b.setAttribute("aria-label","معاينة "+v.title);
   var u=String(v.url||""),m,src="";
   if(/^https:\/\/(res\.cloudinary\.com|i\.ytimg\.com)\//.test(String(v.thumb||"")))src=v.thumb;
-  else if((m=u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/)))src="https://i.ytimg.com/vi/"+m[1]+"/hqdefault.jpg";
+  else if((m=u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{6,})/)))src="https://i.ytimg.com/vi/"+m[1]+"/hqdefault.jpg";
   else if(/^https:\/\/res\.cloudinary\.com\//.test(u)&&/\.mp4($|\?)/i.test(u))
     src=u.replace("/video/upload/","/video/upload/so_1,w_640,c_limit/").replace(/\.mp4($|\?)/i,".jpg$1");
   if(src){var img=el("img");img.loading="lazy";img.alt="";img.src=src;
@@ -923,7 +931,7 @@ function confirmBox(title,body,onYes){
 function preview(v){
   sheet.innerHTML="";sheet.appendChild(el("h3",null,v.title||"معاينة"));
   var u=String(v.url||""),m,node=null;
-  if((m=u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/))){
+  if((m=u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{6,})/))){
     node=el("iframe","ps-frame");node.src="https://www.youtube-nocookie.com/embed/"+m[1];
     node.setAttribute("allowfullscreen","");node.title=v.title;}
   else if((m=u.match(/streamable\.com\/(?:e\/)?([\w-]+)/))){
@@ -968,7 +976,7 @@ function openEdit(v){
   var cancel=el("button",null,"إلغاء");cancel.type="button";cancel.addEventListener("click",closeSheet);
   var save=el("button","ps-save","حفظ التعديلات");save.type="button";
   save.addEventListener("click",async function(){
-    var t=title.value.trim(),u=url.value.trim(),th=thumb.value.trim();
+    var t=title.value.trim(),u=(typeof normalizeVideoUrl==="function"?normalizeVideoUrl(url.value):url.value.trim()),th=thumb.value.trim();url.value=u;
     if(!t||t.length>120){msg.textContent="العنوان مطلوب (حتى 120 حرفاً).";return}
     if(!/^https:\/\//.test(u)){msg.textContent="رابط الفيديو يجب أن يبدأ بـhttps.";return}
     if(th&&!/^https:\/\/(res\.cloudinary\.com|i\.ytimg\.com)\//.test(th)){
@@ -1058,7 +1066,10 @@ new MutationObserver(maybeLoad).observe(pub,{attributes:true,attributeFilter:["h
 document.addEventListener("naf-media-login",function(){loaded=false;setTimeout(maybeLoad,400)});
 var publishBtn=document.getElementById(P+"vPublish");
 if(publishBtn)publishBtn.addEventListener("click",function(){
-  setTimeout(function(){loaded=false;if(!pub.hidden)load()},2500)});
+  var pm=document.getElementById(P+"pubMsg");var tries=0;
+  var iv=setInterval(function(){tries++;
+    if(pm&&/\bok\b/.test(pm.className)){clearInterval(iv);loaded=false;if(!pub.hidden)load()}
+    else if(pm&&/\berr\b/.test(pm.className)||tries>40)clearInterval(iv)},500)});
 maybeLoad();
 })();
 </script>
