@@ -31192,5 +31192,63 @@ new MutationObserver(run).observe(document.body,{childList:true,subtree:true});
 run();
 })();
 </script>
+
+<!-- photo-fix-2026-12-19 (trial only): owner phone photos 75128/75131/75134/75137/75140.
+     Presentation only; no feature/permission/data change. Rollback: delete this block. -->
+<style id="photo-fix-2026-12-19-css">
+:root{--pf-nav:76px}
+/* 1) bottom-bar labels wrap inside their slot instead of spilling into
+      neighbours (جدول العمليات / أكاديمية الشرطة touched adjacent labels) */
+.v230-nav-item,.nu-nav-item{font-size:11px!important;min-width:0!important;padding-inline:2px!important}
+.v230-nav-item span,.nu-nav-item span{white-space:normal!important;text-align:center;
+ line-height:1.15;max-width:100%;overflow-wrap:break-word}
+@media(max-width:820px){
+ body.viewer-mode.v230 .v230-nav{height:auto!important;min-height:calc(64px + env(safe-area-inset-bottom))}
+ .v230-nav-item,.nu-nav-item{min-height:60px}
+ /* 2) floaters sit above the REAL bar height (staff --nav measured 0px),
+       and page + footer reserve the floater column so the bubble/up-arrow
+       can never cover footer text at max scroll */
+ #nafComplaintFabV2{bottom:calc(var(--pf-nav) + 10px + env(safe-area-inset-bottom))!important}
+ body.viewer-mode.v230 .v230-top{bottom:calc(var(--pf-nav) + 62px + env(safe-area-inset-bottom))!important}
+ body.viewer-mode .container,body.nav-unified .container{
+  padding-bottom:calc(var(--pf-nav) + 24px + env(safe-area-inset-bottom))!important}
+ .site-footer{padding-bottom:calc(var(--pf-nav) + 118px + env(safe-area-inset-bottom))!important}
+}
+/* 3) long sheet labels (زيارات الموقع + counts) wrap, never clip at sheet edge */
+.nu-sheet-item span,.v230-sheet-item span{min-width:0;overflow-wrap:anywhere;text-align:start}
+/* 4) empty stat cards: navy-black in light theme -> light surface, gold edge */
+body.brand-v2:not(.theme-dark) .hm-stat{background:#FFFFFF!important;
+ border-color:rgba(146,110,40,.55)!important;box-shadow:0 6px 18px rgba(11,61,145,.08)}
+body.brand-v2:not(.theme-dark) .hm-stat b{color:#8A6414!important}
+body.brand-v2:not(.theme-dark) .hm-stat span{color:#43597F!important}
+/* 5) week badge: emerald/violet-leaning text -> navy/gold identity */
+body #weekNumberBadge{color:#0B3D91!important;background:rgba(11,61,145,.10)!important;
+ border-color:rgba(192,149,75,.75)!important}
+body.theme-dark #weekNumberBadge{color:#F5C451!important;background:rgba(11,61,145,.35)!important;
+ border-color:rgba(192,149,75,.75)!important}
+/* 6) footer separator was the last literal violet #6d4aff on the page */
+body .site-footer-sep{color:#C0954B!important}
+/* 7) cockpit diagonal stripes: soften so they never fight the hero title */
+body:not(.viewer-mode) .hero-card::after,body:not(.viewer-mode) .s56-noc::after{opacity:.22!important}
+</style>
+<script id="photo-fix-2026-12-19-js">
+(function(){"use strict";
+function measure(){
+ var navs=[document.querySelector(".v230-nav"),document.querySelector(".nu-nav")];
+ for(var i=0;i<navs.length;i++){
+  var n=navs[i];
+  if(n&&window.innerWidth<=820&&getComputedStyle(n).display!=="none"&&n.offsetHeight>0){
+   document.documentElement.style.setProperty("--pf-nav",n.offsetHeight+"px");return;
+  }
+ }
+}
+measure();
+window.addEventListener("resize",measure,{passive:true});
+if(window.ResizeObserver){var ro=new ResizeObserver(measure);
+ [".v230-nav",".nu-nav"].forEach(function(s){var el=document.querySelector(s);if(el)ro.observe(el)});}
+new MutationObserver(measure).observe(document.body,{attributes:true,attributeFilter:["class"]});
+setInterval(measure,2000);
+})();
+</script>
 </body>
 </html>

@@ -147,4 +147,23 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("scene refs versioned img2 (cache-bust)", idx.includes("plaza-night-v.webp?v=20261219-img2") && idx.includes("gate-h.webp?v=20261219-img2") && acd.includes("plaza-day-v.webp?v=20261219-img2"));
   ok("no unversioned scene ref", !/identity\/(plaza|operations|honor|academy|media|gate|records|restricted)-[hv]\.webp"/.test(idx+acd));
 }
+
+// Owner phone photos 2026-12-19 (75128/75131/75134/75137/75140): bottom-bar
+// labels wrap in-slot, floaters clear the footer, light stat cards, navy/gold
+// week badge + footer separator (last literal violet).
+{
+  ok("photo-fix layer present once", (idx.match(/photo-fix-2026-12-19-css/g)||[]).length===1);
+  ok("bottom-bar labels wrap in slot (both bars)",
+    idx.includes(".v230-nav-item span,.nu-nav-item span{white-space:normal!important"));
+  ok("footer reserves floater column on mobile",
+    idx.includes(".site-footer{padding-bottom:calc(var(--pf-nav) + 118px"));
+  ok("floaters offset by measured bar height",
+    idx.includes("#nafComplaintFabV2{bottom:calc(var(--pf-nav) + 10px") &&
+    idx.includes("body.viewer-mode.v230 .v230-top{bottom:calc(var(--pf-nav) + 62px"));
+  ok("light stat cards are light", idx.includes("body.brand-v2:not(.theme-dark) .hm-stat{background:#FFFFFF!important"));
+  ok("week badge navy/gold", idx.includes("body #weekNumberBadge{color:#0B3D91!important") &&
+    idx.includes("body.theme-dark #weekNumberBadge{color:#F5C451!important"));
+  ok("footer separator gold, not violet", idx.includes("body .site-footer-sep{color:#C0954B!important}"));
+  ok("sheet long labels wrap", idx.includes(".nu-sheet-item span,.v230-sheet-item span{min-width:0;overflow-wrap:anywhere"));
+}
 console.log(`\n${pass} owner regression tests passed`);
