@@ -31482,8 +31482,7 @@ html[data-theme="dark"] .cc-chip,body.dark .cc-chip{color:#BFD4F5;border-color:#
  function greet(){ if(greeted)return; greeted=true;
   var ty=document.getElementById('ccTyping'); if(ty)ty.classList.add('on');
   setTimeout(function(){ if(ty)ty.classList.remove('on');
-   addMsg('أهلاً بك في مقر Police Glendale NAF. هذه دردشة الشكاوى والرسائل إلى القيادة.');
-   setTimeout(function(){addMsg('اختر موضوع رسالتك من الخيارات التالية، ثم اكتب التفاصيل وسنستلمها فوراً.');},500);
+   addMsg('أهلاً بك في مقر Police Glendale NAF. هذه دردشة الشكاوى والرسائل إلى القيادة. اختر موضوع رسالتك من الخيارات التالية، ثم اكتب التفاصيل وسنستلمها فوراً.');
   },700);
  }
  var iv=setInterval(function(){ if(build()){clearInterval(iv);
@@ -31494,5 +31493,99 @@ html[data-theme="dark"] .cc-chip,body.dark .cc-chip{color:#BFD4F5;border-color:#
  setTimeout(function(){clearInterval(iv)},20000);
 })();
 </script>
+
+<!-- complaint-page-2026-12-19 (trial only): owner screenshots — complaint
+     button fixed LIGHT on the LEFT, up-arrow same line on the RIGHT;
+     complaint opens as an independent full page like a support chat
+     (header, date pill, one merged welcome message, "اختر مشكلتك"
+     option rows). Same fields/send logic. Rollback: delete block. -->
+<style id="complaint-page-css">
+/* floaters: complaint LEFT light, up RIGHT, same line */
+body.viewer-mode.v230 #nafComplaintFabV2,body.viewer-mode #nafComplaintFabV2,body #nafComplaintFabV2{
+ left:calc(12px + env(safe-area-inset-left))!important;right:auto!important;
+ inset-inline-end:calc(12px + env(safe-area-inset-left))!important;inset-inline-start:auto!important;
+ bottom:calc(var(--pf-nav,76px) + 12px + env(safe-area-inset-bottom))!important;
+ background:linear-gradient(145deg,#FFFFFF,#E7EFFC)!important;color:#0B2A5B!important;
+ border:1px solid rgba(192,149,75,.8)!important;
+ box-shadow:0 10px 24px -10px rgba(5,21,49,.45),inset 0 1px 0 #fff!important}
+#nafComplaintFabV2 svg path{fill:rgba(18,58,122,.10)!important;stroke:#0B2A5B!important}
+#nafComplaintFabV2 svg circle{fill:#B8860B!important}
+body.viewer-mode.v230 .v230-top,body.nav-unified .v230-top,body .v230-top{
+ right:calc(12px + env(safe-area-inset-right))!important;left:auto!important;
+ inset-inline-start:calc(12px + env(safe-area-inset-right))!important;inset-inline-end:auto!important;
+ bottom:calc(var(--pf-nav,76px) + 12px + env(safe-area-inset-bottom))!important}
+@media(min-width:821px){body #nafComplaintFabV2{bottom:20px!important}body .v230-top{bottom:20px!important}}
+/* independent full page */
+#nafComplaintBack.open{position:fixed!important;inset:0!important;z-index:9999!important;
+ display:block!important;padding:0!important;background:#EDF1F6!important}
+#nafComplaintBack .naf-modal{width:100%!important;max-width:680px!important;height:100dvh!important;
+ max-height:100dvh!important;margin:0 auto!important;margin-top:0!important;border-radius:0!important;
+ display:flex!important;flex-direction:column!important;overflow-y:auto!important;
+ background:#EDF1F6!important;box-shadow:0 0 40px rgba(5,21,49,.25)}
+.cc-head{position:sticky;top:0;z-index:2;padding-top:calc(14px + env(safe-area-inset-top))}
+.cc-close{margin-inline-start:auto;background:transparent;border:none;color:#fff;
+ font-size:26px;line-height:1;min-width:44px;min-height:44px;cursor:pointer}
+.cc-body{max-height:none!important;overflow:visible!important;background:transparent!important;padding:18px 16px 8px}
+.cc-date{align-self:center;background:#fff;border:1px solid #dbe4f0;color:#5b6b82;
+ border-radius:999px;padding:5px 16px;font-size:.8rem;font-weight:700}
+.cc-meta{display:flex;align-items:center;gap:8px;color:#5b6b82;font-size:.82rem;font-weight:700}
+.cc-meta img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:1.5px solid #F5C451;background:#051531}
+.cc-msg{background:#fff!important;color:#14243d!important;border-color:#e2e9f4!important;
+ border-radius:18px!important;border-start-start-radius:6px!important;padding:14px 16px!important;font-size:.98rem}
+.cc-msg.me{background:linear-gradient(135deg,#123A7A,#0B2A5B)!important;color:#fff!important}
+.cc-pick{padding:14px 16px 8px;color:#5b6b82;font-weight:800;font-size:.9rem;
+ border-top:1px solid #dbe4f0;margin-top:8px;background:rgba(255,255,255,.45)}
+.cc-chips{flex-direction:column!important;flex-wrap:nowrap!important;gap:0!important;
+ padding:0 16px!important;background:#fff;border-block:1px solid #e2e9f4}
+.cc-chip{width:100%;text-align:start;border:none!important;border-bottom:1px solid #edf1f6!important;
+ border-radius:0!important;background:transparent!important;color:#14243d!important;
+ padding:16px 6px!important;font-size:1rem;min-height:56px;display:flex;align-items:center}
+.cc-chip::after{content:"‹";margin-inline-start:auto;color:#9db2cc;font-size:1.5rem;line-height:1}
+.cc-chip:last-child{border-bottom:none!important}
+.cc-chip.sel{color:#0B2A5B!important;background:#EAF1FC!important}
+#nafComplaintBack .naf-field{padding:12px 16px 0!important}
+#nafComplaintBack .naf-actions{padding:12px 16px calc(16px + env(safe-area-inset-bottom))!important;margin-top:auto}
+html[data-theme="dark"] #nafComplaintBack.open,body.dark #nafComplaintBack.open{background:#071426!important}
+html[data-theme="dark"] #nafComplaintBack .naf-modal,body.dark #nafComplaintBack .naf-modal{background:#071426!important}
+html[data-theme="dark"] .cc-msg,body.dark .cc-msg{background:#0D2142!important;color:#EAF1FC!important;border-color:#1E3A66!important}
+html[data-theme="dark"] .cc-chips,body.dark .cc-chips{background:#0D2142;border-color:#1E3A66}
+html[data-theme="dark"] .cc-chip,body.dark .cc-chip{color:#EAF1FC!important;border-bottom-color:#1E3A66!important}
+html[data-theme="dark"] .cc-date,body.dark .cc-date{background:#0D2142;border-color:#1E3A66;color:#BFD4F5}
+</style>
+<script id="complaint-page-js">
+(function(){
+ var iv=setInterval(function(){
+  var back=document.getElementById('nafComplaintBack');
+  var modal=back&&back.querySelector('.naf-modal');
+  if(!modal||!modal.dataset.cc){return;}
+  clearInterval(iv);
+  if(modal.dataset.cp)return; modal.dataset.cp='1';
+  var head=modal.querySelector('.cc-head');
+  var x=document.createElement('button');x.type='button';x.className='cc-close';
+  x.setAttribute('aria-label','إغلاق');x.textContent='\u00D7';
+  x.onclick=function(){back.classList.remove('open');};
+  if(head)head.appendChild(x);
+  var body=document.getElementById('ccBody');
+  if(body){
+   var d=document.createElement('div');d.className='cc-date';
+   try{d.textContent=new Intl.DateTimeFormat('ar',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());}
+   catch(e){d.textContent=new Date().toLocaleDateString();}
+   body.insertBefore(d,body.firstChild);
+   var m=document.createElement('div');m.className='cc-meta';
+   var img=document.createElement('img');
+   img.src='assets/logo/glendale-naf-logo-256.webp?v=20261219-logo2';img.alt='';
+   var t=document.createElement('span');
+   var now=new Date();
+   t.textContent='فريق الدعم \u2022 '+now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+   m.appendChild(img);m.appendChild(t);d.after(m);
+  }
+  var chips=document.getElementById('ccChips');
+  if(chips){var p=document.createElement('div');p.className='cc-pick';
+   p.textContent='اختر مشكلتك';chips.before(p);}
+ },300);
+ setTimeout(function(){clearInterval(iv)},20000);
+})();
+</script>
 </body>
+
 </html>

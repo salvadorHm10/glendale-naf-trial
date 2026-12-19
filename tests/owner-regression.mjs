@@ -228,4 +228,14 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("quick options set category", idx.includes("cc-chip") && idx.includes("sel.value=c"));
   ok("same send fields kept", idx.includes('id="nafComplaintText"') && idx.includes('id="nafComplaintSend"'));
 }
+// Owner 2026-12-19: complaint LEFT light, up RIGHT same line; complaint
+// independent full page, one merged welcome message.
+{
+  ok("complaint-page layer once",(idx.match(/complaint-page-css/g)||[]).length===1);
+  ok("complaint left light",idx.includes("left:calc(12px + env(safe-area-inset-left))!important;right:auto!important;")&&idx.includes("background:linear-gradient(145deg,#FFFFFF,#E7EFFC)!important"));
+  ok("up-arrow right same line",idx.includes("right:calc(12px + env(safe-area-inset-right))!important;left:auto!important;"));
+  ok("complaint full independent page",idx.includes("#nafComplaintBack.open{position:fixed!important;inset:0!important")&&idx.includes("height:100dvh!important"));
+  ok("one merged welcome message",idx.includes("إلى القيادة. اختر موضوع رسالتك")&&!idx.includes("setTimeout(function(){addMsg('اختر موضوع"));
+  ok("pick-problem rows",idx.includes("اختر مشكلتك")&&idx.includes(".cc-chip::after"));
+}
 console.log(`\n${pass} owner regression tests passed`);
