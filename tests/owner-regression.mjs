@@ -86,7 +86,7 @@ ok("sw precaches versioned icons", sw.includes("favicon.ico?v=20261219-logo2") &
 ok("export buttons royal gradient in identity layer",
   /body\.viewer-mode \.btn\[data-export-image\],[^}]*background-image:linear-gradient\(135deg,#1E6BFF,#0B3D91 55%/.test(idx));
 ok("export fix is in last owner-fix layer (after direction-C)",
-  idx.indexOf("body.viewer-mode .btn[data-export-image]{") > idx.indexOf('id="viewer-dir-c-rose-gold"'));
+  idx.indexOf("body.viewer-mode .btn[data-export-image-btn]{") > idx.indexOf('id="viewer-dir-c-rose-gold"'));
 ok("complaint bubble shrunk to 44px at edge",
   /#nafComplaintFabV2\{width:44px!important;height:44px!important;/.test(idx));
 ok("up-arrow stacked above bubble in same column",
@@ -124,14 +124,17 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
     if(!d) return [0,0]; let h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4; h*=60; if(h<0)h+=360;
     return [h, mx?d/mx:0];};
   const bad=[];
+  // Sole exception (owner attached table design 2026-12-19): the
+  // «مجاز» ✦ status chip inside the exported poster image only.
+  const majaz=new Set(["#e9c6ff","rgb(168,85,247)","rgb(216,180,254)"]);
   for (const [name,src] of [["index",idx],["academy",acd]]) {
     for (const m of src.matchAll(/#([0-9a-fA-F]{6})\b/g)) {
       const [h,sat]=hueOf(parseInt(m[1].slice(0,2),16),parseInt(m[1].slice(2,4),16),parseInt(m[1].slice(4,6),16));
-      if (h>=255&&h<=352&&sat>=0.04) bad.push(name+" #"+m[1]);
+      if (h>=255&&h<=352&&sat>=0.04&&!majaz.has("#"+m[1].toLowerCase())) bad.push(name+" #"+m[1]);
     }
     for (const m of src.matchAll(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/g)) {
       const [h,sat]=hueOf(+m[1],+m[2],+m[3]);
-      if (h>=255&&h<=352&&sat>=0.04) bad.push(name+" rgb("+m[1]+","+m[2]+","+m[3]+")");
+      if (h>=255&&h<=352&&sat>=0.04&&!majaz.has("rgb("+m[1]+","+m[2]+","+m[3]+")")) bad.push(name+" rgb("+m[1]+","+m[2]+","+m[3]+")");
     }
   }
   ok("no maroon/pink/purple hue anywhere (navy/gold only)"+(bad.length?": "+bad.slice(0,5).join(", "):""), bad.length===0);
@@ -549,4 +552,13 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   }
   ok("studio-only hides duplicate drawer studio",idx.includes("body.studio-only #drawerStudioBtn"));
   ok("studio-only viewer academy intact",idx.includes('id="ac-s-laws"')&&idx.includes('id="tabAcademy"')&&acd.includes('id="s-laws"')); }
+// Owner 2026-12-19: one «تصدير صورة» button only (duplicate
+// «صورة الجدول» removed); attached attendance-table design for all tables.
+{ ok("duplicate table-image button removed",!idx.includes('>صورة الجدول</button>'));
+  ok("single export image button injected",idx.includes('b.textContent="تصدير صورة"')&&idx.includes('data-export-image-btn'));
+  ok("export button no double-fire attr",!idx.includes('b.setAttribute("data-export-image",'));
+  ok("export design hero+legend+footer",idx.includes("GLENDALE NAF // MDT")&&idx.includes("عذر / غياب جزئي")&&idx.includes("G L E N D A L E"));
+  ok("export officers total+merged rank",idx.includes('headOut.splice(keep.indexOf(meetCi)+1,0,"المجموع")')&&idx.includes('replace(/^Rank\\s*/i,"الرتبة ")'));
+  ok("export status chips incl majaz",idx.includes('"مجاز"')&&idx.includes('show:"✦"'));
+  ok("export reads rendered table grid",idx.includes("function tableGrid(section)")&&idx.includes('getAttribute("colspan")')); }
 console.log(`\n${pass} owner regression tests passed`);

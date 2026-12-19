@@ -21094,8 +21094,7 @@ ${cmaOwnOnly ? othersHtml : `
             <button type="button" class="btn btn-sm btn-primary" id="toggleOfficerStickyNameColBtn" title="تثبيت / إلغاء تثبيت عمود الأسماء أثناء التمرير الأفقي">الأسماء: مثبّت</button>
             ${editable ? `<button type="button" class="btn btn-success btn-sm" id="addOfficerBtn">+ إضافة ضابط</button>` : ""}
             <button type="button" class="btn btn-sm btn-cyan" data-export-table="officers">تصدير Excel</button>
-            <button type="button" class="btn btn-sm btn-cyan" data-export-image="officers">صورة الجدول</button>
-          `;
+                      `;
         }
 
         const head = document.getElementById("officerTableHead");
@@ -30823,7 +30822,7 @@ body.owner-week #viewSchedule .panel-header .btn{background:linear-gradient(135d
 body.viewer-mode:not(.theme-dark) .btn.btn-cyan,
 body.viewer-mode.theme-dark .btn.btn-cyan,
 body.viewer-mode .btn[data-export-table],
-body.viewer-mode .btn[data-export-image]{
+body.viewer-mode .btn[data-export-image],body.viewer-mode .btn[data-export-image-btn]{
  background-color:#173f9d!important;
  background-image:linear-gradient(135deg,#1d58e1,#173f9d)!important;
  color:#fff!important;border:1px solid #1d58e1!important;
@@ -30967,19 +30966,52 @@ function logoEverywhere(){
   login.insertBefore(k,login.firstChild);
  }
 }
-function tableRows(section){
- var table=section?section.querySelector("table"):null;
- if(table){
-  return [].slice.call(table.querySelectorAll("tr")).map(function(tr){
-   return [].slice.call(tr.querySelectorAll("th,td")).map(function(c){
-    return (c.innerText||c.textContent||"").replace(/\s+/g," ").trim();
-   });
-  }).filter(function(r){return r.length&&r.some(Boolean)});
- }
- var cards=section?section.querySelectorAll(".sched-pro-card,.cal-chip,.team-card,.viewer-row-card"):[];
- return [].slice.call(cards).map(function(c){
-  return [(c.innerText||"").replace(/\s*\n\s*/g," — ").replace(/\s+/g," ").trim()];
- }).filter(function(r){return r[0]});
+/* One «تصدير صورة» button for every table (owner order 2026-12-19,
+   attached fbi-attendance-table design): navy/royal/gold poster —
+   cinematic hero with the site logo once, gold numbering, status
+   chips, total column, percent/nomination badges, legend, footer.
+   Values are read from the rendered table only; nothing recalculated
+   except the officers total (same ✓/× day-cell count as the old
+   poster). The duplicate «صورة الجدول» button was removed. */
+function cellText(c){
+ var clone=c.cloneNode(true);
+ clone.querySelectorAll("script,style,[data-off-del]").forEach(function(el){el.remove()});
+ clone.querySelectorAll("input,select,textarea").forEach(function(el){
+  var v="";
+  if(el.tagName==="SELECT"){var o=el.options&&el.options[el.selectedIndex];v=o?o.text:"";}
+  else v=el.value||"";
+  el.replaceWith(document.createTextNode(" "+v+" "));
+ });
+ clone.querySelectorAll("br").forEach(function(el){el.replaceWith(document.createTextNode(" "))});
+ return (clone.textContent||"").replace(/\s+/g," ").trim();
+}
+function tableGrid(section){
+ var tables=[].slice.call(section.querySelectorAll("table")).filter(function(t){
+  return t.getClientRects().length&&t.querySelectorAll("tbody tr").length;
+ });
+ tables.sort(function(a,b){return b.querySelectorAll("tbody tr").length-a.querySelectorAll("tbody tr").length});
+ var table=tables[0];
+ if(!table)return null;
+ var grid=[],occ={},headRows=0;
+ [].slice.call(table.querySelectorAll("tr")).forEach(function(tr,ri){
+  var inHead=!!tr.closest("thead");
+  if(inHead)headRows++;
+  var row=[],col=0;
+  [].slice.call(tr.querySelectorAll("th,td")).forEach(function(c){
+   while(occ[ri+":"+col])col++;
+   var span=Math.max(1,parseInt(c.getAttribute("colspan")||"1",10)||1);
+   var rspan=Math.max(1,parseInt(c.getAttribute("rowspan")||"1",10)||1);
+   var cell={text:cellText(c),col:col,span:span,head:inHead||c.tagName==="TH"};
+   row.push(cell);
+   for(var r=0;r<rspan;r++)for(var s=0;s<span;s++)occ[(ri+r)+":"+(col+s)]=1;
+   col+=span;
+  });
+  if(row.length)grid.push(row);
+ });
+ if(grid.length<=headRows)return null;
+ var cols=0;
+ grid.forEach(function(r){r.forEach(function(c){cols=Math.max(cols,c.col+c.span)})});
+ return {grid:grid,headRows:headRows,cols:cols};
 }
 function wrap(ctx,text,maxW){
  var words=String(text).split(" "),lines=[],line="";
@@ -30990,62 +31022,366 @@ function wrap(ctx,text,maxW){
  if(line)lines.push(line);
  return lines.length?lines:[""];
 }
+function rr(ctx,x,y,w,h,r){
+ r=Math.min(r,w/2,h/2);
+ ctx.beginPath();
+ ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+ ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+var ST={
+ "✓":{c:"#2ee6a8",bg:"rgba(46,230,168,.13)",bd:"rgba(46,230,168,.45)",label:"حاضر"},
+ "×":{c:"#ff7a7a",bg:"rgba(255,90,90,.13)",bd:"rgba(255,110,110,.5)",label:"غائب"},
+ "ت":{c:"#ffb340",bg:"rgba(255,179,64,.14)",bd:"rgba(255,179,64,.55)",label:"تأخير"},
+ "غ":{c:"#7cc4ff",bg:"rgba(96,165,250,.14)",bd:"rgba(124,196,255,.5)",label:"عذر / غياب جزئي"},
+ "-":{c:"#e9c6ff",bg:"rgba(168,85,247,.22)",bd:"rgba(216,180,254,.75)",label:"مجاز",show:"✦"},
+ "·":{c:"#54719c",bg:"rgba(84,113,156,.10)",bd:"rgba(84,113,156,.28)",label:"غير مسجل"},
+ "—":{c:"#54719c",bg:"rgba(84,113,156,.10)",bd:"rgba(84,113,156,.28)",label:"غير مسجل"}
+};
 function exportImage(btn){
  var kind=btn.getAttribute("data-export-table")||"table";
  var section=btn.closest("section")||document;
- var rows=tableRows(section);
- if(!rows.length){alert("لا جدول ظاهراً لتصديره صورةً في هذا القسم.");return}
- var titles={schedule:"المواعيد والتدريبات",supervision:"رتب الإشراف",teams:"تقييم الفرق",officers:"متابعة الضباط"};
- var cols=Math.max.apply(null,rows.map(function(r){return r.length}));
- var W=1400,pad=36,headH=170,footH=56;
- var colW=(W-pad*2)/cols;
- var meas=document.createElement("canvas").getContext("2d");
- meas.font="600 25px system-ui,Tahoma,Arial";
- var heights=rows.map(function(r){
-  var max=1;
-  r.forEach(function(c){max=Math.max(max,wrap(meas,c,colW-24).length)});
-  return Math.max(52,max*34+18);
+ var data=tableGrid(section);
+ var headRows=0,rows=[],cols=1;
+ if(data){
+  headRows=data.headRows;cols=data.cols;
+  rows=data.grid.map(function(r){
+   var out=new Array(cols).fill(null);
+   r.forEach(function(c){out[c.col]=c});
+   return out;
+  });
+ }else{
+  var cards=section.querySelectorAll(".sched-pro-card,.cal-chip,.team-card,.viewer-row-card,.viewer-all-list>*");
+  rows=[].slice.call(cards).map(function(c){
+   return [{text:(c.innerText||"").replace(/\s*\n\s*/g," — ").replace(/\s+/g," ").trim(),col:0,span:1,head:false}];
+  }).filter(function(r){return r[0].text});
+  cols=1;
+ }
+ if(rows.length<=headRows){alert("لا جدول ظاهراً لتصديره صورةً في هذا القسم.");return}
+ /* header label per column (last header row wins, group row kept) */
+ var headLabel=new Array(cols).fill("");
+ for(var hr=0;hr<headRows;hr++)rows[hr].forEach(function(c,ci){
+  if(c&&c.text)for(var s=0;s<c.span;s++)headLabel[ci+s]=c.text;
  });
- var H=headH+heights.reduce(function(a,b){return a+b},0)+footH;
- var scale=H>12000?12000/H:1;
- var cv=document.createElement("canvas");cv.width=W*scale;cv.height=H*scale;
+ var body=rows.slice(headRows);
+ /* officers: merge name+rank, drop #/join-date/action, add total —
+    exactly the attached design's columns, values untouched */
+ var mergeName=false,totalAt=-1;
+ if(kind==="officers"&&cols>8){
+  var drop={};
+  headLabel.forEach(function(h,ci){
+   if(h==="#"||h==="تاريخ الانضمام"||h==="إجراء")drop[ci]=1;
+  });
+  var nameCi=headLabel.indexOf("الضابط"),rankCi=headLabel.indexOf("الرتبة");
+  if(rankCi>-1)drop[rankCi]=1;
+  var meetCi=headLabel.findIndex(function(h){return h.indexOf("اجتماع")>-1});
+  var keep=[];
+  for(var ci2=0;ci2<cols;ci2++)if(!drop[ci2])keep.push(ci2);
+  body=body.map(function(r){
+   var ok=0,bad=0;
+   r.forEach(function(c,ci){
+    if(!c||ci===meetCi)return;
+    if(c.text==="✓")ok++;else if(c.text==="×")bad++;
+   });
+   var out=keep.map(function(ci){
+    var c=r[ci]?{text:r[ci].text,col:0,span:1,head:false}:null;
+    if(ci===nameCi&&c){
+     var rk=r[rankCi]?r[rankCi].text.replace(/^Rank\s*/i,"الرتبة "):"";
+     c.sub=rk;c.nameCol=true;
+    }
+    return c;
+   });
+   var at=keep.indexOf(meetCi);
+   out.splice(at+1,0,{text:ok+" ✓  "+bad+" ×",total:true,col:0,span:1,head:false});
+   return out;
+  });
+  var headOut=keep.map(function(ci){return headLabel[ci]});
+  headOut.splice(keep.indexOf(meetCi)+1,0,"المجموع");
+  totalAt=keep.indexOf(meetCi)+1;
+  /* rebuild header rows on kept columns (+total header) */
+  var newHead=[];
+  for(var h2=0;h2<headRows;h2++){
+   var hrOut=keep.map(function(ci){
+    var c=rows[h2][ci];
+    return c?{text:c.text,col:0,span:1,head:true}:null;
+   });
+   hrOut.splice(totalAt,0,h2===0?{text:"المجموع",col:0,span:1,head:true}:null);
+   /* re-span group headers over consecutive empty cells */
+   for(var gi=0;gi<hrOut.length;gi++){
+    if(hrOut[gi]&&hrOut[gi].text){
+     var sp=1;
+     while(gi+sp<hrOut.length&&!hrOut[gi+sp]&&h2<headRows-1)sp++;
+     hrOut[gi].span=sp;gi+=sp-1;
+    }
+   }
+   newHead.push(hrOut);
+  }
+  headLabel=headOut;cols=headOut.length;rows=newHead.concat(body);mergeName=true;
+ }else{
+  var drop2={};
+  headLabel.forEach(function(h,ci){if(h==="إجراء"||h==="#")drop2[ci]=1});
+  if(Object.keys(drop2).length){
+   var keep2=[];
+   for(var k2=0;k2<cols;k2++)if(!drop2[k2])keep2.push(k2);
+   rows=rows.map(function(r){return keep2.map(function(ci){return r[ci]})});
+   headLabel=keep2.map(function(ci){return headLabel[ci]});
+   cols=keep2.length;body=rows.slice(headRows);
+  }
+ }
+ /* column widths by content */
+ var FONT="'Segoe UI',Tahoma,Arial,sans-serif";
+ var meas=document.createElement("canvas").getContext("2d");
+ var widths=[];
+ var nameCol=headLabel.findIndex(function(h){return h==="الاسم"||h.indexOf("الضابط")===0});
+ if(nameCol<0)nameCol=0;
+ for(var c3=0;c3<cols;c3++){
+  var statusCol=body.length&&body.every(function(r){
+   var c=r[c3];return !c||!c.text||ST[c.text];
+  })&&body.some(function(r){return r[c3]&&ST[r[c3].text]});
+  var h=headLabel[c3]||"";
+  if(statusCol)widths.push(66);
+  else if(c3===totalAt)widths.push(196);
+  else if(/ترشيح|تخفيض/.test(h))widths.push(216);
+  else if(/نسبة|التقييم النهائي/.test(h))widths.push(176);
+  else if(/اجتماع/.test(h))widths.push(150);
+  else{
+   meas.font="700 27px "+FONT;
+   var maxW=meas.measureText(h).width;
+   body.forEach(function(r){
+    var c=r[c3];if(c&&c.text)maxW=Math.max(maxW,Math.min(430,meas.measureText(c.text).width));
+   });
+   widths.push(Math.max(c3===nameCol?400:118,Math.min(c3===nameCol?452:360,maxW+44)));
+  }
+ }
+ if(cols===1)widths=[1330];
+ var pad=52,tableW=widths.reduce(function(a,b){return a+b},0);
+ var W=tableW+pad*2;
+ if(W<1500){var grow=(1500-pad*2)/tableW;widths=widths.map(function(w){return w*grow});tableW=1500-pad*2;W=1500}
+ var heroH=252,legendH=body.some(function(r){return r.some(function(c){return c&&ST[c.text]})})?92:0,footH=142;
+ var headH=headRows>1?132:(headRows?84:0);
+ var heights=body.map(function(r){
+  var max=1;
+  r.forEach(function(c,ci){
+   if(!c||!c.text||ST[c.text]||c.total)return;
+   meas.font="700 27px "+FONT;
+   max=Math.max(max,Math.min(4,wrap(meas,c.text,widths[ci]-36-(ci===nameCol?86:0)).length));
+  });
+  return Math.max(62,max*36+22);
+ });
+ var H=pad+heroH+30+headH+heights.reduce(function(a,b){return a+b},0)+(legendH?26+legendH:0)+30+footH+40;
+ var scale=H>16000?16000/H:1;
+ var cv=document.createElement("canvas");cv.width=Math.round(W*scale);cv.height=Math.round(H*scale);
  var ctx=cv.getContext("2d");ctx.scale(scale,scale);
- ctx.fillStyle="#050B1E";ctx.fillRect(0,0,W,H);
- ctx.fillStyle="#0A1633";ctx.fillRect(0,headH,W,H-headH-footH);
+ var titles={schedule:"المواعيد والتدريبات",supervision:"جدول متابعة مهام رتب الإشراف",teams:"تقييم الفرق",officers:"سجل الحضور والغياب الأسبوعي"};
+ var title=titles[kind]||"جدول Police Glendale NAF";
+ if(kind==="officers"){
+  var tab=document.querySelector("[data-officer-div].active");
+  if(tab)title+=" — فرقة "+tab.textContent.trim();
+ }
  var img=new Image();
  img.onload=function(){
-  ctx.drawImage(img,pad,18,132,132);
-  ctx.textAlign="right";ctx.direction="rtl";
-  ctx.fillStyle="#F5C451";ctx.font="900 44px system-ui,Tahoma,Arial";
-  ctx.fillText(titles[kind]||"جدول Police Glendale NAF",W-pad,78);
-  ctx.fillStyle="#F4F7FF";ctx.font="700 27px system-ui,Tahoma,Arial";
-  var wk=(document.getElementById("weekNumberBadge")||{}).textContent||"";
-  ctx.fillText("Police Glendale NAF — "+wk.replace("▾","").trim(),W-pad,122);
-  ctx.fillStyle="#E11D2E";ctx.fillRect(0,headH-6,W/2,6);
-  ctx.fillStyle="#1E6BFF";ctx.fillRect(W/2,headH-6,W/2,6);
-  var y=headH;
-  rows.forEach(function(r,ri){
-   var h=heights[ri];
-   ctx.fillStyle=ri===0?"#7A4A05":(ri%2?"#0D1B3D":"#0A1633");
-   ctx.fillRect(pad,y,W-pad*2,h);
-   ctx.strokeStyle="rgba(212,164,55,.4)";ctx.strokeRect(pad,y,W-pad*2,h);
-   ctx.font=(ri===0?"900":"600")+" 25px system-ui,Tahoma,Arial";
-   ctx.fillStyle=ri===0?"#FFF7E0":"#F4F7FF";
-   r.forEach(function(c,ci){
-    /* RTL: first column at right */
-    var xRight=W-pad-ci*colW;
-    ctx.strokeStyle="rgba(212,164,55,.25)";
-    ctx.strokeRect(xRight-colW,y,colW,h);
-    var lines=wrap(ctx,c,colW-24);
-    lines.forEach(function(line,li){
-     ctx.fillText(line,xRight-12,y+38+li*34,colW-24);
+  /* page */
+  var bg=ctx.createLinearGradient(0,0,W,H);
+  bg.addColorStop(0,"#0a1730");bg.addColorStop(.46,"#060d1e");bg.addColorStop(1,"#04070f");
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  var glow=ctx.createRadialGradient(W*.85,-120,60,W*.85,-120,1100);
+  glow.addColorStop(0,"rgba(37,99,235,.38)");glow.addColorStop(1,"rgba(37,99,235,0)");
+  ctx.fillStyle=glow;ctx.fillRect(0,0,W,700);
+  ctx.strokeStyle="rgba(212,175,55,.35)";ctx.lineWidth=2;
+  rr(ctx,18,18,W-36,H-36,26);ctx.stroke();
+  /* hero */
+  var hx=pad,hy=pad,hw=W-pad*2;
+  var hg=ctx.createLinearGradient(hx,hy,hx+hw,hy+heroH);
+  hg.addColorStop(0,"rgba(13,34,72,.95)");hg.addColorStop(.55,"rgba(7,17,38,.92)");hg.addColorStop(1,"rgba(20,32,64,.95)");
+  ctx.fillStyle=hg;rr(ctx,hx,hy,hw,heroH,22);ctx.fill();
+  ctx.strokeStyle="rgba(125,170,255,.28)";ctx.lineWidth=1.5;rr(ctx,hx,hy,hw,heroH,22);ctx.stroke();
+  var logoS=196;
+  ctx.save();ctx.shadowColor="rgba(212,175,55,.45)";ctx.shadowBlur=34;
+  ctx.drawImage(img,hx+hw-logoS-40,hy+(heroH-logoS)/2,logoS,logoS);ctx.restore();
+  ctx.direction="rtl";ctx.textAlign="right";ctx.textBaseline="middle";
+  var tx=hx+hw-logoS-76;
+  ctx.fillStyle="#d4af37";ctx.font="700 24px "+FONT;
+  ctx.fillText("Police Glendale NAF — One State",tx,hy+52);
+  ctx.fillStyle="#f2f6fd";
+  var tSize=58;ctx.font="800 "+tSize+"px "+FONT;
+  while(ctx.measureText(title).width>tx-hx-330&&tSize>30){tSize-=2;ctx.font="800 "+tSize+"px "+FONT}
+  ctx.fillText(title,tx,hy+116);
+  var wkEl=document.getElementById("weekNumberBadge");
+  var wkNum=wkEl?(wkEl.textContent.match(/\d+/)||[""])[0]:"";
+  var now=new Date(),p2=function(n){return (n<10?"0":"")+n};
+  var stamp=now.getFullYear()+"/"+p2(now.getMonth()+1)+"/"+p2(now.getDate())+" — "+p2(now.getHours())+":"+p2(now.getMinutes())+":"+p2(now.getSeconds());
+  var countLabel={officers:"عدد الضباط",supervision:"عدد المشرفين"}[kind]||"عدد الصفوف";
+  var chips=[];
+  if(wkNum)chips.push({t:"الأسبوع "+wkNum,gold:true});
+  chips.push({t:countLabel+": "+body.length});
+  chips.push({t:stamp});
+  var cx=tx;
+  ctx.font="700 24px "+FONT;
+  chips.forEach(function(ch){
+   var w=ctx.measureText(ch.t).width+46;
+   cx-=w;
+   if(ch.gold){var gg=ctx.createLinearGradient(0,hy+158,0,hy+206);gg.addColorStop(0,"#f3d67c");gg.addColorStop(1,"#d4af37");ctx.fillStyle=gg}
+   else ctx.fillStyle="rgba(37,99,235,.18)";
+   rr(ctx,cx,hy+158,w,48,24);ctx.fill();
+   ctx.strokeStyle=ch.gold?"#f3d67c":"rgba(125,170,255,.4)";ctx.lineWidth=1.5;rr(ctx,cx,hy+158,w,48,24);ctx.stroke();
+   ctx.fillStyle=ch.gold?"#0a1730":"#dce8fa";ctx.textAlign="center";
+   ctx.fillText(ch.t,cx+w/2,hy+183);
+   ctx.textAlign="right";cx-=14;
+  });
+  ctx.direction="ltr";ctx.textAlign="left";
+  ctx.fillStyle="#e8eef7";ctx.font="700 29px "+FONT;
+  ctx.fillText("GLENDALE NAF // MDT",hx+44,hy+104);
+  ctx.fillStyle="#9db8dd";ctx.font="700 25px "+FONT;
+  ctx.fillText("ONE STATE",hx+44,hy+148);
+  ctx.direction="rtl";
+  /* table frame */
+  var ty=hy+heroH+30;
+  ctx.save();rr(ctx,pad,ty,tableW,headH+heights.reduce(function(a,b){return a+b},0),20);ctx.clip();
+  /* column x (RTL: first column at right) */
+  var xs=[],acc=pad+tableW;
+  widths.forEach(function(w){acc-=w;xs.push(acc)});
+  /* header */
+  if(headRows){
+   var hh=ctx.createLinearGradient(0,ty,0,ty+headH);
+   hh.addColorStop(0,"#12305f");hh.addColorStop(1,"#0b1e3f");
+   ctx.fillStyle=hh;ctx.fillRect(pad,ty,tableW,headH);
+   var rowHs=headRows>1?[76,56]:[headH],ry=ty;
+   for(var h3=0;h3<headRows;h3++){
+    rows[h3].forEach(function(c,ci){
+     if(!c||!c.text)return;
+     var spanW=0;for(var s2=0;s2<(c.span||1);s2++)spanW+=widths[ci+s2]||0;
+     ctx.fillStyle=h3===0?"#ffffff":"#b9cbe8";
+     var hf=h3===0?29:23;ctx.font="800 "+hf+"px "+FONT;
+     while(ctx.measureText(c.text).width>spanW-14&&hf>17){hf-=1;ctx.font="800 "+hf+"px "+FONT}
+     var lines=wrap(ctx,c.text,spanW-18).slice(0,2);
+     ctx.textAlign=ci===nameCol&&headRows>1?"right":"center";
+     lines.forEach(function(line,li){
+      ctx.fillText(line,ci===nameCol&&headRows>1?xs[ci]+spanW-24:xs[ci]+spanW/2,ry+rowHs[h3]/2+(li-(lines.length-1)/2)*32);
+     });
     });
+    ry+=rowHs[h3];
+   }
+   ctx.fillStyle="#d4af37";ctx.fillRect(pad,ty+headH-2,tableW,2);
+  }
+  /* body */
+  var y=ty+headH;
+  body.forEach(function(r,ri){
+   var h=heights[ri];
+   ctx.fillStyle=ri%2?"rgba(18,38,76,.92)":"rgba(10,23,48,.92)";
+   ctx.fillRect(pad,y,tableW,h);
+   r.forEach(function(c,ci){
+    var x=xs[ci],w=widths[ci];
+    if(ci===totalAt){ctx.fillStyle="rgba(212,175,55,.07)";ctx.fillRect(x,y,w,h)}
+    ctx.strokeStyle="rgba(125,170,255,.13)";ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(x,y+h);ctx.lineTo(x+w,y+h);ctx.stroke();
+    if(ci>0){ctx.strokeStyle="rgba(125,170,255,.16)";ctx.beginPath();ctx.moveTo(x+w,y);ctx.lineTo(x+w,y+h);ctx.stroke()}
+    if(!c||!c.text)return;
+    var st=ST[c.text];
+    if(st&&widths[ci]<=90){
+     var s=42,sx=x+(w-s)/2,sy=y+(h-s)/2;
+     ctx.fillStyle=st.bg;rr(ctx,sx,sy,s,s,12);ctx.fill();
+     ctx.strokeStyle=st.bd;ctx.lineWidth=1.5;rr(ctx,sx,sy,s,s,12);ctx.stroke();
+     ctx.fillStyle=st.c;ctx.font="800 27px "+FONT;ctx.textAlign="center";
+     ctx.fillText(st.show||c.text,x+w/2,y+h/2+1);
+     return;
+    }
+    if(c.total){
+     var m=c.text.match(/(\d+) ✓\s+(\d+) ×/);
+     ctx.font="800 28px "+FONT;ctx.textAlign="center";
+     if(m){
+      ctx.fillStyle="#2ee6a8";ctx.fillText(m[1]+" ✓",x+w/2+44,y+h/2+1);
+      ctx.fillStyle="#ff7a7a";ctx.fillText(m[2]+" ×",x+w/2-52,y+h/2+1);
+     }else{ctx.fillStyle="#e8eef7";ctx.fillText(c.text,x+w/2,y+h/2+1)}
+     return;
+    }
+    var pct=c.text.match(/^(\d+(?:\.\d+)?)\s*%$/);
+    if(pct){
+     var v=parseFloat(pct[1]);
+     var col=v>=90?"#2ee6a8":v>=75?"#7cc4ff":v>=50?"#ffb340":"#ff7a7a";
+     var bw=Math.min(w-24,124),bx=x+(w-bw)/2,by=y+(h-46)/2;
+     var pg=ctx.createLinearGradient(0,by,0,by+46);
+     pg.addColorStop(0,col);pg.addColorStop(1,col);
+     ctx.globalAlpha=.92;ctx.fillStyle=pg;rr(ctx,bx,by,bw,46,23);ctx.fill();ctx.globalAlpha=1;
+     ctx.fillStyle="#06281c";ctx.font="800 27px "+FONT;ctx.textAlign="center";ctx.direction="ltr";
+     ctx.fillText(pct[1]+"%",x+w/2,y+h/2+1);ctx.direction="rtl";
+     return;
+    }
+    if(/ترشيح/.test(c.text)||/تخفيض/.test(c.text)){
+     var up=/ترشيح/.test(c.text)&&!/تخفيض/.test(c.text);
+     var bw2=Math.min(w-20,196),bx2=x+(w-bw2)/2,by2=y+(h-48)/2;
+     ctx.fillStyle=up?"rgba(46,230,168,.14)":"rgba(255,90,90,.14)";
+     rr(ctx,bx2,by2,bw2,48,24);ctx.fill();
+     ctx.strokeStyle=up?"rgba(46,230,168,.5)":"rgba(255,110,110,.55)";ctx.lineWidth=1.5;
+     rr(ctx,bx2,by2,bw2,48,24);ctx.stroke();
+     ctx.fillStyle=up?"#2ee6a8":"#ff9a9a";ctx.font="800 24px "+FONT;ctx.textAlign="center";
+     ctx.fillText(c.text.replace(/[⬆⬇]️?\s*/g,"")+(up?" ↑":" ↓"),x+w/2,y+h/2+1,w-28);
+     return;
+    }
+    /* plain text; first column gets gold index badge */
+    var textX=x+w-22,avail=w-40;
+    if(ci===nameCol){
+     var idx=String(ri+1);if(idx.length<2)idx="0"+idx;
+     var ig=ctx.createLinearGradient(0,y+h/2-19,0,y+h/2+19);
+     ig.addColorStop(0,"#f3d67c");ig.addColorStop(1,"#c9a227");
+     ctx.fillStyle=ig;rr(ctx,x+w-74,y+h/2-19,52,38,10);ctx.fill();
+     ctx.fillStyle="#0a1730";ctx.font="800 22px "+FONT;ctx.textAlign="center";ctx.direction="ltr";
+     ctx.fillText(idx,x+w-48,y+h/2+1);ctx.direction="rtl";
+     textX=x+w-90;avail=w-112;
+    }
+    ctx.fillStyle=ci===nameCol?"#f2f6fd":"#dce8fa";
+    ctx.font=(ci===nameCol?"700 29px ":"600 26px ")+FONT;
+    ctx.textAlign=ci===nameCol?"right":"center";
+    var lines2=wrap(ctx,c.text,avail).slice(0,4);
+    var baseY=c.sub?y+h/2-13:y+h/2;
+    lines2.forEach(function(line,li){
+     ctx.fillText(line,ci===nameCol?textX:x+w/2,baseY+(li-(lines2.length-1)/2)*34);
+    });
+    if(c.sub){
+     ctx.fillStyle="#8fa8cc";ctx.font="600 20px "+FONT;ctx.textAlign="right";
+     ctx.fillText(c.sub,textX,y+h/2+20);
+    }
    });
    y+=h;
   });
-  ctx.textAlign="center";ctx.fillStyle="#C7D2E0";ctx.font="600 23px system-ui,Tahoma,Arial";
-  ctx.fillText("Police Glendale NAF — مجتمع غير رسمي من المعجبين",W/2,H-18);
+  ctx.restore();
+  ctx.strokeStyle="rgba(125,170,255,.30)";ctx.lineWidth=1.5;
+  rr(ctx,pad,ty,tableW,headH+heights.reduce(function(a,b){return a+b},0),20);ctx.stroke();
+  /* legend */
+  var ly=ty+headH+heights.reduce(function(a,b){return a+b},0);
+  if(legendH){
+   ly+=26;
+   ctx.fillStyle="rgba(10,23,48,.85)";rr(ctx,pad,ly,tableW,legendH,16);ctx.fill();
+   ctx.strokeStyle="rgba(125,170,255,.25)";ctx.lineWidth=1.5;rr(ctx,pad,ly,tableW,legendH,16);ctx.stroke();
+   var items=[["✓","حاضر"],["×","غائب"],["ت","تأخير"],["غ","عذر / غياب جزئي"],["-","مجاز"],["·","غير مسجل"]];
+   var lx=pad+tableW-34;
+   ctx.font="700 25px "+FONT;
+   items.forEach(function(it){
+    var st2=ST[it[0]];
+    var tw=ctx.measureText(it[1]).width;
+    lx-=tw;
+    ctx.fillStyle="#dce8fa";ctx.textAlign="right";
+    ctx.fillText(it[1],lx+tw,ly+legendH/2+1);
+    lx-=52;
+    ctx.fillStyle=st2.bg;rr(ctx,lx,ly+legendH/2-20,40,40,11);ctx.fill();
+    ctx.strokeStyle=st2.bd;ctx.lineWidth=1.5;rr(ctx,lx,ly+legendH/2-20,40,40,11);ctx.stroke();
+    ctx.fillStyle=st2.c;ctx.font="800 24px "+FONT;ctx.textAlign="center";
+    ctx.fillText(st2.show||it[0],lx+20,ly+legendH/2+1);
+    ctx.font="700 25px "+FONT;lx-=36;
+   });
+   ly+=legendH;
+  }
+  /* footer */
+  var fy=ly+30;
+  var fg=ctx.createLinearGradient(pad,0,pad+tableW,0);
+  fg.addColorStop(0,"rgba(212,175,55,0)");fg.addColorStop(.5,"rgba(212,175,55,.16)");fg.addColorStop(1,"rgba(212,175,55,0)");
+  ctx.fillStyle=fg;rr(ctx,pad,fy,tableW,footH,16);ctx.fill();
+  ctx.fillStyle="rgba(212,175,55,.6)";ctx.fillRect(pad,fy,tableW,2);
+  ctx.direction="ltr";ctx.textAlign="center";
+  ctx.fillStyle="#f3d67c";ctx.font="800 35px "+FONT;
+  ctx.fillText("★  G L E N D A L E   N A F  ★",W/2,fy+52);
+  ctx.fillStyle="#b9cbe8";ctx.font="700 23px "+FONT;
+  ctx.fillText("P O L I C E   D E P A R T M E N T",W/2,fy+98);
   cv.toBlob(function(blob){
+   if(!blob){alert("تعذّر إنشاء الصورة.");return}
    var a=document.createElement("a");
    a.href=URL.createObjectURL(blob);
    a.download="glendale-naf-"+kind+".png";a.click();
@@ -31060,7 +31396,7 @@ function exportButtons(){
   if(btn.dataset.ofImg)return;btn.dataset.ofImg="1";
   var b=document.createElement("button");b.type="button";
   b.className=btn.className;b.textContent="تصدير صورة";
-  b.setAttribute("data-export-image",btn.getAttribute("data-export-table"));
+  b.setAttribute("data-export-image-btn",btn.getAttribute("data-export-table"));
   b.addEventListener("click",function(){exportImage(btn)});
   btn.parentNode.insertBefore(b,btn.nextSibling);
  });
