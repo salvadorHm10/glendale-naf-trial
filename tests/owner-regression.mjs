@@ -412,4 +412,12 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("quick-publish hidden in academy only", idx.includes('isViewer || activeTab === "academy"') && idx.includes('currentRole === "VIEWER" || activeTab === "academy"') && idx.includes(".container:has(>#viewAcademy:not(.hidden))>#adminPublishAndShareSection{display:none!important}"));
   ok("quick-publish feature kept elsewhere", idx.includes('id="adminPublishAndShareSection"') && idx.includes('id="generateDiscordAnnouncementBtn"'));
 }
+// Eng audit 2026-12-19: critical/high fixes.
+{ ok("audit-fix layer once",(idx.match(/eng-audit-fix-css/g)||[]).length===1&&(idx.match(/eng-audit-fix-js/g)||[]).length===1);
+  ok("audit-fix rollback flag",idx.includes("audit_fix=0"));
+  ok("audit-fix sw independent",idx.includes("SW registration independent of Firebase CDN"));
+  ok("audit-fix archive title contrast",idx.includes("body.theme-light .archive-item-title"));
+  ok("audit-fix no ctrl-k label",idx.includes("html body .cmdk-kbd"));
+  ok("audit-fix officers entry sync",idx.includes("syncOfficersEntry"));
+  ok("audit-fix bottom clearance",idx.includes("padding-bottom:calc(92px")); }
 console.log(`\n${pass} owner regression tests passed`);

@@ -8956,7 +8956,7 @@ html.naf-restoring body #splashScreen{display:none!important}
 <div class="ac-card" id="ac-loginCard">
 <h3 style="margin-top:0">دخول حساب الإعلام</h3>
 <label>البريد</label><input id="ac-stEmail" type="email" autocomplete="username" value="media1@glendale-naf.app" placeholder="media1@glendale-naf.app">
-<label>كلمة المرور</label><input id="ac-stPass" type="password" autocomplete="current-password">
+<label>كلمة المرور</label><input id="ac-stPass" type="password" aria-label="كلمة مرور حساب الإعلام" autocomplete="current-password">
 <button class="ac-btn" id="ac-stLogin">دخول</button>
 <div class="ac-msg" id="ac-loginMsg" role="status"></div>
 </div>
@@ -32927,6 +32927,35 @@ if(publishBtn)publishBtn.addEventListener("click",function(){
     if(pm&&/\bok\b/.test(pm.className)){clearInterval(iv);loaded=false;if(!pub.hidden)load()}
     else if(pm&&/\berr\b/.test(pm.className)||tries>40)clearInterval(iv)},500)});
 maybeLoad();
+})();
+</script>
+
+<!-- eng-audit-fix 2026-12-19: critical/high fixes, rollback ?audit_fix=0 -->
+<script id="eng-audit-fix-js">
+(function(){
+if(/[?&]audit_fix=0/.test(location.search))return;
+var st=document.createElement("style");st.id="eng-audit-fix-css";st.textContent=".archive-item-title{color:#dbe7f5!important}html body.theme-light .archive-item-title,html body.viewer-mode:not(.theme-dark) .archive-item-title{color:#12233f!important} html body .top-header #cmdkBtn .cmdk-kbd,html body .cmdk-kbd,html body .sb-hint{display:none!important} #viewAcademy .ac-pen{color:#6b3f00!important;background:#ffefc4!important} .xs-label{white-space:normal!important;overflow:visible!important;text-overflow:clip!important} .archive-item button,.week-picker button{min-height:44px} input[type=checkbox]{width:24px;height:24px;accent-color:#1b3a78} @media (max-width:820px){html body.viewer-mode,html body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}}";document.head.appendChild(st);
+/* SW registration independent of Firebase CDN module: offline reload
+   must work even when the CDN import fails. */
+try{if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){
+  navigator.serviceWorker.register("sw.js?v=20261219-logo2").then(function(reg){
+    try{reg.update()}catch(_){}
+  }).catch(function(){});
+}}catch(_){}
+/* Officers entry points must not mislead viewers: hide them while the
+   officers tab itself is hidden for this role. */
+function syncOfficersEntry(){
+  var tb=document.getElementById("tabOfficers");
+  var hidden=!tb||tb.classList.contains("hidden")||tb.offsetParent===null&&getComputedStyle(tb).display==="none";
+  var ho=document.getElementById("heroGoOfficers");if(ho)ho.style.display=hidden?"none":"";
+  document.querySelectorAll('.ntp-tile[data-tab="officers"]').forEach(function(t){t.style.display=hidden?"none":""});
+  document.querySelectorAll('[data-goto-tab="officers"]').forEach(function(t){t.style.display=hidden?"none":""});
+}
+setInterval(syncOfficersEntry,1500);syncOfficersEntry();
+/* Hide truly empty buttons (no text, no accessible name, no icon). */
+document.querySelectorAll("button").forEach(function(b){
+  if(!b.textContent.trim()&&!b.getAttribute("aria-label")&&!b.querySelector("svg,img"))b.style.display="none";
+});
 })();
 </script>
 </body>
