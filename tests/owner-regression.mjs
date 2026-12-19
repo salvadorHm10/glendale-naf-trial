@@ -336,12 +336,12 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("thumb displayed first in list",idx.includes("thumb:fval(f.thumb)")&&idx.includes("esc(v.thumb)"));
   ok("thumb as player poster",idx.includes("media.poster=im.src"));
 }
-// Owner 2026-12-19 video: perf tiles clipped at bottom; small close + download.
+// Owner 2026-12-19 video: perf tiles clipped at bottom; small close, no video download.
 {
   ok("perf bottom clearance restored (footer hidden)",idx.includes("body.viewer-mode.v230.perf-on .container")&&idx.includes("padding-bottom:calc(var(--pf-nav,76px) + 28px"));
   ok("perf phone landing compact scene",idx.includes("#perfFlow .perf-scene{height:164px}"));
   ok("player close small circle both pages",idx.includes("width:36px!important;height:36px!important")&&acd.includes("width:36px!important;height:36px!important")&&!idx.includes("min-width:88px"));
   ok("player close is x with label",idx.includes('x.setAttribute("aria-label","إغلاق")')&&acd.includes('x.setAttribute("aria-label","إغلاق")'));
-  ok("video download pill direct files",idx.includes('dl.className="vfp-dl"')&&idx.includes("fl_attachment")&&acd.includes('dl.textContent="تحميل الفيديو"'));
+  ok("no video download feature",!idx.includes("vfp-dl")&&!acd.includes("vfp-dl")&&!idx.includes("fl_attachment")&&!acd.includes("تحميل الفيديو")&&idx.includes('controlsList="nodownload"')&&acd.includes('controlsList="nodownload"'));
 }
 console.log(`\n${pass} owner regression tests passed`);

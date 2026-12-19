@@ -29174,7 +29174,7 @@ document.addEventListener("click",e=>{
   const em=embedUrl(v.url);if(!em)return;
   $("ac-playerBox").innerHTML=em.type==="iframe"
     ?`<iframe src="${esc(em.src)}" allow="autoplay;fullscreen" allowfullscreen title="${esc(v.title)}"></iframe>`
-    :`<video src="${esc(em.src)}" controls autoplay playsinline></video>`;
+    :`<video src="${esc(em.src)}" controls controlsList="nodownload" autoplay playsinline></video>`;
   $("ac-player").showModal();
 });
 function closePlayer(){$("ac-playerBox").innerHTML="";$("ac-player").close()}
@@ -32337,17 +32337,13 @@ body:has(#s-home:not(.on))>.hero,body:has(#s-home:not(.on)) main>.hero{display:n
  border-radius:999px;padding:3px 12px;margin-bottom:10px}
 .vfp-info h3{margin:0 0 8px;font-size:22px;line-height:1.5;color:#fff}
 .vfp-info .vfp-desc{color:#b9c7dd;line-height:1.9;font-size:15px}
-/* Owner 2026-12-19: small close button (36px circle) + small
-   download pill for direct-file videos. */
+/* Owner 2026-12-19: small close button (36px circle). No video download. */
 #ac-playerClose,#player>button{position:absolute!important;top:calc(10px + env(safe-area-inset-top));
  inset-inline-end:12px;z-index:3;width:36px!important;height:36px!important;min-width:36px!important;
  min-height:36px!important;padding:0!important;border-radius:50%!important;font-size:20px;line-height:1;
  display:flex;align-items:center;justify-content:center;
  background:rgba(5,11,24,.88)!important;color:#fff!important;border:1px solid rgba(245,196,81,.6)!important;
  font-weight:800;cursor:pointer;backdrop-filter:blur(6px)}
-.vfp-dl{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:7px 14px;
- border-radius:999px;border:1px solid rgba(245,196,81,.6);color:#f5c451!important;
- font-size:13px;font-weight:800;text-decoration:none;background:rgba(5,11,24,.6)}
 @media(max-width:640px){
  #ac-vidGrid,#vidGrid{grid-template-columns:1fr!important;gap:24px!important}
  #ac-vidGrid .ac-vid,#vidGrid .vid{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
@@ -32377,13 +32373,6 @@ body:has(#s-home:not(.on))>.hero,body:has(#s-home:not(.on)) main>.hero{display:n
    var d=card.querySelector(".ac-desc,.desc");
    if(d&&d.textContent.trim()){var dd=document.createElement("div");dd.className="vfp-desc";
     dd.appendChild(d.cloneNode(true));info.appendChild(dd);}
-   if(media&&(media.currentSrc||media.src)){var dl=document.createElement("a");
-    dl.className="vfp-dl";dl.textContent="تحميل الفيديو";
-    var src=media.currentSrc||media.src;
-    if(/^https:\/\/res\.cloudinary\.com\//.test(src))
-     src=src.replace("/upload/","/upload/fl_attachment/");
-    dl.href=src;dl.setAttribute("download","");dl.target="_blank";dl.rel="noopener";
-    info.appendChild(dl);}
    box.appendChild(info);
   },0);
  });
