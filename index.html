@@ -33901,6 +33901,32 @@ window.__nafAuthStateChanged=function(r){if(prevAuthCb)prevAuthCb(r);requestAnim
 setInterval(enforce,1500);
 })();
 </script>
+<!-- sched-btns (trial only, owner screenshot 2026-12-19): schedule
+     header buttons arranged in one equal grid, coloured by function:
+     add=green, publish=royal/gold, hide=amber, reset=red outline,
+     copy=teal, Excel=excel green, image=gold. Presentation only,
+     no handler/permission/data change. Rollback: ?sched_btns=0 -->
+<style id="sched-btns-css">
+#viewSchedule .panel-header{flex-direction:column;align-items:stretch!important;gap:10px}
+#viewSchedule .panel-header>div:last-child{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+#dedicatedScheduleAdminActions{display:contents!important}
+#dedicatedScheduleAdminActions.hidden{display:none!important}
+body #viewSchedule .panel-header .btn{min-height:48px!important;height:100%!important;padding:8px 6px!important;border-radius:12px!important;font-size:13.5px!important;font-weight:700!important;line-height:1.35;white-space:normal;text-align:center;color:#fff!important;border:1px solid transparent!important;box-shadow:none!important}
+/* double-id specificity beats body.owner-week blue-gradient layer */
+#viewSchedule .panel-header .btn#dedicatedAddScheduleBtn{order:1;background:#15803d!important}
+#viewSchedule .panel-header .btn#publishScheduleBtn{order:2;background:linear-gradient(135deg,#0B3D91,#082C6B)!important;border:2px solid #C0954B!important}
+#viewSchedule .panel-header .btn#hideScheduleBtn{order:3;background:#b45309!important}
+#viewSchedule .panel-header .btn#dedicatedResetScheduleBtn{order:4;background:#fff!important;color:#b91c1c!important;border:1.5px solid #dc2626!important}
+body.theme-dark #viewSchedule .panel-header .btn#dedicatedResetScheduleBtn{background:transparent!important;color:#fca5a5!important;border-color:#f87171!important}
+#viewSchedule .panel-header .btn#copyScheduleSummaryBtn{order:5;background:#0f766e!important}
+body #viewSchedule .panel-header .btn.btn-cyan[data-export-table="schedule"]{order:6;background:#217346!important}
+body #viewSchedule .panel-header .btn.btn-cyan[data-export-image-btn="schedule"]{order:7;background:#854d0e!important}
+@media(max-width:430px){#viewSchedule .panel-header .btn{font-size:12.5px!important;min-height:46px!important}}
+@media(min-width:821px){#viewSchedule .panel-header>div:last-child{grid-template-columns:repeat(4,1fr)}}
+</style>
+<script id="sched-btns-js">
+(function(){if(/[?&]sched_btns=0\b/.test(location.search)){var s=document.getElementById("sched-btns-css");if(s)s.remove();}})();
+</script>
 </body>
 
 

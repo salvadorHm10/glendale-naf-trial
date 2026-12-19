@@ -584,4 +584,15 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("sup-remove sheet entry removed",idx.includes('trim()==="رتب الإشراف")b.remove()'));
   ok("sup-remove landing redirect",idx.includes('a.id==="tabSupervision")goLanding()'));
   ok("sup-remove viewer supervision intact",idx.includes('id="viewSupervision"')&&idx.includes('id="tabSupervision"')&&idx.includes('id="perf-flow-js"')); }
+// Owner 2026-12-19 screenshot: schedule header buttons arranged in one
+// equal grid, coloured by function (was: all blue, uneven widths).
+{ ok("sched-btns layer once + rollback",(idx.match(/sched-btns-css/g)||[]).length>=1&&idx.includes("sched_btns=0"));
+  ok("sched-btns equal grid",idx.includes("#viewSchedule .panel-header>div:last-child{display:grid!important;grid-template-columns:repeat(3,1fr)"));
+  ok("sched-btns admin flatten keeps hidden",idx.includes("#dedicatedScheduleAdminActions{display:contents!important}")&&idx.includes("#dedicatedScheduleAdminActions.hidden{display:none!important}"));
+  ok("sched-btns order add/publish/hide/reset",idx.includes(".btn#dedicatedAddScheduleBtn{order:1")&&idx.includes(".btn#publishScheduleBtn{order:2")&&idx.includes(".btn#hideScheduleBtn{order:3")&&idx.includes(".btn#dedicatedResetScheduleBtn{order:4"));
+  ok("sched-btns order copy/excel/image",idx.includes(".btn#copyScheduleSummaryBtn{order:5")&&idx.includes('.btn.btn-cyan[data-export-table="schedule"]{order:6')&&idx.includes('.btn.btn-cyan[data-export-image-btn="schedule"]{order:7'));
+  ok("sched-btns semantic colours",idx.includes(".btn#dedicatedAddScheduleBtn{order:1;background:#15803d")&&idx.includes(".btn#hideScheduleBtn{order:3;background:#b45309")&&idx.includes(".btn#copyScheduleSummaryBtn{order:5;background:#0f766e")&&idx.includes('background:#217346')&&idx.includes('background:#854d0e'));
+  ok("sched-btns publish royal gold",idx.includes("linear-gradient(135deg,#0B3D91,#082C6B)")&&idx.includes("border:2px solid #C0954B"));
+  ok("sched-btns reset danger outline both themes",idx.includes("color:#b91c1c!important;border:1.5px solid #dc2626")&&idx.includes("body.theme-dark #viewSchedule .panel-header .btn#dedicatedResetScheduleBtn"));
+  ok("sched-btns touch 48px",idx.includes("body #viewSchedule .panel-header .btn{min-height:48px!important")); }
 console.log(`\n${pass} owner regression tests passed`);
