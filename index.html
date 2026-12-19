@@ -30715,6 +30715,15 @@ function sync(){
 }
 sync();
 new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:["class"]});
+/* officers-button delay fix (owner video 2026-12-19): sync used to wait
+   for the 1500ms interval when the auth role or the officers tab settled
+   without a body-class change. React the same frame instead. */
+var syncQueued=false;
+function queueSync(){if(syncQueued)return;syncQueued=true;requestAnimationFrame(function(){syncQueued=false;sync();});}
+Object.keys(TABS).forEach(function(k){var t=document.getElementById(TABS[k]);
+ if(t)new MutationObserver(queueSync).observe(t,{attributes:true,attributeFilter:["class"]});});
+var prevAuthCb=window.__nafAuthStateChanged;
+window.__nafAuthStateChanged=function(r){if(prevAuthCb)prevAuthCb(r);queueSync();};
 setInterval(sync,1500);
 })();
 </script>
@@ -33324,6 +33333,36 @@ window.__goHome=function(){
 enforce();
 new MutationObserver(enforce).observe(document.body,{attributes:true,attributeFilter:["class"]});
 setInterval(enforce,1500);
+})();
+</script>
+<!-- leader-tabs-remove (trial only, owner order 2026-12-19): delete the
+     top tabs bar (.nav-bar) from the team-leader cockpit on desktop
+     (FBI/SOF/SWAT/FTO leaders) — no use there; leaders land on officers
+     and reach everything else as before. COL/CMA/MEDIA and the viewer
+     keep the bar; phone unchanged. Presentation only; no page,
+     permission or value change. Rollback: ?leader_tabs=0 -->
+<style id="leader-tabs-remove-css">
+@media(min-width:821px){body.leader-cockpit .nav-bar{display:none!important}}
+</style>
+<script id="leader-tabs-remove-js">
+(function(){"use strict";
+if(/[?&]leader_tabs=0(?:&|$)/.test(location.search))return;
+function role(){try{return (window.__nafAuth&&window.__nafAuth.role&&window.__nafAuth.role())||""}catch(e){return ""}}
+function isLeader(){
+ if(/^(FBI|SOF|SWAT|FTO)[12]$/.test(role()))return true;
+ var chip=document.getElementById("roleChip");
+ return !!(chip&&/^(FBI|SOF|SWAT|FTO)-[12]$/.test((chip.textContent||"").trim()));
+}
+function sync(){
+ var on=document.body.classList.contains("staff-mode")&&isLeader();
+ if(document.body.classList.contains("leader-cockpit")!==on)
+  document.body.classList.toggle("leader-cockpit",on);
+}
+sync();
+new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:["class"]});
+var prevAuthCb=window.__nafAuthStateChanged;
+window.__nafAuthStateChanged=function(r){if(prevAuthCb)prevAuthCb(r);requestAnimationFrame(sync);};
+setInterval(sync,1500);
 })();
 </script>
 </body>

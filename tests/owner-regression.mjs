@@ -525,4 +525,14 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("hq-remove media lands academy",idx.includes('if(r==="MEDIA1")return "tabAcademy";'));
   ok("hq-remove exits home-mode for staff",idx.includes('if(!document.body.classList.contains("home-mode"))return;')&&idx.includes('document.body.classList.remove("home-mode");'));
   ok("hq-remove goHome guarded for staff",idx.includes("var origGoHome=window.__goHome;")&&idx.includes("if(origGoHome)origGoHome();")); }
+// Owner 2026-12-19 screenshot+video: top tabs bar deleted from the
+// team-leader cockpit on desktop; officers bottom-bar button no delay.
+{ ok("leader-tabs layer once",(idx.match(/leader-tabs-remove-css/g)||[]).length===1&&(idx.match(/leader-tabs-remove-js/g)||[]).length===1);
+  ok("leader-tabs rollback flag",idx.includes("leader_tabs=0"));
+  ok("leader-tabs desktop only leaders",idx.includes("@media(min-width:821px){body.leader-cockpit .nav-bar{display:none!important}}"));
+  ok("leader-tabs leader roles only",idx.includes("function isLeader()")&&idx.includes('/^(FBI|SOF|SWAT|FTO)[12]$/.test(role())'));
+  ok("leader-tabs staff gate",idx.includes('document.body.classList.contains("staff-mode")&&isLeader()'));
+  ok("officers delay tab observer",idx.includes("Object.keys(TABS).forEach")&&idx.includes("new MutationObserver(queueSync)"));
+  ok("officers delay auth sync same frame",idx.includes("window.__nafAuthStateChanged=function(r){if(prevAuthCb)prevAuthCb(r);queueSync();};"));
+  ok("officers delay interval safety kept",idx.includes("setInterval(sync,1500);")); }
 console.log(`\n${pass} owner regression tests passed`);
