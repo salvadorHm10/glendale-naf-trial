@@ -1,0 +1,34 @@
+# CodeRabbit — مراجع ثانٍ مستقل لمستودع التجريبي فقط.
+# المستودع أقل من 10 نجوم: المراجعة يدوية بتعليق "@coderabbitai full review" في كل PR.
+language: "ar"
+tone_instructions: "كن مباشراً وصارماً. صنّف كل ملاحظة: حرج/مرتفع/متوسط/منخفض، واذكر الأثر والإصلاح الجذري. الأولوية: أمن وصلاحيات > أخطاء > أداء > أسلوب."
+early_access: false
+reviews:
+  profile: "assertive"
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  review_status: true
+  collapse_walkthrough: false
+  path_filters:
+    - "!assets/**"
+    - "!media/**"
+    - "!icons/**"
+    - "!*.png"
+    - "!*.jpg"
+    - "!*.webp"
+    - "!*.ico"
+  path_instructions:
+    - path: "index.html"
+      instructions: "راجع بعقلية مهاجم: XSS عبر innerHTML، كسر صلاحيات الأدوار (COL1/COL2/CMA/قادة الفرق/MEDIA)، تسريب بيانات أو رموز، سباقات حفظ، نجاح كاذب قبل تأكيد الخادم، تراكب/قصّ على الهاتف 390 والكمبيوتر، الثيمان الفاتح والداكن. أي حذف ميزة أو صفحة أو صلاحية دون أمر صريح من المالك = ملاحظة حرجة."
+    - path: "academy.html"
+      instructions: "نفس قواعد index.html، مع تركيز على بوابة الاستوديو (COL1/MEDIA1 فقط) وروابط الفيديو الخارجية وCSP."
+    - path: "sw.js"
+      instructions: "راجع الكاش: لا بيانات قديمة تدهس شغلاً جديداً، لا تحديث صامت يكسر جلسة، وبصمات/إصدارات الكاش متسقة."
+    - path: "tests/**"
+      instructions: "تحقق أن الاختبارات تثبت السلوك فعلياً لا مجرد وجود نص، وأنها لا تعتمد على بيانات حية أو أسرار."
+  auto_review:
+    enabled: true
+    drafts: false
+chat:
+  auto_reply: true
