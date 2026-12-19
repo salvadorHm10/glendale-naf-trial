@@ -47,5 +47,36 @@ for (const [name, konst, html] of files) {
   }
 }
 ok("academy and index use the same preset value", values[0] === values[1]);
+// Academy-folder fail-closed guard (production videos rules accept only
+// Cloudinary URLs under academy/): both files, video + image + publish.
+for (const [name, , html] of files) {
+  const helper = name === "academy" ? "isAcademyUploadUrl" : "acIsAcademyUploadUrl";
+  ok(`${name}: academy helper defined once`,
+     (html.match(new RegExp(`function ${helper}\\(`, "g")) || []).length === 1);
+  ok(`${name}: video upload response checked for academy/`,
+     html.includes(`${helper}(url,"video")`));
+  ok(`${name}: thumb upload response checked for academy/`,
+     html.includes(`${helper}(url,"image")`));
+  ok(`${name}: publish path rejects non-academy Cloudinary url`,
+     (html.match(new RegExp(`${helper}\\(url,"video"\\)`, "g")) || []).length === 2);
+  const m = html.match(new RegExp(`function ${helper}\\(u,kind\\)\\{return new RegExp\\("([^"]+)"\\+kind\\+"([^"]+)"\\)`));
+  ok(`${name}: academy regex extractable`, !!m);
+  const unesc = (t) => t.replace(/\\\\/g, "\\"); // source-text -> string value
+  const rx = (kind) => new RegExp(unesc(m[1]) + kind + unesc(m[2]));
+  ok(`${name}: versioned academy video url accepted`,
+     rx("video").test("https://res.cloudinary.com/demo/video/upload/v123/academy/clip.mp4"));
+  ok(`${name}: unversioned academy image url accepted`,
+     rx("image").test("https://res.cloudinary.com/demo/image/upload/academy/thumb.jpg"));
+  ok(`${name}: root-folder video url rejected (old preset shape)`,
+     !rx("video").test("https://res.cloudinary.com/demo/video/upload/v123/clip.mp4"));
+  ok(`${name}: other-folder video url rejected`,
+     !rx("video").test("https://res.cloudinary.com/demo/video/upload/v123/other/clip.mp4"));
+  ok(`${name}: academy-prefixed sibling folder rejected`,
+     !rx("video").test("https://res.cloudinary.com/demo/video/upload/v123/academy2/clip.mp4"));
+  ok(`${name}: wrong resource type rejected`,
+     !rx("video").test("https://res.cloudinary.com/demo/image/upload/v123/academy/thumb.jpg"));
+  ok(`${name}: non-cloudinary host rejected`,
+     !rx("video").test("https://example.com/video/upload/v123/academy/clip.mp4"));
+}
 console.log(`preset fingerprint sha256[:12]=${fp(values[0])} wired=${wired}`);
 console.log(`${pass}/${pass} cloudinary-wiring checks passed`);
