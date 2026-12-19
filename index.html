@@ -29444,6 +29444,61 @@ body.brand-v2 .hm-hero p{color:#E7EEF9;text-shadow:0 1px 8px #000}body.brand-v2 
  apply(cur);
 }catch(e){}})();
 </script>
+
+<!-- studio-visibility (trial only, owner order 2026-12-19): the media studio
+     tab/section never shows to the viewer. COL1 and MEDIA1 enter it through
+     the normal account login like every other account (same Auth session,
+     no second email/password form). Rollback: delete this block. -->
+<style id="studio-visibility-css">
+body:not(.studio-allowed) #ac-tabs [data-tab="studio"],
+body:not(.studio-allowed) #tabs [data-tab="studio"]{display:none!important}
+body:not(.studio-allowed) #ac-s-studio,
+body:not(.studio-allowed) #s-studio{display:none!important}
+</style>
+<script id="studio-visibility-js">
+(function(){"use strict";
+var KEY="naf_studio_allowed", dispatched=false;
+function flag(){try{return sessionStorage.getItem(KEY)==="1"}catch(e){return false}}
+function setFlag(v){try{v?sessionStorage.setItem(KEY,"1"):sessionStorage.removeItem(KEY)}catch(e){}}
+function role(){try{return (window.__nafAuth&&window.__nafAuth.role&&window.__nafAuth.role())||""}catch(e){return ""}}
+function uid(){try{return (window.__nafAuth&&window.__nafAuth.uid&&window.__nafAuth.uid())||""}catch(e){return ""}}
+function allowed(){
+ if(role()==="COL1")return true;
+ /* MEDIA1 has no operational role (viewer server-side); its main-login
+    success fires naf-media-login, which sets the flag below. The flag is
+    only honoured while that Auth session is still alive. */
+ return flag()&&!!uid();
+}
+function sync(){
+ var on=allowed();
+ document.body.classList.toggle("studio-allowed",on);
+ if(!on){
+  dispatched=false;
+  var sec=document.getElementById("ac-s-studio")||document.getElementById("s-studio");
+  if(sec&&sec.classList.contains("on")){
+   var home=document.querySelector('#ac-tabs [data-tab="home"],#tabs [data-tab="home"]');
+   if(home)home.click();
+  }
+  return;
+ }
+ /* Signed in as COL1/MEDIA: open the studio card with the same session,
+    like the other accounts — never the separate media login form. */
+ var pub=document.getElementById("ac-pubCard")||document.getElementById("pubCard");
+ if(pub&&pub.hidden&&!dispatched){
+  dispatched=true;
+  document.dispatchEvent(new CustomEvent("naf-media-login"));
+ }
+}
+document.addEventListener("naf-media-login",function(){setFlag(true);dispatched=true;sync()});
+document.addEventListener("click",function(e){
+ var t=e.target.closest&&e.target.closest("#logoutBtn,#headerLogoutBtn,#ac-stLogout,#stLogout");
+ if(t){setFlag(false);dispatched=false;setTimeout(sync,50)}
+},true);
+sync();
+new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:["class"]});
+setInterval(sync,1000);
+})();
+</script>
 </body>: delete this block to roll back. No data, no
      permission, no save/publish logic touched. Colours follow the later
      owner-approved direction C (rose/gold, 2026-12-18), which overrides
