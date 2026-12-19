@@ -344,4 +344,9 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("player close is x with label",idx.includes('x.setAttribute("aria-label","إغلاق")')&&acd.includes('x.setAttribute("aria-label","إغلاق")'));
   ok("no video download feature",!idx.includes("vfp-dl")&&!acd.includes("vfp-dl")&&!idx.includes("fl_attachment")&&!acd.includes("تحميل الفيديو")&&idx.includes('controlsList="nodownload"')&&acd.includes('controlsList="nodownload"'));
 }
+// Owner 2026-12-19: 50-session viewer sweep fixes.
+{
+  ok("week badge single status dot (no ::before dot)",idx.includes('id="viewer-sweep50-css"')&&idx.includes("body.viewer-mode .top-header #weekNumberBadge::before{content:none!important}"));
+  ok("topbar touch targets 44px viewer",idx.includes("#themeToggleBtn")&&idx.includes("min-width:44px!important;min-height:44px!important"));
+}
 console.log(`\n${pass} owner regression tests passed`);

@@ -32378,6 +32378,16 @@ body:has(#s-home:not(.on))>.hero,body:has(#s-home:not(.on)) main>.hero{display:n
  });
 })();
 </script>
+<style id="viewer-sweep50-css">
+/* 50-session viewer sweep fixes (2026-12-19): one status dot in the
+   week badge (was ::before dot + JS span dot), top-bar touch targets
+   36-38px raised to 44px. Viewer only; rollback: delete this block. */
+body.viewer-mode .top-header #weekNumberBadge::before{content:none!important}
+body.viewer-mode .top-header #themeToggleBtn,
+body.viewer-mode .top-header #drawerBtn,
+body.viewer-mode .top-header #cmdkBtn{min-width:44px!important;min-height:44px!important}
+body.viewer-mode .top-header #weekNumberBadge{min-height:44px!important}
+</style>
 </body>
 
 
