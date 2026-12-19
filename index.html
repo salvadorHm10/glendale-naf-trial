@@ -5465,9 +5465,11 @@ body.s38-on-schedule .s35-podium-cap,body.s38-on-supervision .s35-podium-cap{dis
 body.s38-on-supervision #top3SupervisionSection{display:none !important;}
 /* Old ring clock retired everywhere */
 body .s37-clock{display:none !important;}
-/* New clock only while the schedule page is active */
-body .s38-clock{display:none;}
-body.s38-on-schedule .s38-clock{display:block;}
+/* Owner order 2026-12-19: big clock deleted. It flashed on entering
+   جدول العمليات (shown by s38-on-schedule, then hidden with heroCard
+   by owner-week). Never render it on any page; the small synced time
+   pill on home remains. */
+body .s38-clock,body.s38-on-schedule .s38-clock{display:none !important;}
 
 body .s38-clock{position:relative;overflow:hidden;text-align:center;width:min(100%,540px);box-sizing:border-box;
   margin:14px 0 8px;padding:26px 16px 20px;border-radius:30px;isolation:isolate;
@@ -31250,5 +31252,27 @@ new MutationObserver(measure).observe(document.body,{attributes:true,attributeFi
 setInterval(measure,2000);
 })();
 </script>
+<!-- clock-floaters-fix-2026-12-19 (trial only): owner video 06:23.
+     Big clock deleted above at source; floaters one 44px column.
+     Presentation only. Rollback: delete this block + restore s38 rule. -->
+<style id="clock-floaters-fix-2026-12-19-css">
+/* complaint + up: same edge column, same 44px size, never overlap
+   each other, clear of the bottom bar and safe-area */
+#nafComplaintFabV2{width:44px!important;height:44px!important;min-width:44px!important;
+ inset-inline-end:calc(10px + env(safe-area-inset-right))!important;
+ bottom:calc(var(--pf-nav,76px) + 10px + env(safe-area-inset-bottom))!important;
+ margin:0!important;z-index:60!important}
+#nafComplaintFabV2 svg{width:22px!important;height:22px!important}
+body.viewer-mode.v230 .v230-top,body .v230-top{width:44px!important;height:44px!important;
+ min-width:44px!important;
+ inset-inline-start:auto!important;
+ inset-inline-end:calc(10px + env(safe-area-inset-right))!important;
+ bottom:calc(var(--pf-nav,76px) + 62px + env(safe-area-inset-bottom))!important;
+ margin:0!important;z-index:60!important;
+ background:linear-gradient(135deg,#0B3D91,#051531)!important;
+ border:2px solid #C0954B!important;color:#F5C451!important;border-radius:50%!important}
+/* up button must not vanish with the complaint hide-on-scroll state */
+body.viewer-mode.v230.v230-fab-hide .v230-top.show{opacity:1!important;pointer-events:auto!important}
+</style>
 </body>
 </html>

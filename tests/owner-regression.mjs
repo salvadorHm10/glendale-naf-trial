@@ -166,4 +166,15 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("footer separator gold, not violet", idx.includes("body .site-footer-sep{color:#C0954B!important}"));
   ok("sheet long labels wrap", idx.includes(".nu-sheet-item span,.v230-sheet-item span{min-width:0;overflow-wrap:anywhere"));
 }
+// Owner video 2026-12-19 06:23: big clock flashed on جدول العمليات -> deleted;
+// complaint + up floaters one 44px column, content reserves it.
+{
+  ok("big clock never renders (source rule)", idx.includes("body .s38-clock,body.s38-on-schedule .s38-clock{display:none !important;}"));
+  ok("no rule shows s38 clock on schedule", !idx.includes("body.s38-on-schedule .s38-clock{display:block;}"));
+  ok("clock-floaters layer present once", (idx.match(/clock-floaters-fix-2026-12-19-css/g)||[]).length===1);
+  ok("complaint fab 44px in floater column", idx.includes("#nafComplaintFabV2{width:44px!important;height:44px!important;min-width:44px!important;"));
+  ok("up button stacked above complaint same column", idx.includes("body.viewer-mode.v230 .v230-top,body .v230-top{width:44px!important") && idx.includes("bottom:calc(var(--pf-nav,76px) + 62px"));
+  ok("up button survives fab-hide", idx.includes("body.viewer-mode.v230.v230-fab-hide .v230-top.show{opacity:1!important"));
+  ok("no asymmetric container gutter for floaters", !idx.includes("body.viewer-mode .container{padding-inline-end:58px!important}"));
+}
 console.log(`\n${pass} owner regression tests passed`);
