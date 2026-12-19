@@ -123,6 +123,13 @@ dialog::backdrop{background:rgba(0,0,0,.75)}dialog iframe,dialog video{width:100
 <button class="btn btn2" id="vUpload" type="button">رفع الملف</button>
 <progress id="vProg" max="100" value="0" hidden style="width:100%;height:14px"></progress>
 <div class="msg" id="upMsg" role="status"></div>
+<label>صورة مصغّرة للفيديو (اختياري — تظهر في القائمة والمشغّل)</label>
+<input id="vThumbFile" type="file" accept="image/*">
+<button class="btn btn2" id="vThumbUpload" type="button">رفع الصورة المصغّرة</button>
+<div class="msg" id="vThumbMsg" role="status"></div>
+<img id="vThumbPrev" alt="معاينة الصورة المصغّرة" hidden style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;margin-top:10px">
+<label>أو رابط صورة مصغّرة جاهز (Cloudinary فقط)</label>
+<input id="vThumbUrl" type="url" placeholder="https://res.cloudinary.com/…">
 <label>وصف قصير</label><textarea id="vDesc" maxlength="500" rows="3"></textarea>
 <label>الحالة</label><select id="vStatus"><option value="published">منشور فوراً</option><option value="draft">مسودة</option></select>
 <button class="btn" id="vPublish">نشر</button>
@@ -253,7 +260,7 @@ async function loadVideos(){
     const docs=await queryVideos("status","published");
     VIDEOS=docs.map(d=>{const f=d.fields||{};return{id:d.name.split("/").pop(),
       title:fval(f.title),description:fval(f.description),category:fval(f.category)||"general",
-      url:fval(f.url),status:fval(f.status),pinned:fval(f.pinned)===true,createdBy:fval(f.createdBy)}})
+      url:fval(f.url),status:fval(f.status),pinned:fval(f.pinned)===true,createdBy:fval(f.createdBy),thumb:fval(f.thumb)}})
       .filter(v=>v.status==="published"&&/^https:\/\//.test(v.url))
       .sort((a,b)=>(b.pinned-a.pinned));
   }catch{VIDEOS=[]}
@@ -297,6 +304,8 @@ function mdLite(src){
    elegant gradient fallback otherwise. Lazy-loaded. */
 function thumbHtml(v,cls){
   var u=String(v.url||""),m,play='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="rgba(212,160,23,.92)"/><path d="M10 8.5l6 3.5-6 3.5z" fill="#111"/></svg>';
+  if(/^https:\/\/(res\.cloudinary\.com|i\.ytimg\.com)\//.test(String(v.thumb||"")))
+    return '<img class="vid-thumb-img" loading="lazy" decoding="async" alt="" src="'+esc(v.thumb)+'" onerror="this.remove()">'+play;
   if((m=u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/)))
     return '<img class="vid-thumb-img" loading="lazy" decoding="async" alt="" src="https://i.ytimg.com/vi/'+m[1]+'/hqdefault.jpg" onerror="this.remove()">'+play;
   if(/^https:\/\/res\.cloudinary\.com\//.test(u)&&/\.mp4($|\?)/i.test(u))
@@ -390,6 +399,32 @@ $("vUpload").addEventListener("click",()=>{
   xhr.onerror=()=>{prog.hidden=true;msg.className="msg err";msg.textContent="فشل الرفع — تحقق من الاتصال وحاول مجدداً."};
   xhr.send(fd);
 });
+/* Thumbnail upload (owner 2026-12-19, trial): same unsigned preset,
+   image endpoint; rules K already allow thumb on res.cloudinary.com. */
+$("vThumbUrl").addEventListener("input",()=>{const u=$("vThumbUrl").value.trim();
+  const ok=/^https:\/\/res\.cloudinary\.com\//.test(u);
+  const prev=$("vThumbPrev");prev.hidden=!ok;if(ok)prev.src=u;});
+$("vThumbUpload").addEventListener("click",()=>{
+  const msg=$("vThumbMsg"),f=$("vThumbFile").files&&$("vThumbFile").files[0];
+  msg.className="msg";
+  if(!f){msg.className="msg err";msg.textContent="اختر صورة أولاً.";return}
+  if(!/^image\//.test(f.type||"")){msg.className="msg err";msg.textContent="الملف ليس صورة.";return}
+  if(f.size>10*1024*1024){msg.className="msg err";msg.textContent="الصورة أكبر من 10MB.";return}
+  const fd=new FormData();fd.append("file",f);fd.append("upload_preset","glendale-naf-media");
+  const xhr=new XMLHttpRequest();
+  xhr.open("POST","https://api.cloudinary.com/v1_1/pvsusrk2/image/upload");
+  msg.textContent="جارٍ رفع الصورة…";
+  xhr.onload=()=>{try{
+      const j=JSON.parse(xhr.responseText||"{}");
+      if(xhr.status<200||xhr.status>=300||!j.secure_url)throw new Error(j.error&&j.error.message||("HTTP "+xhr.status));
+      const url=String(j.secure_url);
+      if(!/^https:\/\/res\.cloudinary\.com\//.test(url))throw new Error("رابط رفع غير متوقع");
+      $("vThumbUrl").value=url;$("vThumbUrl").dispatchEvent(new Event("input"));
+      msg.className="msg ok";msg.textContent="تم رفع الصورة المصغّرة ✓ ستُحفظ مع الفيديو عند النشر.";
+    }catch(err){msg.className="msg err";msg.textContent="فشل رفع الصورة: "+err.message}};
+  xhr.onerror=()=>{msg.className="msg err";msg.textContent="فشل رفع الصورة — تحقق من الاتصال."};
+  xhr.send(fd);
+});
 $("vPublish").addEventListener("click",async()=>{
   const msg=$("pubMsg");msg.className="msg";
   const title=$("vTitle").value.trim(),url=$("vUrl").value.trim();
@@ -403,12 +438,14 @@ $("vPublish").addEventListener("click",async()=>{
       createdBy:{stringValue:UID},createdAt:{timestampValue:new Date().toISOString()}};
     if(UPLOADED&&UPLOADED.url===url&&UPLOADED.storagePath){
       fields.source={stringValue:"upload"};fields.storagePath={stringValue:UPLOADED.storagePath};}
+    const thumb=$("vThumbUrl").value.trim();
+    if(/^https:\/\/res\.cloudinary\.com\//.test(thumb))fields.thumb={stringValue:thumb};
     const r=await fetch(fsUrl("videos"),{method:"POST",
       headers:{"Content-Type":"application/json",Authorization:"Bearer "+TOKEN},
       body:JSON.stringify({fields})});
     if(!r.ok)throw new Error("رفض الخادم النشر ("+r.status+") — تأكد أن حسابك إعلام مفعّل على التجريبي.");
     msg.className="msg ok";msg.textContent="تم النشر ✓ سيظهر في قسم الفيديو.";
-    $("vTitle").value="";$("vUrl").value="";$("vDesc").value="";UPLOADED=null;$("vFile").value="";
+    $("vTitle").value="";$("vUrl").value="";$("vDesc").value="";UPLOADED=null;$("vFile").value="";$("vThumbUrl").value="";$("vThumbFile").value="";$("vThumbPrev").hidden=true;
     loadVideos();loadMine();
   }catch(err){msg.className="msg err";msg.textContent=err.message}
 });
@@ -582,5 +619,58 @@ run();
 #viewAcademy:has(>#ac-s-home:not(.on))>.ac-hero{display:none!important}
 body:has(#s-home:not(.on))>.hero,body:has(#s-home:not(.on)) main>.hero{display:none!important}
 </style>
+<style id="video-full-player-css">
+/* Owner 2026-12-19: academy videos open in a full player page, not a
+   small offset dialog. Presentation only; same embed logic/permissions. */
+#ac-player,#player{position:fixed!important;inset:0!important;margin:0!important;
+ width:100dvw!important;height:100dvh!important;max-width:none!important;max-height:none!important;
+ padding:0!important;border:0!important;border-radius:0!important;background:#050b18!important;color:#eef2f8!important}
+#ac-player[open],#player[open]{display:flex!important;flex-direction:column}
+#ac-player::backdrop,#player::backdrop{background:#050b18}
+#ac-playerBox,#playerBox{flex:1;overflow-y:auto;width:100%}
+#ac-playerBox iframe,#ac-playerBox video,#playerBox iframe,#playerBox video{
+ display:block;width:100%!important;aspect-ratio:16/9;max-height:72dvh;height:auto;
+ border:0!important;border-radius:0!important;background:#000;object-fit:contain}
+.vfp-info{max-width:920px;margin:0 auto;padding:18px 20px calc(28px + env(safe-area-inset-bottom))}
+.vfp-info .vfp-tag{display:inline-block;font-size:12px;color:#f5c451;border:1px solid rgba(245,196,81,.45);
+ border-radius:999px;padding:3px 12px;margin-bottom:10px}
+.vfp-info h3{margin:0 0 8px;font-size:22px;line-height:1.5;color:#fff}
+.vfp-info .vfp-desc{color:#b9c7dd;line-height:1.9;font-size:15px}
+#ac-playerClose,#player>button{position:absolute!important;top:calc(10px + env(safe-area-inset-top));
+ inset-inline-end:12px;z-index:3;width:auto!important;min-width:88px;min-height:48px;border-radius:999px!important;
+ background:rgba(5,11,24,.88)!important;color:#fff!important;border:1px solid rgba(245,196,81,.6)!important;
+ font-weight:800;cursor:pointer;backdrop-filter:blur(6px)}
+@media(max-width:640px){
+ #ac-vidGrid,#vidGrid{grid-template-columns:1fr!important;gap:24px!important}
+ #ac-vidGrid .ac-vid,#vidGrid .vid{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+ #ac-vidGrid .ac-thumb,#vidGrid .thumb{border-radius:0!important}
+ #ac-vidGrid .ac-b,#vidGrid .vid .b{padding:12px 2px 0!important}
+}
+</style>
+<script id="video-full-player-js">
+/* Append title/category/description under the full player from the card
+   already rendered (textContent/clone of sanitised description only). */
+(function(){
+ document.addEventListener("click",function(e){
+  var b=e.target.closest&&e.target.closest("[data-play]");if(!b)return;
+  setTimeout(function(){
+   var box=document.getElementById("ac-playerBox")||document.getElementById("playerBox");
+   if(!box||box.querySelector(".vfp-info"))return;
+   var card=b.closest(".ac-vid,.vid");if(!card)return;
+   var media=box.querySelector("video"),im=b.querySelector("img.vid-thumb-img");
+   if(media&&im&&im.src)media.poster=im.src;
+   var info=document.createElement("div");info.className="vfp-info";
+   var tag=card.querySelector(".ac-tag,.tag");
+   if(tag){var t=document.createElement("span");t.className="vfp-tag";t.textContent=tag.textContent;info.appendChild(t);}
+   var h=card.querySelector("h3");
+   if(h){var hh=document.createElement("h3");hh.textContent=h.textContent;info.appendChild(hh);}
+   var d=card.querySelector(".ac-desc,.desc");
+   if(d&&d.textContent.trim()){var dd=document.createElement("div");dd.className="vfp-desc";
+    dd.appendChild(d.cloneNode(true));info.appendChild(dd);}
+   box.appendChild(info);
+  },0);
+ });
+})();
+</script>
 </body>
 </html>

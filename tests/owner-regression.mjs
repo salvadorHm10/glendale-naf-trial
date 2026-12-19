@@ -320,4 +320,20 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("perf tiles moved under podium",idx.includes('if(pod&&ch.previousElementSibling!==pod)pod.after(ch);'));
   ok("perf tiles return to flow otherwise",idx.includes("else if(ch&&ch.parentNode!==f)f.appendChild(ch);"));
 }
+// Owner 2026-12-19: academy videos full player, not small dialog.
+{
+  ok("video-full-player layer once both pages",(idx.match(/video-full-player-css/g)||[]).length===1&&(acd.match(/video-full-player-css/g)||[]).length===1);
+  ok("player dialog full viewport",idx.includes("width:100dvw!important;height:100dvh!important")&&idx.includes("#ac-player[open],#player[open]{display:flex!important"));
+  ok("player media full width 16/9",idx.includes("#ac-playerBox iframe,#ac-playerBox video,#playerBox iframe,#playerBox video{")&&idx.includes("max-height:72dvh"));
+  ok("player info from card text only",idx.includes('info.className="vfp-info"')&&idx.includes("hh.textContent=h.textContent"));
+  ok("video list single column phone scoped",idx.includes("#ac-vidGrid,#vidGrid{grid-template-columns:1fr!important")&&!idx.includes("#viewAcademy .ac-grid,.grid{"));
+}
+// Owner 2026-12-19: studio thumbnail upload.
+{
+  ok("thumb upload field both pages",idx.includes('id="ac-vThumbFile"')&&acd.includes('id="vThumbFile"')&&idx.includes('accept="image/*"'));
+  ok("thumb image endpoint + preview",idx.includes("/image/upload")&&idx.includes('id="ac-vThumbPrev"')&&acd.includes('id="vThumbPrev"'));
+  ok("thumb saved only cloudinary",idx.includes("fields.thumb={stringValue:thumb}")&&idx.includes("res\\.cloudinary\\.com"));
+  ok("thumb displayed first in list",idx.includes("thumb:fval(f.thumb)")&&idx.includes("esc(v.thumb)"));
+  ok("thumb as player poster",idx.includes("media.poster=im.src"));
+}
 console.log(`\n${pass} owner regression tests passed`);
