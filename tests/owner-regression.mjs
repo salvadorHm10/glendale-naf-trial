@@ -399,4 +399,7 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
 // Owner 2026-12-19: remove studio publish heading text.
 { for (const [name, html] of [["index", idx], ["academy", acd]])
   ok("studio publish heading removed " + name, !html.includes(">نشر فيديو</h3>")); }
+// Owner 2026-12-19: no publish wording in academy.
+{ ok("academy no publish wording", !acd.includes("نشر"));
+  ok("academy add-video button", acd.includes(">إضافة الفيديو</button>") && idx.includes(">إضافة الفيديو</button>")); }
 console.log(`\n${pass} owner regression tests passed`);

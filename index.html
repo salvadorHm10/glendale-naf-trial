@@ -8925,7 +8925,7 @@ html.naf-restoring body #splashScreen{display:none!important}
 <div class="ac-stat"><b>15</b><span>قانون شرطة</span></div>
 <div class="ac-stat"><b id="ac-microCount">—</b><span>مايكرو جاهز</span></div>
 <div class="ac-stat"><b id="ac-codeCount">—</b><span>كود مخالفة</span></div>
-<div class="ac-stat"><b id="ac-vidCount">—</b><span>فيديو منشور</span></div>
+<div class="ac-stat"><b id="ac-vidCount">—</b><span>فيديو ظاهر</span></div>
 </div>
 </div>
 
@@ -8949,7 +8949,7 @@ html.naf-restoring body #splashScreen{display:none!important}
 <div class="ac-chips" id="ac-vidChips"></div>
 <input class="ac-search" id="ac-vidSearch" type="search" placeholder="ابحث في الفيديوهات…" aria-label="بحث الفيديو">
 <div class="ac-grid" id="ac-vidGrid"></div>
-<div class="ac-empty" id="ac-vidEmpty" hidden>لا فيديوهات منشورة في هذا القسم بعد.<br>فريق الإعلام يرفعها من الاستوديو وستظهر هنا فوراً.</div>
+<div class="ac-empty" id="ac-vidEmpty" hidden>لا فيديوهات ظاهرة في هذا القسم بعد.<br>فريق الإعلام يرفعها من الاستوديو وستظهر هنا فوراً.</div>
 </section>
 
 <section id="ac-s-studio" class="ac-sec"><h2>استوديو الإعلام</h2>
@@ -8980,8 +8980,8 @@ html.naf-restoring body #splashScreen{display:none!important}
 <label>أو رابط صورة مصغّرة جاهز (Cloudinary فقط)</label>
 <input id="ac-vThumbUrl" type="url" placeholder="https://res.cloudinary.com/…">
 <label>وصف قصير</label><textarea id="ac-vDesc" maxlength="500" rows="3"></textarea>
-<label>الحالة</label><select id="ac-vStatus"><option value="published">منشور فوراً</option><option value="draft">مسودة</option></select>
-<button class="ac-btn" id="ac-vPublish">نشر</button>
+<label>الحالة</label><select id="ac-vStatus"><option value="published">ظاهر فوراً</option><option value="draft">مسودة</option></select>
+<button class="ac-btn" id="ac-vPublish">إضافة الفيديو</button>
 <div class="ac-msg" id="ac-pubMsg" role="status"></div>
 <h3>فيديوهاتي</h3><div id="ac-myVids"></div>
 <button class="ac-btn ac-btn2" id="ac-stLogout">خروج</button>
@@ -29237,7 +29237,7 @@ $("ac-vUpload").addEventListener("click",()=>{
       AC_UPLOADED={url:url,storagePath:/^media\/[A-Za-z0-9_-]+(\/[A-Za-z0-9_-]+)*\.[A-Za-z0-9]+$/.test(sp)?sp:""};
       $("ac-vUrl").value=url;
       if(!$("ac-vTitle").value.trim())$("ac-vTitle").value=f.name.replace(/\.[^.]+$/,"").slice(0,120);
-      msg.className="ac-msg ok";msg.textContent="تم الرفع ✓ راجع العنوان والقسم ثم اضغط «نشر».";
+      msg.className="ac-msg ok";msg.textContent="تم الرفع ✓ راجع العنوان والقسم ثم اضغط «إضافة الفيديو».";
     }catch(err){msg.className="ac-msg err";msg.textContent="فشل الرفع: "+err.message}
   };
   xhr.onerror=()=>{prog.hidden=true;msg.className="ac-msg err";msg.textContent="فشل الرفع — تحقق من الاتصال وحاول مجدداً."};
@@ -29264,7 +29264,7 @@ $("ac-vThumbUpload").addEventListener("click",()=>{
       const url=String(j.secure_url);
       if(!/^https:\/\/res\.cloudinary\.com\//.test(url))throw new Error("رابط رفع غير متوقع");
       $("ac-vThumbUrl").value=url;$("ac-vThumbUrl").dispatchEvent(new Event("input"));
-      msg.className="ac-msg ok";msg.textContent="تم رفع الصورة المصغّرة ✓ ستُحفظ مع الفيديو عند النشر.";
+      msg.className="ac-msg ok";msg.textContent="تم رفع الصورة المصغّرة ✓ ستُحفظ مع الفيديو عند الإضافة.";
     }catch(err){msg.className="ac-msg err";msg.textContent="فشل رفع الصورة: "+err.message}};
   xhr.onerror=()=>{msg.className="ac-msg err";msg.textContent="فشل رفع الصورة — تحقق من الاتصال."};
   xhr.send(fd);
@@ -29274,7 +29274,7 @@ $("ac-vPublish").addEventListener("click",async()=>{
   const title=$("ac-vTitle").value.trim();const url=normalizeVideoUrl($("ac-vUrl").value);$("ac-vUrl").value=url;
   if(!title||!/^https:\/\//.test(url)||!embedUrl(url)){
     msg.className="ac-msg err";msg.textContent="العنوان مطلوب والرابط يجب أن يكون https من YouTube أو Streamable أو MP4 مباشر.";return}
-  msg.textContent="جارٍ النشر…";
+  msg.textContent="جارٍ الإضافة…";
   try{
     const fields={title:{stringValue:title},description:{stringValue:$("ac-vDesc").value.trim()},
       category:{stringValue:$("ac-vCat").value},url:{stringValue:url},
@@ -29287,8 +29287,8 @@ $("ac-vPublish").addEventListener("click",async()=>{
     const r=await fetch(fsUrl("videos"),{method:"POST",
       headers:{"Content-Type":"application/json",Authorization:"Bearer "+TOKEN},
       body:JSON.stringify({fields})});
-    if(!r.ok)throw new Error("رفض الخادم النشر ("+r.status+") — تأكد أن حسابك إعلام مفعّل على التجريبي.");
-    msg.className="ac-msg ok";msg.textContent="تم النشر ✓ سيظهر في قسم الفيديو.";
+    if(!r.ok)throw new Error("رفض الخادم الإضافة ("+r.status+") — تأكد أن حسابك إعلام مفعّل على التجريبي.");
+    msg.className="ac-msg ok";msg.textContent="تمت الإضافة ✓ سيظهر في قسم الفيديو.";
     $("ac-vTitle").value="";$("ac-vUrl").value="";$("ac-vDesc").value="";AC_UPLOADED=null;$("ac-vFile").value="";$("ac-vThumbUrl").value="";$("ac-vThumbFile").value="";$("ac-vThumbPrev").hidden=true;
     loadVideos();loadMine();
   }catch(err){msg.className="ac-msg err";msg.textContent=err.message}
@@ -29300,7 +29300,7 @@ async function loadMine(){
     const mine=docs.map(d=>{const f=d.fields||{};return{title:fval(f.title),
       category:fval(f.category),status:fval(f.status),createdBy:fval(f.createdBy)}})
       .filter(v=>v.createdBy===UID);
-    box.innerHTML=mine.length?mine.map(v=>`<div class="ac-micro">${esc(v.title)} <span class="ac-tag">${esc(CATS[v.category]||v.category)}</span> <span class="ac-tag">${v.status==="published"?"منشور":"مسودة"}</span></div>`).join("")
+    box.innerHTML=mine.length?mine.map(v=>`<div class="ac-micro">${esc(v.title)} <span class="ac-tag">${esc(CATS[v.category]||v.category)}</span> <span class="ac-tag">${v.status==="published"?"ظاهر":"مسودة"}</span></div>`).join("")
       :"<p style='color:var(--mut)'>لا فيديوهات بعد.</p>";
   }catch{box.innerHTML="<p style='color:var(--mut)'>تعذّر تحميل القائمة.</p>"}
 }
@@ -32599,7 +32599,7 @@ var P=document.getElementById("ac-pubCard")?"ac-":"";
 var pub=document.getElementById(P+"pubCard");
 if(!pub)return;
 var CATS={laws:"شرح القوانين",interviews:"المقابلات",scenarios:"السيناريوات",general:"عام"};
-var STATUS={published:"منشور",draft:"مسودة",hidden:"مخفي",deleted:"محذوف"};
+var STATUS={published:"ظاهر",draft:"مسودة",hidden:"مخفي",deleted:"محذوف"};
 var items=[],filter="all",catFilter="all",sortBy="new",query="",loaded=false,loading=false;
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 function norm(s){return String(s||"").toLowerCase().replace(/[\u064B-\u0652\u0640]/g,"")
@@ -32734,8 +32734,8 @@ function render(){
         acts.appendChild(actBtn("إخفاء",function(b){busy(b,function(){
           return patch(v,{status:{stringValue:"hidden"}})},"تم إخفاء الفيديو")}));
       else
-        acts.appendChild(actBtn("نشر",function(b){busy(b,function(){
-          return patch(v,{status:{stringValue:"published"}})},"تم نشر الفيديو ✓")}));
+        acts.appendChild(actBtn("إظهار",function(b){busy(b,function(){
+          return patch(v,{status:{stringValue:"published"}})},"تم إظهار الفيديو ✓")}));
       acts.appendChild(actBtn(v.pinned?"إلغاء التثبيت":"تثبيت",function(b){busy(b,function(){
         return patch(v,{pinned:{booleanValue:!v.pinned}})},"تم تحديث التثبيت")}));
       acts.appendChild(actBtn("معاينة",function(){preview(v)}));
@@ -32802,7 +32802,7 @@ function openEdit(v){
     prev.hidden=!ok;if(ok)prev.src=thumb.value.trim()}
   thumb.addEventListener("input",syncPrev);syncPrev();
   var desc=el("textarea");desc.maxLength=1000;desc.value=v.description||"";
-  var status=el("select");[["published","منشور"],["draft","مسودة"],["hidden","مخفي"]].forEach(function(s){
+  var status=el("select");[["published","ظاهر"],["draft","مسودة"],["hidden","مخفي"]].forEach(function(s){
     var o=el("option",null,s[1]);o.value=s[0];if(s[0]===v.status)o.selected=true;status.appendChild(o)});
   var pinWrap=el("label","ps-check");var pin=el("input");pin.type="checkbox";pin.checked=!!v.pinned;
   pinWrap.appendChild(pin);pinWrap.appendChild(el("span",null,"تثبيت في أعلى القائمة"));
@@ -32846,10 +32846,10 @@ var wrap=el("div","ps-wrap");wrap.id="proStudio";
 var head=el("div","ps-head");
 head.appendChild(el("h3",null,"استوديو الإعلام الاحترافي"));
 var refresh=actBtn("↻ تحديث",function(){load()});head.appendChild(refresh);
-head.appendChild(el("div","ps-sub","إدارة محتوى الأكاديمية: بحث، تعديل، نشر، إخفاء، تثبيت — كل تغيير يؤكده الخادم قبل ظهوره."));
+head.appendChild(el("div","ps-sub","إدارة محتوى الأكاديمية: بحث، تعديل، إظهار، إخفاء، تثبيت — كل تغيير يؤكده الخادم قبل ظهوره."));
 wrap.appendChild(head);
 var stats=el("div","ps-stats");var statEls=[];
-[["إجمالي الفيديوهات"],["منشور"],["مسودة/مخفي"],["سلة المحذوفات"]].forEach(function(s){
+[["إجمالي الفيديوهات"],["ظاهر"],["مسودة/مخفي"],["سلة المحذوفات"]].forEach(function(s){
   var d=el("div","ps-stat");var b=el("b",null,"—");statEls.push(b);
   d.appendChild(b);d.appendChild(el("span",null,s[0]));stats.appendChild(d)});
 wrap.appendChild(stats);
@@ -32864,7 +32864,7 @@ search.setAttribute("aria-label","بحث في الفيديوهات");
 search.addEventListener("input",function(){query=search.value;if(loaded)render()});
 tools.appendChild(search);
 var chips=el("div","ps-chips");
-[["all","الكل"],["published","منشور"],["draft","مسودة"],["hidden","مخفي"],["deleted","سلة المحذوفات"]].forEach(function(f){
+[["all","الكل"],["published","ظاهر"],["draft","مسودة"],["hidden","مخفي"],["deleted","سلة المحذوفات"]].forEach(function(f){
   var c=el("button","ps-chip"+(f[0]==="all"?" on":""),f[1]);c.type="button";
   c.addEventListener("click",function(){filter=f[0];
     chips.querySelectorAll(".ps-chip").forEach(function(x){x.classList.toggle("on",x===c)});
