@@ -117,12 +117,12 @@ dialog::backdrop{background:rgba(0,0,0,.75)}dialog iframe,dialog video{width:100
 <option value="scenarios">السيناريوات</option><option value="general">عام</option></select>
 <label>رابط الفيديو (YouTube أو Streamable أو MP4 مباشر — https فقط)</label>
 <input id="vUrl" type="url" placeholder="https://www.youtube.com/watch?v=…">
-<label>أو ارفع فيديو مباشرة من جهازك (حتى 100MB)</label>
+<label>أو اختر فيديو من جهازك (حتى 100MB — يُرفع تلقائياً عند ضغط «إضافة الفيديو»)</label>
 <input id="vFile" type="file" accept="video/*">
 <button class="btn btn2" id="vUpload" type="button">رفع الملف</button>
 <progress id="vProg" max="100" value="0" hidden style="width:100%;height:14px"></progress>
 <div class="msg" id="upMsg" role="status"></div>
-<label>صورة مصغّرة للفيديو (اختياري — تظهر في القائمة والمشغّل)</label>
+<label>صورة مصغّرة للفيديو (اختياري — تُرفع تلقائياً عند ضغط «إضافة الفيديو»)</label>
 <input id="vThumbFile" type="file" accept="image/*">
 <button class="btn btn2" id="vThumbUpload" type="button">رفع الصورة المصغّرة</button>
 <div class="msg" id="vThumbMsg" role="status"></div>
@@ -374,14 +374,17 @@ $("stLogout").addEventListener("click",()=>{TOKEN=null;UID=null;
    inside the signed-in studio card; rules K already allow source=upload
    with a res.cloudinary.com url for COL1 / owning MEDIA. No secret here:
    unsigned preset only. Rollback: remove this block + the file input. */
-let UPLOADED=null;
+let UPLOADED=null,VSIG="",TSIG="",BUSY=false;
+function fileSig(f){return f?[f.name,f.size,f.lastModified].join(":"):""}
+$("vFile").addEventListener("change",()=>{const f=$("vFile").files&&$("vFile").files[0];if(!f)return;if(!$("vTitle").value.trim())$("vTitle").value=f.name.replace(/\.[^.]+$/,"").slice(0,120);const m=$("upMsg");m.className="msg ok";m.textContent="تم اختيار الفيديو ✓ سيُرفع تلقائياً عند ضغط «إضافة الفيديو».";});
+$("vThumbFile").addEventListener("change",()=>{const f=$("vThumbFile").files&&$("vThumbFile").files[0];if(!f)return;const prev=$("vThumbPrev");try{prev.src=URL.createObjectURL(f);prev.hidden=false;}catch(_){}const m=$("vThumbMsg");m.className="msg ok";m.textContent="تم اختيار الصورة ✓ ستُرفع تلقائياً عند ضغط «إضافة الفيديو».";});
 $("vUrl").addEventListener("input",()=>{if(UPLOADED&&$("vUrl").value.trim()!==UPLOADED.url)UPLOADED=null});
-$("vUpload").addEventListener("click",()=>{
+function uploadVideo(){return new Promise(resolve=>{
   const msg=$("upMsg"),prog=$("vProg"),f=$("vFile").files&&$("vFile").files[0];
   msg.className="msg";
-  if(!f){msg.className="msg err";msg.textContent="اختر ملف فيديو أولاً.";return}
-  if(!/^video\//.test(f.type||"")){msg.className="msg err";msg.textContent="الملف ليس فيديو.";return}
-  if(f.size>100*1024*1024){msg.className="msg err";msg.textContent="الحجم أكبر من 100MB — قصّر الفيديو أو ارفعه رابطاً.";return}
+  if(!f){msg.className="msg err";msg.textContent="اختر ملف فيديو أولاً.";resolve(false);return}
+  if(!/^video\//.test(f.type||"")){msg.className="msg err";msg.textContent="الملف ليس فيديو.";resolve(false);return}
+  if(f.size>100*1024*1024){msg.className="msg err";msg.textContent="الحجم أكبر من 100MB — قصّر الفيديو أو ارفعه رابطاً.";resolve(false);return}
   const fd=new FormData();fd.append("file",f);fd.append("upload_preset","glendale-naf-media");
   const xhr=new XMLHttpRequest();
   xhr.open("POST","https://api.cloudinary.com/v1_1/pvsusrk2/video/upload");
@@ -400,23 +403,24 @@ $("vUpload").addEventListener("click",()=>{
       UPLOADED={url:url,storagePath:/^media\/[A-Za-z0-9_-]+(\/[A-Za-z0-9_-]+)*\.[A-Za-z0-9]+$/.test(sp)?sp:""};
       $("vUrl").value=url;
       if(!$("vTitle").value.trim())$("vTitle").value=f.name.replace(/\.[^.]+$/,"").slice(0,120);
-      msg.className="msg ok";msg.textContent="تم الرفع ✓ راجع العنوان والقسم ثم اضغط «إضافة الفيديو».";
-    }catch(err){msg.className="msg err";msg.textContent="فشل الرفع: "+err.message}
+      msg.className="msg ok";msg.textContent="تم الرفع ✓ راجع العنوان والقسم ثم اضغط «إضافة الفيديو».";VSIG=fileSig(f);resolve(true);
+    }catch(err){msg.className="msg err";msg.textContent="فشل الرفع: "+err.message;resolve(false)}
   };
-  xhr.onerror=()=>{prog.hidden=true;msg.className="msg err";msg.textContent="فشل الرفع — تحقق من الاتصال وحاول مجدداً."};
+  xhr.onerror=()=>{prog.hidden=true;msg.className="msg err";msg.textContent="فشل الرفع — تحقق من الاتصال وحاول مجدداً.";resolve(false)};
   xhr.send(fd);
-});
+});}
+$("vUpload").addEventListener("click",()=>{uploadVideo();});
 /* Thumbnail upload (owner 2026-12-19, trial): same unsigned preset,
    image endpoint; rules K already allow thumb on res.cloudinary.com. */
 $("vThumbUrl").addEventListener("input",()=>{const u=$("vThumbUrl").value.trim();
   const ok=/^https:\/\/res\.cloudinary\.com\//.test(u);
   const prev=$("vThumbPrev");prev.hidden=!ok;if(ok)prev.src=u;});
-$("vThumbUpload").addEventListener("click",()=>{
+function uploadThumb(){return new Promise(resolve=>{
   const msg=$("vThumbMsg"),f=$("vThumbFile").files&&$("vThumbFile").files[0];
   msg.className="msg";
-  if(!f){msg.className="msg err";msg.textContent="اختر صورة أولاً.";return}
-  if(!/^image\//.test(f.type||"")){msg.className="msg err";msg.textContent="الملف ليس صورة.";return}
-  if(f.size>10*1024*1024){msg.className="msg err";msg.textContent="الصورة أكبر من 10MB.";return}
+  if(!f){msg.className="msg err";msg.textContent="اختر صورة أولاً.";resolve(false);return}
+  if(!/^image\//.test(f.type||"")){msg.className="msg err";msg.textContent="الملف ليس صورة.";resolve(false);return}
+  if(f.size>10*1024*1024){msg.className="msg err";msg.textContent="الصورة أكبر من 10MB.";resolve(false);return}
   const fd=new FormData();fd.append("file",f);fd.append("upload_preset","glendale-naf-media");
   const xhr=new XMLHttpRequest();
   xhr.open("POST","https://api.cloudinary.com/v1_1/pvsusrk2/image/upload");
@@ -427,18 +431,25 @@ $("vThumbUpload").addEventListener("click",()=>{
       const url=String(j.secure_url);
       if(!/^https:\/\/res\.cloudinary\.com\//.test(url))throw new Error("رابط رفع غير متوقع");
       $("vThumbUrl").value=url;$("vThumbUrl").dispatchEvent(new Event("input"));
-      msg.className="msg ok";msg.textContent="تم رفع الصورة المصغّرة ✓ ستُحفظ مع الفيديو عند الإضافة.";
-    }catch(err){msg.className="msg err";msg.textContent="فشل رفع الصورة: "+err.message}};
-  xhr.onerror=()=>{msg.className="msg err";msg.textContent="فشل رفع الصورة — تحقق من الاتصال."};
+      msg.className="msg ok";msg.textContent="تم رفع الصورة المصغّرة ✓ ستُحفظ مع الفيديو عند الإضافة.";TSIG=fileSig(f);resolve(true);
+    }catch(err){msg.className="msg err";msg.textContent="فشل رفع الصورة: "+err.message;resolve(false)}};
+  xhr.onerror=()=>{msg.className="msg err";msg.textContent="فشل رفع الصورة — تحقق من الاتصال.";resolve(false)};
   xhr.send(fd);
-});
+});}
+$("vThumbUpload").addEventListener("click",()=>{uploadThumb();});
 $("vPublish").addEventListener("click",async()=>{
-  const msg=$("pubMsg");msg.className="msg";
-  const title=$("vTitle").value.trim();const url=normalizeVideoUrl($("vUrl").value);$("vUrl").value=url;
-  if(!title||!/^https:\/\//.test(url)||!embedUrl(url)){
-    msg.className="msg err";msg.textContent="العنوان مطلوب والرابط يجب أن يكون https من YouTube أو Streamable أو MP4 مباشر.";return}
-  msg.textContent="جارٍ الإضافة…";
+  const msg=$("pubMsg"),btn=$("vPublish");
+  if(BUSY)return;BUSY=true;btn.disabled=true;msg.className="msg";
   try{
+    const vf=$("vFile").files&&$("vFile").files[0],tf=$("vThumbFile").files&&$("vThumbFile").files[0];
+    if(vf&&(fileSig(vf)!==VSIG||!$("vUrl").value.trim())){msg.textContent="جارٍ رفع الفيديو ثم الإضافة تلقائياً…";if(!await uploadVideo())throw new Error("توقفت الإضافة: فشل رفع الفيديو — انظر رسالة الرفع أعلاه ثم حاول مجدداً.");}
+    if(tf&&(fileSig(tf)!==TSIG||!$("vThumbUrl").value.trim())){msg.textContent="جارٍ رفع الصورة المصغّرة ثم الإضافة…";if(!await uploadThumb())throw new Error("توقفت الإضافة: فشل رفع الصورة المصغّرة — انظر رسالتها أعلاه ثم حاول مجدداً.");}
+    if(!$("vTitle").value.trim()&&vf)$("vTitle").value=vf.name.replace(/\.[^.]+$/,"").slice(0,120);
+    const title=$("vTitle").value.trim();const url=normalizeVideoUrl($("vUrl").value);$("vUrl").value=url;
+    if(!title)throw new Error("اكتب عنوان الفيديو أولاً.");
+    if(!url)throw new Error("اختر ملف فيديو من جهازك أو الصق رابط فيديو أولاً.");
+    if(!/^https:\/\//.test(url)||!embedUrl(url))throw new Error("رابط الفيديو يجب أن يكون https من YouTube أو Streamable أو MP4 مباشر.");
+    msg.textContent="جارٍ الإضافة…";
     const fields={title:{stringValue:title},description:{stringValue:$("vDesc").value.trim()},
       category:{stringValue:$("vCat").value},url:{stringValue:url},
       status:{stringValue:$("vStatus").value},pinned:{booleanValue:false},
@@ -452,9 +463,10 @@ $("vPublish").addEventListener("click",async()=>{
       body:JSON.stringify({fields})});
     if(!r.ok)throw new Error("رفض الخادم الإضافة ("+r.status+") — تأكد أن حسابك إعلام مفعّل على التجريبي.");
     msg.className="msg ok";msg.textContent="تمت الإضافة ✓ سيظهر في قسم الفيديو.";
-    $("vTitle").value="";$("vUrl").value="";$("vDesc").value="";UPLOADED=null;$("vFile").value="";$("vThumbUrl").value="";$("vThumbFile").value="";$("vThumbPrev").hidden=true;
+    $("vTitle").value="";$("vUrl").value="";$("vDesc").value="";UPLOADED=null;VSIG="";TSIG="";$("vFile").value="";$("vThumbUrl").value="";$("vThumbFile").value="";$("vThumbPrev").hidden=true;
     loadVideos();loadMine();
   }catch(err){msg.className="msg err";msg.textContent=err.message}
+  finally{BUSY=false;btn.disabled=false}
 });
 async function loadMine(){
   const box=$("myVids");box.innerHTML="<p style='color:var(--mut)'>جارٍ التحميل…</p>";

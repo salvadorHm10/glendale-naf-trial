@@ -8967,12 +8967,12 @@ html.naf-restoring body #splashScreen{display:none!important}
 <option value="scenarios">السيناريوات</option><option value="general">عام</option></select>
 <label>رابط الفيديو (YouTube أو Streamable أو MP4 مباشر — https فقط)</label>
 <input id="ac-vUrl" type="url" placeholder="https://www.youtube.com/watch?v=…">
-<label>أو ارفع فيديو مباشرة من جهازك (حتى 100MB)</label>
+<label>أو اختر فيديو من جهازك (حتى 100MB — يُرفع تلقائياً عند ضغط «إضافة الفيديو»)</label>
 <input id="ac-vFile" type="file" accept="video/*">
 <button class="ac-btn ac-btn2" id="ac-vUpload" type="button">رفع الملف</button>
 <progress id="ac-vProg" max="100" value="0" hidden style="width:100%;height:14px"></progress>
 <div class="ac-msg" id="ac-upMsg" role="status"></div>
-<label>صورة مصغّرة للفيديو (اختياري — تظهر في القائمة والمشغّل)</label>
+<label>صورة مصغّرة للفيديو (اختياري — تُرفع تلقائياً عند ضغط «إضافة الفيديو»)</label>
 <input id="ac-vThumbFile" type="file" accept="image/*">
 <button class="ac-btn ac-btn2" id="ac-vThumbUpload" type="button">رفع الصورة المصغّرة</button>
 <div class="ac-msg" id="ac-vThumbMsg" role="status"></div>
@@ -18201,7 +18201,7 @@ html.naf-restoring body #splashScreen{display:none!important}
         // v2.1: the publish box is visible on every tab for COL/CMA and for
         // division leaders (their text is division-scoped). The week
         // comparison stays leadership-only.
-        if (adminPublishAndShareSection) adminPublishAndShareSection.classList.toggle("hidden", isViewer);
+        if (adminPublishAndShareSection) adminPublishAndShareSection.classList.toggle("hidden", isViewer || activeTab === "academy");
         const publishCompareBar = document.getElementById("publishCompareBar");
         const publishCompareGrid = document.getElementById("twoWeeksCompareContainer");
         // v2.3: the two-week comparison is for COL/CMA only, and only on
@@ -18363,7 +18363,7 @@ html.naf-restoring body #splashScreen{display:none!important}
         // v2.1: the publish box is visible on every tab (incl. schedule)
         // for COL/CMA and division leaders; the week comparison stays
         // leadership-only.
-        if (adminPublishAndShareSection) adminPublishAndShareSection.classList.toggle("hidden", currentRole === "VIEWER");
+        if (adminPublishAndShareSection) adminPublishAndShareSection.classList.toggle("hidden", currentRole === "VIEWER" || activeTab === "academy");
         const publishCompareBar2 = document.getElementById("publishCompareBar");
         const publishCompareGrid2 = document.getElementById("twoWeeksCompareContainer");
         // v2.3: the two-week comparison is for COL/CMA only, and only on
@@ -29211,14 +29211,17 @@ $("ac-stLogout").addEventListener("click",()=>{TOKEN=null;UID=null;
    inside the signed-in studio card; rules K already allow source=upload
    with a res.cloudinary.com url for COL1 / owning MEDIA. No secret here:
    unsigned preset only. Rollback: remove this block + the file input. */
-let AC_UPLOADED=null;
+let AC_UPLOADED=null,AC_VSIG="",AC_TSIG="",AC_BUSY=false;
+function acFileSig(f){return f?[f.name,f.size,f.lastModified].join(":"):""}
+$("ac-vFile").addEventListener("change",()=>{const f=$("ac-vFile").files&&$("ac-vFile").files[0];if(!f)return;if(!$("ac-vTitle").value.trim())$("ac-vTitle").value=f.name.replace(/\.[^.]+$/,"").slice(0,120);const m=$("ac-upMsg");m.className="ac-msg ok";m.textContent="تم اختيار الفيديو ✓ سيُرفع تلقائياً عند ضغط «إضافة الفيديو».";});
+$("ac-vThumbFile").addEventListener("change",()=>{const f=$("ac-vThumbFile").files&&$("ac-vThumbFile").files[0];if(!f)return;const prev=$("ac-vThumbPrev");try{prev.src=URL.createObjectURL(f);prev.hidden=false;}catch(_){}const m=$("ac-vThumbMsg");m.className="ac-msg ok";m.textContent="تم اختيار الصورة ✓ ستُرفع تلقائياً عند ضغط «إضافة الفيديو».";});
 $("ac-vUrl").addEventListener("input",()=>{if(AC_UPLOADED&&$("ac-vUrl").value.trim()!==AC_UPLOADED.url)AC_UPLOADED=null});
-$("ac-vUpload").addEventListener("click",()=>{
+function acUploadVideo(){return new Promise(resolve=>{
   const msg=$("ac-upMsg"),prog=$("ac-vProg"),f=$("ac-vFile").files&&$("ac-vFile").files[0];
   msg.className="ac-msg";
-  if(!f){msg.className="ac-msg err";msg.textContent="اختر ملف فيديو أولاً.";return}
-  if(!/^video\//.test(f.type||"")){msg.className="ac-msg err";msg.textContent="الملف ليس فيديو.";return}
-  if(f.size>100*1024*1024){msg.className="ac-msg err";msg.textContent="الحجم أكبر من 100MB — قصّر الفيديو أو ارفعه رابطاً.";return}
+  if(!f){msg.className="ac-msg err";msg.textContent="اختر ملف فيديو أولاً.";resolve(false);return}
+  if(!/^video\//.test(f.type||"")){msg.className="ac-msg err";msg.textContent="الملف ليس فيديو.";resolve(false);return}
+  if(f.size>100*1024*1024){msg.className="ac-msg err";msg.textContent="الحجم أكبر من 100MB — قصّر الفيديو أو ارفعه رابطاً.";resolve(false);return}
   const fd=new FormData();fd.append("file",f);fd.append("upload_preset","glendale-naf-media");
   const xhr=new XMLHttpRequest();
   xhr.open("POST","https://api.cloudinary.com/v1_1/pvsusrk2/video/upload");
@@ -29237,23 +29240,24 @@ $("ac-vUpload").addEventListener("click",()=>{
       AC_UPLOADED={url:url,storagePath:/^media\/[A-Za-z0-9_-]+(\/[A-Za-z0-9_-]+)*\.[A-Za-z0-9]+$/.test(sp)?sp:""};
       $("ac-vUrl").value=url;
       if(!$("ac-vTitle").value.trim())$("ac-vTitle").value=f.name.replace(/\.[^.]+$/,"").slice(0,120);
-      msg.className="ac-msg ok";msg.textContent="تم الرفع ✓ راجع العنوان والقسم ثم اضغط «إضافة الفيديو».";
-    }catch(err){msg.className="ac-msg err";msg.textContent="فشل الرفع: "+err.message}
+      msg.className="ac-msg ok";msg.textContent="تم الرفع ✓ راجع العنوان والقسم ثم اضغط «إضافة الفيديو».";AC_VSIG=acFileSig(f);resolve(true);
+    }catch(err){msg.className="ac-msg err";msg.textContent="فشل الرفع: "+err.message;resolve(false)}
   };
-  xhr.onerror=()=>{prog.hidden=true;msg.className="ac-msg err";msg.textContent="فشل الرفع — تحقق من الاتصال وحاول مجدداً."};
+  xhr.onerror=()=>{prog.hidden=true;msg.className="ac-msg err";msg.textContent="فشل الرفع — تحقق من الاتصال وحاول مجدداً.";resolve(false)};
   xhr.send(fd);
-});
+});}
+$("ac-vUpload").addEventListener("click",()=>{acUploadVideo();});
 /* Thumbnail upload (owner 2026-12-19, trial): same unsigned preset,
    image endpoint; rules K already allow thumb on res.cloudinary.com. */
 $("ac-vThumbUrl").addEventListener("input",()=>{const u=$("ac-vThumbUrl").value.trim();
   const ok=/^https:\/\/res\.cloudinary\.com\//.test(u);
   const prev=$("ac-vThumbPrev");prev.hidden=!ok;if(ok)prev.src=u;});
-$("ac-vThumbUpload").addEventListener("click",()=>{
+function acUploadThumb(){return new Promise(resolve=>{
   const msg=$("ac-vThumbMsg"),f=$("ac-vThumbFile").files&&$("ac-vThumbFile").files[0];
   msg.className="ac-msg";
-  if(!f){msg.className="ac-msg err";msg.textContent="اختر صورة أولاً.";return}
-  if(!/^image\//.test(f.type||"")){msg.className="ac-msg err";msg.textContent="الملف ليس صورة.";return}
-  if(f.size>10*1024*1024){msg.className="ac-msg err";msg.textContent="الصورة أكبر من 10MB.";return}
+  if(!f){msg.className="ac-msg err";msg.textContent="اختر صورة أولاً.";resolve(false);return}
+  if(!/^image\//.test(f.type||"")){msg.className="ac-msg err";msg.textContent="الملف ليس صورة.";resolve(false);return}
+  if(f.size>10*1024*1024){msg.className="ac-msg err";msg.textContent="الصورة أكبر من 10MB.";resolve(false);return}
   const fd=new FormData();fd.append("file",f);fd.append("upload_preset","glendale-naf-media");
   const xhr=new XMLHttpRequest();
   xhr.open("POST","https://api.cloudinary.com/v1_1/pvsusrk2/image/upload");
@@ -29264,18 +29268,25 @@ $("ac-vThumbUpload").addEventListener("click",()=>{
       const url=String(j.secure_url);
       if(!/^https:\/\/res\.cloudinary\.com\//.test(url))throw new Error("رابط رفع غير متوقع");
       $("ac-vThumbUrl").value=url;$("ac-vThumbUrl").dispatchEvent(new Event("input"));
-      msg.className="ac-msg ok";msg.textContent="تم رفع الصورة المصغّرة ✓ ستُحفظ مع الفيديو عند الإضافة.";
-    }catch(err){msg.className="ac-msg err";msg.textContent="فشل رفع الصورة: "+err.message}};
-  xhr.onerror=()=>{msg.className="ac-msg err";msg.textContent="فشل رفع الصورة — تحقق من الاتصال."};
+      msg.className="ac-msg ok";msg.textContent="تم رفع الصورة المصغّرة ✓ ستُحفظ مع الفيديو عند الإضافة.";AC_TSIG=acFileSig(f);resolve(true);
+    }catch(err){msg.className="ac-msg err";msg.textContent="فشل رفع الصورة: "+err.message;resolve(false)}};
+  xhr.onerror=()=>{msg.className="ac-msg err";msg.textContent="فشل رفع الصورة — تحقق من الاتصال.";resolve(false)};
   xhr.send(fd);
-});
+});}
+$("ac-vThumbUpload").addEventListener("click",()=>{acUploadThumb();});
 $("ac-vPublish").addEventListener("click",async()=>{
-  const msg=$("ac-pubMsg");msg.className="ac-msg";
-  const title=$("ac-vTitle").value.trim();const url=normalizeVideoUrl($("ac-vUrl").value);$("ac-vUrl").value=url;
-  if(!title||!/^https:\/\//.test(url)||!embedUrl(url)){
-    msg.className="ac-msg err";msg.textContent="العنوان مطلوب والرابط يجب أن يكون https من YouTube أو Streamable أو MP4 مباشر.";return}
-  msg.textContent="جارٍ الإضافة…";
+  const msg=$("ac-pubMsg"),btn=$("ac-vPublish");
+  if(AC_BUSY)return;AC_BUSY=true;btn.disabled=true;msg.className="ac-msg";
   try{
+    const vf=$("ac-vFile").files&&$("ac-vFile").files[0],tf=$("ac-vThumbFile").files&&$("ac-vThumbFile").files[0];
+    if(vf&&(acFileSig(vf)!==AC_VSIG||!$("ac-vUrl").value.trim())){msg.textContent="جارٍ رفع الفيديو ثم الإضافة تلقائياً…";if(!await acUploadVideo())throw new Error("توقفت الإضافة: فشل رفع الفيديو — انظر رسالة الرفع أعلاه ثم حاول مجدداً.");}
+    if(tf&&(acFileSig(tf)!==AC_TSIG||!$("ac-vThumbUrl").value.trim())){msg.textContent="جارٍ رفع الصورة المصغّرة ثم الإضافة…";if(!await acUploadThumb())throw new Error("توقفت الإضافة: فشل رفع الصورة المصغّرة — انظر رسالتها أعلاه ثم حاول مجدداً.");}
+    if(!$("ac-vTitle").value.trim()&&vf)$("ac-vTitle").value=vf.name.replace(/\.[^.]+$/,"").slice(0,120);
+    const title=$("ac-vTitle").value.trim();const url=normalizeVideoUrl($("ac-vUrl").value);$("ac-vUrl").value=url;
+    if(!title)throw new Error("اكتب عنوان الفيديو أولاً.");
+    if(!url)throw new Error("اختر ملف فيديو من جهازك أو الصق رابط فيديو أولاً.");
+    if(!/^https:\/\//.test(url)||!embedUrl(url))throw new Error("رابط الفيديو يجب أن يكون https من YouTube أو Streamable أو MP4 مباشر.");
+    msg.textContent="جارٍ الإضافة…";
     const fields={title:{stringValue:title},description:{stringValue:$("ac-vDesc").value.trim()},
       category:{stringValue:$("ac-vCat").value},url:{stringValue:url},
       status:{stringValue:$("ac-vStatus").value},pinned:{booleanValue:false},
@@ -29289,9 +29300,10 @@ $("ac-vPublish").addEventListener("click",async()=>{
       body:JSON.stringify({fields})});
     if(!r.ok)throw new Error("رفض الخادم الإضافة ("+r.status+") — تأكد أن حسابك إعلام مفعّل على التجريبي.");
     msg.className="ac-msg ok";msg.textContent="تمت الإضافة ✓ سيظهر في قسم الفيديو.";
-    $("ac-vTitle").value="";$("ac-vUrl").value="";$("ac-vDesc").value="";AC_UPLOADED=null;$("ac-vFile").value="";$("ac-vThumbUrl").value="";$("ac-vThumbFile").value="";$("ac-vThumbPrev").hidden=true;
+    $("ac-vTitle").value="";$("ac-vUrl").value="";$("ac-vDesc").value="";AC_UPLOADED=null;AC_VSIG="";AC_TSIG="";$("ac-vFile").value="";$("ac-vThumbUrl").value="";$("ac-vThumbFile").value="";$("ac-vThumbPrev").hidden=true;
     loadVideos();loadMine();
   }catch(err){msg.className="ac-msg err";msg.textContent=err.message}
+  finally{AC_BUSY=false;btn.disabled=false}
 });
 async function loadMine(){
   const box=$("ac-myVids");box.innerHTML="<p style='color:var(--mut)'>جارٍ التحميل…</p>";
@@ -29343,6 +29355,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
 #viewHome{display:none}
 body.home-mode #viewHome{display:block}
 body.home-mode #heroCard,body.home-mode #kpiSection,body.home-mode #viewSchedule,body.home-mode #viewSupervision,body.home-mode #viewTeams,body.home-mode #viewOfficers,body.home-mode #viewAcademy,body.home-mode #honorBoardSection,body.home-mode #top3TeamsSection,body.home-mode #top3SupervisionSection,body.home-mode #adminPublishAndShareSection{display:none!important}
+.container:has(>#viewAcademy:not(.hidden))>#adminPublishAndShareSection{display:none!important}
 .hm-hero{background:linear-gradient(135deg,var(--bg-card),var(--bg-elevated));border:1px solid var(--border);border-radius:22px;padding:22px 18px;margin:14px 0}
 .hm-hero h2{margin:0 0 6px;font-size:clamp(22px,6vw,32px);line-height:1.35}
 .hm-hero p{margin:0;color:var(--text-muted);line-height:1.9}

@@ -402,4 +402,14 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
 // Owner 2026-12-19: no publish wording in academy.
 { ok("academy no publish wording", !acd.includes("نشر"));
   ok("academy add-video button", acd.includes(">إضافة الفيديو</button>") && idx.includes(">إضافة الفيديو</button>")); }
+// Owner 2026-12-19 urgent: add auto-uploads chosen files; quick-publish box out of academy.
+{
+  for (const [name, html] of [["index", idx], ["academy", acd]]) {
+    ok("add auto-uploads video+thumb " + name, html.includes("جارٍ رفع الفيديو ثم الإضافة تلقائياً") && html.includes("جارٍ رفع الصورة المصغّرة ثم الإضافة"));
+    ok("add specific errors " + name, html.includes("اكتب عنوان الفيديو أولاً") && html.includes("اختر ملف فيديو من جهازك أو الصق رابط فيديو أولاً") && !html.includes("العنوان مطلوب والرابط يجب"));
+    ok("file choice hint + title autofill " + name, html.includes("سيُرفع تلقائياً عند ضغط «إضافة الفيديو»"));
+  }
+  ok("quick-publish hidden in academy only", idx.includes('isViewer || activeTab === "academy"') && idx.includes('currentRole === "VIEWER" || activeTab === "academy"') && idx.includes(".container:has(>#viewAcademy:not(.hidden))>#adminPublishAndShareSection{display:none!important}"));
+  ok("quick-publish feature kept elsewhere", idx.includes('id="adminPublishAndShareSection"') && idx.includes('id="generateDiscordAnnouncementBtn"'));
+}
 console.log(`\n${pass} owner regression tests passed`);
