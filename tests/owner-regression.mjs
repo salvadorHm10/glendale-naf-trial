@@ -58,12 +58,27 @@ for (const [name, html] of [["index", idx], ["academy", acd]]) {
 }
 
 // Logo everywhere incl. splash/waiting start page
-for (const f of ["assets/logo/glendale-naf-logo-256.webp", "assets/logo/glendale-naf-logo-512.webp", "icons/icon-192.png", "icons/icon-512.png", "glendale-naf-og.png"])
+for (const f of ["assets/logo/glendale-naf-logo-256.webp", "assets/logo/glendale-naf-logo-512.webp", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon-180.png", "icons/favicon-32.png", "icons/favicon-48.png", "favicon.ico", "glendale-naf-og.png"])
   ok(`logo asset ${f} exists`, existsSync(new URL("../" + f, import.meta.url)));
-ok("splash logo is new logo", /class="splash-logo" src="assets\/logo\/glendale-naf-logo-512\.webp"/.test(idx));
+ok("splash logo is new logo", /class="splash-logo" src="assets\/logo\/glendale-naf-logo-512\.webp\?v=20261219-logo2"/.test(idx));
 ok("brand+drawer logo new", (idx.match(/assets\/logo\/glendale-naf-logo-256\.webp/g) || []).length >= 2);
-ok("dark-theme logo swap uses new logo", idx.includes('LOGO_DARK_SRC = "assets/logo/glendale-naf-logo-512.webp"'));
+ok("dark-theme logo swap uses new logo", idx.includes('LOGO_DARK_SRC = "assets/logo/glendale-naf-logo-512.webp?v=20261219-logo2"'));
 ok("academy header logo new", acd.includes('assets/logo/glendale-naf-logo-256.webp'));
 ok("table image export present", idx.includes("data-export-image") && idx.includes("glendale-naf-") && idx.includes('toBlob'));
+
+// Favicon/manifest/cache: no embedded old-logo favicon anywhere; every icon
+// reference is versioned so browser/shortcut caches cannot keep the old mark.
+const man = readFileSync(new URL("../manifest.webmanifest", import.meta.url), "utf8");
+const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
+for (const [name, html] of [["index", idx], ["academy", acd]]) {
+  ok(`${name}: no data-URI favicon`, !/rel="icon"[^>]*href="data:/.test(html));
+  ok(`${name}: versioned favicon.ico`, html.includes('href="favicon.ico?v=20261219-logo2"'));
+  ok(`${name}: versioned apple-touch-icon`, html.includes('icons/apple-touch-icon-180.png?v=20261219-logo2'));
+  ok(`${name}: versioned manifest`, html.includes('manifest.webmanifest?v=20261219-logo2'));
+  ok(`${name}: no unversioned icon/logo ref`, !/(?:icons\/icon-192\.png|assets\/logo\/glendale-naf-logo-(?:256|512)\.webp)"/.test(html));
+}
+ok("manifest icons versioned + maskable", man.includes("icon-maskable-512.png?v=20261219-logo2") && man.includes('"purpose": "maskable"'));
+ok("sw cache bumped for new logo", sw.includes("glendale-naf-trial-logo2-20261219"));
+ok("sw precaches versioned icons", sw.includes("favicon.ico?v=20261219-logo2") && sw.includes("apple-touch-icon-180.png?v=20261219-logo2"));
 
 console.log(`\n${pass} owner regression tests passed`);

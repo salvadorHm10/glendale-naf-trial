@@ -3,13 +3,13 @@
 // stay stale). Offline: fall back to the last fetched copy so the page
 // still opens. Only same-origin GET requests are handled; Firebase and
 // every other origin always go straight to the network.
-const CACHE = "glendale-naf-trial-owner-fix-75001-logo";
+const CACHE = "glendale-naf-trial-logo2-20261219";
 self.addEventListener("install", (e) => {
   self.skipWaiting();
   e.waitUntil((async () => {
     try {
       const cache = await caches.open(CACHE);
-      await Promise.allSettled([cache.add("./"), cache.add("./index.html"), cache.add("./assets/logo/glendale-naf-logo-512.webp"), cache.add("./assets/logo/glendale-naf-logo-256.webp"), cache.add("./icons/icon-192.png")]);
+      await Promise.allSettled(["./","./index.html","./academy.html","./manifest.webmanifest?v=20261219-logo2","./favicon.ico?v=20261219-logo2","./icons/favicon-32.png?v=20261219-logo2","./icons/icon-192.png?v=20261219-logo2","./icons/apple-touch-icon-180.png?v=20261219-logo2","./assets/logo/glendale-naf-logo-512.webp?v=20261219-logo2","./assets/logo/glendale-naf-logo-256.webp?v=20261219-logo2"].map((u) => cache.add(u)));
     } catch (_) {}
   })());
 });
