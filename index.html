@@ -33067,7 +33067,11 @@ body.theme-dark .site-footer-trademark{color:#93a5bd!important}
 /* Full lines as owner reference image: each intended line stays one line,
    font scales with the footer width itself (cqw) so no narrow wrapping. */
 body .site-footer{max-width:820px;width:100%;box-sizing:border-box;line-height:1.65;padding-inline:8px!important;container-type:inline-size}
-body .site-footer-title{font-size:clamp(.8rem,5.4cqw,1.42rem);font-weight:800;letter-spacing:0;white-space:nowrap;text-wrap:nowrap}
+body .site-footer-title{font-size:clamp(.72rem,4.6cqw,1.21rem);font-weight:800;letter-spacing:0;white-space:nowrap;text-wrap:nowrap}
+/* Owner 2026-12-19: smaller title, no void under footer — only the
+   clearance the fixed bottom bar itself needs (+6px visible gap). */
+body .site-footer{padding-bottom:16px!important}
+@media(max-width:820px){body .site-footer{padding-bottom:calc(var(--pf-nav,76px) + 6px + env(safe-area-inset-bottom))!important}}
 body .site-footer-copy{font-size:clamp(.62rem,4.05cqw,1.24rem);font-weight:700;margin-top:16px;line-height:1.55;white-space:nowrap;text-wrap:nowrap}
 body .site-footer-trademark{font-size:clamp(.6rem,3.85cqw,1.08rem);font-weight:500;margin-top:14px;line-height:1.6;white-space:nowrap;text-wrap:nowrap}
 body .site-footer-copy-line,body .site-footer-trademark-line{display:block}
