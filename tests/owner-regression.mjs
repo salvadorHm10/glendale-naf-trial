@@ -83,8 +83,8 @@ ok("sw precaches versioned icons", sw.includes("favicon.ico?v=20261219-logo2") &
 
 // Owner screenshot 2026-12-19: export buttons white-on-white in light theme;
 // complaint bubble covered the percentage pill, up-arrow the team chip.
-ok("export buttons gradient restated as background-image (light+dark)",
-  /body\.viewer-mode:not\(\.theme-dark\) \.btn\.btn-cyan,\s*body\.viewer-mode\.theme-dark \.btn\.btn-cyan,[^}]*background-image:linear-gradient\(135deg,#E11D63,#9D174D\)!important;[^}]*color:#fff!important/.test(idx));
+ok("export buttons royal gradient in identity layer",
+  /body\.viewer-mode \.btn\[data-export-image\],[^}]*background-image:linear-gradient\(135deg,#1E6BFF,#0B3D91 55%/.test(idx));
 ok("export fix is in last owner-fix layer (after direction-C)",
   idx.indexOf("body.viewer-mode .btn[data-export-image]{") > idx.indexOf('id="viewer-dir-c-rose-gold"'));
 ok("complaint bubble shrunk to 44px at edge",
@@ -93,5 +93,16 @@ ok("up-arrow stacked above bubble in same column",
   /body\.viewer-mode\.v230 \.v230-top\{width:44px!important;height:44px!important;\s*inset-inline-start:auto!important;/.test(idx));
 ok("result cards reserve floater column so % pill never covered",
   /body\.viewer-mode \.viewer-row-card\{padding-inline-end:52px!important\}/.test(idx));
+
+
+
+// v2.1 police identity: pink direction C cancelled, place scenes present
+ok("identity v21 layer present", idx.includes('id="identity-v21-css"') && idx.includes('id="identity-v21-js"'));
+ok("identity tokens navy/royal/gold", idx.includes("--id-navy:#050B1E") && idx.includes("--id-royal:#0B3D91") && idx.includes("--id-gold:#C0954B"));
+ok("dir-c rose remapped to royal", idx.includes("--dir-c-rose:#0B3D91"));
+ok("place scenes referenced", ["operations","honor","academy","records","plaza-night"].every(n=>idx.includes('"'+n+'"')||idx.includes(n+"-v.webp")));
+for (const n of ["plaza-night-v","plaza-day-v","operations-v","honor-v","academy-v","media-v","gate-v","records-v","restricted-v","officer-1","medal-gold","unit-intelligence"])
+  ok(`identity asset ${n} exists`, existsSync(new URL("../assets/identity/"+n+".webp", import.meta.url)));
+ok("police labels map", idx.includes('"الرئيسية":"المقر"') && idx.includes('"النتائج":"سجل الأداء"'));
 
 console.log(`\n${pass} owner regression tests passed`);

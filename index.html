@@ -6527,7 +6527,7 @@ body:not(.viewer-mode).theme-light .badge{background:#f0f0f2 !important;color:#2
 body:not(.viewer-mode) #cloudSyncBadge{font-size:11px !important;padding:6px 10px !important;border-radius:8px !important;}
 
 /* Kill leftover purple/brass/green gradients in cockpit (Raycast achromatic) */
-body:not(.viewer-mode) #loginBtn{background:#e6e6e6 !important;color:#17171a !important;border:1px solid #e6e6e6 !important;box-shadow:inset 0 1px 0 #fff !important;}
+body:not(.viewer-mode) body.viewer-mode #loginBtn.btn-primary,body #loginBtn.btn-primary{background:#e6e6e6 !important;color:#17171a !important;border:1px solid #e6e6e6 !important;box-shadow:inset 0 1px 0 #fff !important;}
 body:not(.viewer-mode).theme-light #loginBtn{background:#17171a !important;color:#fff !important;border-color:#17171a !important;}
 body:not(.viewer-mode).theme-dark .s56-noc{background:#07080a !important;border-color:rgba(255,255,255,.09) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06) !important;}
 body:not(.viewer-mode).theme-light .s56-noc{background:#fff !important;border-color:#e6e6e8 !important;box-shadow:0 8px 24px rgba(16,16,20,.05) !important;}
@@ -30994,6 +30994,88 @@ function exportButtons(){
  });
 }
 var _run0=run;run=function(){_run0();logoEverywhere();exportButtons();};
+run();
+})();
+</script>
+<style id="identity-v21-css">
+/* v2.1 police identity: navy/royal/gold/silver replaces direction C pink.
+   Presentation only. Rollback: ?identity_v21=0 */
+:root{--id-navy:#050B1E;--id-field:#051531;--id-royal:#0B3D91;--id-electric:#1E6BFF;--id-gold:#C0954B;--id-gold-hi:#F5C451;--id-silver:#C7D2E0;--id-siren:#E11D2E}
+body.viewer-mode,body.nav-unified{--dir-c-rose:#0B3D91;--v-rose:#0B3D91;--v-rose-strong:#082C6B;--v-gold:#C0954B;--v-accent-soft:rgba(30,107,255,.12)}
+body.viewer-mode.theme-dark,body.nav-unified.theme-dark{--bg-base:#050B1E;--bg-surface:#081426;--bg-card:#0A1B38;--bg-card-hover:#0E2450;--bg-elevated:#102A5C;--bg-input:#071226;--border:rgba(199,210,224,.22);--border-strong:rgba(192,149,75,.6);--text-main:#F4F7FF;--text-sub:#D7E2F2;--text-muted:#A9BCD6;--accent:#5B9BFF;--accent-soft:rgba(30,107,255,.18);--purple:#5B9BFF;--purple-soft:rgba(30,107,255,.16);--cyan:#F5C451;--amber:#F5C451;--v-rose:#5B9BFF;--v-rose-strong:#1E6BFF;--v-bg:#050B1E;--v-surface:#0A1B38;--v-raised:#102A5C;--v-line:rgba(192,149,75,.35);--v-text:#F4F7FF;--v-muted:#A9BCD6;--v-accent-soft:rgba(30,107,255,.18)}
+body.viewer-mode:not(.theme-dark),body.nav-unified:not(.theme-dark){--bg-base:#EEF2F8;--bg-surface:#FFFFFF;--bg-card:#FFFFFF;--bg-card-hover:#EAF0FA;--bg-elevated:#DCE8F8;--bg-input:#FFFFFF;--border:rgba(11,61,145,.22);--border-strong:rgba(146,110,40,.55);--text-main:#0A1633;--text-sub:#24365E;--text-muted:#43597F;--accent:#0B3D91;--accent-soft:rgba(11,61,145,.1);--purple:#0B3D91;--purple-soft:rgba(11,61,145,.1);--cyan:#8A6414;--amber:#8A6414;--v-bg:#EEF2F8;--v-surface:#FFFFFF;--v-raised:#DCE8F8;--v-line:rgba(11,61,145,.25);--v-text:#0A1633;--v-muted:#43597F;--v-accent-soft:rgba(11,61,145,.1)}
+body.viewer-mode ::selection{background:rgba(192,149,75,.4)}
+body.viewer-mode :focus-visible{outline-color:var(--id-gold-hi)}
+/* buttons / active states: royal->navy with gold edge, no pink */
+body .btn-primary,body .btn.btn-cyan,body.viewer-mode .btn[data-export-table],body.viewer-mode .btn[data-export-image],body.owner-week #viewSchedule .panel-header .btn{
+ background-color:#082C6B!important;background-image:linear-gradient(135deg,#1E6BFF,#0B3D91 55%,#051531)!important;
+ color:#fff!important;border:1px solid rgba(192,149,75,.75)!important}
+body .btn-primary:hover,body .btn.btn-cyan:hover{background-image:linear-gradient(135deg,#3D84FF,#0B3D91)!important}
+#nafComplaintFabV2{background:linear-gradient(135deg,#0B3D91,#051531)!important;border:2px solid var(--id-gold)!important;color:#fff!important}
+body.viewer-mode .hb-board,body.theme-light .hb-board,body.theme-dark .hb-board{
+ background:linear-gradient(180deg,rgba(5,11,30,.55),rgba(5,11,30,.92) 70%,#050B1E),url("assets/identity/honor-v.webp") center 20%/cover no-repeat,#050B1E!important;
+ color:#F4F7FF!important;border-color:rgba(192,149,75,.7)!important}
+.hb-siren{background:linear-gradient(90deg,var(--id-siren),var(--id-electric) 50%,var(--id-siren))!important;background-size:200% 100%!important}
+.hb-kicker,.hb-pct,.hb-rest-title,.hb-rest-row .hb-rpct{color:var(--id-gold-hi)!important}
+.hb-rest-row{border-top-color:rgba(199,210,224,.25)!important}
+body.viewer-mode #honorBoardSection .honor-badge{background:linear-gradient(90deg,#0B3D91,#C0954B)!important}
+body.viewer-mode #honorBoardSection .honor-pct{color:#8A6414!important}
+body.theme-dark.viewer-mode #honorBoardSection .honor-pct{color:var(--id-gold-hi)!important}
+/* hero = plaza scene (night dark / day light), text on navy plate below image strip */
+body.brand-v2 .hm-hero::before{background-image:url("assets/identity/plaza-night-v.webp")!important;background-size:cover!important;background-position:center 30%!important}
+body.brand-v2:not(.theme-dark) .hm-hero::before{background-image:url("assets/identity/plaza-day-v.webp")!important}
+@media(min-width:760px){body.brand-v2 .hm-hero::before{background-image:url("assets/identity/plaza-night-h.webp")!important}
+ body.brand-v2:not(.theme-dark) .hm-hero::before{background-image:url("assets/identity/plaza-day-h.webp")!important}}
+/* place headers */
+.v21-place{position:relative;height:132px;border-radius:16px;overflow:hidden;margin:0 0 14px;border:1px solid rgba(192,149,75,.6);background:#050B1E}
+.v21-place img{width:100%;height:100%;object-fit:cover;object-position:center 35%;display:block}
+.v21-place .v21-cap{position:absolute;inset-inline:0;bottom:0;padding:26px 16px 10px;color:#F4F7FF;
+ background:linear-gradient(180deg,transparent,rgba(5,11,30,.92));font-weight:900;font-size:1.25rem}
+.v21-place .v21-cap small{display:block;font-size:.78rem;font-weight:700;color:var(--id-silver)}
+.v21-place::after{content:"";position:absolute;top:0;inset-inline:0;height:4px;
+ background:linear-gradient(90deg,var(--id-siren),var(--id-electric) 50%,var(--id-siren))}
+#loginBtn{background:linear-gradient(135deg,#1E6BFF,#0B3D91 55%,#051531)!important;color:#fff!important;border:1px solid rgba(192,149,75,.8)!important}
+.mobile-bottom-nav .active,.mobile-bottom-nav [aria-current="page"],.nu-nav-item[aria-current="page"]{color:var(--id-gold-hi)!important;background:rgba(11,61,145,.35)!important}
+body:not(.theme-dark) .mobile-bottom-nav .active,body:not(.theme-dark) .mobile-bottom-nav [aria-current="page"]{color:#0B3D91!important;background:rgba(11,61,145,.12)!important}
+.hm-card .hm-ic,.panel .p-ic{color:#0B3D91!important}
+body.theme-dark .hm-card .hm-ic,body.theme-dark .panel .p-ic{color:var(--id-gold-hi)!important}
+@media(prefers-reduced-motion:reduce){.v21-place img{animation:none!important}}
+</style>
+<script id="identity-v21-js">
+(function(){
+if(/[?&]identity_v21=0/.test(location.search))return;
+var MAP={"الرئيسية":"المقر","الأسبوع":"جدول العمليات","النتائج":"سجل الأداء","الأكاديمية":"أكاديمية الشرطة",
+"دخول":"تصريح الدخول","الفرق":"الوحدات","المشرفون":"ضباط الإشراف","القوانين":"المدوّنة القانونية",
+"المايكرو":"الأوامر الجاهزة","الفيديو":"غرفة الإعلام","الأرشيف":"السجلات","لوحة الشرف":"قاعة الشرف"};
+var PLACES=[["viewSchedule","operations","جدول العمليات","غرفة العمليات — المواعيد والتدريبات"],
+["viewSupervision","honor","قاعة الشرف","أوائل ضباط الإشراف"],
+["viewTeams","plaza-night","سجل الأداء","الوحدات — تقييم الفرق"],
+["viewOfficers","records","السجلات","متابعة الضباط"],
+["viewAcademy","academy","أكاديمية الشرطة","قاعة التدريب — مدوّنة وأوامر وغرفة إعلام"]];
+var lb=document.getElementById("loginBtn");if(lb){lb.style.setProperty("background-image","linear-gradient(135deg,#1E6BFF,#0B3D91 55%,#051531)","important");lb.style.setProperty("border-color","rgba(192,149,75,.8)","important");}
+function relabel(){
+ document.querySelectorAll("button,a,h1,h2,h3,[role=tab],.tab-label,.nav-label,button span,a span,.mobile-bottom-nav span,.drawer-item span").forEach(function(el){
+  if(el.children.length)return;
+  var t=(el.textContent||"").trim();
+  if(MAP[t])el.textContent=MAP[t];
+ });
+}
+function places(){
+ PLACES.forEach(function(p){
+  var v=document.getElementById(p[0]);if(!v||v.querySelector(":scope > .v21-place"))return;
+  var d=document.createElement("div");d.className="v21-place";
+  var img=document.createElement("img");img.loading="lazy";img.alt=p[2];
+  img.src="assets/identity/"+p[1]+"-v.webp";
+  img.srcset="assets/identity/"+p[1]+"-v.webp 828w, assets/identity/"+p[1]+"-h.webp 1280w";
+  img.sizes="(min-width:760px) 1280px, 100vw";
+  var cap=document.createElement("div");cap.className="v21-cap";cap.textContent=p[2];
+  var sm=document.createElement("small");sm.textContent=p[3];cap.appendChild(sm);
+  d.appendChild(img);d.appendChild(cap);v.insertBefore(d,v.firstChild);
+ });
+}
+var busy=false;
+function run(){if(busy)return;busy=true;requestAnimationFrame(function(){busy=false;relabel();places();});}
+new MutationObserver(run).observe(document.body,{childList:true,subtree:true});
 run();
 })();
 </script>
