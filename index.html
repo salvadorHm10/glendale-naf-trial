@@ -29166,6 +29166,12 @@ $("ac-stLogin").addEventListener("click",async()=>{
    inside the signed-in studio card; rules K already allow source=upload
    with a res.cloudinary.com url for COL1 / owning MEDIA. No secret here:
    unsigned preset only. Rollback: remove this block + the file input. */
+/* Cloudinary preset wiring (2026-12-19): single source for the video and
+   thumbnail upload paths. Replace the placeholder with the restricted
+   unsigned preset name from the owner Console before merging; upload
+   fails closed while the placeholder is present. A preset name is public
+   client config, not a secret: its Console restrictions are the guard. */
+const AC_CLOUDINARY_UPLOAD_PRESET="__REPLACE_WITH_RESTRICTED_PRESET__";
 let AC_UPLOADED=null,AC_VSIG="",AC_TSIG="",AC_BUSY=false;
 function acFileSig(f){return f?[f.name,f.size,f.lastModified].join(":"):""}
 $("ac-vFile").addEventListener("change",()=>{const f=$("ac-vFile").files&&$("ac-vFile").files[0];if(!f)return;if(!$("ac-vTitle").value.trim())$("ac-vTitle").value=f.name.replace(/\.[^.]+$/,"").slice(0,120);const m=$("ac-upMsg");m.className="ac-msg ok";m.textContent="تم اختيار الفيديو ✓ سيُرفع تلقائياً عند ضغط «إضافة الفيديو».";});
@@ -29177,7 +29183,8 @@ function acUploadVideo(){return new Promise(resolve=>{
   if(!f){msg.className="ac-msg err";msg.textContent="اختر ملف فيديو أولاً.";resolve(false);return}
   if(!/^video\//.test(f.type||"")){msg.className="ac-msg err";msg.textContent="الملف ليس فيديو.";resolve(false);return}
   if(f.size>100*1024*1024){msg.className="ac-msg err";msg.textContent="الحجم أكبر من 100MB — قصّر الفيديو أو ارفعه رابطاً.";resolve(false);return}
-  const fd=new FormData();fd.append("file",f);fd.append("upload_preset","glendale-naf-media");
+  if(AC_CLOUDINARY_UPLOAD_PRESET.startsWith("__REPLACE")){msg.className="ac-msg err";msg.textContent="الرفع غير مهيأ بعد — preset غير مربوط.";resolve(false);return}
+  const fd=new FormData();fd.append("file",f);fd.append("upload_preset",AC_CLOUDINARY_UPLOAD_PRESET);
   const xhr=new XMLHttpRequest();
   xhr.open("POST","https://api.cloudinary.com/v1_1/pvsusrk2/video/upload");
   prog.hidden=false;prog.value=0;msg.textContent="جارٍ الرفع… 0%";
@@ -29212,7 +29219,8 @@ function acUploadThumb(){return new Promise(resolve=>{
   if(!f){msg.className="ac-msg err";msg.textContent="اختر صورة أولاً.";resolve(false);return}
   if(!/^image\//.test(f.type||"")){msg.className="ac-msg err";msg.textContent="الملف ليس صورة.";resolve(false);return}
   if(f.size>10*1024*1024){msg.className="ac-msg err";msg.textContent="الصورة أكبر من 10MB.";resolve(false);return}
-  const fd=new FormData();fd.append("file",f);fd.append("upload_preset","glendale-naf-media");
+  if(AC_CLOUDINARY_UPLOAD_PRESET.startsWith("__REPLACE")){msg.className="ac-msg err";msg.textContent="الرفع غير مهيأ بعد — preset غير مربوط.";resolve(false);return}
+  const fd=new FormData();fd.append("file",f);fd.append("upload_preset",AC_CLOUDINARY_UPLOAD_PRESET);
   const xhr=new XMLHttpRequest();
   xhr.open("POST","https://api.cloudinary.com/v1_1/pvsusrk2/image/upload");
   msg.textContent="جارٍ رفع الصورة…";
