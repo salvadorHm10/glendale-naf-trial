@@ -357,7 +357,7 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("sup-chars rollback flag",idx.includes("sup_chars=0"));
   ok("sup card portrait above evaluation",idx.includes("#viewerAllSupervisionList .sup-char-card")&&idx.includes('right.insertBefore(img,right.firstChild)')&&idx.includes('img.className="sup-char-card"'));
   ok("sup card generic fallback every supervisor",idx.includes("assets/supervision/model-generic-c.webp?v=20261219-sup4"));
-  ok("sup card pct clear of complaint button phone",idx.includes("#viewerAllSupervisionList .viewer-row-card{padding-inline-end:52px!important"));
+  ok("sup card portrait+rating extreme left no void phone",idx.includes("#viewerAllSupervisionList .viewer-row-card{padding-inline-end:2px!important"));
   ok("all supervision portraits blue uniform crop",idx.includes('(n<10?"0":"")+n+"c"')&&idx.includes("model-generic-c.webp"));
   ok("jawad+harber blue background variants only",idx.includes('mrharber:"04c"')&&idx.includes('generaljawad:"17c"')&&idx.includes("abdullahbasra:4")&&idx.includes("yousifmu:17"));
 }
