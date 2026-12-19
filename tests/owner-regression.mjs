@@ -358,6 +358,7 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("sup card portrait above evaluation",idx.includes("#viewerAllSupervisionList .sup-char-card")&&idx.includes('right.insertBefore(img,right.firstChild)')&&idx.includes('img.className="sup-char-card"'));
   ok("sup card generic fallback every supervisor",idx.includes("assets/identity/officer-1.webp?v=20261219-sup1"));
   ok("sup card pct clear of complaint button phone",idx.includes("#viewerAllSupervisionList .viewer-row-card{padding-inline-end:58px!important}"));
+  ok("jawad+harber blue background variants only",idx.includes('mrharber:"04b"')&&idx.includes('generaljawad:"17b"')&&idx.includes("abdullahbasra:4")&&idx.includes("yousifmu:17"));
 }
 // Owner 2026-12-19: operations schedule countdown at top.
 {
