@@ -48,7 +48,7 @@
   Firebase: glendale-naf / Firestore (default database) + Firebase Auth.
 -->
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdn.jsdelivr.net https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com https://i.ytimg.com; media-src 'self' blob: https:; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://streamable.com https://*.firebaseapp.com; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://api.cloudinary.com https://apis.google.com https://www.googleapis.com; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdn.jsdelivr.net https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com https://i.ytimg.com; media-src 'self' blob: https://res.cloudinary.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://streamable.com https://*.firebaseapp.com; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://api.cloudinary.com https://apis.google.com https://www.googleapis.com; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#060b14" />
   <meta name="color-scheme" content="dark" />
@@ -6980,17 +6980,6 @@ body.theme-light #loginModal .btn-primary{background:#17171a !important;color:#f
 #clearLoginDataBtn{background:transparent !important;color:#ff6363 !important;border:1px solid rgba(255,99,99,.45) !important;font-size:.78rem !important;}
 </style>
 
-<style id="stage64-boot-hold">
-/* Stage 64 (trial only): boot hold. Before auth resolves, body has no
-   .viewer-mode, so every :not(.viewer-mode) cockpit rule applies and the
-   splash timer (2.6s) reveals a dark signed-in-looking page with zero
-   KPIs; seconds later renderRoleUI flips it to the viewer aurora.
-   Hold the splash until the role is resolved (viewer-mode, or a visible
-   logout/role chip for signed-in), capped so it can never stick. */
-html.naf-boot #splashScreen{display:flex !important;opacity:1 !important;visibility:visible !important;pointer-events:auto !important;}
-html.naf-boot body{overflow:hidden !important;}
-</style>
-<script>document.documentElement.classList.add('naf-boot');</script>
 
 <style id="stage65-raycast-header">
 /* Stage 65 (trial only): cockpit header redesign — Raycast, compact.
@@ -8591,10 +8580,11 @@ window.__NAF_BUILD__="audit92-stages2-6-client";
 <style id="refresh-restore-css">
 html{background:#eef2f8}
 html[data-naf-theme="dark"]{background:#060b14}
-html.naf-restoring body{opacity:0!important}
-html.naf-ready body{opacity:1!important;transition:opacity .14s ease-out}
-html.naf-restoring body #splashScreen{display:none!important}
-@media(prefers-reduced-motion:reduce){html.naf-ready body{transition:none}}
+html.naf-restoring body>*:not(#splashScreen){visibility:hidden!important}
+html.naf-restoring.naf-splashless #splashScreen{display:none!important}
+html.naf-ready .container{animation:naf-in .14s ease-out}
+@keyframes naf-in{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){html.naf-ready .container{animation:none}}
 </style>
 <script id="refresh-restore-js">
 (function(){
@@ -8613,30 +8603,47 @@ html.naf-restoring body #splashScreen{display:none!important}
   if(page&&page!=="home"){try{sessionStorage.setItem("glendale_active_tab",page);}catch(_){}}
   var navType="navigate";
   try{var nav=performance.getEntriesByType("navigation")[0];if(nav)navType=nav.type;}catch(_){}
-  if(page||navType==="reload")d.classList.add("naf-restoring");
+  d.classList.add("naf-restoring");
+  if(page||navType==="reload")d.classList.add("naf-splashless");
   if("scrollRestoration" in history)history.scrollRestoration="manual";
-  var t0=Date.now();
+  var t0=Date.now(),stableCls=null,stableN=0;
   var iv=setInterval(function(){
    var b=document.body;if(!b)return;
-   var themed=b.classList.contains("theme-light")||b.classList.contains("theme-dark");
+   var themed=b.classList.contains("theme-"+theme);
+   var viewer=b.classList.contains("viewer-mode");
+   var staff=b.classList.contains("staff-mode")||b.classList.contains("nav-unified");
+   var roleOk=viewer||staff;
    var pageOk=true;
    if(page==="home")pageOk=b.classList.contains("home-mode");
    else if(page){
      var id={schedule:"tabSchedule",supervision:"tabSupervision",teams:"tabTeams",officers:"tabOfficers",academy:"tabAcademy"}[page];
      var btn=document.getElementById(id);
      pageOk=!b.classList.contains("home-mode")&&!!btn&&btn.classList.contains("active");
-   }
-   if((themed&&pageOk)||Date.now()-t0>1800){
+   }else if(viewer&&!location.hash)pageOk=b.classList.contains("home-mode");
+   var layerOk=true;
+   if(viewer&&!/[?&]viewer_v2=0(?:&|$)/.test(location.search))layerOk=b.classList.contains("v230");
+   if(staff&&!/[?&]nav_unified=0(?:&|$)/.test(location.search))layerOk=b.classList.contains("nav-unified");
+   var ht=document.getElementById("hmTitle");
+   var titleOk=!(viewer&&b.classList.contains("home-mode"))||!ht||ht.textContent.trim()!=="Police Glendale NAF";
+   var settled=themed&&roleOk&&pageOk&&layerOk&&titleOk&&document.readyState!=="loading";
+   if(settled){
+     if(b.className===stableCls)stableN++;else{stableCls=b.className;stableN=0;}
+   }else{stableCls=null;stableN=0;}
+   var minBeat=d.classList.contains("naf-splashless")?0:450;
+   if((settled&&stableN>=3&&Date.now()-t0>=minBeat)||Date.now()-t0>2600){
      clearInterval(iv);
      if(navType==="reload"){try{var y=+sessionStorage.getItem("naf_scroll_v21");if(y>0)scrollTo(0,y);}catch(_){}}
      d.classList.add("naf-ready");
+     var sp=document.getElementById("splashScreen");
+     if(sp&&!sp.dataset.hidden){sp.dataset.hidden="1";sp.classList.add("splash-hide");
+       setTimeout(function(){sp.style.display="none";},300);}
      setTimeout(function(){d.classList.remove("naf-restoring");},220);
    }
   },30);
  }catch(_){d.classList.add("naf-ready");}
 })();
 </script>
-<noscript><style>html.naf-restoring body{opacity:1!important}</style></noscript>
+<noscript><style>html.naf-restoring body>*{visibility:visible!important}</style></noscript>
 </head>
 <body>
     <!-- Splash screen (v16.3.22) — loading screen like the OneState promo page -->
@@ -8668,13 +8675,15 @@ html.naf-restoring body #splashScreen{display:none!important}
       // v16.3.22 safety: never trap the user on the splash screen, even if the
       // main script fails before hiding it.
       setTimeout(function () {
+        document.documentElement.classList.add("naf-ready");
+        document.documentElement.classList.remove("naf-restoring");
         var s = document.getElementById("splashScreen");
         if (s && !s.dataset.hidden) {
           s.dataset.hidden = "1";
           s.classList.add("splash-hide");
-          setTimeout(function () { s.style.display = "none"; }, 600);
+          setTimeout(function () { s.style.display = "none"; }, 300);
         }
-      }, 2600);
+      }, 3000);
     </script>
   <div class="container">
     <!-- Top Header -->
@@ -18235,11 +18244,9 @@ html.naf-restoring body #splashScreen{display:none!important}
       // A standalone safety timer next to the splash element hides it even
       // if this script fails before reaching here.
       function hideSplash() {
-        const sp = document.getElementById("splashScreen");
-        if (!sp || sp.dataset.hidden) return;
-        sp.dataset.hidden = "1";
-        sp.classList.add("splash-hide");
-        setTimeout(() => { sp.style.display = "none"; }, 600);
+        /* Reveal is owned solely by the head gate (refresh-restore-js):
+           it hides the splash only after theme+page+role+layers settle.
+           Hiding it here revealed the pre-layer page = ghost flicker. */
       }
 
       // v16.3.21: hero banner images (user's own banners, one per tab)
@@ -26820,7 +26827,7 @@ ${cmaOwnOnly ? othersHtml : `
 /* Trial-only enhancement pack — visual/UX only. */
 (() => {
   const reduced = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { return false; } };
-  const buzz = () => { try { if (!reduced() && navigator.vibrate) navigator.vibrate(8); } catch (_) {} };
+  const buzz = () => { try { if (!reduced() && navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate(8); } catch (_) {} };
 
   /* header shrink + back-to-top visibility (passive, rAF-throttled) */
   const topBtn = document.createElement("button");
@@ -28170,32 +28177,6 @@ setInterval(tick,900);
 </script>
 
 
-<script>
-/* Stage 64 boot hold release (trial only, display only). */
-(function(){
-  var started=Date.now(), done=false;
-  function visible(el){return !!el&&!el.classList.contains('hidden')&&el.offsetParent!==null;}
-  function resolved(){
-    if(document.body.classList.contains('viewer-mode'))return true;
-    if(visible(document.getElementById('headerLogoutBtn')))return true;
-    var chip=document.getElementById('roleChip');
-    if(visible(chip)&&(chip.textContent||'').trim())return true;
-    return false;
-  }
-  function release(){
-    if(done)return;done=true;
-    document.documentElement.classList.remove('naf-boot');
-    var s=document.getElementById('splashScreen');
-    if(s&&!s.dataset.hidden){s.dataset.hidden='1';s.classList.add('splash-hide');
-      setTimeout(function(){s.style.display='none';},600);}
-    else if(s){s.classList.add('splash-hide');
-      setTimeout(function(){s.style.display='none';},600);}
-  }
-  var iv=setInterval(function(){
-    if(resolved()||Date.now()-started>9000){clearInterval(iv);release();}
-  },120);
-})();
-</script>
 
 
 
@@ -28245,34 +28226,6 @@ setInterval(tick,900);
 }catch(_){}})();
 </script>
 
-<script>
-/* Stage 71: fast splash release (trial only, display only). Stage 64 holds
-   the splash until the role resolves, capped at 9s. Release sooner: as soon
-   as resolved after a brief 700ms brand beat, hard cap 4.5s. Stage 64's own
-   release later is a harmless no-op repeat. */
-(function(){
-  var started=Date.now(), done=false;
-  function visible(el){return !!el&&!el.classList.contains('hidden')&&el.offsetParent!==null;}
-  function resolved(){
-    if(document.body.classList.contains('viewer-mode'))return true;
-    if(visible(document.getElementById('headerLogoutBtn')))return true;
-    var chip=document.getElementById('roleChip');
-    if(visible(chip)&&(chip.textContent||'').trim())return true;
-    return false;
-  }
-  function release(){
-    if(done)return;done=true;
-    document.documentElement.classList.remove('naf-boot');
-    var s=document.getElementById('splashScreen');
-    if(s){s.dataset.hidden='1';s.classList.add('splash-hide');
-      setTimeout(function(){s.style.display='none';},300);}
-  }
-  var iv=setInterval(function(){
-    var el=Date.now()-started;
-    if((resolved()&&el>700)||el>4500){clearInterval(iv);release();}
-  },50);
-})();
-</script>
 
 <script>
 /* Stage 72: COL1-only complaint inbox in the side drawer (trial only).
@@ -29383,7 +29336,7 @@ body.home-mode #heroCard,body.home-mode #kpiSection,body.home-mode #viewSchedule
 @media(max-width:480px){.hm-stats{grid-template-columns:repeat(2,1fr)}.top-header{border-radius:0 0 18px 18px}}
 </style>
 <section id="viewHome" aria-label="الصفحة الرئيسية">
- <div class="hm-hero"><h2 id="hmTitle">Police Glendale NAF</h2>
+ <div class="hm-hero"><h2 id="hmTitle">نتائج الأسبوع</h2>
  <p>كل شيء في مكان واحد: المواعيد، النتائج، الفرق، الإشراف، والأكاديمية — مقتطف سريع هنا، والتفاصيل في صفحة كل قسم.</p>
  <div class="hm-live"><span id="hmWeek">الأسبوع —</span><span id="hmClock">—</span><span id="hmPub">—</span></div></div>
  <div class="hm-stats">
@@ -29436,7 +29389,7 @@ function refresh(){
  var pb=txt("heroPublishTxt")||txt("publishBadge"); if(pb)setTxt("hmPub",pb);
  [["hmKpiTotal","kpiTotal"],["hmKpiLeaders","kpiLeaders"],["hmKpiReports","kpiWeeklyDone"],["hmKpiAvg","kpiAvgScore"]].forEach(function(p){var v=txt(p[1]);if(v&&v!=="—"&&v!=="0"&&v!=="0%")setTxt(p[0],v);});
  /* short title only (directive 47): one stable line, never the long form */
- var hw=txt("heroWeekNum"); if(hw&&hw!=="—")setTxt("hmTitle","نتائج الأسبوع "+hw);
+ var hw=txt("heroWeekNum"); if(!hw||hw==="—"){var wm=(txt("weekNumberBadge")||"").match(/\d+/);hw=wm?wm[0]:"";} if(hw&&hw!=="—")setTxt("hmTitle","نتائج الأسبوع "+hw);
 }
 function goTab(tab){
  document.body.classList.remove("home-mode");
@@ -29491,8 +29444,8 @@ function init(){
  if(document.body.classList.contains("viewer-mode")||/المشاهد/.test(role)||location.hash==="#home")goHome();
  refresh();
 }
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(init,400);});
-else setTimeout(init,400);
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);
+else init();
 setInterval(function(){if(document.body.classList.contains("home-mode"))refresh();var a=document.querySelector('.mobile-bottom-nav [data-goto-tab="academy"]');if(a&&a.style.display==="none")a.style.display="";if(a)a.classList.remove("hidden");},1500);
 window.__goHome=goHome;
 })();
@@ -30239,6 +30192,9 @@ new MutationObserver(function(muts){
    return n.nodeType===1&&!(n.classList&&(n.classList.contains("v230-sheet")||n.classList.contains("v230-nav")||n.classList.contains("v230-backdrop")))});
  });
  if(!relevant)return;
+ if(muts.some(function(m){return m.type==="attributes"&&m.target===document.body})){
+   clearTimeout(debounce);requestAnimationFrame(sync);return;
+ }
  clearTimeout(debounce);debounce=setTimeout(sync,350);
 }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
 /* deep links (226,227,228) */
@@ -30674,7 +30630,7 @@ function itemVisible(el){
  return true;
 }
 function sheetItem(label,iconSvg,onClick){
- var b=document.createElement("button");b.type="button";b.className="nu-sheet-item";
+ var b=document.createElement("button");b.type="button";b.className="nu-sheet-item";b.setAttribute("aria-label",label||"عنصر قائمة");
  if(iconSvg)b.appendChild(iconSvg);
  var s=document.createElement("span");s.textContent=label;b.appendChild(s);
  b.addEventListener("click",function(){closeSheet(true);setTimeout(onClick,30)});
@@ -30979,7 +30935,8 @@ document.addEventListener("click",function(e){
 },true);
 function run(){measure();syncWeek();dedupe();clean();countdownA11y();dangerZone();}
 run();
-new MutationObserver(function(){clearTimeout(run._t);run._t=setTimeout(run,250)})
+new MutationObserver(function(){if(run._q)return;run._q=true;
+  requestAnimationFrame(function(){run._q=false;run();});})
  .observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
 window.addEventListener("resize",measure,{passive:true});
 setInterval(countdownA11y,30000);
@@ -33096,6 +33053,82 @@ body.theme-dark .site-footer-trademark{color:#93a5bd!important}
  body .site-footer-trademark{font-size:.68rem;line-height:1.65}
 }
 </style>
+<style id="r3-a11y-css">
+/* R3 audit layer (trial only, presentation only): contrast / touch / clipping /
+   offline-banner clearance. Rollback: ?r3_a11y=0 (class never added).
+   No feature, permission, value or formula changes; logos unchanged. */
+/* D02/D09 contrast: active academy tabs/chips + studio/complaint send */
+html.r3-a11y #viewAcademy button.on,html.r3-a11y .ac-chip.on,html.r3-a11y .chip.on,
+html.r3-a11y #ac-stLogin,html.r3-a11y #nafComplaintSend{
+ background-color:#1d58e1!important;background-image:none!important;color:#fff!important;border-color:#1d58e1!important}
+/* D05 clear-login danger button */
+html.r3-a11y #clearLoginDataBtn{background-color:#b91c1c!important;background-image:none!important;
+ color:#fff!important;border-color:#b91c1c!important}
+/* D06 schedule KPI values (light) */
+html.r3-a11y body.theme-light .sched-kpi-box:nth-child(2) .sched-kpi-val,
+html.r3-a11y body.viewer-mode:not(.theme-dark) .sched-kpi-box:nth-child(2) .sched-kpi-val{color:#0369a1!important}
+html.r3-a11y body.theme-light .sched-kpi-box:nth-child(4) .sched-kpi-val,
+html.r3-a11y body.viewer-mode:not(.theme-dark) .sched-kpi-box:nth-child(4) .sched-kpi-val{color:#b45309!important}
+html.r3-a11y body.theme-light .sched-kpi-box:nth-child(5) .sched-kpi-val,
+html.r3-a11y body.viewer-mode:not(.theme-dark) .sched-kpi-box:nth-child(5) .sched-kpi-val{color:#047857!important}
+/* D08 s61 kicker/status/chip accents per theme */
+html.r3-a11y body.theme-light .s61-kicker,html.r3-a11y body.theme-light .s61-status b,
+html.r3-a11y body.theme-light .s61-chip b{color:#b91c1c!important}
+html.r3-a11y body.theme-dark .s61-kicker,html.r3-a11y body.theme-dark .s61-status b,
+html.r3-a11y body.theme-dark .s61-chip b{color:#fca5a5!important}
+/* complaint labels light-on-light + gold honor text on light cards + nav label */
+html.r3-a11y .naf-modal label{color:#0f1628!important}
+html.r3-a11y body:not(.theme-dark) .hb-kicker,html.r3-a11y body:not(.theme-dark) .hb-pct,
+html.r3-a11y body:not(.theme-dark) .hb-rest-title,html.r3-a11y body:not(.theme-dark) .hb-rest-row .hb-rpct{color:#92400e!important}
+html.r3-a11y .v230-nav-item.on span,html.r3-a11y .v230-nav button.on span,
+html.r3-a11y .nu-nav button.on span{color:#184abe!important}
+/* D14/D15/D16 touch targets >=44px */
+html.r3-a11y #weekNumberBadge{min-height:44px!important}
+html.r3-a11y body .top-header #headerLogoutBtn:not(.hidden),html.r3-a11y body .top-header #themeToggleBtn,
+html.r3-a11y body .top-header #drawerBtn:not(.hidden),html.r3-a11y #mbnDrawerBtn{
+ min-width:44px!important;width:44px!important;min-height:44px!important;height:44px!important;flex-basis:44px!important}
+html.r3-a11y body .top-header #cmdkBtn:not(.hidden){min-height:44px!important;height:44px!important}
+html.r3-a11y button.btn-sm,html.r3-a11y .xs-btn,html.r3-a11y .toggle-btn,
+html.r3-a11y .hb-replay,html.r3-a11y .hb-motion,html.r3-a11y .ps-chip{min-height:44px!important}
+html.r3-a11y .ac-copy,html.r3-a11y button.copy{min-height:44px!important;min-width:44px!important}
+html.r3-a11y #heroSearchInput{min-height:44px!important}
+html.r3-a11y table .btn-sm,html.r3-a11y table .xs-btn,html.r3-a11y table .toggle-btn{min-height:36px!important}
+html.r3-a11y #loginRememberMe{appearance:none;-webkit-appearance:none;width:44px!important;height:44px!important;
+ flex:none;position:relative;background:transparent!important;border:0!important;cursor:pointer;margin:0}
+html.r3-a11y #loginRememberMe::before{content:"";position:absolute;inset:10px;border:2px solid #64748b;
+ border-radius:6px;background:transparent}
+html.r3-a11y #loginRememberMe:checked::before{background:#1d58e1;border-color:#1d58e1}
+html.r3-a11y #loginRememberMe:checked::after{content:"";position:absolute;left:17px;top:13px;width:8px;height:14px;
+ border:solid #fff;border-width:0 3px 3px 0;transform:rotate(42deg)}
+html.r3-a11y #loginRememberMe:focus-visible{outline:3px solid rgba(29,88,225,.55);outline-offset:2px;border-radius:10px}
+/* D18 login button clipped / D19 eval role name clipped */
+html.r3-a11y #loginBtn{overflow:visible!important;text-overflow:clip!important;min-width:max-content!important;flex:none!important}
+html.r3-a11y .eval-role-name{white-space:normal!important;overflow:visible!important;
+ text-overflow:clip!important;overflow-wrap:anywhere}
+/* D11 offline banner: one banner only + content clearance while it is up */
+html.r3-a11y body.v230-off #offlineBanner{display:none!important}
+html.r3-a11y.r3-offline body{padding-top:76px!important}
+</style>
+<script id="r3-a11y-js">
+(function(){
+if(/[?&]r3_a11y=0/.test(location.search))return;
+document.documentElement.classList.add("r3-a11y");
+function sync(){
+ var b=document.getElementById("offlineBanner");
+ var up=document.body.classList.contains("v230-off")||
+   (b&&!b.classList.contains("hidden")&&getComputedStyle(b).display!=="none");
+ document.documentElement.classList.toggle("r3-offline",!!up);
+ /* D25 defensive: no drawer/sheet item without an accessible name */
+ document.querySelectorAll(".nu-sheet-item,.v230-sheet-item").forEach(function(el){
+  if(!(el.textContent||"").trim()&&!el.getAttribute("aria-label"))
+   el.setAttribute("aria-label",el.getAttribute("title")||"عنصر قائمة");
+ });
+}
+sync();
+new MutationObserver(function(){clearTimeout(sync._t);sync._t=setTimeout(sync,120)})
+ .observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+})();
+</script>
 </body>
 
 

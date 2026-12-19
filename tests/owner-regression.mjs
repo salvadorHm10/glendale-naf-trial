@@ -78,7 +78,7 @@ for (const [name, html] of [["index", idx], ["academy", acd]]) {
   ok(`${name}: no unversioned icon/logo ref`, !/(?:icons\/icon-192\.png|assets\/logo\/glendale-naf-logo-(?:256|512)\.webp)"/.test(html));
 }
 ok("manifest icons versioned + maskable", man.includes("icon-maskable-512.png?v=20261219-logo2") && man.includes('"purpose": "maskable"'));
-ok("sw cache bumped for updated identity images", sw.includes("glendale-naf-trial-r2-20261219"));
+ok("sw cache bumped for updated identity images", sw.includes("glendale-naf-trial-r3-20261219"));
 ok("sw precaches versioned icons", sw.includes("favicon.ico?v=20261219-logo2") && sw.includes("apple-touch-icon-180.png?v=20261219-logo2"));
 
 // Owner screenshot 2026-12-19: export buttons white-on-white in light theme;
@@ -254,7 +254,7 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("tab icons real size no padding",idx.includes(".tab-btn svg{width:22px!important;height:22px!important;max-width:22px!important;max-height:22px!important;\n  padding:0!important"));
   ok("home+academy icons injected",idx.includes('tabHome:')&&idx.includes('tabAcademy:'));
   ok("refresh restore head gate",idx.includes("refresh-restore-css")&&idx.includes('naf_page_v21')&&idx.includes("naf-restoring"));
-  ok("splash skipped on restore",idx.includes("html.naf-restoring body #splashScreen{display:none!important}"));
+  ok("splash skipped on restore",idx.includes("html.naf-restoring.naf-splashless #splashScreen{display:none!important}"));
   ok("page saver + restore enforcement",idx.includes("refresh-restore-saver-js")&&idx.includes("restore enforcement"));
 }
 // Owner 2026-12-19: delete الوحدات/ضباط الإشراف segmented selector.
@@ -440,6 +440,7 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
 // R2 owner decisions 2026-12-19: CSP, pending approval, extracted assets.
 { for (const [name, html] of [["index", idx], ["academy", acd]]) {
   ok("csp meta " + name, html.includes('http-equiv="Content-Security-Policy"') && html.includes("object-src 'none'"));
+  ok("csp media-src allowlist " + name, html.includes("media-src 'self' blob: https://res.cloudinary.com;") && !html.includes("media-src 'self' blob: https:;"));
   ok("pending status " + name, html.includes('value="pending"') && html.includes("بانتظار الموافقة") && html.includes("اعتماد وإظهار"));
   ok("media publish gate " + name, html.includes("mediaAutoPublish") && html.includes("canPublish()"));
 } }
@@ -464,4 +465,33 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("footer v21 layer once", (idx.match(/footer-v21-css/g)||[]).length===1);
   ok("trademark line kept", idx.includes('OneState® is a registered trademark of Chillbase LTD'));
   ok("sheet foots v2.1.0", (idx.match(/OneState • v2\.1\.0/g)||[]).length===2); }
+
+// R3 audit layer 2026-12-19: contrast/touch/clipping/offline (trial only).
+{ for (const [name, html] of [["index", idx], ["academy", acd]]) {
+  ok("r3 layer once " + name, (html.match(/r3-a11y-css/g)||[]).length===1 && (html.match(/r3-a11y-js/g)||[]).length===1);
+  ok("r3 rollback flag " + name, html.includes("r3_a11y=0"));
+  ok("r3 active chip contrast " + name, html.includes("html.r3-a11y .ac-chip.on") && html.includes("background-color:#1d58e1!important"));
+} }
+{ ok("r3 clear-login contrast", idx.includes("#clearLoginDataBtn{background-color:#b91c1c!important"));
+  ok("r3 kpi contrast", idx.includes("nth-child(5) .sched-kpi-val{color:#047857!important}"));
+  ok("r3 s61 contrast", idx.includes("body.theme-light .s61-kicker") && idx.includes("body.theme-dark .s61-kicker"));
+  ok("r3 touch header 44", idx.includes("body .top-header #headerLogoutBtn:not(.hidden)") && idx.includes("min-height:44px!important;height:44px!important"));
+  ok("r3 touch checkbox 44 custom", idx.includes("#loginRememberMe{appearance:none") && idx.includes("width:44px!important;height:44px!important"));
+  ok("r3 loginBtn unclipped", idx.includes("#loginBtn{overflow:visible!important"));
+  ok("r3 eval-role-name wraps", idx.includes(".eval-role-name{white-space:normal!important"));
+  ok("r3 offline single banner + clearance", idx.includes("body.v230-off #offlineBanner{display:none!important}") && idx.includes("r3-offline body{padding-top:76px!important}"));
+  ok("r3 vibrate needs user activation", idx.includes("navigator.userActivation.hasBeenActive"));
+  ok("r3 sheet item accessible name", idx.includes('b.setAttribute("aria-label",label||'));
+  for (const a of ["assets/identity/academy-v.webp","assets/identity/operations-v.webp","assets/identity/honor-v.webp","assets/identity/gate-v.webp","assets/identity/records-v.webp","assets/identity/officer-1.webp","assets/identity/medal-gold.webp"])
+    ok("r3 sw precache " + a, sw.includes(a));
+  ok("r3 sw cache r3", sw.includes("glendale-naf-trial-r3-20261219")); }
+// Ghost/flicker root fix 2026-12-19: one reveal gate, no competing timers.
+{ ok("gate holds all but splash",idx.includes("html.naf-restoring body>*:not(#splashScreen){visibility:hidden!important}"));
+  ok("gate waits layers+stability",idx.includes("layerOk")&&idx.includes("stableN>=3")&&idx.includes("titleOk"));
+  ok("no naf-boot competing splash timers",!idx.includes("naf-boot")&&!idx.includes("stage64-boot-hold")&&!idx.includes("Stage 71: fast splash"));
+  ok("main hideSplash cannot reveal early",idx.includes("Reveal is owned solely by the head gate"));
+  ok("v230 role sync next frame not 350ms",idx.includes('m.type==="attributes"&&m.target===document.body')&&idx.includes("requestAnimationFrame(sync);return;"));
+  ok("home init no 400ms delay",!idx.includes("setTimeout(init,400)"));
+  ok("owner-fix observer next frame",idx.includes("run._q=true")&&!idx.includes("run._t=setTimeout(run,250)"));
+  ok("hero title starts settled",idx.includes('<h2 id="hmTitle">نتائج الأسبوع</h2>')); }
 console.log(`\n${pass} owner regression tests passed`);

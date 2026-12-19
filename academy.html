@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdn.jsdelivr.net https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com https://i.ytimg.com; media-src 'self' blob: https:; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://streamable.com https://*.firebaseapp.com; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://api.cloudinary.com https://apis.google.com https://www.googleapis.com; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdn.jsdelivr.net https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://res.cloudinary.com https://i.ytimg.com; media-src 'self' blob: https://res.cloudinary.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://streamable.com https://*.firebaseapp.com; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://api.cloudinary.com https://apis.google.com https://www.googleapis.com; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="naf-env" content="staging">
 <title>أكاديمية الشرطة — Police Glendale NAF (تجريبي)</title>
@@ -1096,6 +1096,83 @@ if(publishBtn)publishBtn.addEventListener("click",function(){
     if(pm&&/\bok\b/.test(pm.className)){clearInterval(iv);loaded=false;if(!pub.hidden)load()}
     else if(pm&&/\berr\b/.test(pm.className)||tries>40)clearInterval(iv)},500)});
 maybeLoad();
+})();
+</script>
+
+<style id="r3-a11y-css">
+/* R3 audit layer (trial only, presentation only): contrast / touch / clipping /
+   offline-banner clearance. Rollback: ?r3_a11y=0 (class never added).
+   No feature, permission, value or formula changes; logos unchanged. */
+/* D02/D09 contrast: active academy tabs/chips + studio/complaint send */
+html.r3-a11y #viewAcademy button.on,html.r3-a11y .ac-chip.on,html.r3-a11y .chip.on,
+html.r3-a11y #ac-stLogin,html.r3-a11y #nafComplaintSend{
+ background-color:#1d58e1!important;background-image:none!important;color:#fff!important;border-color:#1d58e1!important}
+/* D05 clear-login danger button */
+html.r3-a11y #clearLoginDataBtn{background-color:#b91c1c!important;background-image:none!important;
+ color:#fff!important;border-color:#b91c1c!important}
+/* D06 schedule KPI values (light) */
+html.r3-a11y body.theme-light .sched-kpi-box:nth-child(2) .sched-kpi-val,
+html.r3-a11y body.viewer-mode:not(.theme-dark) .sched-kpi-box:nth-child(2) .sched-kpi-val{color:#0369a1!important}
+html.r3-a11y body.theme-light .sched-kpi-box:nth-child(4) .sched-kpi-val,
+html.r3-a11y body.viewer-mode:not(.theme-dark) .sched-kpi-box:nth-child(4) .sched-kpi-val{color:#b45309!important}
+html.r3-a11y body.theme-light .sched-kpi-box:nth-child(5) .sched-kpi-val,
+html.r3-a11y body.viewer-mode:not(.theme-dark) .sched-kpi-box:nth-child(5) .sched-kpi-val{color:#047857!important}
+/* D08 s61 kicker/status/chip accents per theme */
+html.r3-a11y body.theme-light .s61-kicker,html.r3-a11y body.theme-light .s61-status b,
+html.r3-a11y body.theme-light .s61-chip b{color:#b91c1c!important}
+html.r3-a11y body.theme-dark .s61-kicker,html.r3-a11y body.theme-dark .s61-status b,
+html.r3-a11y body.theme-dark .s61-chip b{color:#fca5a5!important}
+/* complaint labels light-on-light + gold honor text on light cards + nav label */
+html.r3-a11y .naf-modal label{color:#0f1628!important}
+html.r3-a11y body:not(.theme-dark) .hb-kicker,html.r3-a11y body:not(.theme-dark) .hb-pct,
+html.r3-a11y body:not(.theme-dark) .hb-rest-title,html.r3-a11y body:not(.theme-dark) .hb-rest-row .hb-rpct{color:#92400e!important}
+html.r3-a11y .v230-nav-item.on span,html.r3-a11y .v230-nav button.on span,
+html.r3-a11y .nu-nav button.on span{color:#184abe!important}
+/* D14/D15/D16 touch targets >=44px */
+html.r3-a11y #weekNumberBadge{min-height:44px!important}
+html.r3-a11y body .top-header #headerLogoutBtn:not(.hidden),html.r3-a11y body .top-header #themeToggleBtn,
+html.r3-a11y body .top-header #drawerBtn:not(.hidden),html.r3-a11y #mbnDrawerBtn{
+ min-width:44px!important;width:44px!important;min-height:44px!important;height:44px!important;flex-basis:44px!important}
+html.r3-a11y body .top-header #cmdkBtn:not(.hidden){min-height:44px!important;height:44px!important}
+html.r3-a11y button.btn-sm,html.r3-a11y .xs-btn,html.r3-a11y .toggle-btn,
+html.r3-a11y .hb-replay,html.r3-a11y .hb-motion,html.r3-a11y .ps-chip{min-height:44px!important}
+html.r3-a11y .ac-copy,html.r3-a11y button.copy{min-height:44px!important;min-width:44px!important}
+html.r3-a11y #heroSearchInput{min-height:44px!important}
+html.r3-a11y table .btn-sm,html.r3-a11y table .xs-btn,html.r3-a11y table .toggle-btn{min-height:36px!important}
+html.r3-a11y #loginRememberMe{appearance:none;-webkit-appearance:none;width:44px!important;height:44px!important;
+ flex:none;position:relative;background:transparent!important;border:0!important;cursor:pointer;margin:0}
+html.r3-a11y #loginRememberMe::before{content:"";position:absolute;inset:10px;border:2px solid #64748b;
+ border-radius:6px;background:transparent}
+html.r3-a11y #loginRememberMe:checked::before{background:#1d58e1;border-color:#1d58e1}
+html.r3-a11y #loginRememberMe:checked::after{content:"";position:absolute;left:17px;top:13px;width:8px;height:14px;
+ border:solid #fff;border-width:0 3px 3px 0;transform:rotate(42deg)}
+html.r3-a11y #loginRememberMe:focus-visible{outline:3px solid rgba(29,88,225,.55);outline-offset:2px;border-radius:10px}
+/* D18 login button clipped / D19 eval role name clipped */
+html.r3-a11y #loginBtn{overflow:visible!important;text-overflow:clip!important;min-width:max-content!important;flex:none!important}
+html.r3-a11y .eval-role-name{white-space:normal!important;overflow:visible!important;
+ text-overflow:clip!important;overflow-wrap:anywhere}
+/* D11 offline banner: one banner only + content clearance while it is up */
+html.r3-a11y body.v230-off #offlineBanner{display:none!important}
+html.r3-a11y.r3-offline body{padding-top:76px!important}
+</style>
+<script id="r3-a11y-js">
+(function(){
+if(/[?&]r3_a11y=0/.test(location.search))return;
+document.documentElement.classList.add("r3-a11y");
+function sync(){
+ var b=document.getElementById("offlineBanner");
+ var up=document.body.classList.contains("v230-off")||
+   (b&&!b.classList.contains("hidden")&&getComputedStyle(b).display!=="none");
+ document.documentElement.classList.toggle("r3-offline",!!up);
+ /* D25 defensive: no drawer/sheet item without an accessible name */
+ document.querySelectorAll(".nu-sheet-item,.v230-sheet-item").forEach(function(el){
+  if(!(el.textContent||"").trim()&&!el.getAttribute("aria-label"))
+   el.setAttribute("aria-label",el.getAttribute("title")||"عنصر قائمة");
+ });
+}
+sync();
+new MutationObserver(function(){clearTimeout(sync._t);sync._t=setTimeout(sync,120)})
+ .observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
 })();
 </script>
 </body>
