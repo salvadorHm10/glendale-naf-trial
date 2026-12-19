@@ -32002,7 +32002,6 @@ body.perf-on.perf-none #kpiSection{display:none!important}
 /* Owner 2026-12-19 (focus 1-2-3): pressing سجل الأداء shows ONLY
    1 scene image, 2 honor board, 3 the two choices. Everything else
    (star board, tabs, notes, banners, footer) waits until a choice. */
-body.perf-on.perf-none .nav-bar,
 body.perf-on.perf-none #rolePermissionNote,body.perf-on.perf-none #saveHealthBox,
 body.perf-on.perf-none #archiveViewBanner,body.perf-on.perf-none #adminPublishAndShareSection,
 body.perf-on.perf-none #viewOfficers,body.perf-on.perf-none #viewSchedule,
@@ -32075,7 +32074,6 @@ body.perf-on.perf-teams #top3TeamsContainer .rank-1 .s40-card-logo{
    1-6 flat (screenshot 2 shape) only. Scene/honor/tiles wait on the
    landing; سجل الأداء in the bottom bar returns there. */
 body.perf-on.perf-teams .perf-scene,body.perf-on.perf-teams #perfStarSlot,
-body.perf-on.perf-teams .nav-bar,
 body.perf-on.perf-teams #top3Last3WeeksTeams,body.perf-on.perf-teams footer,
 body.perf-on.perf-teams .site-footer,
 body.perf-on.perf-teams #viewerRemainingTeamsList{display:none!important}
@@ -32113,13 +32111,18 @@ body.perf-on.perf-teams #perfAllTeams .s47-layout{width:100%}
 /* Owner 2026-12-19: supervision choice = independent page, no banner:
    honor top five only, then جميع التقييمات only. */
 body.perf-on.perf-supervision .perf-scene,body.perf-on.perf-supervision #perfStarSlot,
-body.perf-on.perf-supervision .nav-bar,
 body.perf-on.perf-supervision #top3SupervisionSection,
 body.perf-on.perf-supervision #top3Last3WeeksSup,
 body.perf-on.perf-supervision #kpiSection,body.perf-on.perf-supervision footer,
 body.perf-on.perf-supervision .site-footer,
 body.perf-on.perf-supervision #perfFlow .hb-rest{display:none!important}
 @media(prefers-reduced-motion:reduce){.perf-choice button{transition:none!important}}
+/* Owner 2026-12-19 video (desktop trap): the tab bar is the ONLY
+   navigation above 820px (no bottom bar there), so perf states hide
+   it on phones only; desktop keeps it and can always leave. */
+@media(max-width:820px){
+ body.perf-on .nav-bar{display:none!important}
+}
 /* Owner 2026-12-19: choice tiles stay pinned under the podium (teams)
    and under the honor five (supervision) so switching needs no return
    to the landing. JS moves the tiles under #top3TeamsSection. */

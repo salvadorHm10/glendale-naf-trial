@@ -301,7 +301,7 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("perf results nav resets to landing",idx.includes('[data-v230="results"]')&&idx.includes("choice=null"));
   ok("perf podium order 2-1-3 framed",idx.includes("body.perf-on.perf-teams #top3TeamsContainer .rank-1{order:2")&&idx.includes("border-radius:30px 30px 18px 18px!important"));
   ok("perf viewer only + rollback",idx.includes('classList.contains("viewer-mode")')&&idx.includes("perf_flow=0"));
-  ok("perf landing only 1-2-3",idx.includes("body.perf-on.perf-none .nav-bar")&&idx.includes("body.perf-on.perf-none .site-footer{display:none!important}"));
+  ok("perf landing only 1-2-3",idx.includes("body.perf-on.perf-none .site-footer{display:none!important}"));
   ok("perf teams podium then all 1-6 only",idx.includes("body.perf-on.perf-teams .perf-scene,body.perf-on.perf-teams #perfStarSlot")&&idx.includes("body.perf-on.perf-teams #viewerRemainingTeamsList{display:none!important}")&&idx.includes('allTitle.textContent="كل الفرق"'));
   ok("perf all teams flat s47 rows sorted",idx.includes("function buildAllTeams()")&&idx.includes('row.className="viewer-row-card s47-on"')&&idx.includes("rows.sort(function(a,b){return a.rank-b.rank;});"));
   ok("perf all teams from published DOM metrics",idx.includes('metricVal(card,["التقييم العام","العام"])')&&idx.includes('layout.cloneNode(true)'));
@@ -319,6 +319,9 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("perf tiles not hidden after choice",!idx.includes("body.perf-on.perf-teams .perf-choice")&&!idx.includes("body.perf-on.perf-supervision .perf-choice"));
   ok("perf tiles moved under podium",idx.includes('if(pod&&ch.previousElementSibling!==pod)pod.after(ch);'));
   ok("perf tiles return to flow otherwise",idx.includes("else if(ch&&ch.parentNode!==f)f.appendChild(ch);"));
+  // Owner video 2026-12-19: desktop perf pages hid the tab bar = trapped.
+  ok("perf tab bar hidden on phones only",idx.includes("@media(max-width:820px){\n body.perf-on .nav-bar{display:none!important}"));
+  ok("perf no unconditional tab-bar hide",!idx.includes("body.perf-on.perf-none .nav-bar")&&!idx.includes("body.perf-on.perf-teams .nav-bar")&&!idx.includes("body.perf-on.perf-supervision .nav-bar"));
 }
 // Owner 2026-12-19: academy videos full player, not small dialog.
 {
