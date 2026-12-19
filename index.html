@@ -29359,12 +29359,18 @@ body.brand-v2 .hb-pct{color:#F5C451}
 body.brand-v2 .hb-siren{background:linear-gradient(90deg,var(--hq-red),var(--hq-blue) 50%,var(--hq-red));background-size:200% 100%}
 body.brand-v2 .hb-rest{background:rgba(5,11,30,.82);border-radius:12px;padding:10px}
 body.brand-v2 .hb-rest-title,body.brand-v2 .hb-rest-row .hb-rpct{color:#F5C451}
-body.brand-v2 .hm-hero{position:relative;border-radius:20px;padding:26px 14px 20px;overflow:hidden;
- color:#F4F7FF;border:1px solid rgba(212,164,55,.55);
- background:linear-gradient(180deg,rgba(5,11,30,.55),rgba(5,11,30,.85)),
- image-set(url("assets/brand-v2/hq-a-828.webp") 1x,url("assets/brand-v2/hq-a-1280.webp") 2x) center 30%/cover no-repeat,#050B1E!important}
-body.brand-v2.brand-b .hm-hero{background:linear-gradient(180deg,rgba(5,11,30,.25),rgba(5,11,30,.72)),
- image-set(url("assets/brand-v2/hq-b-828.webp") 1x,url("assets/brand-v2/hq-b-1280.webp") 2x) center 30%/cover no-repeat,#0A1633!important}
+body.brand-v2 .hm-hero{position:relative;border-radius:20px;padding:190px 14px 20px;overflow:hidden;
+ color:#F4F7FF;border:1px solid rgba(212,164,55,.55);background:#050B1E!important}
+body.brand-v2 .hm-hero::before{content:"";position:absolute;inset:0 0 auto;height:172px;
+ background:image-set(url("assets/brand-v2/hq-a-828.webp") 1x,url("assets/brand-v2/hq-a-1280.webp") 2x) center 30%/cover no-repeat}
+body.brand-v2.brand-b .hm-hero::before{background-image:image-set(url("assets/brand-v2/hq-b-828.webp") 1x,url("assets/brand-v2/hq-b-1280.webp") 2x)}
+body.brand-v2 .hm-hero::after{content:"";position:absolute;top:172px;left:0;right:0;height:4px;
+ background:linear-gradient(90deg,var(--hq-red),var(--hq-blue) 50%,var(--hq-red))}
+body.brand-v2 .hm-stat{background:#050B1E!important;border-color:rgba(212,164,55,.45)!important}
+body.brand-v2 .hm-stat b{color:#F5C451!important}
+body.brand-v2 .hm-stat span{color:#C7D2E0!important}
+body.brand-v2 .hm-stat b.v230-skel{color:#F5C451!important;background:none!important;animation:none!important}
+.hq-ab{display:none!important}
 body.brand-v2 .hm-hero p{color:#E7EEF9;text-shadow:0 1px 8px #000}body.brand-v2 .hm-hero h2{color:#fff!important;text-shadow:0 2px 12px #000}body.brand-v2 .hm-live span{background:rgba(5,11,30,.72);color:#F5C451;border:1px solid rgba(212,164,55,.5)}
 .hq-ab{position:relative;z-index:3;display:flex;gap:6px;justify-content:center;margin-top:10px}
 .hq-ab button{min-height:36px;padding:0 16px;border-radius:999px;font:inherit;font-size:.78rem;font-weight:900;cursor:pointer;
@@ -29391,10 +29397,6 @@ body.brand-v2 .hm-hero p{color:#E7EEF9;text-shadow:0 1px 8px #000}body.brand-v2 
    b.textContent=p[1];b.addEventListener('click',function(){apply(p[0])});d.appendChild(b)});
   host.appendChild(d)}
  apply(cur);
- var tries=0;var iv=setInterval(function(){tries++;
-  mount(document.querySelector('.hm-hero'));
-  mount(document.getElementById('hbBoard'));
-  if(document.querySelectorAll('.hq-ab').length>=2||tries>40)clearInterval(iv);apply(cur)},500);
 }catch(e){}})();
 </script>
 </body>: delete this block to roll back. No data, no
