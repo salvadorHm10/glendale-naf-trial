@@ -437,6 +437,8 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
 // Owner 2026-12-19 video: desktop all-teams rows full width, paired.
 { ok("perf all-teams full-width layout", idx.includes("#perfAllTeams .s47-layout{width:100%}"));
   ok("perf all-teams desktop two columns", idx.includes("#perfAllTeams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))")); }
+// Owner 2026-12-19 phone: no 52px empty left reserve on perf team rows.
+{ ok("perf team rows symmetric phone padding", idx.includes("body.perf-on.perf-teams #perfAllTeams .viewer-row-card{padding-inline-end:14px!important}")); }
 // R2 owner decisions 2026-12-19: CSP, pending approval, extracted assets.
 { for (const [name, html] of [["index", idx], ["academy", acd]]) {
   ok("csp meta " + name, html.includes('http-equiv="Content-Security-Policy"') && html.includes("object-src 'none'"));
