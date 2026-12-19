@@ -31888,6 +31888,54 @@ body.brand-v2.theme-dark .hm-stat{border:1px solid rgba(199,210,224,.12)!importa
  box-shadow:inset 0 1px 0 rgba(255,255,255,.03),0 16px 36px -20px rgba(0,0,0,.65)!important}
 @media(prefers-reduced-motion:reduce){body .hm-card,body .team-card,body .panel{transition:none!important}}
 </style>
+<style id="flat-viewer-css">
+/* Owner 2026-12-19: viewer = flat page, NO frames at all (like the
+   reference screenshot): sections sit directly on the page background,
+   scene images run full-bleed edge to edge. Viewer role only;
+   logged-in roles keep their cards. Presentation only. */
+body.viewer-mode.v230 .hm-card,body.viewer-mode .hm-card,body.viewer-mode.v230 .kpi-card,body.viewer-mode .kpi-card,body.viewer-mode.v230 .team-card,body.viewer-mode .team-card,
+body.viewer-mode.v230 .leader-card,body.viewer-mode .leader-card,body.viewer-mode.v230 .viewer-row-card,body.viewer-mode .viewer-row-card,body.viewer-mode.v230 .next-appt-card,body.viewer-mode .next-appt-card,
+body.viewer-mode.v230 .sched-pro-card,body.viewer-mode .sched-pro-card,body.viewer-mode.v230 .honor-card,body.viewer-mode .honor-card,body.viewer-mode.v230 .ac-card,body.viewer-mode .ac-card,
+body.viewer-mode.v230 .ac-code-card,body.viewer-mode .ac-code-card,body.viewer-mode.v230 .stat-card,body.viewer-mode .stat-card,body.viewer-mode.v230 .summary-notes-card,body.viewer-mode .summary-notes-card,
+body.viewer-mode.v230 .sup-mobile-card,body.viewer-mode .sup-mobile-card,body.viewer-mode.v230 .panel,body.viewer-mode .panel,body.viewer-mode.v230 .hm-stat,body.viewer-mode .hm-stat,
+body.viewer-mode.v230 .sched-kpi-box,body.viewer-mode .sched-kpi-box,body.viewer-mode.v230 .hero-card,body.viewer-mode .hero-card,body.viewer-mode.v230 .eval-box,body.viewer-mode .eval-box,
+body.viewer-mode.v230 .teams-announcement-box,body.viewer-mode .teams-announcement-box,body.viewer-mode.v230 .ntp-tile,body.viewer-mode .ntp-tile{
+ background:transparent!important;border:none!important;border-radius:0!important;
+ box-shadow:none!important}
+/* list rows separated by spacing + one whisper hairline, never a frame */
+body.viewer-mode.v230 .viewer-row-card,body.viewer-mode .viewer-row-card,body.viewer-mode.v230 .sup-mobile-card,body.viewer-mode .sup-mobile-card,body.viewer-mode.v230 .ac-code-card,body.viewer-mode .ac-code-card{
+ border-bottom:1px solid rgba(127,150,190,.18)!important}
+body.viewer-mode.v230 .hm-card,body.viewer-mode .hm-card{padding-inline:2px!important}
+body.viewer-mode.v230 .panel,body.viewer-mode .panel{padding-inline:2px!important}
+/* tab strip: no surrounding frame */
+body.viewer-mode.v230 .tabs-bar,body.viewer-mode .tabs-bar,body.viewer-mode.v230 .viewer-tabs,body.viewer-mode .viewer-tabs,body.viewer-mode.v230 .tab-strip,body.viewer-mode .tab-strip{
+ background:transparent!important;border:none!important;box-shadow:none!important;border-radius:0!important}
+/* scene images: full-bleed, edge to edge, taller, no radius/frame */
+body.viewer-mode.v230 .v21-place,body.viewer-mode .v21-place{width:100vw!important;max-width:100vw!important;
+ margin-inline:calc(50% - 50vw)!important;margin-bottom:20px!important;
+ height:210px!important;border:none!important;border-radius:0!important;box-shadow:none!important}
+@media(min-width:760px){body.viewer-mode.v230 .v21-place,body.viewer-mode .v21-place{height:280px!important}}
+body.viewer-mode .v21-place img{border-radius:0!important}
+/* home hero: full-bleed image on top, flat navy section below, no frame */
+body.viewer-mode.brand-v2 .hm-hero{width:100vw!important;max-width:100vw!important;
+ margin-inline:calc(50% - 50vw)!important;margin-top:0!important;margin-bottom:22px!important;
+ border:none!important;border-radius:0!important;box-shadow:none!important;
+ padding:262px 20px 26px!important}
+body.viewer-mode.brand-v2 .hm-hero::before{height:242px!important}
+body.viewer-mode.brand-v2 .hm-hero::after{top:242px!important}
+@media(min-width:760px){
+ body.viewer-mode.brand-v2 .hm-hero{padding-top:342px!important}
+ body.viewer-mode.brand-v2 .hm-hero::before{height:322px!important}
+ body.viewer-mode.brand-v2 .hm-hero::after{top:322px!important}}
+/* honor board: full-bleed scene section, no frame */
+body.viewer-mode.v230 .hb-board,body.viewer-mode .hb-board{width:100vw!important;max-width:100vw!important;
+ margin-inline:calc(50% - 50vw)!important;border:none!important;border-radius:0!important;
+ box-shadow:none!important}
+body.viewer-mode.v230 .hb-rest,body.viewer-mode .hb-rest{background:transparent!important;border-radius:0!important}
+body.viewer-mode .hm-ic,body.viewer-mode .p-ic{background:transparent!important;border:none!important;box-shadow:none!important}
+/* academy video thumbs + any content image: square, full width of its column */
+body.viewer-mode .ac-video img,body.viewer-mode .ac-thumb img{border-radius:0!important}
+</style>
 </body>
 
 

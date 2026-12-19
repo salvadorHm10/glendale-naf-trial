@@ -280,4 +280,13 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("dark hairline softened",idx.includes("border:1px solid rgba(199,210,224,.12)!important")&&idx.includes("0 16px 36px -20px rgba(0,0,0,.65)!important"));
   ok("honor gold softened translucent",idx.includes("body .honor-card{border:1px solid rgba(245,196,81,.45)!important"));
 }
+// Owner 2026-12-19: viewer flat page, no frames, full-bleed images.
+{
+  ok("flat-viewer layer once",(idx.match(/flat-viewer-css/g)||[]).length===1);
+  ok("viewer cards frameless",idx.includes("body.viewer-mode.v230 .hm-card,body.viewer-mode .hm-card")&&idx.includes("background:transparent!important;border:none!important;border-radius:0!important;\n box-shadow:none!important}"));
+  ok("flat scoped to viewer only",!idx.includes("body.nav-unified .hm-card,body.viewer-mode")&&idx.includes("Viewer role only"));
+  ok("place scenes full-bleed",idx.includes("body.viewer-mode .v21-place{width:100vw!important")&&idx.includes("margin-inline:calc(50% - 50vw)!important;margin-bottom:20px!important"));
+  ok("hero full-bleed flat",idx.includes("body.viewer-mode.brand-v2 .hm-hero{width:100vw!important")&&idx.includes("padding:262px 20px 26px!important"));
+  ok("honor board full-bleed frameless",idx.includes("body.viewer-mode .hb-board{width:100vw!important"));
+}
 console.log(`\n${pass} owner regression tests passed`);
