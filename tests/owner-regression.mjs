@@ -425,4 +425,10 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("no manual upload buttons " + name, !html.includes(">رفع الملف</button>") && !html.includes(">رفع الصورة المصغّرة</button>") && !html.includes("vUpload") && !html.includes("vThumbUpload"));
   ok("auto upload fns kept " + name, html.includes("جارٍ رفع الفيديو ثم الإضافة تلقائياً") && html.includes(">إضافة الفيديو</button>"));
 } }
+// Owner 2026-12-19: studio exit button removed.
+{ for (const [name, html] of [["index", idx], ["academy", acd]]) {
+  ok("no studio exit button " + name, !html.includes(">خروج</button>") && !html.includes('addEventListener("click",()=>{TOKEN=null;UID=null;'));
+  ok("account logout kept " + name, name === "academy" || (html.includes('id="logoutBtn"') && html.includes('id="headerLogoutBtn"')));
+  ok("add video kept " + name, html.includes(">إضافة الفيديو</button>"));
+} }
 console.log(`\n${pass} owner regression tests passed`);

@@ -132,7 +132,6 @@ dialog::backdrop{background:rgba(0,0,0,.75)}dialog iframe,dialog video{width:100
 <button class="btn" id="vPublish">إضافة الفيديو</button>
 <div class="msg" id="pubMsg" role="status"></div>
 <h3>فيديوهاتي</h3><div id="myVids"></div>
-<button class="btn btn2" id="stLogout">خروج</button>
 </div>
 </section>
 </main>
@@ -365,8 +364,6 @@ $("stLogin").addEventListener("click",async()=>{
     loadMine();
   }catch(err){msg.className="msg err";msg.textContent=err.message}
 });
-$("stLogout").addEventListener("click",()=>{TOKEN=null;UID=null;
-  $("loginCard").hidden=false;$("pubCard").hidden=true});
 /* Direct upload (owner order 2026-12-19, trial only): unsigned Cloudinary
    preset preserved 2026-12-12 (free plan, no card). Upload UI exists only
    inside the signed-in studio card; rules K already allow source=upload

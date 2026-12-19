@@ -8982,7 +8982,6 @@ html.naf-restoring body #splashScreen{display:none!important}
 <button class="ac-btn" id="ac-vPublish">إضافة الفيديو</button>
 <div class="ac-msg" id="ac-pubMsg" role="status"></div>
 <h3>فيديوهاتي</h3><div id="ac-myVids"></div>
-<button class="ac-btn ac-btn2" id="ac-stLogout">خروج</button>
 </div>
 </section>
 
@@ -29202,8 +29201,6 @@ $("ac-stLogin").addEventListener("click",async()=>{
   }catch(err){msg.className="ac-msg err";msg.textContent=err.message}
 });
 [$("ac-stEmail"),$("ac-stPass")].forEach(el=>el&&el.addEventListener("keydown",e=>{if(e.key==="Enter")$("ac-stLogin").click()}));
-$("ac-stLogout").addEventListener("click",()=>{TOKEN=null;UID=null;
-  $("ac-loginCard").hidden=false;$("ac-pubCard").hidden=true});
 /* Direct upload (owner order 2026-12-19, trial only): unsigned Cloudinary
    preset preserved 2026-12-12 (free plan, no card). Upload UI exists only
    inside the signed-in studio card; rules K already allow source=upload
