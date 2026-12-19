@@ -31839,6 +31839,55 @@ body.viewer-mode.v230.theme-dark #nafComplaintFabV2 svg circle,body.theme-dark #
 #nafComplaintFabV2:active,body .v230-top:active{transform:scale(.96)}
 @media(prefers-reduced-motion:reduce){#nafComplaintFabV2,body .v230-top{transition:none!important}}
 </style>
+<!-- cards-soft-modern-2026-12-19 (trial only): owner order — soften card
+     frames, modern. Hairline border at half opacity, rounder corners,
+     soft layered shadow instead of a hard outline. Light + dark.
+     Presentation only. Rollback: delete this block. -->
+<style id="cards-soft-modern-css">
+body.viewer-mode.v230 .hm-card,body.viewer-mode.v230 .kpi-card,body.viewer-mode.v230 .team-card,
+body.viewer-mode.v230 .leader-card,body.viewer-mode.v230 .viewer-row-card,body.viewer-mode.v230 .next-appt-card,
+body.viewer-mode.v230 .sched-pro-card,body.viewer-mode.v230 .honor-card,body.viewer-mode.v230 .ac-card,
+body.viewer-mode.v230 .ac-code-card,body.viewer-mode.v230 .stat-card,body.viewer-mode.v230 .summary-notes-card,
+body.viewer-mode.v230 .sup-mobile-card,body.viewer-mode.v230 .panel,body.viewer-mode.v230 .hm-stat,
+body .hm-card,body .kpi-card,body .team-card,body .leader-card,body .viewer-row-card,
+body .next-appt-card,body .sched-pro-card,body .honor-card,body .ac-card,body .ac-code-card,
+body .stat-card,body .summary-notes-card,body .sup-mobile-card,body .panel,body .hm-stat{
+ border-radius:18px!important;
+ transition:border-color .25s ease,box-shadow .25s ease!important}
+body.viewer-mode.v230 .panel,body .panel{border-radius:20px!important}
+/* light: whisper hairline + soft depth */
+body:not(.theme-dark) .hm-card,body:not(.theme-dark) .kpi-card,body:not(.theme-dark) .team-card,
+body:not(.theme-dark) .leader-card,body:not(.theme-dark) .viewer-row-card,body:not(.theme-dark) .next-appt-card,
+body:not(.theme-dark) .sched-pro-card,body:not(.theme-dark) .ac-card,body:not(.theme-dark) .ac-code-card,
+body:not(.theme-dark) .stat-card,body:not(.theme-dark) .summary-notes-card,body:not(.theme-dark) .sup-mobile-card,
+body:not(.theme-dark) .panel,body:not(.theme-dark) .hm-stat{
+ border:1px solid rgba(11,61,145,.10)!important;
+ box-shadow:0 1px 2px rgba(7,29,80,.04),0 14px 34px -20px rgba(7,29,80,.20)!important}
+/* dark: silver hairline at low opacity + deep soft shadow */
+body.theme-dark .hm-card,body.theme-dark .kpi-card,body.theme-dark .team-card,
+body.theme-dark .leader-card,body.theme-dark .viewer-row-card,body.theme-dark .next-appt-card,
+body.theme-dark .sched-pro-card,body.theme-dark .ac-card,body.theme-dark .ac-code-card,
+body.theme-dark .stat-card,body.theme-dark .summary-notes-card,body.theme-dark .sup-mobile-card,
+body.theme-dark .panel,body.theme-dark .hm-stat{
+ border:1px solid rgba(199,210,224,.12)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.03),0 16px 36px -20px rgba(0,0,0,.65)!important}
+/* honor board keeps its gold identity, softened to translucent */
+body .honor-card{border:1px solid rgba(245,196,81,.45)!important;
+ box-shadow:0 14px 34px -20px rgba(120,84,10,.35)!important}
+body.theme-dark .honor-card{box-shadow:inset 0 1px 0 rgba(245,196,81,.10),0 16px 36px -20px rgba(0,0,0,.7)!important}
+/* specificity wins over older honor/academy/kpi layers */
+body.viewer-mode.v230 .honor-card,body.nav-unified .honor-card{border:1px solid rgba(245,196,81,.45)!important}
+body.viewer-mode.v230 .ac-card,body.nav-unified .ac-card,body.viewer-mode.v230 .ac-code-card,body #viewAcademy .ac-card{border-radius:18px!important}
+body:not(.theme-dark) .kpi-card,body.viewer-mode.v230:not(.theme-dark) .kpi-card{
+ box-shadow:0 1px 2px rgba(7,29,80,.04),0 14px 34px -20px rgba(7,29,80,.20)!important}
+body.theme-dark .kpi-card,body.viewer-mode.v230.theme-dark .kpi-card{
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.03),0 16px 36px -20px rgba(0,0,0,.65)!important}
+body.brand-v2:not(.theme-dark) .hm-stat{border:1px solid rgba(11,61,145,.10)!important;
+ box-shadow:0 1px 2px rgba(7,29,80,.04),0 14px 34px -20px rgba(7,29,80,.20)!important}
+body.brand-v2.theme-dark .hm-stat{border:1px solid rgba(199,210,224,.12)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.03),0 16px 36px -20px rgba(0,0,0,.65)!important}
+@media(prefers-reduced-motion:reduce){body .hm-card,body .team-card,body .panel{transition:none!important}}
+</style>
 </body>
 
 

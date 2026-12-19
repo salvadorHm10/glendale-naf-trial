@@ -272,4 +272,12 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("complaint icon follows theme",idx.includes("body.theme-dark #nafComplaintFabV2 svg path{fill:rgba(245,196,81,.14)!important;stroke:#F5C451!important}")&&idx.includes("body:not(.theme-dark) #nafComplaintFabV2 svg circle{fill:#B8860B!important}"));
   ok("complaint fixed left up right same line",idx.includes("body #nafComplaintFabV2{left:calc(12px + env(safe-area-inset-left))!important")&&idx.includes("body .v230-top{right:calc(12px + env(safe-area-inset-right))!important"));
 }
+// Owner 2026-12-19: soften card frames, modern (light + dark).
+{
+  ok("cards-soft-modern layer once",(idx.match(/cards-soft-modern-css/g)||[]).length===1);
+  ok("cards rounder 18px panels 20px",idx.includes("border-radius:18px!important;")&&idx.includes("body .panel{border-radius:20px!important}"));
+  ok("light hairline softened",idx.includes("border:1px solid rgba(11,61,145,.10)!important")&&idx.includes("0 14px 34px -20px rgba(7,29,80,.20)!important"));
+  ok("dark hairline softened",idx.includes("border:1px solid rgba(199,210,224,.12)!important")&&idx.includes("0 16px 36px -20px rgba(0,0,0,.65)!important"));
+  ok("honor gold softened translucent",idx.includes("body .honor-card{border:1px solid rgba(245,196,81,.45)!important"));
+}
 console.log(`\n${pass} owner regression tests passed`);
