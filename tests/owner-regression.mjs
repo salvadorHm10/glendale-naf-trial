@@ -465,6 +465,9 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("stage69 footer fix script gone", !idx.includes('Stage 69: footer version stamp'));
   ok("footer v21 layer once", (idx.match(/footer-v21-css/g)||[]).length===1);
   ok("trademark line kept", idx.includes('OneState® is a registered trademark of Chillbase LTD'));
+  ok("footer onestate layer once", (idx.match(/footer-onestate-css/g)||[]).length===1);
+  ok("footer onestate title", idx.includes('One State - By: Nirmo Dz - <span class="site-footer-ver">v2.1.0</span>'));
+  ok("footer trademark second line", idx.includes('site-footer-trademark-line">This is an unofficial fan-made community site.'));
   ok("sheet foots v2.1.0", (idx.match(/OneState • v2\.1\.0/g)||[]).length===2); }
 
 // R3 audit layer 2026-12-19: contrast/touch/clipping/offline (trial only).
