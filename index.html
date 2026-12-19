@@ -33844,63 +33844,6 @@ body.lead-perf-split .nu-nav-item{font-size:10.5px!important;padding-inline:1px!
 body.lead-perf-split .nu-nav-item svg{width:22px;height:22px}
 @media(max-width:360px){body.lead-perf-split .nu-nav-item{font-size:10px!important}}
 </style>
-<!-- sup-remove-staff (trial only, owner order 2026-12-19): delete the
-     رتب الإشراف (supervision ranks) board from the command cockpit for
-     ALL staff accounts (COL1/COL2/CMA1/CMA2/MEDIA1 + team leaders):
-     no bottom-bar title, no top tab, no drawer/sheet entry, and the
-     panel itself never shows for staff. The viewer keeps رتب الإشراف
-     in سجل الأداء unchanged. Presentation/navigation only; no data,
-     permission or value change — the supervision table code and data
-     remain, only the cockpit surface is gone. Rollback: ?sup_staff=0 -->
-<style id="sup-remove-staff-css">
-body.staff-mode #tabSupervision,body.staff-mode .nu-nav-item[data-nu="supervision"],
-body.staff-mode [data-goto-tab="supervision"]{display:none!important}
-body.staff-mode #viewSupervision{display:none!important}
-</style>
-<script id="sup-remove-staff-js">
-(function(){"use strict";
-if(/[?&]sup_staff=0(?:&|$)/.test(location.search))return;
-function role(){try{return (window.__nafAuth&&window.__nafAuth.role&&window.__nafAuth.role())||""}catch(e){return ""}}
-function staff(){return document.body.classList.contains("staff-mode")}
-function landingId(){
- var r=role();
- if(/^(FBI|SOF|SWAT|FTO)[12]$/.test(r))return "tabOfficers";
- if(r==="MEDIA1")return "tabAcademy";
- return "tabSchedule";
-}
-function goLanding(){
- var ids=[landingId(),"tabSchedule","tabOfficers","tabTeams","tabAcademy"];
- for(var i=0;i<ids.length;i++){
-  var t=document.getElementById(ids[i]);
-  if(t&&!t.classList.contains("hidden")){t.click();return}
- }
-}
-function enforce(){
- if(!staff())return;
- /* a staff session restored onto the supervision tab lands on its
-    own page instead of the deleted board */
- var a=document.querySelector(".tab-btn.active");
- if(a&&a.id==="tabSupervision")goLanding();
- /* no supervision entry survives in the More sheet either */
- document.querySelectorAll(".nu-sheet-item").forEach(function(b){
-  var s=b.querySelector("span");
-  if(s&&(s.textContent||"").trim()==="رتب الإشراف")b.remove();
- });
-}
-/* no supervision entry can be activated by a staff account, even
-   programmatically (drawer proxy, sheet proxy, direct tab click) */
-document.addEventListener("click",function(e){
- if(!staff())return;
- var t=e.target.closest&&e.target.closest('#tabSupervision,[data-goto-tab="supervision"],.nu-nav-item[data-nu="supervision"]');
- if(t){e.preventDefault();e.stopPropagation();enforce();goLanding();}
-},true);
-enforce();
-new MutationObserver(enforce).observe(document.body,{attributes:true,attributeFilter:["class"]});
-var prevAuthCb=window.__nafAuthStateChanged;
-window.__nafAuthStateChanged=function(r){if(prevAuthCb)prevAuthCb(r);requestAnimationFrame(enforce);};
-setInterval(enforce,1500);
-})();
-</script>
 <!-- sched-btns (trial only, owner screenshot 2026-12-19): schedule
      header buttons arranged in one equal grid, coloured by function:
      add=green, publish=royal/gold, hide=amber, reset=red outline,
@@ -33926,6 +33869,25 @@ body #viewSchedule .panel-header .btn.btn-cyan[data-export-image-btn="schedule"]
 </style>
 <script id="sched-btns-js">
 (function(){if(/[?&]sched_btns=0\b/.test(location.search)){var s=document.getElementById("sched-btns-css");if(s)s.remove();}})();
+</script>
+<!-- honor-remove-staff (trial only, owner correction 2026-12-19):
+     restore رتب الإشراف page in the cockpit (sup-remove-staff layer
+     deleted above) and delete ONLY لوحة الشرف (honor board with the
+     supervision leaders / podium) from the cockpit for ALL staff
+     accounts (COL1/COL2/CMA1/CMA2/MEDIA1 + team leaders): the honor
+     hall #hbBoard, the star board #honorBoardSection, the top-3
+     supervision podium #top3SupervisionSection and the crystal
+     pillars #s38SupPodium never show for staff. The supervision
+     editing page/table stays for staff to work on; the viewer keeps
+     لوحة الشرف in سجل الأداء unchanged. Presentation only; no data,
+     permission or value change. Rollback: ?honor_staff=0 -->
+<style id="honor-remove-staff-css">
+body.staff-mode #hbBoard,body.staff-mode .hb-board,body.staff-mode #honorBoardSection,
+body.staff-mode #top3SupervisionSection,body.staff-mode #s38SupPodium,
+body.staff-mode #viewSupervision>.v21-place{display:none!important}
+</style>
+<script id="honor-remove-staff-js">
+(function(){if(/[?&]honor_staff=0\b/.test(location.search)){var s=document.getElementById("honor-remove-staff-css");if(s)s.remove();}})();
 </script>
 </body>
 

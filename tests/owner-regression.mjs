@@ -574,16 +574,6 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("perf-split teams caption renamed/restored",idx.includes('var want=split?"تقييم الفرق":cap.dataset.perfOrig;'));
   ok("perf-split viewer perf flow intact",idx.includes('id="perf-flow-js"')&&idx.includes('"النتائج":"سجل الأداء"'));
   ok("perf-split six titles fit css",idx.includes("body.lead-perf-split .nu-nav-item{font-size:10.5px!important")); }
-// Owner 2026-12-19: delete رتب الإشراف board from the cockpit for all
-// staff accounts; viewer keeps it in سجل الأداء.
-{ ok("sup-remove layer once",(idx.match(/sup-remove-staff-css/g)||[]).length===1&&(idx.match(/sup-remove-staff-js/g)||[]).length===1);
-  ok("sup-remove rollback flag",idx.includes("sup_staff=0"));
-  ok("sup-remove hides staff entries",idx.includes('body.staff-mode #tabSupervision,body.staff-mode .nu-nav-item[data-nu="supervision"]')&&idx.includes('body.staff-mode [data-goto-tab="supervision"]{display:none!important}'));
-  ok("sup-remove hides staff panel",idx.includes("body.staff-mode #viewSupervision{display:none!important}"));
-  ok("sup-remove guards activation",idx.includes("closest('#tabSupervision,[data-goto-tab=\"supervision\"],.nu-nav-item[data-nu=\"supervision\"]')"));
-  ok("sup-remove sheet entry removed",idx.includes('trim()==="رتب الإشراف")b.remove()'));
-  ok("sup-remove landing redirect",idx.includes('a.id==="tabSupervision")goLanding()'));
-  ok("sup-remove viewer supervision intact",idx.includes('id="viewSupervision"')&&idx.includes('id="tabSupervision"')&&idx.includes('id="perf-flow-js"')); }
 // Owner 2026-12-19 screenshot: schedule header buttons arranged in one
 // equal grid, coloured by function (was: all blue, uneven widths).
 { ok("sched-btns layer once + rollback",(idx.match(/sched-btns-css/g)||[]).length>=1&&idx.includes("sched_btns=0"));
@@ -595,4 +585,15 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("sched-btns publish royal gold",idx.includes("linear-gradient(135deg,#0B3D91,#082C6B)")&&idx.includes("border:2px solid #C0954B"));
   ok("sched-btns reset danger outline both themes",idx.includes("color:#b91c1c!important;border:1.5px solid #dc2626")&&idx.includes("body.theme-dark #viewSchedule .panel-header .btn#dedicatedResetScheduleBtn"));
   ok("sched-btns touch 48px",idx.includes("body #viewSchedule .panel-header .btn{min-height:48px!important")); }
+// Owner correction 2026-12-19: restore رتب الإشراف page in the cockpit
+// (sup-remove-staff deleted); delete ONLY لوحة الشرف (honor/podium with
+// supervision leaders) from the cockpit for staff; viewer keeps it.
+{ ok("honor-remove layer once",(idx.match(/id="honor-remove-staff-css"/g)||[]).length===1&&(idx.match(/id="honor-remove-staff-js"/g)||[]).length===1);
+  ok("honor-remove rollback flag",idx.includes("honor_staff=0"));
+  ok("honor-remove sup-remove gone",!idx.includes('id="sup-remove-staff-css"')&&!idx.includes('id="sup-remove-staff-js"')&&!idx.includes("sup_staff=0"));
+  ok("honor-remove supervision page restored",idx.includes('id="viewSupervision"')&&idx.includes('id="tabSupervision"')&&idx.includes('id="fullSupervisionTableSection"'));
+  ok("honor-remove hides honor hall staff",idx.includes("body.staff-mode #hbBoard,body.staff-mode .hb-board,body.staff-mode #honorBoardSection,"));
+  ok("honor-remove hides podium staff",idx.includes("body.staff-mode #top3SupervisionSection,body.staff-mode #s38SupPodium,")&&idx.includes("body.staff-mode #viewSupervision>.v21-place{display:none!important}"));
+  ok("honor-remove staff scoped only",!idx.includes("body.viewer-mode #hbBoard{display:none")&&!idx.includes("body.viewer-mode #top3SupervisionSection{display:none"));
+  ok("honor-remove viewer honor intact",idx.includes('id="honorBoardSection"')&&idx.includes("honor-board-pink-gold-js")&&idx.includes('id="perf-flow-js"')); }
 console.log(`\n${pass} owner regression tests passed`);
