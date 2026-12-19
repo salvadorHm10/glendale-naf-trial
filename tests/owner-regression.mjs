@@ -289,4 +289,15 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("hero full-bleed flat",idx.includes("body.viewer-mode.brand-v2 .hm-hero{width:100vw!important")&&idx.includes("padding:262px 20px 26px!important"));
   ok("honor board full-bleed frameless",idx.includes("body.viewer-mode .hb-board{width:100vw!important"));
 }
+// Owner 2026-12-19: سجل الأداء flow — scene, honor, choice, then list.
+{
+  ok("perf-flow layer once",(idx.match(/perf-flow-css/g)||[]).length===1&&(idx.match(/perf-flow-js/g)||[]).length===1);
+  ok("perf landing hides lists until choice",idx.includes("body.perf-on.perf-none #viewTeams,body.perf-on.perf-none #viewSupervision"));
+  ok("perf choice buttons teams+supervision",idx.includes('"تقييم الفرق","أفضل 3 فرق ثم كل الفرق"')&&idx.includes('"تقييم رتب الإشراف","أوائل الإشراف ثم جميع التقييمات"'));
+  ok("perf scene full-bleed top",idx.includes("#perfFlow .perf-scene{position:relative;width:100vw")&&idx.includes("plaza-night-v.webp?v=20261219-img2"));
+  ok("perf honor before choice",idx.includes("flow.appendChild(scene);flow.appendChild(honorSlot)")&&idx.includes("body.perf-on #perfFlow .hb-board{display:block!important"));
+  ok("perf results nav resets to landing",idx.includes('[data-v230="results"]')&&idx.includes("choice=null"));
+  ok("perf podium order 2-1-3 framed",idx.includes("body.perf-on.perf-teams #top3TeamsContainer .rank-1{order:2")&&idx.includes("border-radius:30px 30px 18px 18px!important"));
+  ok("perf viewer only + rollback",idx.includes('classList.contains("viewer-mode")')&&idx.includes("perf_flow=0"));
+}
 console.log(`\n${pass} owner regression tests passed`);

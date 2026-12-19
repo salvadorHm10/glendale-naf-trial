@@ -31936,6 +31936,175 @@ body.viewer-mode .hm-ic,body.viewer-mode .p-ic{background:transparent!important;
 /* academy video thumbs + any content image: square, full width of its column */
 body.viewer-mode .ac-video img,body.viewer-mode .ac-thumb img{border-radius:0!important}
 </style>
+<style id="perf-flow-css">
+/* Owner 2026-12-19: سجل الأداء flow (viewer, phone first; same order on
+   desktop): scene image at top -> honor board -> choose تقييم الفرق or
+   تقييم رتب الإشراف -> only then the chosen list. Teams choice opens
+   with the أفضل 3 فرق podium (owner screenshot) then every remaining
+   team flat (owner screenshot 2). Presentation only; logged-in roles
+   keep their work tabs untouched. Rollback: ?perf_flow=0 */
+#perfFlow{display:none}
+body.perf-on #perfFlow{display:block}
+body.perf-on #heroCard{display:none!important}
+body.perf-on #viewTeams>.v21-place,body.perf-on #viewSupervision>.v21-place{display:none!important}
+body.perf-on.perf-none #viewTeams,body.perf-on.perf-none #viewSupervision,
+body.perf-on.perf-none #kpiSection{display:none!important}
+#perfFlow .perf-scene{position:relative;width:100vw;max-width:100vw;
+ margin-inline:calc(50% - 50vw);height:210px;overflow:hidden;background:#050B1E}
+@media(min-width:760px){#perfFlow .perf-scene{height:280px}}
+#perfFlow .perf-scene img{width:100%;height:100%;object-fit:cover;object-position:center 35%;display:block}
+#perfFlow .perf-scene::after{content:"";position:absolute;top:0;inset-inline:0;height:4px;
+ background:linear-gradient(90deg,#E11D2E,#1E6BFF 50%,#E11D2E)}
+#perfFlow .perf-cap{position:absolute;inset-inline:0;bottom:0;padding:34px 18px 14px;color:#F4F7FF;
+ background:linear-gradient(180deg,transparent,rgba(5,11,30,.94));font-weight:900;font-size:1.45rem}
+#perfFlow .perf-cap small{display:block;font-size:.82rem;font-weight:700;color:#C7D2E0;margin-top:2px}
+body.perf-on #perfFlow .hb-board{display:block!important;margin-top:0}
+body.perf-on.results-stopped-viewer #perfFlow .hb-board{display:none!important}
+#perfFlow #honorBoardSection{margin-top:14px}
+.perf-choice{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:760px;
+ margin:20px auto 6px;padding-inline:2px}
+.perf-choice button{font:inherit;cursor:pointer;text-align:center;min-height:76px;
+ border-radius:18px;padding:14px 10px;font-weight:900;font-size:1.05rem;
+ background:linear-gradient(135deg,#1E6BFF,#0B3D91 55%,#051531);color:#fff;
+ border:1.5px solid rgba(192,149,75,.85);box-shadow:0 14px 30px -18px rgba(5,21,49,.7)}
+.perf-choice button small{display:block;font-size:.74rem;font-weight:700;color:#C7D2E0;margin-top:4px}
+.perf-choice button[aria-pressed="true"]{outline:3px solid rgba(245,196,81,.9);outline-offset:2px}
+.perf-choice button:focus-visible{outline:3px solid #F5C451;outline-offset:2px}
+@media(max-width:420px){.perf-choice{gap:9px}.perf-choice button{font-size:.96rem;min-height:70px}}
+/* teams choice: أفضل 3 فرق podium first (owner screenshot 1) */
+body.perf-on.perf-teams #top3TeamsSection .panel-title{font-size:1.35rem;text-align:center;width:100%}
+body.perf-on.perf-teams #top3TeamsContainer{display:grid!important;
+ grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;align-items:end!important}
+body.perf-on.perf-teams #top3TeamsContainer .leader-card{
+ background:linear-gradient(180deg,#F2F7FF,#DCEAFF)!important;
+ border:1.5px solid rgba(192,149,75,.85)!important;border-radius:30px 30px 18px 18px!important;
+ box-shadow:0 16px 34px -22px rgba(11,61,145,.55)!important;
+ padding:18px 6px 12px!important;text-align:center;min-height:0!important}
+body.theme-dark.perf-on.perf-teams #top3TeamsContainer .leader-card{
+ background:linear-gradient(180deg,#0E2450,#050B1E)!important}
+body.perf-on.perf-teams #top3TeamsContainer .rank-2{order:1;grid-column:1!important;grid-row:1!important}
+body.perf-on.perf-teams #top3TeamsContainer .rank-1{order:2;grid-column:2!important;grid-row:1!important;padding-top:30px!important;
+ border-color:#F5C451!important}
+body.perf-on.perf-teams #top3TeamsContainer .rank-3{order:3;grid-column:3!important;grid-row:1!important}
+body.perf-on.perf-teams #top3TeamsContainer .leader-name{font-size:.86rem!important;line-height:1.45!important;overflow-wrap:break-word}
+body.perf-on.perf-teams #top3TeamsContainer .s40-card-logo{
+ width:74px!important;height:74px!important;margin:0 auto 8px!important}
+body.perf-on.perf-teams #top3TeamsContainer .rank-1 .s40-card-logo{
+ width:92px!important;height:92px!important}
+@media(max-width:420px){
+ body.perf-on.perf-teams #top3TeamsContainer{gap:7px}
+ body.perf-on.perf-teams #top3TeamsContainer .s40-card-logo{width:58px!important;height:58px!important}
+ body.perf-on.perf-teams #top3TeamsContainer .rank-1 .s40-card-logo{width:72px!important;height:72px!important}
+}
+@media(prefers-reduced-motion:reduce){.perf-choice button{transition:none!important}}
+</style>
+<script id="perf-flow-js">
+(function(){
+if(/[?&]perf_flow=0/.test(location.search))return;
+var choice=null;
+try{choice=sessionStorage.getItem("naf_perf_choice")||null}catch(e){}
+if(location.hash==="#supervision")choice="supervision";
+if(location.hash==="#results")choice=null;
+var flow=null,orig={},suppress=false,landingUntil=0;
+function store(el){if(el&&!orig[el.id])orig[el.id]={p:el.parentNode,n:el.nextSibling};}
+function restore(el){var o=el&&orig[el.id];if(!o||!o.p)return;
+ if(el.parentNode!==o.p)o.p.insertBefore(el,o.n&&o.n.parentNode===o.p?o.n:null);}
+function build(){
+ if(flow)return flow;
+ var hero=document.getElementById("heroCard");if(!hero)return null;
+ flow=document.createElement("section");flow.id="perfFlow";
+ flow.setAttribute("aria-label","سجل الأداء");
+ var scene=document.createElement("div");scene.className="perf-scene";
+ var img=document.createElement("img");img.alt="سجل الأداء";img.loading="eager";
+ img.src="assets/identity/plaza-night-v.webp?v=20261219-img2";
+ img.srcset="assets/identity/plaza-night-v.webp?v=20261219-img2 828w, assets/identity/plaza-night-h.webp?v=20261219-img2 1280w";
+ img.sizes="(min-width:760px) 1280px, 100vw";
+ var cap=document.createElement("div");cap.className="perf-cap";
+ cap.textContent="سجل الأداء";
+ var sm=document.createElement("small");
+ sm.textContent="لوحة الشرف أولاً — ثم اختر التقييم";
+ cap.appendChild(sm);scene.appendChild(img);scene.appendChild(cap);
+ var honorSlot=document.createElement("div");honorSlot.id="perfHonorSlot";
+ var starSlot=document.createElement("div");starSlot.id="perfStarSlot";
+ var ch=document.createElement("div");ch.className="perf-choice";
+ ch.setAttribute("role","group");ch.setAttribute("aria-label","اختر التقييم");
+ [["teams","تقييم الفرق","أفضل 3 فرق ثم كل الفرق"],
+  ["supervision","تقييم رتب الإشراف","أوائل الإشراف ثم جميع التقييمات"]].forEach(function(it){
+  var b=document.createElement("button");b.type="button";
+  b.dataset.perfChoice=it[0];b.setAttribute("aria-pressed","false");
+  b.textContent=it[1];
+  var s=document.createElement("small");s.textContent=it[2];b.appendChild(s);
+  b.addEventListener("click",function(){pick(it[0],true);});
+  ch.appendChild(b);
+ });
+ flow.appendChild(scene);flow.appendChild(honorSlot);
+ flow.appendChild(starSlot);flow.appendChild(ch);
+ hero.parentNode.insertBefore(flow,hero);
+ return flow;
+}
+function activeTab(){
+ var t=document.getElementById("tabTeams"),s=document.getElementById("tabSupervision");
+ if(t&&t.classList.contains("active"))return "teams";
+ if(s&&s.classList.contains("active"))return "supervision";
+ return null;
+}
+function pick(c,scroll){
+ choice=c;
+ try{sessionStorage.setItem("naf_perf_choice",c)}catch(e){}
+ var tab=document.getElementById(c==="teams"?"tabTeams":"tabSupervision");
+ if(tab&&activeTab()!==c){suppress=true;tab.click();suppress=false;}
+ sync();
+ if(scroll){var v=document.getElementById(c==="teams"?"viewTeams":"viewSupervision");
+  if(v)setTimeout(function(){v.scrollIntoView({behavior:"smooth",block:"start"});},60);}
+}
+function sync(){
+ var viewer=document.body.classList.contains("viewer-mode");
+ var tab=activeTab();
+ var on=viewer&&!!tab&&!document.body.classList.contains("home-mode");
+ var f=build();if(!f)return;
+ document.body.classList.toggle("perf-on",on);
+ document.body.classList.toggle("perf-none",on&&!choice);
+ document.body.classList.toggle("perf-teams",on&&choice==="teams");
+ document.body.classList.toggle("perf-supervision",on&&choice==="supervision");
+ var hb=document.getElementById("hbBoard");
+ var star=document.getElementById("honorBoardSection");
+ if(on){
+  if(hb){store(hb);var slot=document.getElementById("perfHonorSlot");
+   if(hb.parentNode!==slot)slot.appendChild(hb);}
+  if(star){store(star);var ss=document.getElementById("perfStarSlot");
+   if(star.parentNode!==ss)ss.appendChild(star);}
+ }else{restore(hb);restore(star);}
+ f.querySelectorAll("[data-perf-choice]").forEach(function(b){
+  b.setAttribute("aria-pressed",b.dataset.perfChoice===choice?"true":"false");});
+ var title=document.querySelector("#top3TeamsSection .panel-title");
+ if(title){
+  if(on&&choice==="teams"){if(!title.dataset.perfOrig)title.dataset.perfOrig=title.textContent;
+   title.textContent="أفضل 3 فرق";}
+  else if(title.dataset.perfOrig)title.textContent=title.dataset.perfOrig;
+ }
+}
+document.addEventListener("click",function(e){
+ if(suppress||!e.target.closest)return;
+ if(e.target.closest('[data-v230="results"]')){choice=null;landingUntil=Date.now()+700;
+  try{sessionStorage.removeItem("naf_perf_choice")}catch(err){}
+  setTimeout(sync,80);return;}
+ if(Date.now()<landingUntil)return;
+ var direct=e.target.closest("#tabTeams,#tabSupervision,[data-goto-tab='teams'],[data-goto-tab='supervision']");
+ if(direct){
+  choice=(direct.id==="tabSupervision"||direct.getAttribute("data-goto-tab")==="supervision")
+   ?"supervision":"teams";
+  try{sessionStorage.setItem("naf_perf_choice",choice)}catch(err){}
+  setTimeout(sync,80);
+ }
+},true);
+var busy=false;
+function run(){if(busy)return;busy=true;
+ requestAnimationFrame(function(){busy=false;sync();});}
+new MutationObserver(run).observe(document.body,
+ {childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+run();
+})();
+</script>
 </body>
 
 
