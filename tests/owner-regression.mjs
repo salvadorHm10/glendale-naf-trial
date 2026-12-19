@@ -200,7 +200,7 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("floaters same gradient/border", idx.includes("background:linear-gradient(145deg,#123A7A,#051531)!important") && idx.includes("border:1px solid rgba(245,196,81,.65)!important"));
   ok("complaint icon gold line, no multicolour dots", idx.includes("#nafComplaintFabV2 svg circle{fill:#F5C451!important}"));
   ok("dock gap 8px stacked", idx.includes("bottom:calc(var(--pf-nav,76px) + 68px"));
-  ok("week/time/results chips deleted from bar", idx.includes("body .top-header #weekNumberBadge,body .top-header #liveClockBadge,") && idx.includes("body .top-header #liveDateBadge{display:none!important}"));
+  ok("hero chips deleted, bar badges restored", idx.includes("body .hm-live{display:none!important}") && !idx.includes("body .top-header #weekNumberBadge,body .top-header #liveClockBadge,"));
 }
 
 // Owner order 2026-12-19: laws read-only, delete law copy buttons
@@ -210,5 +210,13 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("no copy-all-laws button", !idx.includes("نسخ كل القوانين") && !acd.includes("نسخ كل القوانين"));
   ok("laws labelled read-only", idx.includes("قوانين فصيل الشرطة للقراءة فقط."));
   ok("micro/codes copy kept", idx.includes('data-copy-all="micro"') && idx.includes('data-copy-all="codes"'));
+}
+// Owner 2026-12-19: split floaters to opposite sides (complaint left,
+// up-arrow right), same level.
+{
+  ok("floaters-split layer present once", (idx.match(/floaters-split-2026-12-19-css/g)||[]).length===1);
+  ok("complaint pinned left", idx.includes("body #nafComplaintFabV2{left:calc(12px + env(safe-area-inset-left))!important;right:auto!important;"));
+  ok("up-arrow pinned right", idx.includes("body .v230-top{right:calc(12px + env(safe-area-inset-right))!important;left:auto!important;"));
+  ok("both floaters same level", (idx.match(/bottom:calc\(var\(--pf-nav,76px\) \+ 12px \+ env\(safe-area-inset-bottom\)\)!important\}/g)||[]).length>=2);
 }
 console.log(`\n${pass} owner regression tests passed`);

@@ -31396,9 +31396,24 @@ body.viewer-mode.v230 .v230-top,body .v230-top{bottom:calc(var(--pf-nav,76px) + 
 #nafComplaintFabV2 svg path{fill:rgba(245,196,81,.14)!important;stroke:#F5C451!important;stroke-width:1.6!important}
 #nafComplaintFabV2 svg circle{fill:#F5C451!important}
 #nafComplaintFabV2:active,body .v230-top:active{transform:scale(.96)}
-/* owner order: no week/time/results chips in the bar */
-body .top-header #weekNumberBadge,body .top-header #liveClockBadge,
-body .top-header #liveDateBadge{display:none!important}
+/* owner order: delete HERO chips only, bar badges stay */
+body .hm-live{display:none!important}
+</style>
+<!-- floaters-split-2026-12-19 (trial only): owner asked why both floaters
+     sit on one side. Complaint stays left, up-arrow moves right, same
+     level above the bottom bar, same dock design. Presentation only.
+     Rollback: delete block. -->
+<style id="floaters-split-2026-12-19-css">
+body #nafComplaintFabV2{left:calc(12px + env(safe-area-inset-left))!important;right:auto!important;
+ inset-inline-start:auto!important;inset-inline-end:auto!important;
+ bottom:calc(var(--pf-nav,76px) + 12px + env(safe-area-inset-bottom))!important}
+body .v230-top{right:calc(12px + env(safe-area-inset-right))!important;left:auto!important;
+ inset-inline-start:auto!important;inset-inline-end:auto!important;
+ bottom:calc(var(--pf-nav,76px) + 12px + env(safe-area-inset-bottom))!important}
+@media(min-width:821px){
+ body #nafComplaintFabV2{bottom:20px!important}
+ body .v230-top{bottom:20px!important}
+}
 </style>
 </body>
 </html>
