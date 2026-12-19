@@ -81,4 +81,17 @@ ok("manifest icons versioned + maskable", man.includes("icon-maskable-512.png?v=
 ok("sw cache bumped for new logo", sw.includes("glendale-naf-trial-logo2-20261219"));
 ok("sw precaches versioned icons", sw.includes("favicon.ico?v=20261219-logo2") && sw.includes("apple-touch-icon-180.png?v=20261219-logo2"));
 
+// Owner screenshot 2026-12-19: export buttons white-on-white in light theme;
+// complaint bubble covered the percentage pill, up-arrow the team chip.
+ok("export buttons gradient restated as background-image (light+dark)",
+  /body\.viewer-mode:not\(\.theme-dark\) \.btn\.btn-cyan,\s*body\.viewer-mode\.theme-dark \.btn\.btn-cyan,[^}]*background-image:linear-gradient\(135deg,#E11D63,#9D174D\)!important;[^}]*color:#fff!important/.test(idx));
+ok("export fix is in last owner-fix layer (after direction-C)",
+  idx.indexOf("body.viewer-mode .btn[data-export-image]{") > idx.indexOf('id="viewer-dir-c-rose-gold"'));
+ok("complaint bubble shrunk to 44px at edge",
+  /#nafComplaintFabV2\{width:44px!important;height:44px!important;/.test(idx));
+ok("up-arrow stacked above bubble in same column",
+  /body\.viewer-mode\.v230 \.v230-top\{width:44px!important;height:44px!important;\s*inset-inline-start:auto!important;/.test(idx));
+ok("result cards reserve floater column so % pill never covered",
+  /body\.viewer-mode \.viewer-row-card\{padding-inline-end:52px!important\}/.test(idx));
+
 console.log(`\n${pass} owner regression tests passed`);
