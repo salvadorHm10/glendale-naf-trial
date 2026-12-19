@@ -11,3 +11,7 @@ jobs:
           grep -q 'glendale-naf-staging' index.html
           ! grep -Eq 'projectId[[:space:]]*[:=][[:space:]]*["'\'']glendale-naf["'\'']' index.html
           ! grep -RInE '(password|passwd|secret|private[_-]?key)[[:space:]]*[:=][[:space:]]*["'\''][^"'\'']{8,}' --exclude-dir=.git --exclude-dir=media . || true
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: owner regression (75001-75006 P0 1/2/4/5 + logo)
+        run: node tests/owner-regression.mjs

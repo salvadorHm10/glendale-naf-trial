@@ -1,0 +1,69 @@
+// Owner regression tests (videos 75001-75006): P0 items 1,2,4,5 + logo.
+// Run: node tests/owner-regression.mjs   (also wired into CI)
+import { readFileSync, existsSync } from "node:fs";
+import assert from "node:assert";
+
+const idx = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const acd = readFileSync(new URL("../academy.html", import.meta.url), "utf8");
+let pass = 0;
+const ok = (name, cond) => { assert(cond, name); pass++; console.log("ok -", name); };
+
+// P0-1: no internal text in VISIBLE page text (strip script/style/comments)
+function visibleText(html) {
+  return html
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ");
+}
+for (const [name, html] of [["index", idx], ["academy", acd]]) {
+  const t = visibleText(html);
+  for (const bad of ["delete this block", "directive", "owner-approved", "roll back", "TODO", "FIXME", "lorem"])
+    ok(`${name}: visible text has no "${bad}"`, !t.toLowerCase().includes(bad));
+  ok(`${name}: exactly one </body>`, (html.match(/<\/body>/g) || []).length === 1);
+}
+
+// P0-2: honor board always-dark tokens with contrast >= 4.5:1
+function lum(hex) {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)));
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+const contrast = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+const tok = (n) => (idx.match(new RegExp(n + ":\\s*(#[0-9A-Fa-f]{6})")) || [])[1];
+const bg = tok("--of-hb-bg");
+for (const n of ["--of-hb-text", "--of-hb-sub", "--of-hb-gold", "--of-hb-rose"])
+  ok(`honor ${n} contrast >=4.5 on board bg`, contrast(tok(n), bg) >= 4.5);
+ok("honor board forced dark in light theme", /body\.theme-light \.hb-board/.test(idx) && idx.includes("--of-hb-bg:#160B14"));
+
+// P0-4: week sections exist once; hero/KPI hidden on week page
+for (const id of ["viewSchedule", "scheduleKpiSummary", "dedicatedScheduleCardsContainer", "nextAppointmentCard", "kpiSection", "heroCard"])
+  ok(`#${id} appears once`, (idx.match(new RegExp(`id="${id}"`, "g")) || []).length === 1);
+ok("week page hides hero+KPI duplicates", idx.includes("body.owner-week #heroCard,body.owner-week #kpiSection{display:none!important}"));
+
+// P0-5: mdLite escapes HTML first, then limited markdown (both pages)
+function extractMdLite(html) {
+  const m = html.match(/function mdLite\(src\)\{[\s\S]*?\n\}/);
+  assert(m, "mdLite present");
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  return new Function("esc", m[0] + "; return mdLite;")(esc);
+}
+for (const [name, html] of [["index", idx], ["academy", acd]]) {
+  const md = extractMdLite(html);
+  ok(`${name} mdLite bold`, md("**قانون** مهم").includes("<strong>قانون</strong>"));
+  ok(`${name} mdLite list`, md("- أول\n- ثانٍ").includes("<ul><li>أول</li><li>ثانٍ</li></ul>"));
+  const xss = md('<img src=x onerror=alert(1)> **x**');
+  ok(`${name} mdLite escapes HTML/XSS`, !xss.includes("<img") && xss.includes("&lt;img") && xss.includes("<strong>x</strong>"));
+  ok(`${name} mdLite no raw ** left`, !md("**a** و *b*").includes("**"));
+}
+
+// Logo everywhere incl. splash/waiting start page
+for (const f of ["assets/logo/glendale-naf-logo-256.webp", "assets/logo/glendale-naf-logo-512.webp", "icons/icon-192.png", "icons/icon-512.png", "glendale-naf-og.png"])
+  ok(`logo asset ${f} exists`, existsSync(new URL("../" + f, import.meta.url)));
+ok("splash logo is new logo", /class="splash-logo" src="assets\/logo\/glendale-naf-logo-512\.webp"/.test(idx));
+ok("brand+drawer logo new", (idx.match(/assets\/logo\/glendale-naf-logo-256\.webp/g) || []).length >= 2);
+ok("dark-theme logo swap uses new logo", idx.includes('LOGO_DARK_SRC = "assets/logo/glendale-naf-logo-512.webp"'));
+ok("academy header logo new", acd.includes('assets/logo/glendale-naf-logo-256.webp'));
+ok("table image export present", idx.includes("data-export-image") && idx.includes("glendale-naf-") && idx.includes('toBlob'));
+
+console.log(`\n${pass} owner regression tests passed`);

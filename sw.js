@@ -3,13 +3,13 @@
 // stay stale). Offline: fall back to the last fetched copy so the page
 // still opens. Only same-origin GET requests are handled; Firebase and
 // every other origin always go straight to the network.
-const CACHE = "glendale-naf-v2-netfirst-R3-stage1-guard-r1";
+const CACHE = "glendale-naf-trial-owner-fix-75001-logo";
 self.addEventListener("install", (e) => {
   self.skipWaiting();
   e.waitUntil((async () => {
     try {
       const cache = await caches.open(CACHE);
-      await Promise.allSettled([cache.add("./"), cache.add("./index.html")]);
+      await Promise.allSettled([cache.add("./"), cache.add("./index.html"), cache.add("./assets/logo/glendale-naf-logo-512.webp"), cache.add("./assets/logo/glendale-naf-logo-256.webp"), cache.add("./icons/icon-192.png")]);
     } catch (_) {}
   })());
 });
