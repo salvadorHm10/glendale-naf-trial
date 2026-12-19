@@ -598,4 +598,11 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("honor-remove hides podium staff",idx.includes("body.staff-mode #top3SupervisionSection,body.staff-mode #s38SupPodium,")&&idx.includes("body.staff-mode #viewSupervision>.v21-place{display:none!important}"));
   ok("honor-remove staff scoped only",!idx.includes("body.viewer-mode #hbBoard{display:none")&&!idx.includes("body.viewer-mode #top3SupervisionSection{display:none"));
   ok("honor-remove viewer honor intact",idx.includes('id="honorBoardSection"')&&idx.includes("honor-board-pink-gold-js")&&idx.includes('id="perf-flow-js"')); }
+// Owner 2026-12-19: Cloudinary upload official-only; trial disabled.
+{ ok("cloud-official-only layer once",(idx.match(/id="cloud-official-only-js"/g)||[]).length===1);
+  ok("cloud-official-only rollback flag",idx.includes("cloud_official_only=0"));
+  ok("cloud-official-only production exempt",idx.includes('if(env==="production")return;'));
+  ok("cloud-official-only disables file inputs",idx.includes('"ac-vFile","ac-vThumbFile"')&&idx.includes("el.disabled=true"));
+  ok("cloud-official-only wraps upload fns",idx.includes('"acUploadVideo","acUploadThumb"'));
+  ok("cloud-official-only playback untouched",idx.includes("res.cloudinary.com")); }
 console.log(`\n${pass} owner regression tests passed`);

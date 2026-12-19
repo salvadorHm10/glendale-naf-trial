@@ -33893,6 +33893,36 @@ body.staff-mode #viewSupervision>.v21-place{display:none!important}
 <script id="honor-remove-staff-js">
 (function(){if(/[?&]honor_staff=0\b/.test(location.search)){var s=document.getElementById("honor-remove-staff-css");if(s)s.remove();}})();
 </script>
+<script id="cloud-official-only-js">
+/* Owner 2026-12-19: Cloudinary upload moves to official only.
+   On any non-production environment (trial/staging) direct upload is
+   disabled; playback of existing videos is untouched. Rollback:
+   ?cloud_official_only=0 */
+(function(){
+  if(/[?&]cloud_official_only=0(?:&|$)/.test(location.search))return;
+  var env=(document.querySelector('meta[name="naf-env"]')||{}).content||"";
+  if(env==="production")return;
+  function block(){
+    ["ac-vFile","ac-vThumbFile"].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el){el.disabled=true;el.setAttribute("aria-disabled","true");}
+    });
+    var msg=document.getElementById("ac-upMsg");
+    if(msg)msg.textContent="رفع الفيديوهات على الموقع الرسمي فقط.";
+  }
+  ["acUploadVideo","acUploadThumb"].forEach(function(name){
+    var orig=window[name];
+    if(typeof orig==="function"){
+      window[name]=function(){
+        block();
+        return Promise.resolve(null);
+      };
+    }
+  });
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",block);
+  else block();
+})();
+</script>
 </body>
 
 
