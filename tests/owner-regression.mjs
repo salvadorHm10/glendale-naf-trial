@@ -535,4 +535,18 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("officers delay tab observer",idx.includes("Object.keys(TABS).forEach")&&idx.includes("new MutationObserver(queueSync)"));
   ok("officers delay auth sync same frame",idx.includes("window.__nafAuthStateChanged=function(r){if(prevAuthCb)prevAuthCb(r);queueSync();};"));
   ok("officers delay interval safety kept",idx.includes("setInterval(sync,1500);")); }
+// Owner 2026-12-19: COL1 + media account — academy is one page named
+// «استوديو» (studio section only); viewer/other roles keep full academy.
+{ for(const [nm,html] of [["index",idx],["academy",acd]]){
+    ok("studio-only layer once "+nm,(html.match(/studio-only-css/g)||[]).length===1&&(html.match(/studio-only-js/g)||[]).length===1);
+    ok("studio-only rollback "+nm,html.includes("studio_only=0"));
+    ok("studio-only gate reuses studio-allowed "+nm,html.includes('classList.contains("studio-allowed")'));
+    ok("studio-only hides non-studio sections "+nm,html.includes("body.studio-only #ac-s-home")&&html.includes("body.studio-only #s-video"));
+    ok("studio-only shows studio section "+nm,html.includes("body.studio-only #ac-s-studio,body.studio-only #s-studio{display:block!important}"));
+    ok("studio-only renames entries "+nm,html.includes('var NAME="استوديو"')&&html.includes('[data-goto-tab="academy"]'));
+    ok("studio-only restores labels "+nm,html.includes("el.dataset.studioOrig")&&html.includes("n.nodeValue=el.dataset.studioOrig"));
+    ok("studio-only guards non-studio tabs "+nm,html.includes('t.dataset.tab!=="studio"'));
+  }
+  ok("studio-only hides duplicate drawer studio",idx.includes("body.studio-only #drawerStudioBtn"));
+  ok("studio-only viewer academy intact",idx.includes('id="ac-s-laws"')&&idx.includes('id="tabAcademy"')&&acd.includes('id="s-laws"')); }
 console.log(`\n${pass} owner regression tests passed`);

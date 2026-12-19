@@ -1237,5 +1237,108 @@ new MutationObserver(function(){clearTimeout(sync._t);sync._t=setTimeout(sync,12
  .observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
 })();
 </script>
+<!-- studio-only (trial only, owner order 2026-12-19): for COL1 and the
+     media account (MEDIA1) the academy is ONE page named «استوديو» —
+     only the studio section remains; home/laws/micro/video, the academy
+     hero/image and the academy tabs are gone for those two accounts, and
+     every academy entry (top tab, bottom bar, drawer) is renamed
+     «استوديو» instead of «أكاديمية الشرطة». Gate reuses body.studio-allowed
+     (set only for COL1 / MEDIA1 by studio-visibility); viewer and every
+     other role keep the full academy unchanged. Presentation/navigation
+     only; no data, permission or value change, nothing deleted.
+     Rollback: ?studio_only=0 -->
+<style id="studio-only-css">
+body.studio-only #viewAcademy>.v21-place,body.studio-only #viewAcademy .ac-hero,
+body.studio-only main>.hero,body.studio-only #ac-tabs,body.studio-only #tabs,
+body.studio-only #ac-s-home,body.studio-only #ac-s-laws,
+body.studio-only #ac-s-micro,body.studio-only #ac-s-video,
+body.studio-only #s-home,body.studio-only #s-laws,
+body.studio-only #s-micro,body.studio-only #s-video,
+body.studio-only #drawerStudioBtn,body.studio-only .v230-ac-search,body.studio-only>header h1 small{display:none!important}
+body.studio-only #ac-s-studio,body.studio-only #s-studio{display:block!important}
+body.studio-only .hm-card:has([data-go="academy"]) .hm-sub,body.studio-only .hm-card:has([data-go="academy"]) .hm-snip{display:none!important}
+</style>
+<script id="studio-only-js">
+(function(){"use strict";
+if(/[?&]studio_only=0(?:&|$)/.test(location.search))return;
+var NAME="استوديو",origTitle=document.title;
+function labelNode(el){
+ var s=el.querySelector("span");if(s)return s.firstChild;
+ for(var i=0;i<el.childNodes.length;i++){
+  var n=el.childNodes[i];
+  if(n.nodeType===3&&n.nodeValue.trim())return n;
+ }
+ return null;
+}
+function setLabel(el,on){
+ if(!el)return;
+ var n=labelNode(el);if(!n)return;
+ if(on){
+  if(el.dataset.studioOrig===undefined)el.dataset.studioOrig=n.nodeValue;
+  var v=n.nodeValue.replace(/أكاديمية الشرطة|الأكاديمية|استوديو الإعلام/,NAME);
+  if(v===n.nodeValue&&n.nodeValue.trim()!==NAME)
+   v=n.nodeValue.replace(/^\s*/,"").replace(/\s*$/,"")?NAME:n.nodeValue;
+  if(n.nodeValue!==v)n.nodeValue=v;
+  if(el.hasAttribute("aria-label")){
+   if(el.dataset.studioOrigAria===undefined)
+    el.dataset.studioOrigAria=el.getAttribute("aria-label");
+   el.setAttribute("aria-label",NAME);
+  }
+ }else if(el.dataset.studioOrig!==undefined){
+  n.nodeValue=el.dataset.studioOrig;
+  if(el.dataset.studioOrigAria!==undefined)
+   el.setAttribute("aria-label",el.dataset.studioOrigAria);
+ }
+}
+function entries(){
+ return document.querySelectorAll(
+  '#tabAcademy,[data-goto-tab="academy"],.nu-nav-item[data-nu="academy"],'+
+  '.v230-nav-item[data-v230="academy"],#ac-s-studio>h2,'+
+  '#s-studio>h2,body>header h1,.hm-card:has([data-go="academy"]) h3');
+}
+function sync(){
+ var on=document.body.classList.contains("studio-allowed");
+ if(document.body.classList.contains("studio-only")!==on)
+  document.body.classList.toggle("studio-only",on);
+ entries().forEach(function(el){setLabel(el,on)});
+ var va=document.getElementById("viewAcademy");
+ if(va){if(on){if(va.dataset.studioOrigAria===undefined)va.dataset.studioOrigAria=va.getAttribute("aria-label")||"";va.setAttribute("aria-label",NAME);}
+  else if(va.dataset.studioOrigAria!==undefined)va.setAttribute("aria-label",va.dataset.studioOrigAria);}
+ if(on){
+  /* one page only: the studio section is the sole active section */
+  document.querySelectorAll("#viewAcademy .ac-sec,main>section[id^='s-']")
+   .forEach(function(s){
+    var want=s.id==="ac-s-studio"||s.id==="s-studio";
+    if(s.classList.contains("on")!==want)s.classList.toggle("on",want);
+   });
+  document.querySelectorAll('#ac-tabs [data-tab],#tabs [data-tab]')
+   .forEach(function(b){
+    var want=b.dataset.tab==="studio";
+    if(b.classList.contains("on")!==want)b.classList.toggle("on",want);
+   });
+  ["sbCurrent","heroChipText"].forEach(function(id){
+   var el=document.getElementById(id);
+   if(el&&/أكاديمية/.test(el.textContent))
+    el.textContent=el.textContent.replace(/أكاديمية الشرطة|الأكاديمية/g,NAME);
+  });
+  if(/أكاديمية/.test(document.title))
+   document.title=document.title.replace(/أكاديمية الشرطة|الأكاديمية/g,NAME);
+ }else if(document.title!==origTitle&&document.title.indexOf(NAME)===0){
+  document.title=origTitle;
+ }
+}
+sync();
+new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:["class"]});
+document.addEventListener("click",function(e){
+ if(!document.body.classList.contains("studio-only"))return;
+ var t=e.target.closest&&e.target.closest('#ac-tabs [data-tab],#tabs [data-tab]');
+ if(t&&t.dataset.tab!=="studio"){e.preventDefault();e.stopPropagation();sync();return}
+ setTimeout(sync,0);setTimeout(sync,360);
+},true);
+var prevAuthCb=window.__nafAuthStateChanged;
+window.__nafAuthStateChanged=function(r){if(prevAuthCb)prevAuthCb(r);requestAnimationFrame(sync);};
+setInterval(sync,1000);
+})();
+</script>
 </body>
 </html>
