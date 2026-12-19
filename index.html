@@ -32021,6 +32021,35 @@ body.perf-on.perf-teams #top3TeamsContainer .rank-1 .s40-card-logo{
  body.perf-on.perf-teams #top3TeamsContainer .s40-card-logo{width:58px!important;height:58px!important}
  body.perf-on.perf-teams #top3TeamsContainer .rank-1 .s40-card-logo{width:72px!important;height:72px!important}
 }
+/* Owner 2026-12-19: teams choice = podium board, then ALL teams
+   1-6 flat (screenshot 2 shape) only. Scene/honor/tiles wait on the
+   landing; سجل الأداء in the bottom bar returns there. */
+body.perf-on.perf-teams .perf-scene,body.perf-on.perf-teams #perfStarSlot,
+body.perf-on.perf-teams .perf-choice,body.perf-on.perf-teams .nav-bar,
+body.perf-on.perf-teams #top3Last3WeeksTeams,body.perf-on.perf-teams footer,
+body.perf-on.perf-teams .site-footer,
+body.perf-on.perf-teams #viewerRemainingTeamsList{display:none!important}
+/* podium cards = owner screenshot 1: logo, name, big %, rank, pedestal */
+body.perf-on.perf-teams #top3TeamsContainer .s51-metrics,
+body.perf-on.perf-teams #top3TeamsContainer .s51-note{display:none!important}
+body.perf-on.perf-teams #top3TeamsContainer .leader-card{display:flex;flex-direction:column}
+body.perf-on.perf-teams #top3TeamsContainer .s51-layout{flex:1;display:flex;flex-direction:column}
+body.perf-on.perf-teams #top3TeamsContainer .s51-head{flex:1;flex-direction:column;
+ align-items:center;text-align:center;gap:6px}
+body.perf-on.perf-teams #top3TeamsContainer .s51-logo{order:1;width:74px!important;height:74px!important;object-fit:contain}
+body.perf-on.perf-teams #top3TeamsContainer .rank-1 .s51-logo{width:92px!important;height:92px!important}
+body.perf-on.perf-teams #top3TeamsContainer .s51-id{display:contents}
+body.perf-on.perf-teams #top3TeamsContainer .s51-name{order:2;font-size:.92rem!important;line-height:1.45}
+body.perf-on.perf-teams #top3TeamsContainer .s51-overall{order:3;font-size:2rem!important;font-weight:900;color:#5B4BDB}
+body.theme-dark.perf-on.perf-teams #top3TeamsContainer .s51-overall{color:#F5C451}
+body.perf-on.perf-teams #top3TeamsContainer .s51-sub{order:4;font-size:.74rem!important}
+body.perf-on.perf-teams #top3TeamsContainer .s51-rank{order:5;margin-top:auto;width:100%;
+ background:linear-gradient(180deg,#D9D2FF,#B9AEFF);color:#0B2A5B;border-radius:16px;
+ font-size:1.7rem;font-weight:900;line-height:1.5;padding:4px 0}
+body.theme-dark.perf-on.perf-teams #top3TeamsContainer .s51-rank{
+ background:linear-gradient(180deg,#1E3A8A,#0B2A5B);color:#F5C451}
+#perfAllTeams{display:none}
+body.perf-on.perf-teams #perfAllTeams{display:block}
 @media(prefers-reduced-motion:reduce){.perf-choice button{transition:none!important}}
 </style>
 <script id="perf-flow-js">
@@ -32085,6 +32114,79 @@ function pick(c,scroll){
  if(scroll){var v=document.getElementById(c==="teams"?"viewTeams":"viewSupervision");
   if(v)setTimeout(function(){v.scrollIntoView({behavior:"smooth",block:"start"});},60);}
 }
+var TEAM_NAMES={FBI:"الفرقة الاستخباراتية",SOF:"القوات الخاصة",SWAT:"التدخل السريع",
+ FTO:"التدريب الميداني",PPU:"حاملين الشارة"};
+function metricVal(card,labels){
+ var out=null;
+ card.querySelectorAll(".s45-metric").forEach(function(m){
+  var l=((m.querySelector(".s45-metric-label")||{}).textContent||"").trim();
+  var v=((m.querySelector(".s45-metric-val")||{}).textContent||"").match(/(\d+)/);
+  if(v&&labels.indexOf(l)>-1)out=Number(v[1]);});
+ return out;
+}
+function flatRow(rank,code,logoSrc,vals,note){
+ var row=document.createElement("div");row.className="viewer-row-card s47-on";
+ var layout=document.createElement("div");layout.className="s47-layout";
+ var head=document.createElement("div");head.className="s47-head";
+ var title=document.createElement("div");title.className="s47-title";
+ var r=document.createElement("span");r.className="s47-rank";r.textContent="#"+rank;
+ title.appendChild(r);title.appendChild(document.createTextNode(" "+(TEAM_NAMES[code]||"الإعلام")+" "));
+ if(code){var c=document.createElement("span");c.setAttribute("dir","ltr");
+  c.textContent="["+code+"]";title.appendChild(c);}
+ head.appendChild(title);
+ if(logoSrc){var im=document.createElement("img");im.className="s47-logo";
+  im.alt="";im.loading="lazy";im.src=logoSrc;head.appendChild(im);}
+ layout.appendChild(head);
+ var metrics=document.createElement("div");metrics.className="s47-metrics";
+ [["الانضباط",vals.d,false],["التفاعل",vals.i,false],["المهام",vals.t,true]]
+ .forEach(function(it){
+  var m=document.createElement("div");
+  m.className="s47-metric"+(it[2]?" s47-metric-wide":"")+(it[1]<90?" s47-low":"");
+  var top=document.createElement("div");top.className="s47-metric-top";
+  var lb=document.createElement("span");lb.className="s47-metric-label";lb.textContent=it[0];
+  var vv=document.createElement("span");vv.className="s47-metric-val";vv.textContent=it[1]+"%";
+  top.appendChild(lb);top.appendChild(vv);m.appendChild(top);
+  var bar=document.createElement("div");bar.className="s47-bar";
+  var fill=document.createElement("span");fill.style.width=it[1]+"%";
+  bar.appendChild(fill);m.appendChild(bar);metrics.appendChild(m);});
+ layout.appendChild(metrics);
+ var n=document.createElement("div");n.className="s47-note";
+ var b=document.createElement("b");b.textContent="الملاحظة";n.appendChild(b);
+ n.appendChild(document.createTextNode(note||""));layout.appendChild(n);
+ var ov=document.createElement("div");ov.className="s47-overall";
+ ov.textContent=vals.o+"%";layout.appendChild(ov);
+ row.appendChild(layout);return row;
+}
+function buildAllTeams(){
+ var host=document.getElementById("viewerAllTeamsSection");if(!host)return;
+ var rows=[],sig=[];
+ document.querySelectorAll("#top3TeamsContainer .leader-card").forEach(function(card){
+  var rank=card.classList.contains("rank-1")?1:card.classList.contains("rank-2")?2:3;
+  var cm=card.textContent.match(/\b(FBI|SOF|SWAT|FTO|PPU)\b/);
+  var vals={o:metricVal(card,["التقييم العام","العام"]),d:metricVal(card,["الانضباط"]),
+   i:metricVal(card,["التفاعل"]),t:metricVal(card,["المهام"])};
+  if(vals.o==null||vals.d==null||vals.i==null||vals.t==null)return;
+  var note=((card.querySelector(".s45-note")||{}).textContent||"").replace(/^ملاحظة:\s*/,"");
+  var logo=card.querySelector(".s40-card-logo");
+  sig.push(rank+(cm?cm[1]:"MEDIA")+vals.o+vals.d+vals.i+vals.t);
+  rows.push({rank:rank,el:flatRow(rank,cm?cm[1]:null,logo?logo.src:"",
+   vals,note)});});
+ document.querySelectorAll("#viewerRemainingTeamsList .viewer-row-card").forEach(function(card){
+  var layout=card.querySelector(".s47-layout");if(!layout)return;
+  var rm=layout.textContent.match(/#\s*(\d+)/);var rank=rm?Number(rm[1]):99;
+  sig.push(rank+layout.textContent.replace(/\s+/g," ").slice(0,80));
+  var row=document.createElement("div");row.className="viewer-row-card s47-on";
+  row.appendChild(layout.cloneNode(true));rows.push({rank:rank,el:row});});
+ if(rows.length<4)return; /* metrics not decorated yet; observer retries */
+ rows.sort(function(a,b){return a.rank-b.rank;});
+ var key=sig.join("|");
+ var box=document.getElementById("perfAllTeams");
+ if(box&&box.dataset.sig===key)return;
+ if(!box){box=document.createElement("div");box.id="perfAllTeams";
+  box.className="viewer-all-list";host.appendChild(box);}
+ box.dataset.sig=key;box.textContent="";
+ rows.forEach(function(r){box.appendChild(r.el);});
+}
 function sync(){
  var viewer=document.body.classList.contains("viewer-mode");
  var tab=activeTab();
@@ -32110,6 +32212,13 @@ function sync(){
    title.textContent="أفضل 3 فرق";}
   else if(title.dataset.perfOrig)title.textContent=title.dataset.perfOrig;
  }
+ var allTitle=document.querySelector("#viewerAllTeamsSection .panel-title");
+ if(allTitle){
+  if(on&&choice==="teams"){if(!allTitle.dataset.perfOrig)allTitle.dataset.perfOrig=allTitle.textContent;
+   allTitle.textContent="كل الفرق";}
+  else if(allTitle.dataset.perfOrig)allTitle.textContent=allTitle.dataset.perfOrig;
+ }
+ if(on&&choice==="teams")buildAllTeams();
 }
 document.addEventListener("click",function(e){
  if(suppress||!e.target.closest)return;

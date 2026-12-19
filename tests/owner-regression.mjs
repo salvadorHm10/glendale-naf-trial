@@ -302,5 +302,8 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("perf podium order 2-1-3 framed",idx.includes("body.perf-on.perf-teams #top3TeamsContainer .rank-1{order:2")&&idx.includes("border-radius:30px 30px 18px 18px!important"));
   ok("perf viewer only + rollback",idx.includes('classList.contains("viewer-mode")')&&idx.includes("perf_flow=0"));
   ok("perf landing only 1-2-3",idx.includes("body.perf-on.perf-none .nav-bar")&&idx.includes("body.perf-on.perf-none .site-footer{display:none!important}"));
+  ok("perf teams podium then all 1-6 only",idx.includes("body.perf-on.perf-teams .perf-scene,body.perf-on.perf-teams #perfStarSlot")&&idx.includes("body.perf-on.perf-teams #viewerRemainingTeamsList{display:none!important}")&&idx.includes('allTitle.textContent="كل الفرق"'));
+  ok("perf all teams flat s47 rows sorted",idx.includes("function buildAllTeams()")&&idx.includes('row.className="viewer-row-card s47-on"')&&idx.includes("rows.sort(function(a,b){return a.rank-b.rank;});"));
+  ok("perf all teams from published DOM metrics",idx.includes('metricVal(card,["التقييم العام","العام"])')&&idx.includes('layout.cloneNode(true)'));
 }
 console.log(`\n${pass} owner regression tests passed`);
