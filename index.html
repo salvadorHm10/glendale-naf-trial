@@ -32398,6 +32398,16 @@ body.viewer-mode .top-header #weekNumberBadge{min-height:44px!important}
  border-radius:999px 999px 12px 12px;border:2px solid rgba(192,149,75,.85);
  box-shadow:0 8px 18px -8px rgba(0,0,0,.7);vertical-align:middle;margin-inline-end:10px}
 #honorSupCard .sup-char-av{width:64px;height:80px}
+/* owner 2026-12-19: every supervisor card = portrait, evaluation under it */
+#viewerAllSupervisionList .viewer-row-right{align-items:center!important;gap:6px!important;flex:0 0 auto}
+#viewerAllSupervisionList .sup-char-card{width:64px;height:80px;object-fit:cover;object-position:center 6%;
+ background:#fff;border-radius:999px 999px 12px 12px;border:2px solid rgba(192,149,75,.85);
+ box-shadow:0 8px 18px -8px rgba(0,0,0,.7);display:block}
+#viewerAllSupervisionList .viewer-row-right .pct-pill{margin:0!important}
+@media(max-width:640px){
+ #viewerAllSupervisionList .viewer-row-card{padding-inline-end:58px!important}
+ #viewerAllSupervisionList .sup-char-card{width:56px;height:70px}
+}
 </style>
 <script id="sup-chars-js">
 (function(){"use strict";
@@ -32408,7 +32418,7 @@ var MAP={mssandra:1,sandra:1,mohebtj:2,sirdracula:3,zyairrandell:3,myali:3,
 abdullahbasra:4,generalomar:5,karrarterry:6,abbassneser:7,mrharber:4,
 fouadlam:8,imzahra:9,zahra:9,mrabdulwahab:10,mrabdelwaheb:10,siirjoo:11,
 shabovolk:2,colonaldz:12,coloneldz:12,mimikh:13,mimi:13,missmoon:14,
-thesineora:15,sineora:15,seniora:15,dodo:16,yousifmu:17,generaljwad:17,
+thesineora:15,sineora:15,seniora:15,dodo:16,yousifmu:17,generaljwad:17,generaljawad:17,
 mnnoo:18,generalnmr:19,mrasef:16,sirmady:20,mrbmw:17,siirwiliam:21,
 siirwilliam:21,mrabukayan:21,abukayan:21,mrkaro:22};
 function norm(s){return (s||"").toLowerCase().replace(/[^a-z0-9]/g,"");}
@@ -32437,6 +32447,19 @@ function run(){
  document.querySelectorAll(".hb-rest-row").forEach(function(row){
   var rn=row.querySelector(".hb-rname");
   if(rn)swap(row.querySelector("img.hb-rest-av"),rn.textContent.split(" — ")[0].trim());
+ });
+ document.querySelectorAll("#viewerAllSupervisionList .viewer-row-card").forEach(function(card){
+  var spans=card.querySelectorAll(".viewer-row-title > span");
+  var name=spans.length>1?spans[1].textContent.trim():"";
+  var right=card.querySelector(".viewer-row-right");
+  if(!name||!right)return;
+  var src=srcFor(name)||"assets/identity/officer-1.webp?v=20261219-sup1";
+  var old=right.querySelector(":scope > img.sup-char-card");
+  if(old){if(old.dataset.supName!==norm(name)){old.dataset.supName=norm(name);old.alt=name;old.src=src;}return;}
+  var img=document.createElement("img");
+  img.className="sup-char-card";img.loading="lazy";img.alt=name;
+  img.dataset.supName=norm(name);img.src=src;
+  right.insertBefore(img,right.firstChild);
  });
  document.querySelectorAll(".leader-card").forEach(function(card){
   var ln=card.querySelector(".leader-name");
