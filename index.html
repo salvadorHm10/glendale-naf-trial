@@ -32050,6 +32050,15 @@ body.theme-dark.perf-on.perf-teams #top3TeamsContainer .s51-rank{
  background:linear-gradient(180deg,#1E3A8A,#0B2A5B);color:#F5C451}
 #perfAllTeams{display:none}
 body.perf-on.perf-teams #perfAllTeams{display:block}
+/* Owner 2026-12-19: supervision choice = independent page, no banner:
+   honor top five only, then جميع التقييمات only. */
+body.perf-on.perf-supervision .perf-scene,body.perf-on.perf-supervision #perfStarSlot,
+body.perf-on.perf-supervision .perf-choice,body.perf-on.perf-supervision .nav-bar,
+body.perf-on.perf-supervision #top3SupervisionSection,
+body.perf-on.perf-supervision #top3Last3WeeksSup,
+body.perf-on.perf-supervision #kpiSection,body.perf-on.perf-supervision footer,
+body.perf-on.perf-supervision .site-footer,
+body.perf-on.perf-supervision #perfFlow .hb-rest{display:none!important}
 @media(prefers-reduced-motion:reduce){.perf-choice button{transition:none!important}}
 </style>
 <script id="perf-flow-js">
@@ -32111,7 +32120,7 @@ function pick(c,scroll){
  var tab=document.getElementById(c==="teams"?"tabTeams":"tabSupervision");
  if(tab&&activeTab()!==c){suppress=true;tab.click();suppress=false;}
  sync();
- if(scroll){var v=document.getElementById(c==="teams"?"viewTeams":"viewSupervision");
+ if(scroll){var v=document.getElementById(c==="teams"?"viewTeams":"perfFlow");
   if(v)setTimeout(function(){v.scrollIntoView({behavior:"smooth",block:"start"});},60);}
 }
 var TEAM_NAMES={FBI:"الفرقة الاستخباراتية",SOF:"القوات الخاصة",SWAT:"التدخل السريع",

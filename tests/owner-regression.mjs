@@ -305,5 +305,7 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("perf teams podium then all 1-6 only",idx.includes("body.perf-on.perf-teams .perf-scene,body.perf-on.perf-teams #perfStarSlot")&&idx.includes("body.perf-on.perf-teams #viewerRemainingTeamsList{display:none!important}")&&idx.includes('allTitle.textContent="كل الفرق"'));
   ok("perf all teams flat s47 rows sorted",idx.includes("function buildAllTeams()")&&idx.includes('row.className="viewer-row-card s47-on"')&&idx.includes("rows.sort(function(a,b){return a.rank-b.rank;});"));
   ok("perf all teams from published DOM metrics",idx.includes('metricVal(card,["التقييم العام","العام"])')&&idx.includes('layout.cloneNode(true)'));
+  ok("perf supervision no banner honor five evaluations only",idx.includes("body.perf-on.perf-supervision .perf-scene,body.perf-on.perf-supervision #perfStarSlot")&&idx.includes("body.perf-on.perf-supervision #perfFlow .hb-rest{display:none!important}")&&idx.includes("body.perf-on.perf-supervision #top3SupervisionSection,"));
+  ok("perf supervision scrolls to honor top",idx.includes('c==="teams"?"viewTeams":"perfFlow"'));
 }
 console.log(`\n${pass} owner regression tests passed`);
