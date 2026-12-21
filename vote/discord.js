@@ -1,5 +1,5 @@
 /* Discord login (trial). Worker URL يُضبط بعد نشر Cloudflare Worker؛ فارغ = غير مفعّل. */
-window.GL_DISCORD_WORKER = "";
+window.GL_DISCORD_WORKER = "https://glendale-vote-discord.salvadorsalvador738.workers.dev";
 (function () {
   const box = document.getElementById("discordBox");
   if (!box) return;
