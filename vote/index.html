@@ -21,27 +21,22 @@ body:before{inset:-18%;background:
  radial-gradient(46vmax 30vmax at 88% 86%,rgba(212,175,55,.20),transparent 62%),
  conic-gradient(from 210deg at 78% 18%,transparent 0deg,rgba(246,220,138,.24) 42deg,transparent 96deg,rgba(212,175,55,.16) 150deg,transparent 220deg,rgba(246,220,138,.20) 292deg,transparent 360deg),
  conic-gradient(from 30deg at 14% 78%,transparent 0deg,rgba(212,175,55,.18) 55deg,transparent 125deg,rgba(59,130,246,.10) 205deg,transparent 285deg,rgba(246,220,138,.16) 330deg,transparent 360deg);
- filter:blur(2px);animation:bgSwirl 16s ease-in-out infinite alternate;will-change:transform,opacity}
+ filter:blur(2px);animation:bgSwirl 60s ease-in-out infinite alternate;will-change:transform,opacity}
 body:after{inset:-6% 0;background-image:
  radial-gradient(1.8px 1.8px at 12% 18%,#ffe9a8,transparent),radial-gradient(1.2px 1.2px at 84% 12%,#fff3c4,transparent),
  radial-gradient(1.6px 1.6px at 68% 34%,#ffe9a8,transparent),radial-gradient(1.1px 1.1px at 27% 52%,#fff,transparent),
  radial-gradient(1.7px 1.7px at 93% 58%,#ffe9a8,transparent),radial-gradient(1.2px 1.2px at 5% 70%,#fff3c4,transparent),
  radial-gradient(1.5px 1.5px at 42% 82%,#ffe9a8,transparent),radial-gradient(1.1px 1.1px at 76% 92%,#fff,transparent),
  radial-gradient(1.3px 1.3px at 55% 8%,#fff3c4,transparent),radial-gradient(1.1px 1.1px at 34% 28%,#ffe9a8,transparent);
- background-size:720px 720px;opacity:.75;animation:bgStars 9s ease-in-out infinite alternate;will-change:transform,opacity}
-@keyframes bgSwirl{from{transform:rotate(-7deg) scale(1.02) translate3d(-4%,-2%,0);opacity:.75}to{transform:rotate(7deg) scale(1.14) translate3d(4%,3%,0);opacity:1}}
-@keyframes bgStars{from{transform:translate3d(-26px,-30px,0);opacity:.4}to{transform:translate3d(26px,34px,0);opacity:1}}
+ background-size:720px 720px;opacity:.75;animation:bgStars 45s ease-in-out infinite alternate;will-change:transform,opacity}
+@keyframes bgSwirl{from{transform:scale(1.02) translate3d(-1%,-.5%,0);opacity:.8}to{transform:scale(1.05) translate3d(1%,.5%,0);opacity:.95}}
+@keyframes bgStars{from{transform:translate3d(-4px,-5px,0);opacity:.55}to{transform:translate3d(4px,5px,0);opacity:.8}}
 .bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.bgfx:before{content:"";position:absolute;left:50%;top:-46vmax;width:120vmax;height:120vmax;margin-left:-60vmax;border-radius:50%;
- background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(246,220,138,.20) 0deg 5deg,transparent 5deg 15deg);
- -webkit-mask-image:radial-gradient(closest-side,#000 0%,transparent 72%);mask-image:radial-gradient(closest-side,#000 0%,transparent 72%);
- animation:raysSpin 28s linear infinite;will-change:transform}
 .bgfx:after{content:"";position:absolute;inset:0;background:
  radial-gradient(34vmax 20vmax at 18% 22%,rgba(212,175,55,.34),transparent 65%),
  radial-gradient(30vmax 18vmax at 84% 62%,rgba(59,130,246,.26),transparent 65%);
- animation:glowDrift 8s ease-in-out infinite alternate;will-change:transform,opacity}
-@keyframes raysSpin{to{transform:rotate(360deg)}}
-@keyframes glowDrift{from{transform:translate3d(-6%,-3%,0) scale(1);opacity:.65}to{transform:translate3d(6%,4%,0) scale(1.12);opacity:1}}
+ animation:glowDrift 40s ease-in-out infinite alternate;will-change:transform,opacity}
+@keyframes glowDrift{from{transform:translate3d(-1.5%,-1%,0) scale(1);opacity:.7}to{transform:translate3d(1.5%,1%,0) scale(1.04);opacity:.9}}
 @media(prefers-reduced-motion:reduce){.bgfx:before,.bgfx:after{animation:none}}
 header,.hero,#stickybar,main,.how,footer{position:relative;z-index:1}
 .hero{background:transparent}
@@ -59,7 +54,7 @@ header{position:sticky;top:0;z-index:60;background:rgba(3,11,30,.96);backdrop-fi
 .topnav{display:flex;align-items:center;gap:clamp(7px,2.2vw,26px);font-family:var(--serif)}
 .topnav a{font-size:clamp(11px,2.2vw,14px);color:#f5eedd;white-space:nowrap}
 .topnav a:hover{color:var(--gold2)}
-.topnav .lang{border:1px solid #8a6d2f;border-radius:99px;padding:5px 14px}
+.topnav .lang{background:transparent;color:#f5eedd;cursor:pointer;font-family:var(--serif);border:1px solid #8a6d2f;border-radius:99px;padding:5px 14px}
 .topnav .vote-now{background:linear-gradient(180deg,#ffe9a3,#e9c85a 55%,#b98f22);color:#241a00;font-weight:700;border-radius:99px;padding:6px 18px;box-shadow:0 4px 18px rgba(212,175,55,.35)}
 @media(max-width:640px){.brand b{display:none}.brand small{display:none}.wrap{padding:0 10px}}
 /* ===== hero ===== */
@@ -70,8 +65,8 @@ header{position:sticky;top:0;z-index:60;background:rgba(3,11,30,.96);backdrop-fi
 .hero:before{content:"";position:absolute;inset:-10%;background:
  conic-gradient(from 200deg at 50% 42%,transparent 0deg,rgba(246,220,138,.28) 48deg,transparent 110deg,rgba(212,175,55,.18) 175deg,transparent 245deg,rgba(246,220,138,.24) 310deg,transparent 360deg),
  radial-gradient(1.6px 1.6px at 12% 20%,#ffe9a8,transparent),radial-gradient(1px 1px at 84% 14%,#ffe9a8,transparent),radial-gradient(1.6px 1.6px at 68% 36%,#fff3c4,transparent),radial-gradient(1px 1px at 27% 52%,#ffe9a8,transparent),radial-gradient(1px 1px at 93% 58%,#fff3c4,transparent),radial-gradient(1.6px 1.6px at 5% 68%,#ffe9a8,transparent);
- opacity:.9;animation:heroSwirl 13s ease-in-out infinite alternate;will-change:transform,opacity}
-@keyframes heroSwirl{from{transform:rotate(-14deg) scale(1.05);opacity:.55}to{transform:rotate(14deg) scale(1.16);opacity:1}}
+ opacity:.9;animation:heroSwirl 55s ease-in-out infinite alternate;will-change:transform,opacity}
+@keyframes heroSwirl{from{transform:scale(1.03);opacity:.65}to{transform:scale(1.07);opacity:.85}}
 @media(prefers-reduced-motion:reduce){.hero:before{animation:none}}
 .hero>*{position:relative}
 .hero img.logo{width:112px;height:112px;object-fit:contain;filter:drop-shadow(0 8px 28px rgba(212,175,55,.5))}
@@ -176,10 +171,6 @@ dialog::backdrop{background:rgba(0,0,0,.78)}
 dialog h3{color:var(--gold2);margin-bottom:12px;font-size:21px}
 dialog p{color:#ddd6c2;line-height:1.95;font-weight:600}
 dialog button{margin-top:18px;background:var(--gold);border:0;color:#241a00;font-weight:900;padding:11px 28px;border-radius:99px;cursor:pointer}
-#inapp{display:none;position:fixed;inset:0;z-index:130;background:#030b1e;padding:38px 22px;text-align:center}
-#inapp h2{color:var(--gold2);margin:16px 0 10px;font-family:var(--serif);font-size:30px}
-#inapp p{color:var(--mut);line-height:1.95;font-weight:600;max-width:440px;margin:auto}
-#inapp button{margin-top:22px;background:linear-gradient(180deg,#ffe9a3,#d4af37);border:0;color:#241a00;font-weight:900;font-size:17px;padding:15px 36px;border-radius:99px;cursor:pointer}
 @media(max-width:820px){.foot{grid-template-columns:1fr}.brand b{font-size:16px}}
 
 /* ===== phone: carousel + hamburger + big type (reference phone) / desktop: 4-grid + full bar ===== */
@@ -191,7 +182,7 @@ dialog button{margin-top:18px;background:var(--gold);border:0;color:#241a00;font
 #drawerClose{background:none;border:0;color:var(--gold2);font-size:36px;cursor:pointer;line-height:1}
 #drawer nav{margin-top:34px;display:flex;flex-direction:column}
 #drawer nav a{font-family:var(--serif);font-size:27px;color:#f5eedd;padding:17px 2px;border-bottom:1px solid #16305e}
-#drawer .dlang{align-self:flex-start;margin-top:28px;border:1.5px solid #8a6d2f;border-radius:99px;padding:10px 30px;font-family:var(--serif);font-size:20px}
+#drawer .dlang{background:transparent;color:#f5eedd;cursor:pointer;align-self:flex-start;margin-top:28px;border:1.5px solid #8a6d2f;border-radius:99px;padding:10px 30px;font-family:var(--serif);font-size:20px}
 #drawer .dvote{margin-top:18px;background:linear-gradient(180deg,#ffe9a3,#e9c85a 55%,#b98f22);color:#241a00;font-family:var(--serif);font-weight:700;font-size:23px;text-align:center;border-radius:99px;padding:15px}
 .carwrap{position:relative;max-width:1180px;margin:auto}
 .arrow{display:none}
@@ -241,33 +232,47 @@ dialog button{margin-top:18px;background:var(--gold);border:0;color:#241a00;font
  .foot .slogan{font-size:24px}.foot p,.foot a{font-size:16px}.foot h4{font-size:19px}
  .rights{font-size:13.5px}
 }
+
+html[data-theme=light]{--bg:#f4f6fb;--mut:#33415e;--line:#b9c6de}
+html[data-theme=light] body{color:#101c33}
+html[data-theme=light] header,html[data-theme=light] #stickybar{background:rgba(244,246,251,.97);border-color:#c8d3e6}
+html[data-theme=light] .topnav a,html[data-theme=light] .prow .plabel,html[data-theme=light] .ends{color:#26365a}
+html[data-theme=light] .quick a{background:#fff;color:#26365a;border-color:#b9c6de}
+html[data-theme=light] .quick a.cur{background:#fff3cf;color:#6d5200}
+html[data-theme=light] .cat{border-color:#d4ddef}
+html[data-theme=light] .step{background:#fff}
+html[data-theme=light] footer{background:#e9eef7}
+html[data-theme=light] .rights{border-color:#c8d3e6;color:#5a657c}
+html[data-theme=light] body:before{opacity:.45}
+#topBtn{opacity:0;pointer-events:none;transition:opacity .25s}#topBtn.show{opacity:1;pointer-events:auto}
+.confirm{color:#8fa3c4}.confirm.ready{color:#241a00}
+.shareBtn{margin-top:18px;background:transparent;border:1.5px solid var(--gold);color:var(--gold2);font-family:var(--serif);font-size:17px;font-weight:700;padding:11px 30px;border-radius:99px;cursor:pointer}
+:focus-visible{outline:3px solid #7cc4ff;outline-offset:3px}
+
+html[data-theme=light] .awards{background:linear-gradient(180deg,#8a6508,#6d5200);-webkit-background-clip:text;background-clip:text}
+html[data-theme=light] .hero p b,html[data-theme=light] .shareBtn,html[data-theme=light] .count b,html[data-theme=light] .cat h2,html[data-theme=light] .how h2,html[data-theme=light] .foot .slogan{color:#6d5200}
+html[data-theme=light] .burger{color:#6d5200}
+html[data-theme=light] .hero{background:radial-gradient(760px 340px at 50% -80px,rgba(212,175,55,.28),transparent 65%)}
 </style>
 </head>
 <body>
 <div class="bgfx" aria-hidden="true"></div>
-<div id="inapp">
- <img src="../assets/logo/glendale-naf-logo-256.webp" width="86" height="86" alt="">
- <h2>افتح الرابط في متصفح هاتفك</h2>
- <p>التصويت بمفتاح المرور لا يعمل داخل متصفح التطبيقات. انسخ الرابط وافتحه في Chrome أو Safari.<br>آيفون: ⋯ ← افتح في Safari</p>
- <button id="copyLink">نسخ رابط التصويت</button>
-</div>
-
 <header><div class="wrap bar">
  <a class="brand" href="#"><img src="../assets/logo/glendale-naf-logo-256.webp" alt=""><span><b>POLICE GLENDALE</b><small>NAF AWARDS</small></span></a>
  <nav class="topnav">
   <a href="../">الرئيسية</a><a href="#about">عن الجوائز</a><a href="#cats">الفئات</a><a href="#cats">المترشحون</a><a href="#how">كيف أصوّت</a>
-  <a class="lang" href="#" id="langBtn">Français</a><a class="vote-now" href="#cats">صوّت الآن</a>
+  <button class="lang" id="themeBtn" type="button" aria-label="الوضع الفاتح والداكن">☀</button><a class="vote-now" href="#cats">صوّت الآن</a>
  </nav>
  <button class="burger" id="burger" aria-label="القائمة">☰</button>
 </div></header>
-<div id="drawer" role="dialog" aria-modal="true"><div class="dhead"><img src="../assets/logo/glendale-naf-logo-256.webp" alt=""><button id="drawerClose" aria-label="إغلاق">×</button></div><nav><a href="../">الرئيسية</a><a href="#about">عن الجوائز</a><a href="#cats">الفئات</a><a href="#cats">المترشحون</a><a href="#how">كيف أصوّت</a></nav><a class="dlang" href="#" id="langBtn2">Français</a><a class="dvote" href="#cats">صوّت الآن</a></div>
+<div id="drawer" role="dialog" aria-modal="true"><div class="dhead"><img src="../assets/logo/glendale-naf-logo-256.webp" alt=""><button id="drawerClose" aria-label="إغلاق">×</button></div><nav><a href="../">الرئيسية</a><a href="#about">عن الجوائز</a><a href="#cats">الفئات</a><a href="#cats">المترشحون</a><a href="#how">كيف أصوّت</a></nav><button class="dlang" id="themeBtn2" type="button">الوضع الفاتح / الداكن</button><a class="dvote" href="#cats">صوّت الآن</a></div>
 
 <section class="hero">
  <img class="logo" src="../assets/logo/glendale-naf-logo-512.webp" alt="Police Glendale NAF">
  <div class="awards">POLICE GLENDALE AWARDS 2026</div>
  <h1>صوّت الآن</h1>
  <p>اختر مترشحاً واحداً في كل فئة ثم اضغط <b>«تأكيد التصويت»</b></p>
- <div class="ends">ينتهي التصويت بعد</div>
+ <button class="shareBtn" id="shareBtn" type="button">روّج للموقع / شارك</button><div class="ends">ينتهي التصويت بعد</div>
  <div class="count" aria-label="العد التنازلي">
   <div><b id="cd">07</b><span>يوم</span></div>
   <div><b id="ch">00</b><span>ساعة</span></div>
@@ -330,14 +335,14 @@ dialog button{margin-top:18px;background:var(--gold);border:0;color:#241a00;font
  </div>
 </div>
 
-<dialog id="dlg"><h3 id="dlgT"></h3><p id="dlgB"></p><button onclick="dlg.close()">حسناً</button></dialog>
+<dialog id="dlg"><h3 id="dlgT"></h3><p id="dlgB"></p><button id="dlgClose" type="button">حسناً</button></dialog><noscript><p style="text-align:center;padding:30px">فعّل JavaScript للتصويت.</p></noscript>
 
 <script>
 "use strict";
 const CATS=[{"t": "أفضل رتبة إشراف تعاملاً", "d": "أفضل رتبة إشراف تعاملاً مع الأعضاء", "n": [["Mr Karo", "CMA", "../assets/supervision/model-22c.webp"], ["Abu Kayan", "CMA", "../assets/supervision/model-21c.webp"], ["Colonel Dz", "[FBI]", "../assets/supervision/model-12c.webp"], ["Fouad Lam", "[FBI]", "../assets/supervision/model-08c.webp"], ["General Jawad", "[SOF]", "../assets/supervision/model-17c.webp"], ["Dark Harber", "[SOF]", "../assets/supervision/model-04c.webp"], ["General Nmr", "[SOF]", "../assets/supervision/model-19c.webp"], ["Siir Wiliam", "[SWAT]", "../assets/supervision/model-21c.webp"], ["Do Do", "[SWAT]", "../assets/supervision/model-16c.webp"], ["Mr Bmw", "[SWAT]", "../assets/supervision/model-17c.webp"], ["Sir Mady", "[FTO]", "../assets/supervision/model-20c.webp"], ["General Omar", "[FTO]", "../assets/supervision/model-05c.webp"], ["Sir Gekr", "[FTO]", "../assets/supervision/model-generic-c.webp"], ["Moutaz Madboly", "[FTO]", "../assets/supervision/model-generic-c.webp"], ["Abdullah Basra", "[FTO]", "../assets/supervision/model-04c.webp"], ["Sir Dracula", "[PPU]", "../assets/supervision/model-03c.webp"], ["Mr Asef", "[PPU]", "../assets/supervision/model-16c.webp"], ["Im Zahra", "[PPU]", "../assets/supervision/model-09c.webp"], ["Karrar Terry", "اختبارات الشارة", "../assets/supervision/model-06c.webp"], ["Yousif Albadri", "اختبارات الشارة", "../assets/supervision/model-generic-c.webp"], ["Ms Sandra", "اختبارات الشارة", "../assets/supervision/model-01c.webp"], ["Abbas Neser", "اختبارات الشارة", "../assets/supervision/model-07c.webp"], ["My Ali", "اختبارات الشارة", "../assets/supervision/model-03c.webp"], ["Sir Zaid", "الاعتقالات", "../assets/supervision/model-generic-c.webp"], ["Mouhib Tj", "الاعتقالات", "../assets/supervision/model-02c.webp"], ["Zyair Randell", "الاعتقالات", "../assets/supervision/model-03c.webp"], ["Hatlar Oo", "الاعتقالات", "../assets/supervision/model-generic-c.webp"], ["Miss Moon", "الفعاليات", "../assets/supervision/model-14c.webp"], ["Djalil Dz", "الفعاليات", "../assets/supervision/model-generic-c.webp"], ["Mr Ameer", "الاعلام", "../assets/supervision/model-generic-c.webp"], ["Ma Jouda", "الاعلام", "../assets/supervision/model-generic-c.webp"]]}, {"t": "أفضل قائد فرقة", "d": "أفضل قائد فرقة قيادةً وتنظيماً وتعاملاً", "n": [["Colonel Dz", "[FBI]", "../assets/supervision/model-12c.webp"], ["General Jawad", "[SOF]", "../assets/supervision/model-17c.webp"], ["Siir Wiliam", "[SWAT]", "../assets/supervision/model-21c.webp"], ["Sir Mady", "[FTO]", "../assets/supervision/model-20c.webp"], ["Sir Dracula", "[PPU]", "../assets/supervision/model-03c.webp"], ["Karrar Terry", "اختبارات الشارة", "../assets/supervision/model-06c.webp"]]}, {"t": "أفضل نائب", "d": "أفضل نائب كان سنداً لقائده وفرقته", "n": [["Abu Kayan", "CMA", "../assets/supervision/model-21c.webp"], ["Fouad Lam", "[FBI]", "../assets/supervision/model-08c.webp"], ["Dark Harber", "[SOF]", "../assets/supervision/model-04c.webp"], ["General Nmr", "[SOF]", "../assets/supervision/model-19c.webp"], ["Mr Bmw", "[SWAT]", "../assets/supervision/model-17c.webp"], ["General Omar", "[FTO]", "../assets/supervision/model-05c.webp"], ["Sir Gekr", "[FTO]", "../assets/supervision/model-generic-c.webp"], ["Moutaz Madboly", "[FTO]", "../assets/supervision/model-generic-c.webp"], ["Abdullah Basra", "[FTO]", "../assets/supervision/model-04c.webp"], ["Mr Asef", "[PPU]", "../assets/supervision/model-16c.webp"], ["Im Zahra", "[PPU]", "../assets/supervision/model-09c.webp"], ["Yousif Albadri", "اختبارات الشارة", "../assets/supervision/model-generic-c.webp"], ["Ms Sandra", "اختبارات الشارة", "../assets/supervision/model-01c.webp"], ["Abbas Neser", "اختبارات الشارة", "../assets/supervision/model-07c.webp"], ["My Ali", "اختبارات الشارة", "../assets/supervision/model-03c.webp"]]}];
 const $=s=>document.querySelector(s);
-const state=JSON.parse(localStorage.getItem("glVoteExact")||"{}");
-const save=()=>localStorage.setItem("glVoteExact",JSON.stringify(state));
+let state={};try{state=JSON.parse(localStorage.getItem("glVoteExact")||"{}")||{}}catch(e){state={}} if(typeof state!=="object"||Array.isArray(state))state={}; if(!state.votes||typeof state.votes!=="object")state.votes={};
+const save=()=>{try{localStorage.setItem("glVoteExact",JSON.stringify(state));return true}catch(e){return false}};
 const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),3400)};
 const initials=n=>n.replace(/[^A-Za-z\u0600-\u06FF ]/g,"").trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase()||"★";
 
@@ -354,16 +359,16 @@ CATS.forEach((c,i)=>{
  <div class="confirmrow"><button class="confirm" id="cf${i}" disabled>اختر مترشحاً أولاً</button></div>`;
  const track=sec.querySelector(".grid");let sel=null;
  c.n.forEach(([name,team,img],j)=>{
-  const b=document.createElement("button");b.className="card";b.type="button";
+  const b=document.createElement("button");b.className="card";b.type="button";b.setAttribute("aria-pressed","false");b.setAttribute("aria-label","اختر "+name);
   b.innerHTML=`<span class="check">✓</span><div class="aw">POLICE GLENDALE<b>AWARDS 2026</b></div>
   <div class="frame"><span class="spark" style="top:4%;right:8%">✦</span><span class="spark" style="bottom:4%;left:8%">✦</span><img src="${img}" alt="${name}" loading="lazy" style="width:100%;height:100%;object-fit:cover;object-position:center 6%;display:block"></div>
   <div class="name">${name}</div><div class="rank">— ${team} —</div>
   <div class="incat">في فئة ${c.t}</div>
   <div class="cfoot"><img src="../assets/logo/glendale-naf-logo-256.webp" alt="">Police Glendale NAF</div>`;
   b.onclick=()=>{
-   track.querySelectorAll(".card").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");sel=name;
+   track.querySelectorAll(".card").forEach(x=>{x.classList.remove("sel");x.setAttribute("aria-pressed","false")});b.classList.add("sel");b.setAttribute("aria-pressed","true");sel=name;
    const cf=$("#cf"+i);cf.disabled=false;cf.classList.add("ready");cf.textContent="تأكيد التصويت";};
-  track.appendChild(b);
+  const im=b.querySelector(".frame img");im.onerror=()=>{im.style.display="none"};track.appendChild(b);
  });
 
  const stepW=()=>{const cd=track.querySelector(".card");return cd?cd.offsetWidth+14:300};
@@ -377,12 +382,12 @@ CATS.forEach((c,i)=>{
   $("#mName").textContent=sel;$("#mInit").textContent=initials(sel);
   $("#modal").classList.add("open");document.body.style.overflow="hidden";
   $("#mNo").onclick=closeModal;
-  $("#mYes").onclick=async()=>{
+  let voting=false;$("#mYes").onclick=async()=>{if(voting)return;voting=true;$("#mYes").disabled=true;
    closeModal();
    const cf=$("#cf"+i);cf.disabled=true;cf.textContent="جارٍ الإرسال…";
    const ok=await guardVote(i);
-   if(!ok){cf.disabled=false;cf.textContent="تأكيد التصويت";toast("سبق أن صوّتَّ في هذه الفئة من هذا الجهاز");return}
-   state.votes=state.votes||{};state.votes[i]=sel;save();lockCat(i);
+   if(!ok){voting=false;$("#mYes").disabled=false;cf.disabled=false;cf.textContent="تأكيد التصويت";toast("سبق أن صوّتَّ في هذه الفئة من هذا الجهاز");return}
+   state.votes[i]=sel;if(!save()){delete state.votes[i];voting=false;$("#mYes").disabled=false;cf.disabled=false;cf.textContent="تأكيد التصويت";toast("تعذّر حفظ الصوت على هذا الجهاز");return}lockCat(i);
    toast("تم تسجيل صوتك في: "+c.t);
    const next=CATS.findIndex((_,j)=>!(state.votes&&state.votes[j]));
    if(next>=0)setTimeout(()=>document.getElementById("cat"+next).scrollIntoView({behavior:"smooth"}),650);
@@ -396,7 +401,7 @@ $("#modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()})
 function lockCat(i){
  const sec=document.getElementById("cat"+i);sec.classList.add("locked");
  const cf=$("#cf"+i);cf.disabled=true;
- sec.querySelectorAll(".card").forEach(b=>{if(b.querySelector(".name").textContent===state.votes[i])b.classList.add("sel")});
+ sec.querySelectorAll(".card").forEach(b=>{const on=b.querySelector(".name").textContent===state.votes[i];b.classList.toggle("sel",on);b.setAttribute("aria-pressed",on);b.disabled=true});
  document.getElementById("q"+i).classList.add("done");
  const done=Object.keys(state.votes||{}).length;
  $("#doneN").textContent=done;$("#fill").style.width=(done/3*100)+"%";
@@ -407,7 +412,7 @@ Object.keys(state.votes||{}).forEach(i=>lockCat(+i));
 const io=new IntersectionObserver(es=>es.forEach(e=>{
  if(e.isIntersecting){quick.querySelectorAll("a").forEach(a=>a.classList.remove("cur"));
   const q=document.getElementById("q"+e.target.id.slice(3));q.classList.add("cur");
-  q.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"})}
+  quick.scrollTo({left:q.offsetLeft-quick.clientWidth/2+q.clientWidth/2,behavior:"smooth"})}
 }),{rootMargin:"-40% 0px -50% 0px"});
 document.querySelectorAll(".cat").forEach(s=>io.observe(s));
 
@@ -416,8 +421,6 @@ $("#burger").onclick=()=>{drawer.classList.add("open");document.body.style.overf
 const closeDrawer=()=>{drawer.classList.remove("open");document.body.style.overflow=""};
 $("#drawerClose").onclick=closeDrawer;
 drawer.querySelectorAll("a").forEach(a=>a.addEventListener("click",closeDrawer));
-$("#langBtn2").onclick=e=>{e.preventDefault();closeDrawer();toast("النسخة الفرنسية قريباً")};
-$("#langBtn").onclick=e=>{e.preventDefault();toast("النسخة الفرنسية قريباً")};
 
 /* Echorouk-style guard: one cookie + encrypted device/connection fingerprint, no account */
 async function fingerprint(){
@@ -439,28 +442,34 @@ async function guardVote(i){
  const key="glv_"+i, seen=getCookie(key)||localStorage.getItem(key)||"";
  if(seen)return false;
  document.cookie=key+"="+fp.slice(0,32)+";max-age="+(30*86400)+";path=/;SameSite=Lax";
- localStorage.setItem(key,fp);state.fp=fp;save();return true;
+ try{localStorage.setItem(key,fp)}catch(e){}state.fp=fp;save();return true;
 }
 
 /* countdown */
-let end=+localStorage.getItem("glVoteEnd")||0;
-if(!end||end<Date.now()){end=Date.now()+7*864e5;localStorage.setItem("glVoteEnd",end)}
+const end=Date.parse("2026-12-28T23:59:59+01:00");
 let skew=0;
-fetch(location.href,{method:"HEAD"}).then(r=>{const d=r.headers.get("date");if(d)skew=Date.parse(d)-Date.now()}).catch(()=>{});
+if(location.protocol.startsWith("http"))fetch(location.href,{method:"HEAD"}).then(r=>{const d=r.headers.get("date");if(d)skew=Date.parse(d)-Date.now()}).catch(()=>{});
 setInterval(()=>{
  let s=Math.max(0,Math.floor((end-(Date.now()+skew))/1000));
- cd.textContent=String(Math.floor(s/86400)).padStart(2,"0");
- ch.textContent=String(Math.floor(s%86400/3600)).padStart(2,"0");
- cm.textContent=String(Math.floor(s%3600/60)).padStart(2,"0");
- cs.textContent=String(s%60).padStart(2,"0");
+ $("#cd").textContent=String(Math.floor(s/86400)).padStart(2,"0");
+ $("#ch").textContent=String(Math.floor(s%86400/3600)).padStart(2,"0");
+ $("#cm").textContent=String(Math.floor(s%3600/60)).padStart(2,"0");
+ $("#cs").textContent=String(s%60).padStart(2,"0");
 },500);
 
 
-$("#copyLink").onclick=()=>navigator.clipboard.writeText(location.href).then(()=>toast("نُسخ الرابط"));
 $("#topBtn").onclick=()=>scrollTo({top:0,behavior:"smooth"});
+addEventListener("scroll",()=>$("#topBtn").classList.toggle("show",scrollY>700),{passive:true});
+const applyTheme=t=>{document.documentElement.dataset.theme=t;try{localStorage.setItem("glVoteTheme",t)}catch(e){}};
+applyTheme(localStorage.getItem("glVoteTheme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"));
+const flipTheme=()=>applyTheme(document.documentElement.dataset.theme==="light"?"dark":"light");
+$("#themeBtn").onclick=flipTheme;$("#themeBtn2").onclick=()=>{flipTheme();closeDrawer()};
+$("#shareBtn").onclick=async()=>{const data={title:document.title,text:"صوّت في جوائز Police Glendale 2026",url:location.href};try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(location.href);toast("نُسخ رابط التصويت")}}catch(e){}};
+$("#dlgClose").onclick=()=>$("#dlg").close();
+addEventListener("keydown",e=>{if(e.key==="Escape"){closeModal();closeDrawer()}});
 const dlg=$("#dlg");
-$("#protect").onclick=e=>{e.preventDefault();dlgT.textContent="كيف نحمي التصويت";dlgB.textContent="صوت واحد لكل مفتاح مرور على جهازك، بلا حساب وبلا رمز. بصدق: حذف مفتاح المرور أو استعمال هاتف ثانٍ يعني هوية جديدة، فلا ندّعي ضماناً مطلقاً لشخص واحد. لا نتائج حية، وتُفحص الأصوات قبل إعلان النتيجة.";dlg.showModal()};
-$("#privacy").onclick=e=>{e.preventDefault();dlgT.textContent="الخصوصية";dlgB.textContent="لا نجمع اسمك ولا بريدك ولا رقم هاتفك. يبقى مفتاح المرور على جهازك، ولا يصلنا منه إلا معرّف مشفّر لمنع التكرار.";dlg.showModal()};
+$("#protect").onclick=e=>{e.preventDefault();dlgT.textContent="كيف نحمي التصويت";dlgB.textContent="صوت واحد في كل فئة من هذا المتصفح: ملف تعريف واحد وبصمة مشفّرة للجهاز والاتصال، بلا حساب وبلا رمز. بصدق: تغيير المتصفح أو مسح البيانات أو هاتف ثانٍ قد يسمح بصوت جديد، فلا ندّعي ضماناً مطلقاً. لا نتائج حية قبل الإعلان.";dlg.showModal()};
+$("#privacy").onclick=e=>{e.preventDefault();dlgT.textContent="الخصوصية";dlgB.textContent="لا نجمع اسمك ولا بريدك ولا رقم هاتفك. يبقى ملف التعريف والبصمة المشفّرة على جهازك في هذه النسخة التجريبية لمنع التكرار.";dlg.showModal()};
 </script>
 </body>
 </html>
