@@ -8,6 +8,7 @@
 <link rel="icon" href="../assets/logo/glendale-naf-logo-256.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="announce.css">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--gold:#d4af37;--gold2:#f6dc8a;--gold3:#9a7b1e;--bg:#030b1e;--line:#2b4f8f;--mut:#c7d2e8;--green:#35d465;--serif:Amiri,"Times New Roman",serif}
@@ -260,12 +261,12 @@ html[data-theme=light] .hero{background:radial-gradient(760px 340px at 50% -80px
 <header><div class="wrap bar">
  <a class="brand" href="#"><img src="../assets/logo/glendale-naf-logo-256.webp" alt=""><span><b>POLICE GLENDALE</b><small>NAF AWARDS</small></span></a>
  <nav class="topnav">
-  <a href="../">الرئيسية</a><a href="#about">عن الجوائز</a><a href="#cats">الفئات</a><a href="#cats">المترشحون</a><a href="#how">كيف أصوّت</a>
+  <a href="../">الرئيسية</a><a href="#about">عن الجوائز</a><a href="#cats">الفئات</a><a href="#cats">المترشحون</a><a href="#how">كيف أصوّت</a><a href="#prize">الجائزة</a><a href="#ceremony">الإعلان</a>
   <button class="lang" id="themeBtn" type="button" aria-label="الوضع الفاتح والداكن">☀</button><a class="vote-now" href="#cats">صوّت الآن</a>
  </nav>
  <button class="burger" id="burger" aria-label="القائمة">☰</button>
 </div></header>
-<div id="drawer" role="dialog" aria-modal="true"><div class="dhead"><img src="../assets/logo/glendale-naf-logo-256.webp" alt=""><button id="drawerClose" aria-label="إغلاق">×</button></div><nav><a href="../">الرئيسية</a><a href="#about">عن الجوائز</a><a href="#cats">الفئات</a><a href="#cats">المترشحون</a><a href="#how">كيف أصوّت</a></nav><button class="dlang" id="themeBtn2" type="button">الوضع الفاتح / الداكن</button><a class="dvote" href="#cats">صوّت الآن</a></div>
+<div id="drawer" role="dialog" aria-modal="true"><div class="dhead"><img src="../assets/logo/glendale-naf-logo-256.webp" alt=""><button id="drawerClose" aria-label="إغلاق">×</button></div><nav><a href="../">الرئيسية</a><a href="#about">عن الجوائز</a><a href="#cats">الفئات</a><a href="#cats">المترشحون</a><a href="#how">كيف أصوّت</a><a href="#prize">الجائزة</a><a href="#ceremony">الإعلان</a></nav><button class="dlang" id="themeBtn2" type="button">الوضع الفاتح / الداكن</button><a class="dvote" href="#cats">صوّت الآن</a></div>
 
 <section class="hero">
  <img class="logo" src="../assets/logo/glendale-naf-logo-512.webp" alt="Police Glendale NAF">
@@ -279,6 +280,7 @@ html[data-theme=light] .hero{background:radial-gradient(760px 340px at 50% -80px
   <div><b id="cm">00</b><span>دقيقة</span></div>
   <div><b id="cs">00</b><span>ثانية</span></div>
  </div>
+ <div style="margin-top:14px"><span id="voteStateBadge"></span></div>
 </section>
 
 <div id="stickybar"><div class="inner">
@@ -290,6 +292,92 @@ html[data-theme=light] .hero{background:radial-gradient(760px 340px at 50% -80px
 </div></div>
 
 <main id="cats"></main>
+
+
+<div id="announce"><div class="a-wrap">
+
+<section class="a-sec" id="prize" aria-label="جائزة السيارة ومواصفاتها">
+ <p class="a-kicker">جائزة الفائز بالتصويت</p>
+ <h2>السيارة من نصيب <span id="carName">الفائز الأول</span></h2>
+ <p class="a-sub" id="prizeSub">صوّت لأفضل رتبة إشراف تعاملاً، والفائز يحصل على السيارة التالية داخل اللعبة.</p>
+ <p class="demo-banner" id="prizeDemoBadge" hidden>⚠ وضع توضيحي: الأرقام والاسم أمثلة للعرض فقط وليست مواصفات السيارة الفعلية.</p>
+ <div class="a-card">
+  <div class="prize-stage" id="prizeStage">
+   <img class="photo" id="carPhoto" alt="">
+   <div class="schematic" aria-hidden="true">
+    <svg viewBox="0 0 640 240" fill="none" stroke="#c9a227" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+     <path d="M28 168 L70 160 L128 150 L196 96 Q210 84 238 82 L398 80 Q432 80 462 104 L512 142 L588 152 Q612 156 614 172 L612 186 L540 188"/>
+     <path d="M28 168 L30 188 L104 188"/>
+     <path d="M196 188 L452 188"/>
+     <path d="M214 150 L246 100 L322 98 L322 150 Z M338 98 L398 98 Q424 98 446 118 L474 150 L338 150 Z" stroke="#3b82f6"/>
+     <path d="M70 160 L128 150 L196 150 L512 142" stroke="#3b82f6" stroke-width="2"/>
+     <circle cx="150" cy="188" r="34"/><circle cx="150" cy="188" r="15" stroke="#3b82f6"/>
+     <circle cx="496" cy="188" r="34"/><circle cx="496" cy="188" r="15" stroke="#3b82f6"/>
+     <path d="M104 188 A46 46 0 0 1 196 188 M450 188 A46 46 0 0 1 542 188"/>
+     <path d="M52 168 L84 164 M556 164 L596 168" stroke="#e8c766"/>
+    </svg>
+   </div>
+   <p class="slot-note">رسم تخطيطي — صورة السيارة الفعلية تُضاف هنا بيد المالك</p>
+  </div>
+  <div class="specs" id="specs"></div>
+  <p class="a-note" id="prizeNote">المواصفات تُعلن كما هي داخل اللعبة عند اعتماد الجائزة، دون أي تعديل أو مبالغة.</p>
+ </div>
+</section>
+
+<section class="a-sec" id="ceremony" aria-label="مراسم إعلان النتيجة — معاينة تجريبية">
+ <p class="a-kicker">إعلان النتيجة</p>
+ <h2>مراسم منصة التتويج</h2>
+ <p class="demo-banner">نسخة تجريبية للمعاينة فقط — مرشحون وأصوات وهميون، لا نتيجة حقيقية</p>
+ <div class="a-card">
+  <span class="badge warn">معاينة مراسم</span>
+  <p class="a-note" id="ceremonyNote" style="border:0;margin-top:10px;padding-top:0"></p>
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+  <section id="podiumBox" aria-label="منصة التتويج"></section>
+  <p class="sr-only" id="ceremonyLive" aria-live="polite"></p>
+  <div class="a-row">
+   <button class="a-btn gold" id="btnCeremonyStart" type="button">ابدأ مراسم الإعلان</button>
+   <button class="a-btn" id="btnCeremonyNext" type="button">الكشف التالي</button>
+   <button class="a-btn" id="btnCeremonySkip" type="button">تخطَّ المراسم</button>
+   <button class="a-btn" id="btnCeremonyReplay" type="button">إعادة المراسم</button>
+   <button class="a-btn gold" id="btnWinnerCard" type="button" disabled>بطاقة الفائز (تجريبية)</button>
+  </div>
+  <section id="fullResults" aria-label="النتيجة الكاملة التجريبية"></section>
+ </div>
+</section>
+
+<section class="a-sec" id="shareCard" aria-label="بطاقة المشاركة">
+ <p class="a-kicker">شارك صوتك</p>
+ <h2>بطاقة «صوّتتُ»</h2>
+ <p class="a-sub">بطاقة مصوّرة جاهزة للمشاركة أو التنزيل — تُرسم على جهازك مباشرة، بلا رفع وبلا حساب.</p>
+ <div class="a-card">
+  <div class="a-row" style="margin-top:0">
+   <button class="a-btn" id="btnVotedCard" type="button">بطاقة صوّتتُ</button>
+   <button class="a-btn" id="btnOgCard" type="button">بطاقة دعوة OG</button>
+   <button class="a-btn gold" id="btnShareCard" type="button" disabled>مشاركة / تنزيل البطاقة</button>
+  </div>
+  <canvas class="card-preview" id="cardPreview" width="1080" height="1350" hidden aria-label="معاينة البطاقة"></canvas>
+  <p class="a-status" id="cardStatus" role="status"></p>
+ </div>
+</section>
+
+<section class="a-sec" id="discord" aria-label="قوالب إعلان ديسكورد">
+ <p class="a-kicker">للإدارة</p>
+ <h2>قوالب إعلان ديسكورد</h2>
+ <p class="a-sub">قوالب جاهزة للنسخ بضغطة واحدة. استبدل كل عنصر نائب <b>{{...}}</b> قبل النشر، ولا تنشر رابط التجريبي في إعلان حقيقي.</p>
+ <div class="a-card">
+  <div class="discord-list">
+   <div class="discord-item"><div><b>إطلاق التصويت</b><small>لحظة فتح التصويت</small></div><button class="a-btn" type="button" data-discord="01-launch.txt">نسخ</button></div>
+   <div class="discord-item"><div><b>تذكير قبل 48 ساعة</b><small>قبل الإغلاق بيومين</small></div><button class="a-btn" type="button" data-discord="02-reminder-48h.txt">نسخ</button></div>
+   <div class="discord-item"><div><b>تذكير الساعات الأخيرة</b><small>صباح يوم الإغلاق</small></div><button class="a-btn" type="button" data-discord="03-reminder-last-hours.txt">نسخ</button></div>
+   <div class="discord-item"><div><b>إغلاق + بصمة الفرز</b><small>فور الإغلاق واكتمال الفرز المقفل</small></div><button class="a-btn" type="button" data-discord="04-closing-fingerprint.txt">نسخ</button></div>
+   <div class="discord-item"><div><b>شرح البصمة / مفتاح المرور</b><small>مع الإطلاق أو عند أول شكاوى</small></div><button class="a-btn" type="button" data-discord="05-passkey-help.txt">نسخ</button></div>
+   <div class="discord-item"><div><b>إعلان الفائز والمنصة</b><small>موعد الإعلان بعد الفرز</small></div><button class="a-btn" type="button" data-discord="06-results-announcement.txt">نسخ</button></div>
+  </div>
+  <p class="a-status" id="discordStatus" role="status"></p>
+ </div>
+</section>
+
+</div></div>
 
 <section class="wrap how" id="how">
  <h2>كيف أصوّت؟</h2>
@@ -308,7 +396,7 @@ html[data-theme=light] .hero{background:radial-gradient(760px 340px at 50% -80px
    <p>جوائز Police Glendale NAF السنوية — اختيار الجمهور لأفضل رتب الإشراف وقادة الفرق والضباط تعاملاً وأداءً.</p>
   </div>
   <div><h4>روابط سريعة</h4><ul>
-   <li><a href="../">الرئيسية</a></li><li><a href="#cats">الفئات</a></li><li><a href="#cats">المترشحون</a></li><li><a href="#how">كيف أصوّت</a></li>
+   <li><a href="../">الرئيسية</a></li><li><a href="#cats">الفئات</a></li><li><a href="#cats">المترشحون</a></li><li><a href="#how">كيف أصوّت</a></li><li><a href="#prize">الجائزة</a></li><li><a href="#ceremony">الإعلان</a></li>
   </ul></div>
   <div><h4>الحماية والخصوصية</h4><ul>
    <li><a href="#" id="protect">كيف نحمي التصويت</a></li>
@@ -316,7 +404,7 @@ html[data-theme=light] .hero{background:radial-gradient(760px 340px at 50% -80px
    <li><a href="../">الموقع الرئيسي</a></li>
   </ul></div>
  </div>
- <div class="rights">© 2026 Police Glendale NAF — موقع معجبين غير رسمي<br>
+ <div class="rights">© 2026 Police Glendale NAF<br>
  نستعمل ملف تعريف واحداً في متصفحك وبصمة مشفّرة لجهازك واتصالك لمنع التصويت المكرر، ولا نجمع اسمك أو بريدك.</div>
 </div></footer>
 
@@ -471,5 +559,7 @@ const dlg=$("#dlg");
 $("#protect").onclick=e=>{e.preventDefault();dlgT.textContent="كيف نحمي التصويت";dlgB.textContent="صوت واحد في كل فئة من هذا المتصفح: ملف تعريف واحد وبصمة مشفّرة للجهاز والاتصال، بلا حساب وبلا رمز. بصدق: تغيير المتصفح أو مسح البيانات أو هاتف ثانٍ قد يسمح بصوت جديد، فلا ندّعي ضماناً مطلقاً. لا نتائج حية قبل الإعلان.";dlg.showModal()};
 $("#privacy").onclick=e=>{e.preventDefault();dlgT.textContent="الخصوصية";dlgB.textContent="لا نجمع اسمك ولا بريدك ولا رقم هاتفك. يبقى ملف التعريف والبصمة المشفّرة على جهازك في هذه النسخة التجريبية لمنع التكرار.";dlg.showModal()};
 </script>
+<script src="cards.js"></script>
+<script type="module" src="announce.js"></script>
 </body>
 </html>
