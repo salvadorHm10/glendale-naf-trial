@@ -34078,6 +34078,12 @@ html.naf-ios body .table-wrap:not(.sticky-names-enabled) table th.sticky-name-co
 html.naf-ios body .table-wrap:not(.sticky-names-enabled) table td.sticky-name-col{
   position:static !important;box-shadow:none !important}
 </style>
+<style id="ios-input-zoom-v1">
+/* iOS Safari auto-zooms on focus when input font-size < 16px, breaking
+   table layout on iPhone. Force 16px on iOS inputs/selects only. */
+html.naf-ios body input,html.naf-ios body select,html.naf-ios body textarea{
+  font-size:16px !important}
+</style>
 </body>
 
 
