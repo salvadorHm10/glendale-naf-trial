@@ -3,7 +3,7 @@
 // + قوالب ديسكورد (discord). إضافي فقط: لا يمس منطق التصويت القائم ولا يغيّر
 // أي قيمة مسجلة. كل بيانات النتيجة هنا وهمية موسومة؛ لا نتيجة حقيقية تُعرض.
 import { deriveVoteState, rankResults, createCeremony } from './vote-states.mjs';
-import { renderPodium, renderFullResults } from './podium.mjs';
+import { renderPodium, renderFullResults } from './podium.mjs?v=podium1';
 
 const $ = (s) => document.querySelector(s);
 const arNum = (n) => Number(n).toLocaleString('ar-EG');
@@ -95,16 +95,18 @@ $('#ceremonyNote').textContent =
   `معاينة مراسم الإعلان بمرشحين وأصوات وهميين (المجموع الوهمي ${arNum(ranked.totalVotes)}). ` +
   'النتيجة الحقيقية تُعلن بعد إغلاق التصويت واكتمال الفرز — لا أعداد حية قبلها.';
 function confetti() {
+  // قصاصات هادئة: أقراص ذهبية/فضية قليلة تنساب ببطء (طلب المالك: بلا حركة مثيرة للغثيان)
   const box = $('#confetti'); box.replaceChildren();
-  const colors = ['#d4af37', '#2f6bff', '#c7d0e0', '#f2d67c'];
-  for (let i = 0; i < 42; i++) {
+  const colors = ['#d4af37', '#f2d67c', '#c7d0e0', '#ffe9a3'];
+  for (let i = 0; i < 26; i++) {
     const p = document.createElement('i');
-    p.style.left = `${(i * 97) % 100}%`;
+    p.style.left = `${4 + ((i * 89) % 92)}%`;
     p.style.background = colors[i % colors.length];
-    p.style.animationDelay = `${(i % 12) * 90}ms`;
+    p.style.setProperty('--drift', `${((i % 5) - 2) * 14}px`);
+    p.style.animationDelay = `${(i % 10) * 160}ms`;
     box.append(p);
   }
-  setTimeout(() => box.replaceChildren(), 4200);
+  setTimeout(() => box.replaceChildren(), 5800);
 }
 const paint = (st) => {
   $('#ceremonyLive').textContent = renderPodium($('#podiumBox'), ranked, { revealedRanks: st.revealedRanks, demo: true });

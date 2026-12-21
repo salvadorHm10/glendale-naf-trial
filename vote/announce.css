@@ -50,27 +50,94 @@ html[data-theme=light] #announce{--a-bg2:#e2eaf8;--a-card:#ffffff;--a-card2:#f2f
   background:repeating-linear-gradient(45deg,#2563eb 0 10px,#3b82f6 10px 20px);transition:width 1s ease}
 #announce .spec-bar.pending>i{background:repeating-linear-gradient(45deg,rgba(147,167,207,.25) 0 10px,transparent 10px 20px);width:100%!important}
 #announce .a-note{margin-top:20px;color:var(--a-muted);font-size:14px;line-height:1.8;border-top:1px solid var(--a-line);padding-top:14px}
-/* ===== مراسم المنصة (states/podium) ===== */
-#announce .podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:20px 0;direction:rtl}
-#announce .podium-slot{flex:1 1 0;min-width:0;background:var(--a-card2);border:1px solid var(--a-line);
-  border-radius:16px 16px 8px 8px;padding:14px 8px;text-align:center;overflow-wrap:anywhere}
-#announce .podium-slot.rank-1{border-color:var(--a-gold);padding-top:34px;box-shadow:0 0 0 1px var(--a-gold),0 10px 30px rgba(0,0,0,.35)}
-#announce .podium-slot.rank-2{padding-top:22px}
-#announce .podium-slot.rank-3{padding-top:12px}
-#announce .podium-slot.is-hidden-rank{opacity:.75;border-style:dashed}
-#announce .podium-slot.is-revealed{animation:a-rise .7s ease both}
-#announce .podium-medal{display:block;font-size:36px;line-height:1.2}
-#announce .podium-rank-label{display:block;color:var(--a-muted);font-size:13px;font-weight:700}
+/* ===== مراسم المنصة الاحترافية: مسرح كشاف + قواعد معدنية + بطاقات فائزين ===== */
+#announce .podium{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:12px;
+  margin:26px 0 8px;padding:44px 10px 0;direction:rtl;overflow:hidden;border-radius:18px;
+  background:
+    radial-gradient(ellipse 72% 46% at 50% 0%,rgba(242,214,124,.20),transparent 70%),
+    radial-gradient(ellipse 90% 55% at 50% 108%,rgba(47,107,255,.28),transparent 70%),
+    linear-gradient(180deg,#07142e 0%,#0a1f45 58%,#050f28 100%);
+  border:1px solid var(--a-line)}
+html[data-theme=light] #announce .podium{background:
+    radial-gradient(ellipse 72% 46% at 50% 0%,rgba(212,175,55,.28),transparent 70%),
+    radial-gradient(ellipse 90% 55% at 50% 108%,rgba(47,107,255,.18),transparent 70%),
+    linear-gradient(180deg,#16294f 0%,#1d3560 58%,#101f3d 100%);color:#f2f5fb}
+/* كشافان: مخروط ضوء هادئ يتمايل ببطء شديد (بلا دوران يثير الغثيان) */
+#announce .podium-beam{position:absolute;top:-6%;width:46%;height:96%;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,233,163,.30),rgba(255,233,163,.05) 72%,transparent);
+  clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);filter:blur(6px);opacity:.75;
+  transform-origin:50% 0;animation:a-sway 11s ease-in-out infinite alternate}
+#announce .beam-start{inset-inline-start:2%}
+#announce .beam-end{inset-inline-end:2%;animation-delay:-5.5s}
+@keyframes a-sway{from{transform:rotate(-2.4deg)}to{transform:rotate(2.4deg)}}
+/* أرضية عاكسة أسفل القواعد */
+#announce .podium-floor{position:absolute;inset-inline:0;bottom:0;height:54px;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(242,214,124,.14));
+  border-top:1px solid rgba(242,214,124,.35)}
+#announce .podium-slot{position:relative;z-index:1;flex:1 1 0;min-width:0;max-width:250px;
+  display:flex;flex-direction:column;align-items:stretch;text-align:center;overflow-wrap:anywhere}
+#announce .podium-card{position:relative;border:1px solid var(--a-line);border-radius:16px;
+  padding:18px 8px 14px;background:linear-gradient(180deg,rgba(18,37,68,.92),rgba(10,31,69,.92));
+  color:#f2f5fb;box-shadow:0 14px 34px rgba(0,0,0,.45);overflow:hidden}
+#announce .podium-card::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,transparent 30%,rgba(255,233,163,.16) 48%,transparent 62%);
+  transform:translateX(120%)}
+#announce .podium-slot.is-revealed .podium-card{animation:a-rise .8s cubic-bezier(.2,.9,.3,1.15) both}
+#announce .podium-slot.is-revealed .podium-card::after{animation:a-shine 1.4s ease .35s both}
+@keyframes a-shine{to{transform:translateX(-120%)}}
+#announce .podium-slot.rank-1 .podium-card{border-color:var(--a-gold);padding-top:26px;
+  box-shadow:0 0 0 1px var(--a-gold),0 0 42px rgba(212,175,55,.45),0 18px 40px rgba(0,0,0,.5)}
+#announce .podium-slot.rank-2 .podium-card{border-color:#b9c6dc}
+#announce .podium-slot.rank-3 .podium-card{border-color:#c98a4b}
+#announce .podium-slot.is-hidden-rank .podium-card{border-style:dashed;opacity:.82}
+#announce .podium-crown{display:block;width:52px;height:auto;margin:0 auto 2px;color:var(--a-gold);
+  filter:drop-shadow(0 3px 8px rgba(212,175,55,.55))}
+#announce .podium-medallion{display:grid;place-items:center;width:46px;height:46px;margin:2px auto 6px;
+  border-radius:50%;font-size:22px;font-weight:900;color:#241a00;
+  background:radial-gradient(circle at 32% 28%,#fff3c4,#e9c85a 55%,#a87e1c);
+  border:2px solid #ffe9a3;box-shadow:0 6px 16px rgba(0,0,0,.45),inset 0 -3px 6px rgba(0,0,0,.25)}
+#announce .rank-2 .podium-medallion{background:radial-gradient(circle at 32% 28%,#ffffff,#c7d0e0 55%,#7d8aa5);border-color:#e8eef8}
+#announce .rank-3 .podium-medallion{background:radial-gradient(circle at 32% 28%,#ffd9ae,#c98a4b 55%,#7c4f22);border-color:#f0c08a;color:#2a1600}
+#announce .is-hidden-rank .podium-medallion{background:radial-gradient(circle at 32% 28%,#3a4f78,#22365e 60%,#16294f);color:#a9b8d4;border-color:#2a4470}
+#announce .podium-avatar{display:grid;place-items:center;width:76px;height:76px;margin:8px auto 4px;
+  border-radius:50%;overflow:hidden;border:3px solid var(--a-gold);
+  background:radial-gradient(circle at 50% 32%,#2f6bff,#0a1f45 78%);
+  box-shadow:0 8px 22px rgba(0,0,0,.5),0 0 0 4px rgba(212,175,55,.18)}
+#announce .rank-2 .podium-avatar{border-color:#c7d0e0}
+#announce .rank-3 .podium-avatar{border-color:#c98a4b}
+#announce .podium-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+#announce .podium-avatar.is-initial{font-size:32px;font-weight:900;color:#ffe9a3;font-family:Amiri,serif}
+#announce .rank-1 .podium-avatar{width:92px;height:92px}
+#announce .podium-rank-label{display:block;color:#a9b8d4;font-size:13px;font-weight:800;letter-spacing:.03em}
 #announce .rank-1 .podium-rank-label{color:var(--a-gold2)}
-#announce .podium-name{display:block;font-size:18px;margin:6px 0 2px}
-#announce .podium-meta{display:block;color:var(--a-muted);font-size:13px}
-#announce .podium-votes{display:block;font-weight:800;color:var(--a-gold2);margin-top:4px}
-#announce .podium-wait{display:block;color:var(--a-muted);margin-top:8px}
-#announce .podium-empty{text-align:center;color:var(--a-muted)}
-@keyframes a-rise{from{transform:translateY(26px);opacity:0}to{transform:none;opacity:1}}
-#announce .confetti{position:relative;height:0}
-#announce .confetti i{position:absolute;top:-10px;width:8px;height:14px;border-radius:2px;animation:a-fall 2.6s ease-in both}
-@keyframes a-fall{to{transform:translateY(240px) rotate(540deg);opacity:0}}
+#announce .podium-name{display:block;font-size:19px;margin:6px 0 2px;line-height:1.35}
+#announce .rank-1 .podium-name{font-size:22px;color:#ffe9a3}
+#announce .podium-meta{display:block;color:#a9b8d4;font-size:13px}
+#announce .podium-votes{display:inline-block;font-weight:900;color:#241a00;margin-top:8px;
+  background:linear-gradient(180deg,#ffe9a3,#e9c85a);border-radius:999px;padding:3px 14px;font-size:14px}
+#announce .rank-2 .podium-votes{background:linear-gradient(180deg,#ffffff,#c7d0e0)}
+#announce .rank-3 .podium-votes{background:linear-gradient(180deg,#ffd9ae,#d99a58)}
+#announce .podium-wait{display:block;color:#a9b8d4;margin-top:8px;font-weight:700}
+/* القاعدة المعدنية: ارتفاعات 3<2<1 ورقم كبير محفور */
+#announce .podium-pedestal{margin-top:10px;border-radius:10px 10px 0 0;display:grid;place-items:center;
+  border:1px solid rgba(242,214,124,.4);border-bottom:0;
+  background:linear-gradient(180deg,#8a6d1f,#5e4a12 55%,#3d2f0a);
+  box-shadow:inset 0 2px 0 rgba(255,233,163,.65),inset 0 -14px 22px rgba(0,0,0,.45)}
+#announce .rank-1 .podium-pedestal{height:104px}
+#announce .rank-2 .podium-pedestal{height:72px;background:linear-gradient(180deg,#7d8aa5,#525f78 55%,#333d52);border-color:rgba(199,208,224,.45)}
+#announce .rank-3 .podium-pedestal{height:50px;background:linear-gradient(180deg,#a06a34,#6f4720 55%,#472c12);border-color:rgba(201,138,75,.5)}
+#announce .podium-big-num{font-size:44px;font-weight:900;line-height:1;color:rgba(255,243,196,.92);
+  text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 18px rgba(242,214,124,.35);font-variant-numeric:tabular-nums}
+#announce .rank-2 .podium-big-num{font-size:36px;color:rgba(232,238,248,.92)}
+#announce .rank-3 .podium-big-num{font-size:30px;color:rgba(255,217,174,.92)}
+#announce .podium-empty{text-align:center;color:var(--a-muted);padding:18px}
+@keyframes a-rise{from{transform:translateY(34px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+/* قصاصات هادئة: أقراص ذهبية صغيرة تنساب ببطء، بلا دوران عنيف */
+#announce .confetti{position:relative;height:0;z-index:2}
+#announce .confetti i{position:absolute;top:-6px;width:7px;height:7px;border-radius:50%;
+  opacity:0;animation:a-drift 3.8s ease-out both}
+@keyframes a-drift{0%{transform:translate3d(0,0,0);opacity:0}12%{opacity:.95}
+  100%{transform:translate3d(var(--drift,0px),250px,0);opacity:0}}
 #announce .results-table{width:100%;border-collapse:collapse;margin-top:10px}
 #announce .results-table th,#announce .results-table td{border-bottom:1px solid var(--a-line);padding:9px 8px;text-align:start}
 #announce .results-table th{color:var(--a-muted)}
@@ -88,14 +155,26 @@ html[data-theme=light] #announce{--a-bg2:#e2eaf8;--a-card:#ffffff;--a-card2:#f2f
 #announce .discord-item b{font-size:15px}
 #announce .discord-item small{display:block;color:var(--a-muted);font-weight:600;margin-top:2px}
 @media(max-width:480px){
-  #announce .podium{gap:6px}
-  #announce .podium-slot{padding-inline:4px}
+  #announce .podium{gap:6px;padding:34px 6px 0}
+  #announce .podium-card{padding:14px 4px 12px}
   #announce .podium-name{font-size:15px}
-  #announce .podium-medal{font-size:28px}
+  #announce .rank-1 .podium-name{font-size:17px}
+  #announce .podium-avatar{width:58px;height:58px}
+  #announce .rank-1 .podium-avatar{width:70px;height:70px}
+  #announce .podium-medallion{width:38px;height:38px;font-size:18px}
+  #announce .podium-crown{width:42px}
+  #announce .rank-1 .podium-pedestal{height:84px}
+  #announce .rank-2 .podium-pedestal{height:60px}
+  #announce .rank-3 .podium-pedestal{height:42px}
+  #announce .podium-big-num{font-size:34px}
+  #announce .podium-votes{font-size:12px;padding:3px 8px;white-space:nowrap}
+  #announce .podium-meta{font-size:12px}
   #announce .a-card{padding:16px 12px}
 }
 @media(prefers-reduced-motion:reduce){
-  #announce .podium-slot.is-revealed{animation:none}
+  #announce .podium-slot.is-revealed .podium-card{animation:none}
+  #announce .podium-slot.is-revealed .podium-card::after{animation:none;display:none}
+  #announce .podium-beam{animation:none}
   #announce .confetti i{animation:none;display:none}
   #announce .spec-bar>i{transition:none}
 }
