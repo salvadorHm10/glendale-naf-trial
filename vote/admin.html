@@ -58,17 +58,21 @@ function remaining(){const ms=CLOSE-Date.now();if(ms<=0)return"انتهى";
  const d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60;
  return (d?d+" يوم و":"")+h+" ساعة و"+m+" دقيقة"}
 async function fetchBallots(){
- let docs=[],page="";
- do{const u="https://firestore.googleapis.com/v1/projects/glendale-naf-staging/databases/(default)/documents/vote2026_ballots?pageSize=300"+(page?"&pageToken="+encodeURIComponent(page):"");
+ let docs=[];
+ for(const coll of ["vote2026_ballots","vote2026_discord_ballots"]){
+ let page="";
+ do{const u="https://firestore.googleapis.com/v1/projects/glendale-naf-staging/databases/(default)/documents/"+coll+"?pageSize=300"+(page?"&pageToken="+encodeURIComponent(page):"");
   const rr=await fetch(u,{headers:{Authorization:"Bearer "+token}});
   if(!rr.ok)throw new Error("رفض الخادم قراءة الأعداد");
-  const jj=await rr.json();docs=docs.concat(jj.documents||[]);page=jj.nextPageToken||""}while(page);
+  const jj=await rr.json();docs=docs.concat(jj.documents||[]);page=jj.nextPageToken||""}while(page);}
  return docs}
 function render(docs){
  const counts=CATS.map(()=>({})),fps={},sus=[];
  for(const d of docs){const f=d.fields||{};
   const cat=f.cat&&f.cat.integerValue!==undefined?+f.cat.integerValue:-1;
-  const cand=(f.cand||{}).stringValue||"";const fp=(f.fp||{}).stringValue||"";
+  const cand=(f.cand||{}).stringValue||"";const fp=(f.fp||f.uid||{}).stringValue||"";
+  const susArr=((f.suspect||{}).arrayValue||{}).values||[];
+  if(susArr.length)sus.push({fp,reason:"إشارة اشتباه: "+susArr.map(v=>v.stringValue==="tz_mismatch"?"اختلاف منطقة زمنية":v.stringValue==="hosting_asn"?"شبكة استضافة/VPN محتملة":v.stringValue).join("، ")});
   const valid=CATS[cat]&&CATS[cat].n.some(n=>n[0]===cand);
   if(valid)counts[cat][cand]=(counts[cat][cand]||0)+1;
   else sus.push({fp,reason:"بطاقة لمرشح أو تصنيف غير معروف"});

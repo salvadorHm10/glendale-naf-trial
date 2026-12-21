@@ -283,6 +283,12 @@ html[data-theme=light] .hero{background:radial-gradient(760px 340px at 50% -80px
  <div class="awards">POLICE GLENDALE AWARDS 2026</div>
  <h1>صوّت الآن</h1>
  <p>اختر مترشحاً واحداً في كل فئة ثم اضغط <b>«تأكيد التصويت»</b></p>
+ <div id="discordBox" style="margin:16px auto 4px;max-width:560px">
+  <button class="shareBtn" id="discordBtn" type="button" style="min-height:48px;font-size:16px;padding:12px 26px">تسجيل الدخول بـDiscord</button>
+  <p style="font-size:14px;opacity:.9;margin-top:8px">موقع غير رسمي. نستخدم Discord فقط لضمان صوت واحد لكل حساب. لا نرى كلمة سرك ولا رسائلك.</p>
+  <p id="discordNote" role="status" style="font-size:14px;color:var(--gold2)"></p>
+  <a href="privacy.html" style="font-size:14px;text-decoration:underline">صفحة الخصوصية</a>
+ </div>
  <button class="shareBtn" id="shareBtn" type="button">روّج للموقع / شارك</button><div class="ends">ينتهي التصويت بعد</div>
  <div class="count" aria-label="العد التنازلي">
   <div><b id="cd">07</b><span>يوم</span></div>
@@ -534,9 +540,10 @@ CATS.forEach((c,i)=>{
   let voting=false;$("#mYes").onclick=async()=>{if(voting)return;voting=true;$("#mYes").disabled=true;
    closeModal();
    const cf=$("#cf"+i);cf.disabled=true;cf.textContent="جارٍ الإرسال…";
+   if(window.glDiscord&&glDiscord.required()&&!glDiscord.loggedIn()){voting=false;$("#mYes").disabled=false;cf.disabled=false;cf.textContent="تأكيد التصويت";toast("سجّل الدخول بـDiscord أولاً");document.getElementById("discordBox").scrollIntoView({behavior:"smooth"});return}
    const fpv=await guardVote(i);const ok=!!fpv;
    if(!ok){voting=false;$("#mYes").disabled=false;cf.disabled=false;cf.textContent="تأكيد التصويت";toast("سبق أن صوّتَّ في هذه الفئة من هذا الجهاز");return}
-   state.votes[i]=sel;if(!save()){delete state.votes[i];voting=false;$("#mYes").disabled=false;cf.disabled=false;cf.textContent="تأكيد التصويت";toast("تعذّر حفظ الصوت على هذا الجهاز");return}lockCat(i);
+   state.votes[i]=sel;if(!save()){delete state.votes[i];voting=false;$("#mYes").disabled=false;cf.disabled=false;cf.textContent="تأكيد التصويت";toast("تعذّر حفظ الصوت على هذا الجهاز");return}lockCat(i);submitBallot(i,sel,fpv);
    toast("تم تسجيل صوتك في: "+c.t);try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
    const next=CATS.findIndex((_,j)=>!(state.votes&&state.votes[j]));
    if(next>=0)setTimeout(()=>document.getElementById("cat"+next).scrollIntoView({behavior:"smooth"}),650);
@@ -609,7 +616,22 @@ async function postBallot(b){
  }catch(e){return false}
 }
 function queueBallot(b){try{const q=JSON.parse(localStorage.getItem("glVoteQueue")||"[]");q.push(b);localStorage.setItem("glVoteQueue",JSON.stringify(q))}catch(e){}}
-async function submitBallot(cat,cand,fp){const b={cat,cand,fp};if(!await postBallot(b))queueBallot(b)}
+async function submitBallot(cat,cand,fp){
+ if(window.glDiscord&&glDiscord.required()&&glDiscord.loggedIn()){
+  try{const idt=await glDiscord.idToken("AIzaSyCfHQA8ZVNKp3d2goXDAD6hprCE8HfDPUA");const uid=sessionStorage.getItem("glv_uid")||"";
+   const jwt=sessionStorage.getItem("glv_discord_jwt")||"";
+   let suspect=[];try{suspect=JSON.parse(atob(jwt.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).claims.suspect||[]}catch(e){}
+   const r=await fetch("https://firestore.googleapis.com/v1/projects/glendale-naf-staging/databases/(default)/documents:commit",
+    {method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+idt},
+     body:JSON.stringify({writes:[{update:{name:"projects/glendale-naf-staging/databases/(default)/documents/vote2026_discord_ballots/"+uid+"_"+cat,
+      fields:{cat:{integerValue:String(cat)},cand:{stringValue:cand},uid:{stringValue:uid},
+       suspect:{arrayValue:{values:suspect.map(x=>({stringValue:x}))}}}},
+      updateTransforms:[{fieldPath:"ts",setToServerValue:"REQUEST_TIME"}],
+      currentDocument:{exists:false}}]})});
+   if(r.ok||r.status===409)return;
+  }catch(e){}
+ }
+ const b={cat,cand,fp};if(!await postBallot(b))queueBallot(b)}
 (async()=>{try{const q=JSON.parse(localStorage.getItem("glVoteQueue")||"[]");if(!q.length)return;
  const left=[];for(const b of q){if(!await postBallot(b))left.push(b)}
  localStorage.setItem("glVoteQueue",JSON.stringify(left))}catch(e){}})();
@@ -677,6 +699,7 @@ const dlg=$("#dlg");
 $("#protect").onclick=e=>{e.preventDefault();dlgT.textContent="كيف نحمي التصويت";dlgB.textContent="صوت واحد في كل فئة من هذا المتصفح: ملف تعريف واحد وبصمة مشفّرة للجهاز والاتصال، بلا حساب وبلا رمز. بصدق: تغيير المتصفح أو مسح البيانات أو هاتف ثانٍ قد يسمح بصوت جديد، فلا ندّعي ضماناً مطلقاً. لا نتائج حية قبل الإعلان.";dlg.showModal()};
 $("#privacy").onclick=e=>{e.preventDefault();dlgT.textContent="الخصوصية";dlgB.textContent="لا نجمع اسمك ولا بريدك ولا رقم هاتفك. يُحفظ ملف تعريف على جهازك، وتُرسل بصمة مشفّرة لا تكشف هويتك لمنع التصويت المكرر. لا يطّلع على الأصوات إلا العقيد العام، ولا تُنشر أي أعداد قبل إعلان النتيجة.";dlg.showModal()};
 </script>
+<script src="discord.js?v=dc1"></script>
 <script src="cards.js"></script>
 <script type="module" src="announce.js?v=prize2"></script>
 </body>
