@@ -87,7 +87,7 @@ export function createCoronation(root, { data, demo = false, reduced = false, on
     goBtn.textContent = 'ابدأ المراسم'; playing = false;
   }
   function select(i) {
-    run++; catIdx = i;
+    run++; catIdx = i; buzzStop();
     tabBtns.forEach((b, k) => {
       b.className = 'a-btn' + (k === i ? ' gold' : '');
       b.setAttribute('aria-selected', k === i ? 'true' : 'false');
@@ -104,6 +104,14 @@ export function createCoronation(root, { data, demo = false, reduced = false, on
     o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d);
   }
   const roll = (s) => { for (let t = 0; t < s; t += 0.09) tone(90, 0.08, 'square', t, 0.02 + 0.08 * t / s); };
+  // اهتزاز هاتف حقيقي مع صوت كل كشف، متدرج: الثالث قصير، الثاني نبضتان، الأول أقوى.
+  // يحترم كتم الصوت وreduced motion؛ التخطي/الكتم/تبديل الفئة يوقف أي اهتزاز جارٍ.
+  const BUZZ = [[120, 60, 120, 60, 220], [70, 40, 70], [50]];
+  function buzz(i) {
+    if (mute || reduced) return;
+    try { navigator.vibrate?.(BUZZ[i]); } catch { /* جهاز بلا اهتزاز */ }
+  }
+  function buzzStop() { try { navigator.vibrate?.(0); } catch { /* تجاهل */ } }
 
   // قصاصات هادئة قليلة تنساب ببطء (بلا دوّار يثير الغثيان)
   const x = fx.getContext('2d'); let P = [], drawing = false;
@@ -151,6 +159,7 @@ export function createCoronation(root, { data, demo = false, reduced = false, on
     scale.append(s0, s1);
     hero.append(pctEl, votesEl, track, scale);
     hero.classList.add('on');
+    buzz(i);
     [523, 659, 784].forEach((f, k) => tone(f, 0.6, 'triangle', k * 0.12));
     burst(0.5, 0.38, i ? 40 : 120);
     if (!i) {
@@ -183,7 +192,7 @@ export function createCoronation(root, { data, demo = false, reduced = false, on
       el(doc, 'span', 'nm', w.name), el(doc, 'span', 'pc', fmt(pctOf(w), 1) + '%'));
   }
   function finish() {
-    run++; playing = false;
+    run++; playing = false; buzzStop();
     hero.classList.remove('on'); stage.className = 'coro lock'; cd.textContent = '';
     [2, 1, 0].forEach(fillWho);
     pod.querySelectorAll('.coro-col').forEach((c) => c.classList.add('in'));
@@ -214,6 +223,7 @@ export function createCoronation(root, { data, demo = false, reduced = false, on
   });
   sndBtn.addEventListener('click', () => {
     mute = !mute;
+    if (mute) buzzStop();
     sndBtn.textContent = mute ? 'الصوت: متوقف' : 'الصوت: يعمل';
     sndBtn.setAttribute('aria-pressed', mute ? 'true' : 'false');
   });

@@ -3,7 +3,7 @@
 // + قوالب ديسكورد (discord). إضافي فقط: لا يمس منطق التصويت القائم ولا يغيّر
 // أي قيمة مسجلة. كل بيانات النتيجة هنا وهمية موسومة؛ لا نتيجة حقيقية تُعرض.
 import { deriveVoteState, rankResults, createCeremony } from './vote-states.mjs';
-import { createCoronation, loadResults } from './coronation.js?v=coro1';
+import { createCoronation, loadResults } from './coronation.js?v=coro2';
 
 const $ = (s) => document.querySelector(s);
 const arNum = (n) => Number(n).toLocaleString('ar-EG');
