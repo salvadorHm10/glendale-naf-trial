@@ -3,7 +3,7 @@
 // + قوالب ديسكورد (discord). إضافي فقط: لا يمس منطق التصويت القائم ولا يغيّر
 // أي قيمة مسجلة. كل بيانات النتيجة هنا وهمية موسومة؛ لا نتيجة حقيقية تُعرض.
 import { deriveVoteState, rankResults, createCeremony } from './vote-states.mjs';
-import { renderPodium, renderFullResults } from './podium.mjs?v=podium1';
+import { createCoronation, loadResults } from './coronation.js?v=coro1';
 
 const $ = (s) => document.querySelector(s);
 const arNum = (n) => Number(n).toLocaleString('ar-EG');
@@ -81,53 +81,48 @@ if ('IntersectionObserver' in window) {
   specsBox.querySelectorAll('.spec-bar>i').forEach((el) => io.observe(el));
 } else specsBox.querySelectorAll('.spec-bar>i').forEach(fillBar);
 
-/* ===== مراسم المنصة — بيانات وهمية موسومة للمعاينة فقط ===== */
-const DEMO = [
-  { cid: 'demo-01', name: 'مرشح وهمي ١', rankLabel: 'CMA', teamAr: 'الفرقة الاستخبارتية', votes: 412 },
-  { cid: 'demo-02', name: 'مرشح وهمي ٢', rankLabel: 'H.SOF', teamAr: 'القوات الخاصة', votes: 305 },
-  { cid: 'demo-03', name: 'مرشح وهمي ٣', rankLabel: 'H.SWAT', teamAr: 'التدخل السريع', votes: 187 },
-  { cid: 'demo-04', name: 'مرشح وهمي ٤', rankLabel: 'H.FTO', teamAr: 'التدريب الميداني', votes: 140 },
-  { cid: 'demo-05', name: 'مرشح وهمي ٥', rankLabel: 'H.PPU', teamAr: 'حاملين الشارة', votes: 96 },
-  { cid: 'demo-06', name: 'مرشح وهمي ٦', rankLabel: 'MEDIA', teamAr: 'الاعلام', votes: 54 },
+/* ===== مراسم التتويج لكل فئة — وهمي موسوم في البروفة، وحقيقي بعد الكشف فقط ===== */
+const DEMO_CATS = [
+  { title: 'أفضل رتبة إشراف من حيث التعامل', total: 1194, winners: [
+    { name: 'مرشح وهمي ١', rankLabel: 'CMA', unit: 'الفرقة الاستخبارتية', photo: '../assets/supervision/model-22c.webp', votes: 412 },
+    { name: 'مرشح وهمي ٢', rankLabel: 'H.SOF', unit: 'القوات الخاصة', photo: '../assets/supervision/model-17c.webp', votes: 305 },
+    { name: 'مرشح وهمي ٣', rankLabel: 'H.SWAT', unit: 'التدخل السريع', photo: '../assets/supervision/model-16c.webp', votes: 187 } ] },
+  { title: 'أفضل قائد فرقة', total: 986, winners: [
+    { name: 'مرشح وهمي ٤', rankLabel: 'H.FBI', unit: 'الفرقة الاستخبارتية', photo: '../assets/supervision/model-12c.webp', votes: 358 },
+    { name: 'مرشح وهمي ٥', rankLabel: 'H.FTO', unit: 'التدريب الميداني', photo: '../assets/supervision/model-20c.webp', votes: 291 },
+    { name: 'مرشح وهمي ٦', rankLabel: 'H.PPU', unit: 'حاملين الشارة', photo: '../assets/supervision/model-03c.webp', votes: 164 } ] },
+  { title: 'أفضل نائب', total: 874, winners: [
+    { name: 'مرشح وهمي ٧', rankLabel: 'L.CMA', unit: 'الفرقة الاستخبارتية', photo: '../assets/supervision/model-21c.webp', votes: 322 },
+    { name: 'مرشح وهمي ٨', rankLabel: 'L.FBI', unit: 'الفرقة الاستخبارتية', photo: '../assets/supervision/model-08c.webp', votes: 256 },
+    { name: 'مرشح وهمي ٩', rankLabel: 'L.SWAT', unit: 'التدخل السريع', photo: '../assets/supervision/model-17c.webp', votes: 149 } ] },
 ];
-const ranked = rankResults(DEMO);
-$('#ceremonyNote').textContent =
-  `معاينة مراسم الإعلان بمرشحين وأصوات وهميين (المجموع الوهمي ${arNum(ranked.totalVotes)}). ` +
-  'النتيجة الحقيقية تُعلن بعد إغلاق التصويت واكتمال الفرز — لا أعداد حية قبلها.';
-function confetti() {
-  // قصاصات هادئة: أقراص ذهبية/فضية قليلة تنساب ببطء (طلب المالك: بلا حركة مثيرة للغثيان)
-  const box = $('#confetti'); box.replaceChildren();
-  const colors = ['#d4af37', '#f2d67c', '#c7d0e0', '#ffe9a3'];
-  for (let i = 0; i < 26; i++) {
-    const p = document.createElement('i');
-    p.style.left = `${4 + ((i * 89) % 92)}%`;
-    p.style.background = colors[i % colors.length];
-    p.style.setProperty('--drift', `${((i % 5) - 2) * 14}px`);
-    p.style.animationDelay = `${(i % 10) * 160}ms`;
+const REVEAL_AT = Date.parse('2026-12-29T21:00:00+01:00'); // نفس vote-config.json
+const rehearsal = params.get('rehearsal') === '1' || params.get('ceremony') === 'demo';
+let coro = null;
+async function initCoronation() {
+  const box = $('#coronationBox');
+  if (rehearsal) {
+    $('#ceremonyNote').textContent = 'بروفة مراسم بمرشحين وأصوات وهميين موسومين وصور شخصيات إشرافية للمعاينة فقط. النتيجة الحقيقية تُجلب وتُعلن بعد موعد الكشف — لا أسماء فائزين في كود الصفحة قبلها.';
+    coro = createCoronation(box, { data: { categories: DEMO_CATS }, demo: true, reduced,
+      onDone: () => { $('#btnWinnerCard').disabled = false; } });
+    if (params.get('ceremony') === 'done') coro?.finish();
+    return;
+  }
+  const real = await loadResults({ revealAt: REVEAL_AT }).catch(() => null);
+  if (real) {
+    $('#ceremonyNote').textContent = 'أُعلنت النتيجة. اختر الفئة وابدأ مراسمها.';
+    coro = createCoronation(box, { data: real, demo: false, reduced,
+      onDone: () => { $('#btnWinnerCard').disabled = false; } });
+  } else {
+    $('#ceremonyNote').textContent = 'المراسم تُفتح بعد إغلاق التصويت وموعد إعلان النتيجة. لا نتائج قبلها.';
+    box.replaceChildren();
+    const p = document.createElement('p'); p.className = 'a-note';
+    p.textContent = 'بانتظار إعلان النتيجة — مراسم كل فئة تُكشف هنا ٣ ثم ٢ ثم ١.';
     box.append(p);
   }
-  setTimeout(() => box.replaceChildren(), 5800);
 }
-const paint = (st) => {
-  $('#ceremonyLive').textContent = renderPodium($('#podiumBox'), ranked, { revealedRanks: st.revealedRanks, demo: true });
-  $('#btnCeremonyStart').disabled = st.phase !== 'idle';
-  $('#btnCeremonyNext').disabled = st.phase !== 'revealing';
-  $('#btnCeremonySkip').disabled = st.phase === 'done' || st.phase === 'empty';
-  $('#btnWinnerCard').disabled = st.phase !== 'done';
-  if (st.phase === 'done') {
-    renderFullResults($('#fullResults'), ranked, { demo: true });
-    $('#ceremonyLive').textContent = 'اكتمل الإعلان التجريبي. النتيجة الكاملة الوهمية معروضة أسفل المنصة.';
-    if (!reduced) confetti();
-  } else $('#fullResults').replaceChildren();
-};
-const ceremony = createCeremony({ rankResult: ranked, reducedMotion: reduced, stepMs: 1800, onStep: paint });
-paint(ceremony.getState());
-if (params.get('ceremony') === 'done') ceremony.skip(); // رابط مباشر للنتيجة النهائية للمعاينة
-$('#btnCeremonyStart').addEventListener('click', () => ceremony.start());
-$('#btnCeremonyNext').addEventListener('click', () => ceremony.next());
-$('#btnCeremonySkip').addEventListener('click', () => ceremony.skip());
-$('#btnCeremonyReplay').addEventListener('click', () => ceremony.replay());
-addEventListener('pagehide', () => ceremony.destroy());
+initCoronation();
+addEventListener('pagehide', () => coro?.destroy());
 
 /* ===== بطاقات Canvas: صوّتتُ / دعوة OG / الفائز (تجريبي موسوم) ===== */
 const CATS_AR = ['أفضل رتبة إشراف تعاملاً', 'أفضل قائد فرقة', 'أفضل نائب'];
@@ -141,8 +136,8 @@ async function showCard(kind) {
   const base = { category: CATS_AR[0], logo: '../assets/logo/glendale-naf-logo-512.webp', demo: true, urlLabel: 'Police Glendale NAF' };
   let canvas, filename;
   if (kind === 'winner') {
-    const w = ranked.ranked[0];
-    canvas = await api.renderWinnerCard({ ...base, name: w.name + ' (وهمي)', rank: w.rankLabel, teamAr: w.teamAr, votes: w.votes, percent: w.pct, totalVotes: ranked.totalVotes }, preview);
+    const w = DEMO_CATS[0].winners[0];
+    canvas = await api.renderWinnerCard({ ...base, name: w.name + ' (وهمي)', rank: w.rankLabel, teamAr: w.unit, votes: w.votes, percent: w.votes / DEMO_CATS[0].total * 100, totalVotes: DEMO_CATS[0].total }, preview);
     filename = 'glendale-winner-demo.png';
   } else if (kind === 'og') {
     canvas = await api.renderOgCard(base, preview);
