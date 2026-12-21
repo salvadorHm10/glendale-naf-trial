@@ -61,7 +61,7 @@ header{position:sticky;top:0;z-index:60;background:rgba(3,11,30,.96);backdrop-fi
 .topnav a:hover{color:var(--gold2)}
 .topnav .lang{border:1px solid #8a6d2f;border-radius:99px;padding:5px 14px}
 .topnav .vote-now{background:linear-gradient(180deg,#ffe9a3,#e9c85a 55%,#b98f22);color:#241a00;font-weight:700;border-radius:99px;padding:6px 18px;box-shadow:0 4px 18px rgba(212,175,55,.35)}
-@media(max-width:640px){.brand b{display:none}.brand small{display:none}.brand img{width:28px;height:28px}.bar{gap:6px}.wrap{padding:0 10px}.topnav{gap:4px;min-width:0}.topnav a{font-size:9.5px}.topnav .lang{padding:2px 5px}.topnav .vote-now{padding:3px 7px}}
+@media(max-width:640px){.brand b{display:none}.brand small{display:none}.wrap{padding:0 10px}}
 /* ===== hero ===== */
 .hero{position:relative;text-align:center;padding:46px 18px 30px;overflow:hidden;background:
  radial-gradient(760px 340px at 50% -80px,rgba(212,175,55,.36),transparent 65%),
@@ -181,6 +181,66 @@ dialog button{margin-top:18px;background:var(--gold);border:0;color:#241a00;font
 #inapp p{color:var(--mut);line-height:1.95;font-weight:600;max-width:440px;margin:auto}
 #inapp button{margin-top:22px;background:linear-gradient(180deg,#ffe9a3,#d4af37);border:0;color:#241a00;font-weight:900;font-size:17px;padding:15px 36px;border-radius:99px;cursor:pointer}
 @media(max-width:820px){.foot{grid-template-columns:1fr}.brand b{font-size:16px}}
+
+/* ===== phone: carousel + hamburger + big type (reference phone) / desktop: 4-grid + full bar ===== */
+.burger{display:none;background:none;border:0;color:var(--gold2);font-size:34px;line-height:1;cursor:pointer;padding:6px 4px}
+#drawer{position:fixed;inset:0;z-index:100;background:rgba(2,6,18,.98);display:none;flex-direction:column;padding:22px 26px}
+#drawer.open{display:flex}
+#drawer .dhead{display:flex;align-items:center;justify-content:space-between}
+#drawer .dhead img{width:54px;height:54px;object-fit:contain}
+#drawerClose{background:none;border:0;color:var(--gold2);font-size:36px;cursor:pointer;line-height:1}
+#drawer nav{margin-top:34px;display:flex;flex-direction:column}
+#drawer nav a{font-family:var(--serif);font-size:27px;color:#f5eedd;padding:17px 2px;border-bottom:1px solid #16305e}
+#drawer .dlang{align-self:flex-start;margin-top:28px;border:1.5px solid #8a6d2f;border-radius:99px;padding:10px 30px;font-family:var(--serif);font-size:20px}
+#drawer .dvote{margin-top:18px;background:linear-gradient(180deg,#ffe9a3,#e9c85a 55%,#b98f22);color:#241a00;font-family:var(--serif);font-weight:700;font-size:23px;text-align:center;border-radius:99px;padding:15px}
+.carwrap{position:relative;max-width:1180px;margin:auto}
+.arrow{display:none}
+.ccount{display:none}
+@media(max-width:820px){
+ .topnav{display:none}
+ .burger{display:block}
+ .bar{height:78px}
+ .brand img{width:58px;height:58px}
+ #stickybar{top:78px}
+ #stickybar .inner{padding:16px 14px 14px}
+ .prow .plabel{font-size:20px}
+ .track{flex-basis:38%;height:7px}
+ .quick{gap:12px;margin-top:16px}
+ .quick a{font-size:18px;padding:12px 24px;border-width:1.5px}
+ .hero{padding:38px 14px 26px}
+ .hero img.logo{width:96px;height:96px}
+ .awards{font-size:27px;letter-spacing:1px}
+ .hero h1{font-size:52px}
+ .hero p{font-size:17px;line-height:1.9}
+ .ends{font-size:21px;margin-top:24px}
+ .count{gap:9px}.count div{width:19vw;max-width:82px;padding:13px 2px 11px}
+ .count b{font-size:30px}.count span{font-size:15px}
+ .cat{padding:36px 0 34px;scroll-margin-top:210px}
+ .cathead{flex-direction:column;padding:0 16px;gap:0}
+ .cat h2{font-size:32px}
+ .cat .desc{font-size:19px;margin-top:4px}
+ .votedBadge{font-size:19px;padding:10px 30px;margin-top:16px;border-width:1.5px}
+ .ccount{display:block;position:absolute;top:-58px;left:16px;font-family:var(--serif);font-size:22px;color:#f0e4c4;font-variant-numeric:tabular-nums;z-index:2}
+ .grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding:22px 14vw 8px;margin-top:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .grid::-webkit-scrollbar{display:none}
+ .card{flex:0 0 72vw;max-width:340px;scroll-snap-align:center;aspect-ratio:.72;padding:20px 14px 16px;border-radius:20px}
+ .card .aw{font-size:11px}.card .aw b{font-size:15px}
+ .frame{width:58%;margin-top:16px}
+ .card .name{font-size:23px;margin-top:16px}
+ .card .rank{font-size:16px}
+ .card .incat{font-size:15px;margin-top:6px}
+ .card .cfoot{font-size:10px}
+ .card .check{width:40px;height:40px;font-size:22px;top:14px;left:14px}
+ .arrow{display:flex;position:absolute;top:46%;z-index:5;width:58px;height:58px;border-radius:50%;border:1.5px solid var(--gold);background:rgba(3,11,30,.55);color:var(--gold2);font-size:30px;align-items:center;justify-content:center;cursor:pointer}
+ .arrow.prev{right:8px}.arrow.next{left:8px}
+ .confirmrow{padding:0 16px;margin-top:20px}
+ .confirm{width:100%;font-size:20px;padding:16px 20px}
+ .how h2{font-size:34px}
+ .steps{grid-template-columns:1fr}
+ .step h3{font-size:19px}.step p{font-size:16px}
+ .foot .slogan{font-size:24px}.foot p,.foot a{font-size:16px}.foot h4{font-size:19px}
+ .rights{font-size:13.5px}
+}
 </style>
 </head>
 <body>
@@ -198,7 +258,9 @@ dialog button{margin-top:18px;background:var(--gold);border:0;color:#241a00;font
   <a href="../">الرئيسية</a><a href="#about">عن الجوائز</a><a href="#cats">الفئات</a><a href="#cats">المترشحون</a><a href="#how">كيف أصوّت</a>
   <a class="lang" href="#" id="langBtn">Français</a><a class="vote-now" href="#cats">صوّت الآن</a>
  </nav>
+ <button class="burger" id="burger" aria-label="القائمة">☰</button>
 </div></header>
+<div id="drawer" role="dialog" aria-modal="true"><div class="dhead"><img src="../assets/logo/glendale-naf-logo-256.webp" alt=""><button id="drawerClose" aria-label="إغلاق">×</button></div><nav><a href="../">الرئيسية</a><a href="#about">عن الجوائز</a><a href="#cats">الفئات</a><a href="#cats">المترشحون</a><a href="#how">كيف أصوّت</a></nav><a class="dlang" href="#" id="langBtn2">Français</a><a class="dvote" href="#cats">صوّت الآن</a></div>
 
 <section class="hero">
  <img class="logo" src="../assets/logo/glendale-naf-logo-512.webp" alt="Police Glendale NAF">
@@ -285,7 +347,10 @@ CATS.forEach((c,i)=>{
  const sec=document.createElement("section");sec.className="cat";sec.id="cat"+i;
  sec.innerHTML=`<div class="cathead"><div><h2>${c.t}</h2><p class="desc">${c.d}</p></div>
  <span class="votedBadge" id="vb${i}">✓ صوتك</span></div>
+ <div class="carwrap"><span class="ccount" id="cc${i}">${c.n.length} / 1</span>
+ <button class="arrow prev" id="ap${i}" aria-label="السابق">‹</button>
  <div class="grid" id="tr${i}"></div>
+ <button class="arrow next" id="an${i}" aria-label="التالي">›</button></div>
  <div class="confirmrow"><button class="confirm" id="cf${i}" disabled>اختر مترشحاً أولاً</button></div>`;
  const track=sec.querySelector(".grid");let sel=null;
  c.n.forEach(([name,team,img],j)=>{
@@ -300,6 +365,13 @@ CATS.forEach((c,i)=>{
    const cf=$("#cf"+i);cf.disabled=false;cf.classList.add("ready");cf.textContent="تأكيد التصويت";};
   track.appendChild(b);
  });
+
+ const stepW=()=>{const cd=track.querySelector(".card");return cd?cd.offsetWidth+14:300};
+ const updCount=()=>{const idx=Math.min(c.n.length,Math.max(1,Math.round(Math.abs(track.scrollLeft)/stepW())+1));
+  sec.querySelector(".ccount").textContent=c.n.length+" / "+idx};
+ track.addEventListener("scroll",()=>requestAnimationFrame(updCount),{passive:true});
+ sec.querySelector(".arrow.prev").onclick=()=>track.scrollBy({left:stepW(),behavior:"smooth"});
+ sec.querySelector(".arrow.next").onclick=()=>track.scrollBy({left:-stepW(),behavior:"smooth"});
  sec.querySelector(".confirm").onclick=()=>{
   if(!sel)return;
   $("#mName").textContent=sel;$("#mInit").textContent=initials(sel);
@@ -339,6 +411,12 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{
 }),{rootMargin:"-40% 0px -50% 0px"});
 document.querySelectorAll(".cat").forEach(s=>io.observe(s));
 
+const drawer=$("#drawer");
+$("#burger").onclick=()=>{drawer.classList.add("open");document.body.style.overflow="hidden"};
+const closeDrawer=()=>{drawer.classList.remove("open");document.body.style.overflow=""};
+$("#drawerClose").onclick=closeDrawer;
+drawer.querySelectorAll("a").forEach(a=>a.addEventListener("click",closeDrawer));
+$("#langBtn2").onclick=e=>{e.preventDefault();closeDrawer();toast("النسخة الفرنسية قريباً")};
 $("#langBtn").onclick=e=>{e.preventDefault();toast("النسخة الفرنسية قريباً")};
 
 /* Echorouk-style guard: one cookie + encrypted device/connection fingerprint, no account */
