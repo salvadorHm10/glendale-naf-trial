@@ -31,25 +31,19 @@ if (stateBadge) {
 
 /* ===== جائزة السيارة — يملؤها المالك بالقيم الفعلية؛ null = «بانتظار» بلا أرقام مخترعة ===== */
 const PRIZE = {
-  carName: null,   // اسم السيارة كما في اللعبة
-  imageUrl: null,  // صورة السيارة الفعلية؛ null يبقي الرسم التخطيطي الموسوم
-  subtitle: null,
-  note: null,
+  carName: 'ALBRECHT REPTILE ROADSTER', // اسم السيارة كما في اللعبة (لقطة المالك)
+  imageUrl: 'prize-car.webp',  // قصّ السيارة من لقطة المالك بلا أسماء/واجهة
+  subtitle: 'صوّت لأفضل رتبة إشراف تعاملاً، والفائز يحصل على هذه السيارة داخل اللعبة.',
+  note: 'المواصفات كما هي داخل اللعبة من لقطة المالك، دون أي تعديل أو مبالغة.',
   specs: [
-    { label: 'السرعة القصوى', value: null, unit: 'كم/س', percent: null },
-    { label: 'التسارع', value: null, unit: 'ث', percent: null },
-    { label: 'التحكم', value: null, unit: 'من 10', percent: null },
-    { label: 'الفرامل', value: null, unit: 'من 10', percent: null },
-    { label: 'المتانة', value: null, unit: 'من 10', percent: null },
-    { label: 'عدد المقاعد', value: null, unit: '', percent: null },
+    { label: 'السرعة القصوى', value: 282, unit: '', percent: null },
+    { label: 'العزم', value: 325, unit: '', percent: null },
+    { label: 'معدل التسارع', value: 608, unit: '', percent: null },
+    { label: 'الثبات والتحكم', value: 699, unit: '', percent: null },
+    { label: 'الفرامل', value: 822, unit: '', percent: null },
+    { label: 'استهلاك الوقود', value: 10, unit: '', percent: null },
   ],
 };
-if (params.get('prizeDemo') === '1') { // معاينة توضيحية موسومة فقط
-  $('#prizeDemoBadge').hidden = false;
-  PRIZE.carName = 'اسم السيارة (توضيحي)';
-  [[240, 'كم/س', 82], [4.2, 'ث', 76], [8.5, 'من 10', 85], [8, 'من 10', 80], [7.5, 'من 10', 75], [4, '', 50]]
-    .forEach((d, i) => { [PRIZE.specs[i].value, PRIZE.specs[i].unit, PRIZE.specs[i].percent] = d; });
-}
 if (PRIZE.carName) $('#carName').textContent = PRIZE.carName;
 if (PRIZE.subtitle) $('#prizeSub').textContent = PRIZE.subtitle;
 if (PRIZE.note) $('#prizeNote').textContent = PRIZE.note;
@@ -62,7 +56,7 @@ if (PRIZE.imageUrl) {
 }
 const specsBox = $('#specs');
 for (const s of PRIZE.specs) {
-  const ready = s.value != null && s.percent != null;
+  const ready = s.value != null;
   const pct = ready ? Math.max(0, Math.min(100, Number(s.percent) || 0)) : 0;
   const row = document.createElement('div');
   const head = document.createElement('div'); head.className = 'spec-head';
@@ -72,7 +66,7 @@ for (const s of PRIZE.specs) {
   val.textContent = ready ? `${s.value} ${s.unit}` : 'بانتظار المواصفات';
   head.append(lab, val);
   const bar = document.createElement('div');
-  bar.className = 'spec-bar' + (ready ? '' : ' pending');
+  bar.className = 'spec-bar' + (s.percent != null ? '' : ' pending');
   bar.setAttribute('role', 'meter'); bar.setAttribute('aria-label', s.label);
   bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', '100');
   bar.setAttribute('aria-valuenow', String(pct));
