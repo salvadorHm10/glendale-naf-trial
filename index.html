@@ -34095,6 +34095,13 @@ body .naf-exciting button,body .naf-exciting .btn{
   background:linear-gradient(135deg,#123a7d,#0b2a5c) !important;color:#f3d27a !important;
   border:1px solid rgba(212,175,55,.6) !important}
 </style>
+<style id="hero-alt-ghost-v1">
+/* Broken hero image paints its alt text (= page title) clipped at the
+   top-right over the navy hero (proven in WebKit iPhone, light+dark).
+   The real title already lives in .v21-cap; hide only the visual alt
+   paint, alt stays for assistive tech. Rollback: delete this layer. */
+body .v21-place img,body .perf-scene img{color:transparent !important}
+</style>
 </body>
 
 
