@@ -78,7 +78,7 @@ for (const [name, html] of [["index", idx], ["academy", acd]]) {
   ok(`${name}: no unversioned icon/logo ref`, !/(?:icons\/icon-192\.png|assets\/logo\/glendale-naf-logo-(?:256|512)\.webp)"/.test(html));
 }
 ok("manifest icons versioned + maskable", man.includes("icon-maskable-512.png?v=20261219-logo2") && man.includes('"purpose": "maskable"'));
-ok("sw cache bumped for updated identity images", sw.includes("glendale-naf-trial-hero-alt-20261221"));
+ok("sw cache bumped for updated identity images", sw.includes("glendale-naf-trial-fab-safe-20261221"));
 ok("sw precaches versioned icons", sw.includes("favicon.ico?v=20261219-logo2") && sw.includes("apple-touch-icon-180.png?v=20261219-logo2"));
 
 // Owner screenshot 2026-12-19: export buttons white-on-white in light theme;
@@ -499,7 +499,7 @@ ok("step2 rollback flag", idx.includes("v21_step2"));
   ok("r3 sheet item accessible name", idx.includes('b.setAttribute("aria-label",label||'));
   for (const a of ["assets/identity/academy-v.webp","assets/identity/operations-v.webp","assets/identity/honor-v.webp","assets/identity/gate-v.webp","assets/identity/records-v.webp","assets/identity/officer-1.webp","assets/identity/medal-gold.webp"])
     ok("r3 sw precache " + a, sw.includes(a));
-  ok("r3 sw cache r3", sw.includes("glendale-naf-trial-hero-alt-20261221")); }
+  ok("r3 sw cache r3", sw.includes("glendale-naf-trial-fab-safe-20261221")); }
 // Ghost/flicker root fix 2026-12-19: one reveal gate, no competing timers.
 { ok("gate holds all but splash",idx.includes("html.naf-restoring body>*:not(#splashScreen){visibility:hidden!important}"));
   ok("gate waits layers+stability",idx.includes("layerOk")&&idx.includes("stableN>=3")&&idx.includes("titleOk"));
