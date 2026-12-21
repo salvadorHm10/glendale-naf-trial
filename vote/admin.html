@@ -2,51 +2,117 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>إدارة التصويت — COL1</title>
-<style>body{background:#030b1e;color:#fff;font-family:Cairo,Tahoma,Arial,sans-serif;margin:0;padding:18px}
-.card{max-width:760px;margin:auto;border:1px solid #2b4f8f;border-radius:18px;padding:20px;background:#07142e}
-h1{font-size:24px;color:#f6dc8a}label{display:block;margin:14px 0 6px;font-weight:700}
-input{width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:1px solid #2b4f8f;background:#050f28;color:#fff;font-size:17px}
-button{margin-top:16px;width:100%;padding:14px;border:0;border-radius:99px;background:linear-gradient(180deg,#f6dc8a,#d4af37);font-weight:900;font-size:17px;cursor:pointer}
-#msg{color:#ffb4b4;min-height:1.6em;font-weight:700}.cat{margin-top:22px}table{width:100%;border-collapse:collapse}
-td,th{padding:9px;border-bottom:1px solid #2b4f8f;text-align:right}.n{text-align:left;font-weight:900;color:#f6dc8a}
-small{color:#93a7cf;line-height:1.8}</style></head><body>
-<div class="card"><h1>إدارة التصويت — COL1 فقط</h1>
-<small>الأعداد تُقرأ من الخادم بعد تسجيل دخول حساب COL1، وقواعد Firebase ترفض أي حساب آخر. لا أعداد في كود هذه الصفحة.</small>
-<form id="f"><label>البريد</label><input id="email" type="email" autocomplete="username" required>
-<label>كلمة المرور</label><input id="pass" type="password" autocomplete="current-password" required>
-<button>دخول وعرض الأعداد</button><p id="msg" role="status"></p></form>
-<div id="out"></div></div>
+<style>
+*{box-sizing:border-box}body{background:#030b1e;color:#eef3ff;font-family:Cairo,Tahoma,Arial,sans-serif;margin:0;padding:14px}
+.wrap{max-width:860px;margin:auto}
+h1{font-size:23px;color:#f6dc8a;margin:4px 0 14px;text-align:center}
+.card{border:1px solid #2b4f8f;border-radius:18px;padding:18px;background:linear-gradient(180deg,#0a1a3d,#07142e);margin-bottom:14px}
+label{display:block;margin:12px 0 6px;font-weight:700}
+input{width:100%;padding:13px;border-radius:12px;border:1px solid #2b4f8f;background:#050f28;color:#fff;font-size:17px}
+button{padding:13px 18px;border:0;border-radius:99px;background:linear-gradient(180deg,#f6dc8a,#d4af37);color:#1a1400;font-weight:900;font-size:16px;cursor:pointer;min-height:48px}
+button:disabled{opacity:.55}.wide{width:100%;margin-top:16px}
+#msg{color:#ffb4b4;min-height:1.6em;font-weight:700;text-align:center}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{border:1px solid #2b4f8f;border-radius:16px;padding:14px;background:#07142e;text-align:center}
+.stat .v{font-size:28px;font-weight:900;color:#f6dc8a;line-height:1.2}
+.stat .k{font-size:14px;color:#b9c8e8;font-weight:700}
+.stat.warn .v{color:#ff9d9d}.stat.ok .v{color:#8df0b3;font-size:22px}
+.bar-row{display:flex;align-items:center;gap:10px;margin:14px 0 4px}
+.bar-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.who{display:flex;align-items:center;gap:10px;min-width:0}
+.who img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #d4af37;background:#0a1a3d;flex:none}
+.who .nm{font-weight:900;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who .rk{font-size:13px;color:#b9c8e8}
+.num{font-weight:900;color:#f6dc8a;white-space:nowrap}
+.track{height:12px;border-radius:99px;background:#12275a;overflow:hidden;margin-top:6px}
+.fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#8a6d1f,#d4af37,#f6dc8a);transition:width .9s ease}
+h2{font-size:19px;color:#f6dc8a;margin:0 0 6px}
+.sub{color:#b9c8e8;font-size:14px;margin:0 0 8px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+#updated{color:#b9c8e8;font-size:14px;font-weight:700}
+.sus{border:1px solid #7a2b2b;background:#2a0d14;border-radius:12px;padding:12px;margin:8px 0}
+.sus b{color:#ff9d9d}.empty{color:#b9c8e8;font-weight:700}
+@media(max-width:420px){h1{font-size:20px}.stat .v{font-size:24px}body{padding:10px}}
+</style></head><body><div class="wrap">
+<h1>إدارة التصويت</h1>
+<div class="card" id="loginCard">
+<form id="f"><label for="email">البريد</label><input id="email" type="email" autocomplete="username" required>
+<label for="pass">كلمة المرور</label><input id="pass" type="password" autocomplete="current-password" required>
+<button class="wide" id="loginBtn">دخول</button><p id="msg" role="status"></p></form>
+</div>
+<div id="dash" hidden>
+<div class="topbar"><span id="updated"></span><button id="refresh">تحديث</button></div>
+<div class="stats" id="stats"></div>
+<div id="cats"></div>
+<div class="card"><h2>الأصوات المشبوهة</h2><div id="susList"></div></div>
+</div>
+</div>
 <script>
-const KEY="AIzaSyCfHQA8ZVNKp3d2goXDAD6hprCE8HfDPUA",CATS=["أفضل رتبة إشراف من حيث التعامل","أفضل قائد فرقة","أفضل نائب"];
+const KEY="AIzaSyCfHQA8ZVNKp3d2goXDAD6hprCE8HfDPUA";
+const CATS=[{"t": "أفضل رتبة إشراف تعاملاً", "d": "أفضل رتبة إشراف تعاملاً مع الأعضاء", "n": [["Mr Karo", "CMA", "../assets/supervision/model-22c.webp"], ["Abu Kayan", "CMA", "../assets/supervision/model-21c.webp"], ["Colonel Dz", "[FBI]", "../assets/supervision/model-12c.webp"], ["Fouad Lam", "[FBI]", "../assets/supervision/model-08c.webp"], ["General Jawad", "[SOF]", "../assets/supervision/model-17c.webp"], ["Dark Harber", "[SOF]", "../assets/supervision/model-04c.webp"], ["General Nmr", "[SOF]", "../assets/supervision/model-19c.webp"], ["Siir Wiliam", "[SWAT]", "../assets/supervision/model-21c.webp"], ["Do Do", "[SWAT]", "../assets/supervision/model-16c.webp"], ["Mr Bmw", "[SWAT]", "../assets/supervision/model-17c.webp"], ["Sir Mady", "[FTO]", "../assets/supervision/model-20c.webp"], ["General Omar", "[FTO]", "../assets/supervision/model-05c.webp"], ["Sir Gekr", "[FTO]", "../assets/supervision/model-generic-c.webp"], ["Moutaz Madboly", "[FTO]", "../assets/supervision/model-generic-c.webp"], ["Abdullah Basra", "[FTO]", "../assets/supervision/model-04c.webp"], ["Sir Dracula", "[PPU]", "../assets/supervision/model-03c.webp"], ["Mr Asef", "[PPU]", "../assets/supervision/model-16c.webp"], ["Im Zahra", "[PPU]", "../assets/supervision/model-09c.webp"], ["Karrar Terry", "اختبارات الشارة", "../assets/supervision/model-06c.webp"], ["Yousif Albadri", "اختبارات الشارة", "../assets/supervision/model-generic-c.webp"], ["Ms Sandra", "اختبارات الشارة", "../assets/supervision/model-01c.webp"], ["Abbas Neser", "اختبارات الشارة", "../assets/supervision/model-07c.webp"], ["My Ali", "اختبارات الشارة", "../assets/supervision/model-03c.webp"], ["Sir Zaid", "الاعتقالات", "../assets/supervision/model-generic-c.webp"], ["Mouhib Tj", "الاعتقالات", "../assets/supervision/model-02c.webp"], ["Zyair Randell", "الاعتقالات", "../assets/supervision/model-03c.webp"], ["Hatlar Oo", "الاعتقالات", "../assets/supervision/model-generic-c.webp"], ["Miss Moon", "الفعاليات", "../assets/supervision/model-14c.webp"], ["Djalil Dz", "الفعاليات", "../assets/supervision/model-generic-c.webp"], ["Mr Ameer", "الاعلام", "../assets/supervision/model-generic-c.webp"], ["Ma Jouda", "الاعلام", "../assets/supervision/model-generic-c.webp"]]}, {"t": "أفضل قائد فرقة", "d": "أفضل قائد فرقة قيادةً وتنظيماً وتعاملاً", "n": [["Colonel Dz", "[FBI]", "../assets/supervision/model-12c.webp"], ["General Jawad", "[SOF]", "../assets/supervision/model-17c.webp"], ["Siir Wiliam", "[SWAT]", "../assets/supervision/model-21c.webp"], ["Sir Mady", "[FTO]", "../assets/supervision/model-20c.webp"], ["Sir Dracula", "[PPU]", "../assets/supervision/model-03c.webp"], ["Karrar Terry", "اختبارات الشارة", "../assets/supervision/model-06c.webp"]]}, {"t": "أفضل نائب", "d": "أفضل نائب كان سنداً لقائده وفرقته", "n": [["Abu Kayan", "CMA", "../assets/supervision/model-21c.webp"], ["Fouad Lam", "[FBI]", "../assets/supervision/model-08c.webp"], ["Dark Harber", "[SOF]", "../assets/supervision/model-04c.webp"], ["General Nmr", "[SOF]", "../assets/supervision/model-19c.webp"], ["Mr Bmw", "[SWAT]", "../assets/supervision/model-17c.webp"], ["General Omar", "[FTO]", "../assets/supervision/model-05c.webp"], ["Sir Gekr", "[FTO]", "../assets/supervision/model-generic-c.webp"], ["Moutaz Madboly", "[FTO]", "../assets/supervision/model-generic-c.webp"], ["Abdullah Basra", "[FTO]", "../assets/supervision/model-04c.webp"], ["Mr Asef", "[PPU]", "../assets/supervision/model-16c.webp"], ["Im Zahra", "[PPU]", "../assets/supervision/model-09c.webp"], ["Yousif Albadri", "اختبارات الشارة", "../assets/supervision/model-generic-c.webp"], ["Ms Sandra", "اختبارات الشارة", "../assets/supervision/model-01c.webp"], ["Abbas Neser", "اختبارات الشارة", "../assets/supervision/model-07c.webp"], ["My Ali", "اختبارات الشارة", "../assets/supervision/model-03c.webp"]]}];
+const CLOSE=new Date("2026-12-28T21:00:00+01:00");
 const $=s=>document.querySelector(s);
-$("#f").onsubmit=async e=>{e.preventDefault();const msg=$("#msg");msg.textContent="جارٍ التحقق…";
+let token="";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function remaining(){const ms=CLOSE-Date.now();if(ms<=0)return"انتهى";
+ const d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60;
+ return (d?d+" يوم و":"")+h+" ساعة و"+m+" دقيقة"}
+async function fetchBallots(){
+ let docs=[],page="";
+ do{const u="https://firestore.googleapis.com/v1/projects/glendale-naf-staging/databases/(default)/documents/vote2026_ballots?pageSize=300"+(page?"&pageToken="+encodeURIComponent(page):"");
+  const rr=await fetch(u,{headers:{Authorization:"Bearer "+token}});
+  if(!rr.ok)throw new Error("رفض الخادم قراءة الأعداد");
+  const jj=await rr.json();docs=docs.concat(jj.documents||[]);page=jj.nextPageToken||""}while(page);
+ return docs}
+function render(docs){
+ const counts=CATS.map(()=>({})),fps={},sus=[];
+ for(const d of docs){const f=d.fields||{};
+  const cat=f.cat&&f.cat.integerValue!==undefined?+f.cat.integerValue:-1;
+  const cand=(f.cand||{}).stringValue||"";const fp=(f.fp||{}).stringValue||"";
+  const valid=CATS[cat]&&CATS[cat].n.some(n=>n[0]===cand);
+  if(valid)counts[cat][cand]=(counts[cat][cand]||0)+1;
+  else sus.push({fp,reason:"بطاقة لمرشح أو تصنيف غير معروف"});
+  if(fp){(fps[fp]=fps[fp]||[]).push(cat)}}
+ for(const [fp,list] of Object.entries(fps)){
+  if(list.length>3)sus.push({fp,reason:"أكثر من 3 بطاقات من نفس البصمة ("+list.length+")"});
+  if(new Set(list).size!==list.length)sus.push({fp,reason:"بطاقتان لنفس التصنيف من نفس البصمة"})}
+ const open=Date.now()<CLOSE.getTime();
+ $("#stats").innerHTML=
+  '<div class="stat"><div class="v">'+docs.length+'</div><div class="k">مجموع الأصوات</div></div>'+
+  '<div class="stat warn"><div class="v">'+sus.length+'</div><div class="k">مشبوهة</div></div>'+
+  '<div class="stat '+(open?"ok":"warn")+'"><div class="v">'+(open?"مفتوح":"مغلق")+'</div><div class="k">حالة التصويت</div></div>'+
+  '<div class="stat"><div class="v" style="font-size:19px">'+remaining()+'</div><div class="k">الوقت المتبقي</div></div>';
+ $("#cats").innerHTML=CATS.map((c,i)=>{
+  const total=Object.values(counts[i]).reduce((a,b)=>a+b,0);
+  const rows=c.n.map(n=>({name:n[0],rank:n[1],img:n[2],v:counts[i][n[0]]||0}))
+    .sort((a,b)=>b.v-a.v);
+  return '<section class="card"><h2>'+esc(c.t)+'</h2><p class="sub">مجموع أصوات التصنيف: '+total+'</p>'+
+   rows.map(r=>{const pct=total?Math.round(r.v/total*100):0;
+    return '<div class="bar-head"><div class="who"><img src="'+esc(r.img)+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"><div><div class="nm">'+esc(r.name)+'</div><div class="rk">'+esc(r.rank)+'</div></div></div>'+
+    '<div class="num">'+r.v+' · '+pct+'%</div></div>'+
+    '<div class="track"><div class="fill" data-w="'+pct+'"></div></div>'}).join("")+
+   '</section>'}).join("");
+ requestAnimationFrame(()=>document.querySelectorAll(".fill").forEach(el=>el.style.width=el.dataset.w+"%"));
+ $("#susList").innerHTML=sus.length?sus.map(s=>
+   '<div class="sus"><b>سبب الاشتباه:</b> '+esc(s.reason)+'<br><span class="empty">بصمة: '+esc((s.fp||"—").slice(0,8))+'…</span></div>').join("")
+  :'<p class="empty">لا أصوات مشبوهة.</p>';
+ $("#updated").textContent="آخر تحديث: "+new Date().toLocaleTimeString("ar",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+}
+async function load(){render(await fetchBallots())}
+$("#refresh").onclick=async()=>{const b=$("#refresh");b.disabled=true;b.textContent="جارٍ التحديث…";
+ try{await load()}catch(e){$("#updated").textContent="تعذر التحديث"}b.disabled=false;b.textContent="تحديث"};
+$("#f").onsubmit=async e=>{e.preventDefault();const msg=$("#msg"),btn=$("#loginBtn");
+ msg.textContent="";btn.disabled=true;btn.textContent="جارٍ التحقق…";
  try{
   const email=$("#email").value.trim().toLowerCase();
-  if(email!=="col1@glendale-naf.app"){msg.textContent="هذا الحساب ليس COL1.";return}
+  if(email!=="col1@glendale-naf.app")throw new Error("هذا الحساب ليس COL1.");
   const r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key="+KEY,
    {method:"POST",headers:{"Content-Type":"application/json"},
     body:JSON.stringify({email,password:$("#pass").value,returnSecureToken:true})});
-  const j=await r.json();if(!r.ok)throw new Error("بيانات دخول غير صحيحة");
-  $("#pass").value="";
-  let docs=[],page="";
-  do{const u="https://firestore.googleapis.com/v1/projects/glendale-naf-staging/databases/(default)/documents/vote2026_ballots?pageSize=300"+(page?"&pageToken="+encodeURIComponent(page):"");
-   const rr=await fetch(u,{headers:{Authorization:"Bearer "+j.idToken}});
-   if(!rr.ok)throw new Error("الخادم رفض قراءة الأعداد ("+rr.status+") — تأكد من نشر قواعد التصويت على staging");
-   const jj=await rr.json();docs=docs.concat(jj.documents||[]);page=jj.nextPageToken||""}while(page);
-  const counts=[{},{},{}],fps={};
-  for(const d of docs){const f=d.fields||{};const cat=+((f.cat||{}).integerValue||0);
-   const cand=(f.cand||{}).stringValue||"?";const fp=(f.fp||{}).stringValue||"";
-   if(counts[cat])counts[cat][cand]=(counts[cat][cand]||0)+1;fps[fp]=(fps[fp]||0)+1}
-  const suspicious=Object.values(fps).filter(v=>v>3).length;
-  let html="<p><b>مجموع البطاقات:</b> "+docs.length+" &nbsp; <b>بصمات مشبوهة (أكثر من 3):</b> "+suspicious+"</p>";
-  CATS.forEach((t,i)=>{const rows=Object.entries(counts[i]).sort((a,b)=>b[1]-a[1]);
-   html+='<section class="cat"><h2>'+t+" — "+rows.reduce((s,r)=>s+r[1],0)+"</h2><table>";
-   for(const [name,n] of rows)html+="<tr><td></td><td class=n>"+n+"</td></tr>";
-   html+="</table></section>"});
-  $("#out").innerHTML=html;
-  // أسماء المرشحين كنص آمن
-  const cells=$("#out").querySelectorAll("td:first-child");let k=0;
-  CATS.forEach((t,i)=>{Object.entries(counts[i]).sort((a,b)=>b[1]-a[1]).forEach(([name])=>cells[k++].textContent=name)});
-  msg.textContent="";$("#f").remove();
- }catch(err){msg.textContent=err.message||"تعذر الدخول"}};
+  const j=await r.json();if(!r.ok||!j.idToken)throw new Error("بيانات دخول غير صحيحة");
+  token=j.idToken;$("#pass").value="";
+  await load();
+  $("#loginCard").remove();$("#dash").hidden=false;
+ }catch(err){token="";msg.textContent=err.message||"تعذر الدخول";
+  btn.disabled=false;btn.textContent="دخول"}};
 </script></body></html>
