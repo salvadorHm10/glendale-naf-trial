@@ -32,9 +32,9 @@ if (stateBadge) {
 /* ===== جائزة السيارة — يملؤها المالك بالقيم الفعلية؛ null = «بانتظار» بلا أرقام مخترعة ===== */
 const PRIZE = {
   carName: 'ALBRECHT REPTILE ROADSTER', // اسم السيارة كما في اللعبة (لقطة المالك)
-  imageUrl: 'prize-car.webp',  // قصّ السيارة من لقطة المالك بلا أسماء/واجهة
+  imageUrl: 'prize-car-cut.webp', // سيارة المالك مقصوصة الخلفية شفافة بلا قص أجزاء
   subtitle: 'صوّت لأفضل رتبة إشراف تعاملاً، والفائز يحصل على هذه السيارة داخل اللعبة.',
-  note: 'المواصفات كما هي داخل اللعبة من لقطة المالك، دون أي تعديل أو مبالغة.',
+  note: 'المواصفات كما هي داخل اللعبة من لقطة المالك، دون أي تعديل أو مبالغة. طول الشريط نسبي لأعلى قيمة معروضة (الفرامل 822) للعرض فقط، لأن المواصفات بمقاييس مختلفة.',
   specs: [
     { label: 'السرعة القصوى', value: 282, unit: '', percent: null },
     { label: 'العزم', value: 325, unit: '', percent: null },
@@ -57,7 +57,7 @@ if (PRIZE.imageUrl) {
 const specsBox = $('#specs');
 for (const s of PRIZE.specs) {
   const ready = s.value != null;
-  const pct = ready ? Math.max(0, Math.min(100, Number(s.percent) || 0)) : 0;
+  const pct = ready ? Math.max(2, Math.min(100, Math.round(s.value / 822 * 100))) : 0; // نسبي لأعلى قيمة معروضة
   const row = document.createElement('div');
   const head = document.createElement('div'); head.className = 'spec-head';
   const lab = document.createElement('span'); lab.className = 'spec-label'; lab.textContent = s.label;
@@ -66,10 +66,8 @@ for (const s of PRIZE.specs) {
   val.textContent = ready ? `${s.value} ${s.unit}` : 'بانتظار المواصفات';
   head.append(lab, val);
   const bar = document.createElement('div');
-  bar.className = 'spec-bar' + (s.percent != null ? '' : ' pending');
-  bar.setAttribute('role', 'meter'); bar.setAttribute('aria-label', s.label);
-  bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', '100');
-  bar.setAttribute('aria-valuenow', String(pct));
+  bar.className = 'spec-bar' + (ready ? '' : ' pending');
+  bar.setAttribute('aria-hidden', 'true');
   const fill = document.createElement('i'); fill.dataset.pct = String(pct);
   bar.append(fill); row.append(head, bar); specsBox.append(row);
 }
@@ -78,7 +76,7 @@ if ('IntersectionObserver' in window) {
   const io = new IntersectionObserver((es) => es.forEach((e) => {
     if (e.isIntersecting) { fillBar(e.target); io.unobserve(e.target); }
   }), { threshold: .4 });
-  specsBox.querySelectorAll('.spec-bar>i').forEach((el) => io.observe(el));
+  specsBox.querySelectorAll('.spec-bar>i').forEach((el,ix) => { el.style.transitionDelay = (ix*120)+'ms'; io.observe(el); });
 } else specsBox.querySelectorAll('.spec-bar>i').forEach(fillBar);
 
 /* ===== مراسم التتويج لكل فئة — وهمي موسوم في البروفة، وحقيقي بعد الكشف فقط ===== */
@@ -104,7 +102,7 @@ async function initCoronation() {
   if (rehearsal) {
     $('#ceremonyNote').textContent = 'بروفة مراسم بمرشحين وأصوات وهميين موسومين وصور شخصيات إشرافية للمعاينة فقط. النتيجة الحقيقية تُجلب وتُعلن بعد موعد الكشف — لا أسماء فائزين في كود الصفحة قبلها.';
     coro = createCoronation(box, { data: { categories: DEMO_CATS }, demo: true, reduced,
-      onDone: () => { $('#btnWinnerCard').disabled = false; } });
+      onDone: () => { const b = $('#btnWinnerCard'); if (b) b.disabled = false; } });
     if (params.get('ceremony') === 'done') coro?.finish();
     return;
   }
@@ -112,7 +110,7 @@ async function initCoronation() {
   if (real) {
     $('#ceremonyNote').textContent = 'أُعلنت النتيجة. اختر الفئة وابدأ مراسمها.';
     coro = createCoronation(box, { data: real, demo: false, reduced,
-      onDone: () => { $('#btnWinnerCard').disabled = false; } });
+      onDone: () => { const b = $('#btnWinnerCard'); if (b) b.disabled = false; } });
   } else {
     $('#ceremonyNote').textContent = 'المراسم تُفتح بعد إغلاق التصويت وموعد إعلان النتيجة. لا نتائج قبلها.';
     box.replaceChildren();
@@ -120,6 +118,16 @@ async function initCoronation() {
     p.textContent = 'بانتظار إعلان النتيجة — مراسم كل فئة تُكشف هنا ٣ ثم ٢ ثم ١.';
     box.append(p);
   }
+}
+if (rehearsal) {
+  document.querySelectorAll('.demo-banner').forEach(e => e.hidden = false);
+  const dc = $('#discord'); if (dc) dc.hidden = false;
+}
+if (!rehearsal) {
+  document.querySelectorAll('.demo-banner').forEach(e => e.remove());
+  const dc = $('#discord'); if (dc) dc.remove();
+  const wb = $('#btnWinnerCard'); if (wb) wb.remove();
+  const og = $('#btnOgCard'); if (og) og.remove();
 }
 initCoronation();
 addEventListener('pagehide', () => coro?.destroy());
@@ -133,21 +141,21 @@ async function showCard(kind) {
   const api = window.GlendaleVoteCards;
   if (!api) { cardStatus.textContent = 'تعذّر تحميل وحدة البطاقات.'; return null; }
   cardStatus.textContent = 'جارٍ رسم البطاقة…';
-  const base = { category: CATS_AR[0], logo: '../assets/logo/glendale-naf-logo-512.webp', demo: true, urlLabel: 'Police Glendale NAF' };
+  const base = { category: CATS_AR[0], logo: '../assets/logo/glendale-naf-logo-512.webp', demo: rehearsal, urlLabel: 'Police Glendale NAF' };
   let canvas, filename;
   if (kind === 'winner') {
     const w = DEMO_CATS[0].winners[0];
     canvas = await api.renderWinnerCard({ ...base, name: w.name + ' (وهمي)', rank: w.rankLabel, teamAr: w.unit, votes: w.votes, percent: w.votes / DEMO_CATS[0].total * 100, totalVotes: DEMO_CATS[0].total }, preview);
-    filename = 'glendale-winner-demo.png';
+    filename = 'glendale-winner.png';
   } else if (kind === 'og') {
     canvas = await api.renderOgCard(base, preview);
-    filename = 'glendale-vote-og-demo.png';
+    filename = 'glendale-vote-og.png';
   } else {
     const firstIdx = Object.keys(localVotes).sort()[0];
     const data = { ...base };
     if (firstIdx !== undefined) { data.name = localVotes[firstIdx]; data.category = CATS_AR[+firstIdx] || CATS_AR[0]; }
     canvas = await api.renderVotedCard(data, preview);
-    filename = 'glendale-voted-demo.png';
+    filename = 'glendale-voted.png';
   }
   preview.classList.toggle('wide', kind === 'og');
   preview.hidden = false;
@@ -157,14 +165,14 @@ async function showCard(kind) {
   return currentCard;
 }
 function firstIdxNote(kind) {
-  if (kind === 'winner') return 'بطاقة فائز تجريبية ببيانات وهمية موسومة.';
-  if (kind === 'og') return 'بطاقة دعوة OG تجريبية (1200×630).';
-  return votedCount ? 'بطاقتك من اختيارك المحفوظ على هذا الجهاز (نسخة تجريبية موسومة).'
+  if (kind === 'winner') return rehearsal ? 'بطاقة فائز بروفة ببيانات وهمية موسومة.' : 'بطاقة الفائز.';
+  if (kind === 'og') return 'بطاقة دعوة للمشاركة (1200×630).';
+  return votedCount ? 'بطاقتك من اختيارك المحفوظ على هذا الجهاز.'
     : 'بطاقة عامة — صوّت أولاً لتظهر بطاقتك باسم اختيارك.';
 }
 $('#btnVotedCard').addEventListener('click', () => showCard('voted'));
-$('#btnOgCard').addEventListener('click', () => showCard('og'));
-$('#btnWinnerCard').addEventListener('click', async () => {
+$('#btnOgCard')?.addEventListener('click', () => showCard('og'));
+$('#btnWinnerCard')?.addEventListener('click', async () => {
   await showCard('winner');
   $('#shareCard').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
 });

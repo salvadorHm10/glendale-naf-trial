@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>إدارة التصويت — COL1</title>
+<style>body{background:#030b1e;color:#fff;font-family:Cairo,Tahoma,Arial,sans-serif;margin:0;padding:18px}
+.card{max-width:760px;margin:auto;border:1px solid #2b4f8f;border-radius:18px;padding:20px;background:#07142e}
+h1{font-size:24px;color:#f6dc8a}label{display:block;margin:14px 0 6px;font-weight:700}
+input{width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:1px solid #2b4f8f;background:#050f28;color:#fff;font-size:17px}
+button{margin-top:16px;width:100%;padding:14px;border:0;border-radius:99px;background:linear-gradient(180deg,#f6dc8a,#d4af37);font-weight:900;font-size:17px;cursor:pointer}
+#msg{color:#ffb4b4;min-height:1.6em;font-weight:700}.cat{margin-top:22px}table{width:100%;border-collapse:collapse}
+td,th{padding:9px;border-bottom:1px solid #2b4f8f;text-align:right}.n{text-align:left;font-weight:900;color:#f6dc8a}
+small{color:#93a7cf;line-height:1.8}</style></head><body>
+<div class="card"><h1>إدارة التصويت — COL1 فقط</h1>
+<small>الأعداد تُقرأ من الخادم بعد تسجيل دخول حساب COL1، وقواعد Firebase ترفض أي حساب آخر. لا أعداد في كود هذه الصفحة.</small>
+<form id="f"><label>البريد</label><input id="email" type="email" autocomplete="username" required>
+<label>كلمة المرور</label><input id="pass" type="password" autocomplete="current-password" required>
+<button>دخول وعرض الأعداد</button><p id="msg" role="status"></p></form>
+<div id="out"></div></div>
+<script>
+const KEY="AIzaSyCfHQA8ZVNKp3d2goXDAD6hprCE8HfDPUA",CATS=["أفضل رتبة إشراف من حيث التعامل","أفضل قائد فرقة","أفضل نائب"];
+const $=s=>document.querySelector(s);
+$("#f").onsubmit=async e=>{e.preventDefault();const msg=$("#msg");msg.textContent="جارٍ التحقق…";
+ try{
+  const email=$("#email").value.trim().toLowerCase();
+  if(email!=="col1@glendale-naf.app"){msg.textContent="هذا الحساب ليس COL1.";return}
+  const r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key="+KEY,
+   {method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({email,password:$("#pass").value,returnSecureToken:true})});
+  const j=await r.json();if(!r.ok)throw new Error("بيانات دخول غير صحيحة");
+  $("#pass").value="";
+  let docs=[],page="";
+  do{const u="https://firestore.googleapis.com/v1/projects/glendale-naf-staging/databases/(default)/documents/vote2026_ballots?pageSize=300"+(page?"&pageToken="+encodeURIComponent(page):"");
+   const rr=await fetch(u,{headers:{Authorization:"Bearer "+j.idToken}});
+   if(!rr.ok)throw new Error("الخادم رفض قراءة الأعداد ("+rr.status+") — تأكد من نشر قواعد التصويت على staging");
+   const jj=await rr.json();docs=docs.concat(jj.documents||[]);page=jj.nextPageToken||""}while(page);
+  const counts=[{},{},{}],fps={};
+  for(const d of docs){const f=d.fields||{};const cat=+((f.cat||{}).integerValue||0);
+   const cand=(f.cand||{}).stringValue||"?";const fp=(f.fp||{}).stringValue||"";
+   if(counts[cat])counts[cat][cand]=(counts[cat][cand]||0)+1;fps[fp]=(fps[fp]||0)+1}
+  const suspicious=Object.values(fps).filter(v=>v>3).length;
+  let html="<p><b>مجموع البطاقات:</b> "+docs.length+" &nbsp; <b>بصمات مشبوهة (أكثر من 3):</b> "+suspicious+"</p>";
+  CATS.forEach((t,i)=>{const rows=Object.entries(counts[i]).sort((a,b)=>b[1]-a[1]);
+   html+='<section class="cat"><h2>'+t+" — "+rows.reduce((s,r)=>s+r[1],0)+"</h2><table>";
+   for(const [name,n] of rows)html+="<tr><td></td><td class=n>"+n+"</td></tr>";
+   html+="</table></section>"});
+  $("#out").innerHTML=html;
+  // أسماء المرشحين كنص آمن
+  const cells=$("#out").querySelectorAll("td:first-child");let k=0;
+  CATS.forEach((t,i)=>{Object.entries(counts[i]).sort((a,b)=>b[1]-a[1]).forEach(([name])=>cells[k++].textContent=name)});
+  msg.textContent="";$("#f").remove();
+ }catch(err){msg.textContent=err.message||"تعذر الدخول"}};
+</script></body></html>

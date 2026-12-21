@@ -8,7 +8,7 @@
 <link rel="icon" href="../assets/logo/glendale-naf-logo-256.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="announce.css?v=podium1">
+<link rel="stylesheet" href="announce.css?v=prize2">
 <link rel="stylesheet" href="coronation.css?v=coro1">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -262,12 +262,12 @@ html[data-theme=light] .hero{background:radial-gradient(760px 340px at 50% -80px
 <header><div class="wrap bar">
  <a class="brand" href="#"><img src="../assets/logo/glendale-naf-logo-256.webp" alt=""><span><b>POLICE GLENDALE</b><small>NAF AWARDS</small></span></a>
  <nav class="topnav">
-  <a href="../">الرئيسية</a><a href="#about">عن الجوائز</a><a href="#cats">الفئات</a><a href="#cats">المترشحون</a><a href="#how">كيف أصوّت</a><a href="#prize">الجائزة</a><a href="#ceremony">الإعلان</a>
+  <a href="../">الرئيسية</a><a href="#prize" data-prizes>عن الجوائز</a><a href="#cats">الفئات</a><a href="#cats">المترشحون</a><a href="#how">كيف أصوّت</a><a href="#prize">الجائزة</a><a href="#ceremony">الإعلان</a>
   <button class="lang" id="themeBtn" type="button" aria-label="الوضع الفاتح والداكن">☀</button><a class="vote-now" href="#cats">صوّت الآن</a>
  </nav>
  <button class="burger" id="burger" aria-label="القائمة">☰</button>
 </div></header>
-<div id="drawer" role="dialog" aria-modal="true"><div class="dhead"><img src="../assets/logo/glendale-naf-logo-256.webp" alt=""><button id="drawerClose" aria-label="إغلاق">×</button></div><nav><a href="../">الرئيسية</a><a href="#about">عن الجوائز</a><a href="#cats">الفئات</a><a href="#cats">المترشحون</a><a href="#how">كيف أصوّت</a><a href="#prize">الجائزة</a><a href="#ceremony">الإعلان</a></nav><button class="dlang" id="themeBtn2" type="button">الوضع الفاتح / الداكن</button><a class="dvote" href="#cats">صوّت الآن</a></div>
+<div id="drawer" role="dialog" aria-modal="true"><div class="dhead"><img src="../assets/logo/glendale-naf-logo-256.webp" alt=""><button id="drawerClose" aria-label="إغلاق">×</button></div><nav><a href="../">الرئيسية</a><a href="#prize" data-prizes>عن الجوائز</a><a href="#cats">الفئات</a><a href="#cats">المترشحون</a><a href="#how">كيف أصوّت</a><a href="#prize">الجائزة</a><a href="#ceremony">الإعلان</a></nav><button class="dlang" id="themeBtn2" type="button">الوضع الفاتح / الداكن</button><a class="dvote" href="#cats">صوّت الآن</a></div>
 
 <section class="hero">
  <img class="logo" src="../assets/logo/glendale-naf-logo-512.webp" alt="Police Glendale NAF">
@@ -318,10 +318,9 @@ html[data-theme=light] .hero{background:radial-gradient(760px 340px at 50% -80px
 
 <section class="a-sec" id="prize" aria-label="جائزة السيارة ومواصفاتها">
  <p class="a-kicker">جائزة الفائز بالتصويت</p>
- <h2>جائزة السيارة: <span id="carName" dir="ltr">ALBRECHT REPTILE ROADSTER</span></h2>
+ <h2>جائزة السيارة</h2>
  <p class="a-sub" id="prizeSub">صوّت لأفضل رتبة إشراف تعاملاً، والفائز يحصل على السيارة التالية داخل اللعبة.</p>
- <p class="demo-banner" id="prizeDemoBadge" hidden>⚠ وضع توضيحي: الأرقام والاسم أمثلة للعرض فقط وليست مواصفات السيارة الفعلية.</p>
- <div class="a-card">
+  <div class="a-card">
   <div class="prize-stage" id="prizeStage">
    <img class="photo" id="carPhoto" alt="">
    <div class="schematic" aria-hidden="true">
@@ -337,24 +336,25 @@ html[data-theme=light] .hero{background:radial-gradient(760px 340px at 50% -80px
      <path d="M52 168 L84 164 M556 164 L596 168" stroke="#e8c766"/>
     </svg>
    </div>
-   <p class="slot-note">رسم تخطيطي — صورة السيارة الفعلية تُضاف هنا بيد المالك</p>
+   <p class="slot-note">صورة السيارة تُعلن قريباً</p>
   </div>
+  <div class="car-name-big" id="carName" dir="ltr">ALBRECHT REPTILE ROADSTER</div>
   <div class="specs" id="specs"></div>
   <p class="a-note" id="prizeNote">المواصفات تُعلن كما هي داخل اللعبة عند اعتماد الجائزة، دون أي تعديل أو مبالغة.</p>
  </div>
 </section>
 
-<section class="a-sec" id="ceremony" aria-label="مراسم إعلان النتيجة — معاينة تجريبية">
+<section class="a-sec" id="ceremony" aria-label="مراسم إعلان النتيجة">
  <p class="a-kicker">إعلان النتيجة</p>
  <h2>مراسم منصة التتويج</h2>
- <p class="demo-banner">نسخة تجريبية للمعاينة فقط — مرشحون وأصوات وهميون، لا نتيجة حقيقية</p>
+ <p class="demo-banner" hidden>نسخة تجريبية للمعاينة فقط — مرشحون وأصوات وهميون، لا نتيجة حقيقية</p>
  <div class="a-card">
-  <span class="badge warn">معاينة مراسم</span>
+  <span class="badge warn">مراسم الإعلان</span>
   <p class="a-note" id="ceremonyNote" style="border:0;margin-top:10px;padding-top:0"></p>
   <section id="coronationBox" aria-label="مراسم تتويج كل فئة"></section>
   <p class="sr-only" id="ceremonyLive" aria-live="polite"></p>
   <div class="a-row">
-   <button class="a-btn gold" id="btnWinnerCard" type="button" disabled>بطاقة الفائز (تجريبية)</button>
+   <button class="a-btn gold" id="btnWinnerCard" type="button" disabled>بطاقة الفائز</button>
   </div>
  </div>
 </section>
@@ -374,7 +374,7 @@ html[data-theme=light] .hero{background:radial-gradient(760px 340px at 50% -80px
  </div>
 </section>
 
-<section class="a-sec" id="discord" aria-label="قوالب إعلان ديسكورد">
+<section class="a-sec" id="discord" hidden aria-label="قوالب إعلان ديسكورد">
  <p class="a-kicker">للإدارة</p>
  <h2>قوالب إعلان ديسكورد</h2>
  <p class="a-sub">قوالب جاهزة للنسخ بضغطة واحدة. استبدل كل عنصر نائب <b>{{...}}</b> قبل النشر، ولا تنشر رابط التجريبي في إعلان حقيقي.</p>
@@ -419,9 +419,40 @@ html[data-theme=light] .hero{background:radial-gradient(760px 340px at 50% -80px
   </ul></div>
  </div>
  <div class="rights">© 2026 Police Glendale NAF<br>
- نستعمل ملف تعريف واحداً في متصفحك وبصمة مشفّرة لجهازك واتصالك لمنع التصويت المكرر، ولا نجمع اسمك أو بريدك.</div>
+ نستعمل ملف تعريف واحداً في متصفحك وبصمة مشفّرة لمنع التصويت المكرر، ولا نجمع اسمك أو بريدك.</div>
 </div></footer>
 
+<dialog id="prizesDlg" aria-label="عن الجوائز" style="border:1px solid #d4af37;border-radius:20px;background:#07142e;color:#fff;max-width:min(680px,94vw);width:100%;padding:22px;margin:auto">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+  <h2 style="font-size:26px">عن الجوائز</h2>
+  <button id="prizesClose" type="button" aria-label="إغلاق" style="background:transparent;border:1.5px solid #d4af37;color:#f6dc8a;border-radius:99px;width:44px;height:44px;font-size:20px;cursor:pointer">×</button>
+ </div>
+ <p style="color:#c7d2e8;line-height:1.9;margin:10px 0 16px">كل فائز يحصل على سيارة داخل اللعبة ومبلغ 300,000$.</p>
+ <div style="display:grid;gap:14px">
+<article style="border:1px solid rgba(212,175,55,.45);border-radius:16px;padding:16px;background:radial-gradient(ellipse 80% 50% at 50% 0%,rgba(246,220,138,.18),transparent 65%),linear-gradient(180deg,#0a1f45,#050f28)">
+   <h3 style="color:#f6dc8a">أفضل رتبة إشراف من حيث التعامل</h3>
+   <img src="prize-car-cut.webp" alt="سيارة جائزة أفضل رتبة إشراف من حيث التعامل" style="width:100%;height:auto;display:block;margin:8px 0;filter:drop-shadow(0 14px 18px rgba(0,0,0,.6))" loading="lazy">
+   <p dir="ltr" style="text-align:center;font-weight:900;letter-spacing:.05em;font-size:18px">ALBRECHT REPTILE ROADSTER</p>
+   <p style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;font-size:20px;font-weight:900;color:#7ee787"><img src="money-icon.webp" alt="" style="width:34px;height:34px;object-fit:contain">300,000$</p>
+   <div style="margin-top:8px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>السرعة القصوى</span><b style="color:#f6dc8a">282</b></div><div style="height:10px;background:rgba(147,167,207,.15);border-radius:99px;overflow:hidden"><i class="pbar" data-w="34" style="display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2563eb,#d4af37);transition:width 1s ease"></i></div></div><div style="margin-top:8px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>القوة / العزم</span><b style="color:#f6dc8a">325</b></div><div style="height:10px;background:rgba(147,167,207,.15);border-radius:99px;overflow:hidden"><i class="pbar" data-w="40" style="display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2563eb,#d4af37);transition:width 1s ease"></i></div></div><div style="margin-top:8px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>معدل التسارع</span><b style="color:#f6dc8a">608</b></div><div style="height:10px;background:rgba(147,167,207,.15);border-radius:99px;overflow:hidden"><i class="pbar" data-w="74" style="display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2563eb,#d4af37);transition:width 1s ease"></i></div></div><div style="margin-top:8px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>الثبات والتحكم</span><b style="color:#f6dc8a">699</b></div><div style="height:10px;background:rgba(147,167,207,.15);border-radius:99px;overflow:hidden"><i class="pbar" data-w="85" style="display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2563eb,#d4af37);transition:width 1s ease"></i></div></div><div style="margin-top:8px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>الفرامل</span><b style="color:#f6dc8a">822</b></div><div style="height:10px;background:rgba(147,167,207,.15);border-radius:99px;overflow:hidden"><i class="pbar" data-w="100" style="display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2563eb,#d4af37);transition:width 1s ease"></i></div></div><div style="margin-top:8px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>استهلاك الوقود</span><b style="color:#f6dc8a">10</b></div><div style="height:10px;background:rgba(147,167,207,.15);border-radius:99px;overflow:hidden"><i class="pbar" data-w="2" style="display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2563eb,#d4af37);transition:width 1s ease"></i></div></div>
+  </article>
+<article style="border:1px solid rgba(212,175,55,.45);border-radius:16px;padding:16px;background:radial-gradient(ellipse 80% 50% at 50% 0%,rgba(246,220,138,.18),transparent 65%),linear-gradient(180deg,#0a1f45,#050f28)">
+   <h3 style="color:#f6dc8a">أفضل قائد فرقة</h3>
+   <img src="prize-car2-cut.webp" alt="سيارة جائزة أفضل قائد فرقة" style="width:100%;height:auto;display:block;margin:8px 0;filter:drop-shadow(0 14px 18px rgba(0,0,0,.6))" loading="lazy">
+   <p dir="ltr" style="text-align:center;font-weight:900;letter-spacing:.05em;font-size:18px">MATHILDE ZENITH GT</p>
+   <p style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;font-size:20px;font-weight:900;color:#7ee787"><img src="money-icon.webp" alt="" style="width:34px;height:34px;object-fit:contain">300,000$</p>
+   <div style="margin-top:8px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>السرعة القصوى</span><b style="color:#f6dc8a">270</b></div><div style="height:10px;background:rgba(147,167,207,.15);border-radius:99px;overflow:hidden"><i class="pbar" data-w="38" style="display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2563eb,#d4af37);transition:width 1s ease"></i></div></div><div style="margin-top:8px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>القوة / العزم</span><b style="color:#f6dc8a">270</b></div><div style="height:10px;background:rgba(147,167,207,.15);border-radius:99px;overflow:hidden"><i class="pbar" data-w="38" style="display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2563eb,#d4af37);transition:width 1s ease"></i></div></div><div style="margin-top:8px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>معدل التسارع</span><b style="color:#f6dc8a">520</b></div><div style="height:10px;background:rgba(147,167,207,.15);border-radius:99px;overflow:hidden"><i class="pbar" data-w="73" style="display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2563eb,#d4af37);transition:width 1s ease"></i></div></div><div style="margin-top:8px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>الثبات والتحكم</span><b style="color:#f6dc8a">710</b></div><div style="height:10px;background:rgba(147,167,207,.15);border-radius:99px;overflow:hidden"><i class="pbar" data-w="100" style="display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2563eb,#d4af37);transition:width 1s ease"></i></div></div><div style="margin-top:8px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>الفرامل</span><b style="color:#f6dc8a">680</b></div><div style="height:10px;background:rgba(147,167,207,.15);border-radius:99px;overflow:hidden"><i class="pbar" data-w="96" style="display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2563eb,#d4af37);transition:width 1s ease"></i></div></div><div style="margin-top:8px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>استهلاك الوقود</span><b style="color:#f6dc8a">10</b></div><div style="height:10px;background:rgba(147,167,207,.15);border-radius:99px;overflow:hidden"><i class="pbar" data-w="2" style="display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2563eb,#d4af37);transition:width 1s ease"></i></div></div>
+  </article>
+<article style="border:1px solid rgba(212,175,55,.45);border-radius:16px;padding:16px;background:radial-gradient(ellipse 80% 50% at 50% 0%,rgba(246,220,138,.18),transparent 65%),linear-gradient(180deg,#0a1f45,#050f28)">
+   <h3 style="color:#f6dc8a">أفضل نائب</h3>
+   <img src="prize-car3-cut.webp" alt="سيارة جائزة أفضل نائب" style="width:100%;height:auto;display:block;margin:8px 0;filter:drop-shadow(0 14px 18px rgba(0,0,0,.6))" loading="lazy">
+   <p dir="ltr" style="text-align:center;font-weight:900;letter-spacing:.05em;font-size:18px">MATHILDE MIRAGE</p>
+   <p style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;font-size:20px;font-weight:900;color:#7ee787"><img src="money-icon.webp" alt="" style="width:34px;height:34px;object-fit:contain">300,000$</p>
+   <div style="margin-top:8px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>السرعة القصوى</span><b style="color:#f6dc8a">330</b></div><div style="height:10px;background:rgba(147,167,207,.15);border-radius:99px;overflow:hidden"><i class="pbar" data-w="48" style="display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2563eb,#d4af37);transition:width 1s ease"></i></div></div><div style="margin-top:8px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>القوة / العزم</span><b style="color:#f6dc8a">380</b></div><div style="height:10px;background:rgba(147,167,207,.15);border-radius:99px;overflow:hidden"><i class="pbar" data-w="55" style="display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2563eb,#d4af37);transition:width 1s ease"></i></div></div><div style="margin-top:8px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>معدل التسارع</span><b style="color:#f6dc8a">588</b></div><div style="height:10px;background:rgba(147,167,207,.15);border-radius:99px;overflow:hidden"><i class="pbar" data-w="85" style="display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2563eb,#d4af37);transition:width 1s ease"></i></div></div><div style="margin-top:8px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>الثبات والتحكم</span><b style="color:#f6dc8a">631</b></div><div style="height:10px;background:rgba(147,167,207,.15);border-radius:99px;overflow:hidden"><i class="pbar" data-w="91" style="display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2563eb,#d4af37);transition:width 1s ease"></i></div></div><div style="margin-top:8px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>الفرامل</span><b style="color:#f6dc8a">690</b></div><div style="height:10px;background:rgba(147,167,207,.15);border-radius:99px;overflow:hidden"><i class="pbar" data-w="100" style="display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2563eb,#d4af37);transition:width 1s ease"></i></div></div><div style="margin-top:8px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>استهلاك الوقود</span><b style="color:#f6dc8a">10</b></div><div style="height:10px;background:rgba(147,167,207,.15);border-radius:99px;overflow:hidden"><i class="pbar" data-w="2" style="display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2563eb,#d4af37);transition:width 1s ease"></i></div></div>
+  </article>
+</div>
+<p style="color:#93a7cf;font-size:13px;line-height:1.8;margin-top:12px">المواصفات كما هي داخل اللعبة من صور المالك. طول الشريط نسبي لأعلى قيمة في كل سيارة للعرض فقط، لأن المواصفات بمقاييس مختلفة.</p>
+</dialog>
 <button id="topBtn" aria-label="العودة إلى الأعلى">↑</button>
 <div id="toast" role="status"></div>
 
@@ -494,7 +525,7 @@ CATS.forEach((c,i)=>{
   let voting=false;$("#mYes").onclick=async()=>{if(voting)return;voting=true;$("#mYes").disabled=true;
    closeModal();
    const cf=$("#cf"+i);cf.disabled=true;cf.textContent="جارٍ الإرسال…";
-   const ok=await guardVote(i);
+   const fpv=await guardVote(i);const ok=!!fpv;
    if(!ok){voting=false;$("#mYes").disabled=false;cf.disabled=false;cf.textContent="تأكيد التصويت";toast("سبق أن صوّتَّ في هذه الفئة من هذا الجهاز");return}
    state.votes[i]=sel;if(!save()){delete state.votes[i];voting=false;$("#mYes").disabled=false;cf.disabled=false;cf.textContent="تأكيد التصويت";toast("تعذّر حفظ الصوت على هذا الجهاز");return}lockCat(i);
    toast("تم تسجيل صوتك في: "+c.t);try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
@@ -555,8 +586,30 @@ async function guardVote(i){
  const key="glv_"+i, seen=getCookie(key)||localStorage.getItem(key)||"";
  if(seen)return false;
  document.cookie=key+"="+fp.slice(0,32)+";max-age="+(30*86400)+";path=/;SameSite=Lax";
- try{localStorage.setItem(key,fp)}catch(e){}state.fp=fp;save();return true;
+ try{localStorage.setItem(key,fp)}catch(e){}state.fp=fp;save();return fp;
 }
+
+/* جمع مركزي staging: بطاقة create-only بمعرف بصمة، قراءتها COL1 فقط بقواعد خادمية.
+   عند تعذر الخادم تبقى البطاقة في طابور محلي وتُعاد عند فتح الصفحة، بلا نجاح كاذب مركزي. */
+const BALLOT_URL="https://firestore.googleapis.com/v1/projects/glendale-naf-staging/databases/(default)/documents/vote2026_ballots";
+async function postBallot(b){
+ try{
+  const r=await fetch(BALLOT_URL+"?documentId="+b.fp+"_"+b.cat,{method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({fields:{cat:{integerValue:String(b.cat)},cand:{stringValue:b.cand},fp:{stringValue:b.fp},ts:{timestampValue:new Date().toISOString()}}})});
+  return r.ok||r.status===409; // 409 = مسجل أصلاً بهذه البصمة في الفئة
+ }catch(e){return false}
+}
+function queueBallot(b){try{const q=JSON.parse(localStorage.getItem("glVoteQueue")||"[]");q.push(b);localStorage.setItem("glVoteQueue",JSON.stringify(q))}catch(e){}}
+async function submitBallot(cat,cand,fp){const b={cat,cand,fp};if(!await postBallot(b))queueBallot(b)}
+(async()=>{try{const q=JSON.parse(localStorage.getItem("glVoteQueue")||"[]");if(!q.length)return;
+ const left=[];for(const b of q){if(!await postBallot(b))left.push(b)}
+ localStorage.setItem("glVoteQueue",JSON.stringify(left))}catch(e){}})();
+/* عن الجوائز */
+(()=>{const d=$("#prizesDlg");if(!d)return;
+ document.querySelectorAll("[data-prizes]").forEach(a=>a.onclick=e=>{e.preventDefault();closeDrawer();d.showModal();anim()});
+ $("#prizesClose").onclick=()=>d.close();
+ const anim=()=>d.querySelectorAll(".pbar").forEach((b,i)=>setTimeout(()=>b.style.width=b.dataset.w+"%",80*i));
+ d.addEventListener("click",e=>{if(e.target===d)d.close()})})();
 
 /* countdown */
 const end=Date.parse("2026-12-28T21:00:00+01:00");
@@ -613,9 +666,9 @@ if(RH){$("#rehearsal").hidden=false;
 addEventListener("keydown",e=>{if(e.key==="Escape"){closeModal();closeDrawer()}});
 const dlg=$("#dlg");
 $("#protect").onclick=e=>{e.preventDefault();dlgT.textContent="كيف نحمي التصويت";dlgB.textContent="صوت واحد في كل فئة من هذا المتصفح: ملف تعريف واحد وبصمة مشفّرة للجهاز والاتصال، بلا حساب وبلا رمز. بصدق: تغيير المتصفح أو مسح البيانات أو هاتف ثانٍ قد يسمح بصوت جديد، فلا ندّعي ضماناً مطلقاً. لا نتائج حية قبل الإعلان.";dlg.showModal()};
-$("#privacy").onclick=e=>{e.preventDefault();dlgT.textContent="الخصوصية";dlgB.textContent="لا نجمع اسمك ولا بريدك ولا رقم هاتفك. يبقى ملف التعريف والبصمة المشفّرة على جهازك في هذه النسخة التجريبية لمنع التكرار.";dlg.showModal()};
+$("#privacy").onclick=e=>{e.preventDefault();dlgT.textContent="الخصوصية";dlgB.textContent="لا نجمع اسمك ولا بريدك ولا رقم هاتفك. يُحفظ ملف تعريف على جهازك، وتُرسل بصمة مشفّرة لا تكشف هويتك لمنع التصويت المكرر. لا يطّلع على الأصوات إلا العقيد العام، ولا تُنشر أي أعداد قبل إعلان النتيجة.";dlg.showModal()};
 </script>
 <script src="cards.js"></script>
-<script type="module" src="announce.js?v=coro1"></script>
+<script type="module" src="announce.js?v=prize2"></script>
 </body>
 </html>
