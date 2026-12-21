@@ -34043,6 +34043,41 @@ body.staff-mode #viewSupervision>.v21-place{display:none!important}
 (function(){if(/[?&]honor_staff=0\b/.test(location.search)){var s=document.getElementById("honor-remove-staff-css");if(s)s.remove();}})();
 </script>
 <script src="promo.js?v=promo2" defer></script>
+<style id="ios-pin-names-v2">
+/* iOS pin-names root fix (trial 2026-12-21): final layer.
+   Official defect: ios-static-v3 forces position:static on iPhone even when
+   pinning is enabled, so the pin button says pinned but names never pin.
+   Here: sticky ONLY when .sticky-names-enabled, opaque solid paint,
+   no blur/mask/transform/filter/will-change (ghost-row triggers removed),
+   RTL-correct inset-inline-start. Unpinned stays fully static. */
+html.naf-ios body .table-wrap.sticky-names-enabled table.sup-table thead th.sticky-name-col,
+html.naf-ios body .table-wrap.sticky-names-enabled table.sup-table tbody td.sticky-name-col,
+html.naf-ios body .table-wrap.sticky-names-enabled table.off-table thead th.sticky-name-col,
+html.naf-ios body .table-wrap.sticky-names-enabled table.off-table tbody td.sticky-name-col,
+html.naf-ios body #supTableWrap.sticky-names-enabled table.sup-table thead th.sticky-name-col,
+html.naf-ios body #supTableWrap.sticky-names-enabled table.sup-table tbody td.sticky-name-col,
+html.naf-ios body #officerTableWrap.sticky-names-enabled table.off-table thead th.sticky-name-col,
+html.naf-ios body #officerTableWrap.sticky-names-enabled table.off-table tbody td.sticky-name-col,
+html.naf-ios body .table-wrap.sticky-names-enabled table thead th.sticky-name-col,
+html.naf-ios body .table-wrap.sticky-names-enabled table tbody td.sticky-name-col{
+  position:sticky !important;right:0 !important;inset-inline-start:0 !important;top:auto !important;
+  z-index:5 !important;opacity:1 !important;background:var(--bg-card) !important;
+  box-shadow:none !important;border-inline-end:1px solid var(--border-strong,rgba(128,128,160,.4)) !important;
+  -webkit-backdrop-filter:none !important;backdrop-filter:none !important;
+  -webkit-mask-image:none !important;mask-image:none !important;
+  filter:none !important;transform:none !important;will-change:auto !important;contain:none !important}
+html.naf-ios body .table-wrap.sticky-names-enabled table thead th.sticky-name-col{
+  z-index:6 !important;background:var(--bg-elevated,var(--bg-card)) !important}
+html.naf-ios body .table-wrap.sticky-names-enabled table tbody tr:nth-child(even) td.sticky-name-col{
+  background:var(--bg-card-hover,var(--bg-card)) !important}
+html.naf-ios body #supTableWrap:not(.sticky-names-enabled) table.sup-table thead th.sticky-name-col,
+html.naf-ios body #supTableWrap:not(.sticky-names-enabled) table.sup-table tbody td.sticky-name-col,
+html.naf-ios body #officerTableWrap:not(.sticky-names-enabled) table.off-table thead th.sticky-name-col,
+html.naf-ios body #officerTableWrap:not(.sticky-names-enabled) table.off-table tbody td.sticky-name-col,
+html.naf-ios body .table-wrap:not(.sticky-names-enabled) table th.sticky-name-col,
+html.naf-ios body .table-wrap:not(.sticky-names-enabled) table td.sticky-name-col{
+  position:static !important;box-shadow:none !important}
+</style>
 </body>
 
 
