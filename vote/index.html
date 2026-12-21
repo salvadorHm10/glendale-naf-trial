@@ -281,6 +281,25 @@ html[data-theme=light] .hero{background:radial-gradient(760px 340px at 50% -80px
   <div><b id="cs">00</b><span>ثانية</span></div>
  </div>
  <div style="margin-top:14px"><span id="voteStateBadge"></span></div>
+ <p id="closeTimes" style="font-size:14px;opacity:.85"></p>
+ <div id="shareRow" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px">
+  <button class="shareBtn" data-share="copy" type="button">نسخ الرابط</button>
+  <button class="shareBtn" data-share="wa" type="button">واتساب</button>
+  <button class="shareBtn" data-share="tg" type="button">تيليجرام</button>
+  <button class="shareBtn" data-share="dc" type="button">ديسكورد</button>
+  <button class="shareBtn" id="icsBtn" type="button">أضف موعد الإعلان للتقويم</button>
+ </div>
+ <div id="rehearsal" hidden style="margin:14px auto;max-width:640px;border:1.5px dashed #c9a227;border-radius:14px;padding:12px">
+  <b>وضع بروفة (تجريبي فقط)</b>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px">
+   <button class="shareBtn" data-rh="before" type="button">قبل البدء</button>
+   <button class="shareBtn" data-rh="open" type="button">مفتوح</button>
+   <button class="shareBtn" data-rh="voted" type="button">سبق التصويت</button>
+   <button class="shareBtn" data-rh="closed" type="button">مغلق</button>
+   <button class="shareBtn" data-rh="ceremony" type="button">عدّاد المراسم</button>
+   <button class="shareBtn" data-rh="results" type="button">معلن</button>
+  </div><p id="rhNote" role="status" style="font-size:14px"></p>
+ </div>
 </section>
 
 <div id="stickybar"><div class="inner">
@@ -401,7 +420,7 @@ html[data-theme=light] .hero{background:radial-gradient(760px 340px at 50% -80px
   <div><h4>الحماية والخصوصية</h4><ul>
    <li><a href="#" id="protect">كيف نحمي التصويت</a></li>
    <li><a href="#" id="privacy">الخصوصية</a></li>
-   <li><a href="../">الموقع الرئيسي</a></li>
+   <li><a href="../">الموقع الرئيسي</a></li><li><a href="#" id="reportBtn">أبلغ عن مشكلة</a></li>
   </ul></div>
  </div>
  <div class="rights">© 2026 Police Glendale NAF<br>
@@ -435,6 +454,11 @@ const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("show");clea
 const initials=n=>n.replace(/[^A-Za-z\u0600-\u06FF ]/g,"").trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase()||"★";
 
 const main=$("#cats"),quick=$("#quick");
+/* ترتيب عشوائي بذرة ثابتة للجلسة */
+let _seed=+sessionStorage.getItem("glVoteSeed")||0;
+if(!_seed){_seed=Math.floor(Math.random()*1e9);try{sessionStorage.setItem("glVoteSeed",_seed)}catch(e){}}
+const _rnd=(()=>{let x=_seed;return()=>{x=(x*1103515245+12345)%2147483648;return x/2147483648}})();
+CATS.forEach(c=>{for(let i=c.n.length-1;i>0;i--){const j=Math.floor(_rnd()*(i+1));[c.n[i],c.n[j]]=[c.n[j],c.n[i]]}});
 CATS.forEach((c,i)=>{
  const a=document.createElement("a");a.href="#cat"+i;a.textContent=c.t;a.id="q"+i;quick.appendChild(a);
  const sec=document.createElement("section");sec.className="cat";sec.id="cat"+i;
@@ -469,6 +493,8 @@ CATS.forEach((c,i)=>{
   if(!sel)return;
   $("#mName").textContent=sel;$("#mInit").textContent=initials(sel);
   $("#modal").classList.add("open");document.body.style.overflow="hidden";
+  try{history.pushState({glModal:1},"")}catch(e){}
+  setTimeout(()=>$("#mNo").focus(),30);
   $("#mNo").onclick=closeModal;
   let voting=false;$("#mYes").onclick=async()=>{if(voting)return;voting=true;$("#mYes").disabled=true;
    closeModal();
@@ -476,7 +502,7 @@ CATS.forEach((c,i)=>{
    const ok=await guardVote(i);
    if(!ok){voting=false;$("#mYes").disabled=false;cf.disabled=false;cf.textContent="تأكيد التصويت";toast("سبق أن صوّتَّ في هذه الفئة من هذا الجهاز");return}
    state.votes[i]=sel;if(!save()){delete state.votes[i];voting=false;$("#mYes").disabled=false;cf.disabled=false;cf.textContent="تأكيد التصويت";toast("تعذّر حفظ الصوت على هذا الجهاز");return}lockCat(i);
-   toast("تم تسجيل صوتك في: "+c.t);
+   toast("تم تسجيل صوتك في: "+c.t);try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
    const next=CATS.findIndex((_,j)=>!(state.votes&&state.votes[j]));
    if(next>=0)setTimeout(()=>document.getElementById("cat"+next).scrollIntoView({behavior:"smooth"}),650);
    else toast("أكملت الفئات الثلاث — شكراً لتصويتك");
@@ -485,6 +511,10 @@ CATS.forEach((c,i)=>{
  main.appendChild(sec);
 });
 function closeModal(){$("#modal").classList.remove("open");document.body.style.overflow=""}
+addEventListener("popstate",()=>{if($("#modal").classList.contains("open"))closeModal()});
+$("#modal").addEventListener("keydown",e=>{if(e.key!=="Tab")return;const f=[$("#mYes"),$("#mNo")].filter(b=>!b.disabled);
+ const i=f.indexOf(document.activeElement);e.preventDefault();
+ f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()});
 $("#modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
 function lockCat(i){
  const sec=document.getElementById("cat"+i);sec.classList.add("locked");
@@ -534,7 +564,7 @@ async function guardVote(i){
 }
 
 /* countdown */
-const end=Date.parse("2026-12-28T23:59:59+01:00");
+const end=Date.parse("2026-12-28T21:00:00+01:00");
 let skew=0;
 if(location.protocol.startsWith("http"))fetch(location.href,{method:"HEAD"}).then(r=>{const d=r.headers.get("date");if(d)skew=Date.parse(d)-Date.now()}).catch(()=>{});
 setInterval(()=>{
@@ -554,6 +584,37 @@ const flipTheme=()=>applyTheme(document.documentElement.dataset.theme==="light"?
 $("#themeBtn").onclick=flipTheme;$("#themeBtn2").onclick=()=>{flipTheme();closeDrawer()};
 $("#shareBtn").onclick=async()=>{const data={title:document.title,text:"صوّت في جوائز Police Glendale 2026",url:location.href};try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(location.href);toast("نُسخ رابط التصويت")}}catch(e){}};
 $("#dlgClose").onclick=()=>$("#dlg").close();
+$("#reportBtn").onclick=e=>{e.preventDefault();dlgT.textContent="أبلغ عن مشكلة";dlgB.textContent="انسخ رابط الصفحة واكتب وصف المشكلة في قناة ديسكورد، وسنراجعها. لا ترسل أي رمز أو كلمة مرور.";dlg.showModal()};
+/* مشاركة + تقويم */
+document.querySelectorAll("[data-share]").forEach(b=>b.onclick=async()=>{
+ const u=location.href.split("?")[0],t="صوّت في جوائز Police Glendale 2026";
+ try{
+  if(b.dataset.share==="wa")open("https://wa.me/?text="+encodeURIComponent(t+" "+u),"_blank","noopener");
+  else if(b.dataset.share==="tg")open("https://t.me/share/url?url="+encodeURIComponent(u)+"&text="+encodeURIComponent(t),"_blank","noopener");
+  else{await navigator.clipboard.writeText(t+" "+u);toast(b.dataset.share==="dc"?"نُسخ نص ديسكورد":"نُسخ رابط التصويت")}
+ }catch(e){toast("تعذّرت المشاركة — انسخ الرابط من شريط العنوان")}});
+$("#icsBtn").onclick=()=>{
+ const dt=new Date(end+864e5).toISOString().replace(/[-:]/g,"").split(".")[0]+"Z";
+ const ics="BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nDTSTART:"+dt+"\r\nSUMMARY:إعلان نتيجة تصويت Police Glendale\r\nDESCRIPTION:"+location.href.split("?")[0]+"\r\nEND:VEVENT\r\nEND:VCALENDAR";
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download="glendale-vote-reveal.ics";a.click()};
+/* أوقات الإغلاق: الجزائر + جهاز الزائر */
+(()=>{const f=tz=>new Intl.DateTimeFormat("ar-DZ",{dateStyle:"full",timeStyle:"short",timeZone:tz}).format(end);
+ $("#closeTimes").textContent="يغلق: "+f("Africa/Algiers")+" بتوقيت الجزائر • "+f(undefined)+" بتوقيت جهازك";})();
+/* بروفة + بوابة حالة (واجهة فقط) */
+const RH=new URLSearchParams(location.search).get("rehearsal")==="1";
+function gateVote(mode,note){
+ const off=mode!=="open"&&mode!=="voted";
+ document.querySelectorAll(".confirm").forEach(cf=>{if(off){cf.disabled=true;cf.textContent=note}});
+ document.querySelectorAll(".card").forEach(c=>{if(off&&!c.closest(".cat.locked"))c.disabled=true});
+ const b=$("#voteStateBadge");if(b)b.textContent="حالة التصويت: "+note;
+}
+if(RH){$("#rehearsal").hidden=false;
+ const notes={before:"لم يبدأ التصويت بعد",open:"التصويت مفتوح",voted:"سبق أن صوّتَّ",closed:"أُغلق — تُعلن النتيجة لاحقاً",ceremony:"تبدأ المراسم بعد 10 دقائق",results:"أُعلنت النتيجة (معاينة)"};
+ document.querySelectorAll("[data-rh]").forEach(b=>b.onclick=()=>{
+  $("#rhNote").textContent="بروفة: "+notes[b.dataset.rh]+" — محاكاة واجهة فقط، لا تؤثر على أي بيانات.";
+  gateVote(b.dataset.rh==="voted"?"voted":b.dataset.rh,notes[b.dataset.rh]);
+  if(b.dataset.rh==="results"||b.dataset.rh==="ceremony")document.getElementById("ceremony").scrollIntoView({behavior:"smooth"});
+ });}
 addEventListener("keydown",e=>{if(e.key==="Escape"){closeModal();closeDrawer()}});
 const dlg=$("#dlg");
 $("#protect").onclick=e=>{e.preventDefault();dlgT.textContent="كيف نحمي التصويت";dlgB.textContent="صوت واحد في كل فئة من هذا المتصفح: ملف تعريف واحد وبصمة مشفّرة للجهاز والاتصال، بلا حساب وبلا رمز. بصدق: تغيير المتصفح أو مسح البيانات أو هاتف ثانٍ قد يسمح بصوت جديد، فلا ندّعي ضماناً مطلقاً. لا نتائج حية قبل الإعلان.";dlg.showModal()};

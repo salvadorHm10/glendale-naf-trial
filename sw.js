@@ -26,6 +26,7 @@ self.addEventListener("fetch", (e) => {
   let url;
   try { url = new URL(req.url); } catch (_) { return; }
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.includes("/vote/") || url.pathname.endsWith("vote-config.json")) return; // التصويت وإعداده: شبكة فقط، لا كاش ولا احتياط index
   e.respondWith((async () => {
     try {
       const fresh = await fetch(req, { cache: "no-store" });
