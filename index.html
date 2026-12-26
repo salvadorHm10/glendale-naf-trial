@@ -7965,7 +7965,7 @@ html.naf-ready .container{animation:naf-in .14s ease-out}
   d.style.background=theme==="dark"?"#060b14":"#eef2f8";
   var page=null;try{page=localStorage.getItem("naf_page_v21");}catch(_){}
   if(!page){try{page=sessionStorage.getItem("glendale_active_tab");}catch(_){}}
-  var allowed={home:1,schedule:1,supervision:1,teams:1,officers:1,academy:1};
+  var allowed={home:1,dfg:1,schedule:1,supervision:1,teams:1,officers:1,academy:1};
   if(!allowed[page])page=null;
   if(page)d.dataset.nafPage=page;
   if(page&&page!=="home"){try{sessionStorage.setItem("glendale_active_tab",page);}catch(_){}}
@@ -7984,7 +7984,7 @@ html.naf-ready .container{animation:naf-in .14s ease-out}
    var pageOk=true;
    if(page==="home")pageOk=b.classList.contains("home-mode");
    else if(page){
-     var id={schedule:"tabSchedule",supervision:"tabSupervision",teams:"tabTeams",officers:"tabOfficers",academy:"tabAcademy"}[page];
+     var id={dfg:"tabDfg",schedule:"tabSchedule",supervision:"tabSupervision",teams:"tabTeams",officers:"tabOfficers",academy:"tabAcademy"}[page];
      var btn=document.getElementById(id);
      pageOk=!b.classList.contains("home-mode")&&!!btn&&btn.classList.contains("active");
    }else if(viewer&&!location.hash)pageOk=b.classList.contains("home-mode");
@@ -8018,6 +8018,29 @@ html.naf-iphone #desktopModeBtn{display:flex}
 html.naf-desktop-mode .table-wrap{max-height:calc(100vh - 150px);overflow:auto;-webkit-overflow-scrolling:touch}
 html.naf-desktop-mode table.sup-table thead tr:first-child th,html.naf-desktop-mode table.off-table thead tr:first-child th{position:sticky;top:0;z-index:6;background:#132340}
 html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-mode table.off-table thead tr:nth-child(2) th{position:sticky;top:var(--naf-thead-row1,40px);z-index:6;background:#0d172b}
+</style>
+<style id="dfg-cockpit-css">
+/* DFG cockpit (trial 2026-12-26): read-only summary home, DFG only. */
+#viewDfg{--dfg-card:#101c30;--dfg-card2:#16263f;--dfg-line:#26395c;--dfg-txt:#eef3fb;--dfg-mut:#a7b8d2;--dfg-gold:#d4a017;color:var(--dfg-txt)}
+#viewDfg .dfg-hero{background:linear-gradient(135deg,#0d1b33,#12305c 60%,#0d1b33);border:1px solid var(--dfg-line);border-radius:20px;padding:20px;margin-bottom:14px}
+#viewDfg .dfg-hero h2{margin:0 0 6px;font-size:clamp(22px,4vw,30px);letter-spacing:.2px}
+#viewDfg .dfg-hero p{margin:0;color:var(--dfg-mut);line-height:1.8;font-size:.95rem}
+#viewDfg .dfg-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+@media(min-width:821px){#viewDfg .dfg-cards{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1100px){#viewDfg .dfg-cards{grid-template-columns:repeat(6,1fr)}}
+#viewDfg .dfg-card{background:linear-gradient(160deg,var(--dfg-card2),var(--dfg-card));border:1px solid var(--dfg-line);border-radius:16px;padding:14px 12px;text-align:center;min-width:0}
+#viewDfg .dfg-card b{display:block;font-size:clamp(20px,3.4vw,27px);color:var(--dfg-gold);line-height:1.25;overflow-wrap:anywhere}
+#viewDfg .dfg-card span{display:block;margin-top:4px;font-size:.8rem;color:var(--dfg-mut);font-weight:700;line-height:1.5}
+#viewDfg .dfg-panel{background:var(--dfg-card);border:1px solid var(--dfg-line);border-radius:18px;padding:16px;margin-bottom:14px}
+#viewDfg .dfg-panel h3{margin:0 0 12px;font-size:1.05rem}
+#viewDfg .dfg-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px}
+#viewDfg table{width:100%;border-collapse:collapse;min-width:340px}
+#viewDfg th,#viewDfg td{padding:10px 12px;border-bottom:1px solid var(--dfg-line);text-align:right;line-height:1.6;font-size:.92rem;vertical-align:top}
+#viewDfg th{color:var(--dfg-mut);font-size:.8rem;background:rgba(255,255,255,.03)}
+#viewDfg tr:last-child td{border-bottom:none}
+#viewDfg .dfg-num{font-variant-numeric:tabular-nums;font-weight:800;color:var(--dfg-gold)}
+#viewDfg .dfg-empty{color:var(--dfg-mut);padding:8px 2px}
+@media(max-width:480px){#viewDfg .dfg-hero{padding:16px}#viewDfg .dfg-panel{padding:13px 10px}#viewDfg th,#viewDfg td{padding:9px 8px;font-size:.88rem}}
 </style>
 </head>
 <body>
@@ -8176,6 +8199,7 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
     <div id="syncStatusBar" class="sync-status-bar hidden" role="status"><span class="ssb-text"></span><button type="button" class="ssb-retry hidden" id="syncBarRetryBtn">إعادة المحاولة</button></div>
     <div class="nav-bar">
       <div class="tabs-group" role="tablist">
+        <button id="tabDfg" type="button" class="tab-btn hidden" role="tab" aria-selected="false">قمرة DFG</button>
         <button id="tabSchedule" type="button" class="tab-btn active" role="tab" aria-selected="true">المواعيد والتدريبات</button>
         <button id="tabSupervision" type="button" class="tab-btn" role="tab" aria-selected="false">رتب الإشراف</button>
         <button id="tabTeams" type="button" class="tab-btn" role="tab" aria-selected="false">تقييم الفرق</button>
@@ -8200,6 +8224,7 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
       <div class="drawer-group-label">التصفح</div>
       <nav class="drawer-nav">
         <button type="button" class="drawer-item" id="desktopModeBtn" aria-pressed="false">وضع سطح المكتب</button>
+        <button type="button" class="drawer-item hidden" data-goto-tab="dfg"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/><path d="m9 12 2 2 4-4"/></svg> قمرة DFG</button>
         <button type="button" class="drawer-item" data-goto-tab="schedule"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> المواعيد والتدريبات</button>
         <button type="button" class="drawer-item" data-goto-tab="supervision"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.5 13 17 22l-5-3-5 3 1.5-9"/></svg> رتب الإشراف</button>
         <button type="button" class="drawer-item" data-goto-tab="teams"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a2 2 0 0 0 0 4h3M17 6h3a2 2 0 0 1 0 4h-3"/></svg> تقييم الفرق</button>
@@ -8245,6 +8270,7 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
     <!-- v1.4.0: fixed mobile bottom navigation (one-hand use) -->
     <nav class="mobile-bottom-nav" aria-label="التنقل السريع">
       <button type="button" class="mbn-item" id="mbnDrawerBtn"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg> <span>القائمة</span></button>
+      <button type="button" class="mbn-item hidden" data-goto-tab="dfg"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/><path d="m9 12 2 2 4-4"/></svg> <span>DFG</span></button>
       <button type="button" class="mbn-item" data-goto-tab="schedule"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> <span>المواعيد</span></button>
       <button type="button" class="mbn-item" data-goto-tab="supervision"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.5 13 17 22l-5-3-5 3 1.5-9"/></svg> <span>الإشراف</span></button>
       <button type="button" class="mbn-item" data-goto-tab="teams"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a2 2 0 0 0 0 4h3M17 6h3a2 2 0 0 1 0 4h-3"/></svg> <span>الفرق</span></button>
@@ -8253,6 +8279,26 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
     </nav>
 
 
+
+    <!-- DFG cockpit home (trial 2026-12-26): summary cards + read-only
+         tables from existing state only. No edit/delete/eval controls,
+         no evaluation values, no follow-up lists, no new data. -->
+    <section id="viewDfg" class="hidden" aria-label="قمرة DFG">
+      <div class="dfg-hero">
+        <h2>قمرة DFG</h2>
+        <p>ملخص قيادي مختصر للعرض فقط. الشاشات الأخرى تُفتح من التنقل بصلاحياتك كاملة.</p>
+      </div>
+      <div class="dfg-cards" id="dfgCards"></div>
+      <div class="dfg-panel"><h3>الفرق — أعداد فقط</h3><div class="dfg-scroll"><table>
+        <thead><tr><th>الفرقة</th><th>الضباط</th><th>الإشراف المرتبط</th></tr></thead>
+        <tbody id="dfgTeamsBody"></tbody></table></div></div>
+      <div class="dfg-panel"><h3>المواعيد والتدريبات</h3><div class="dfg-scroll"><table>
+        <thead><tr><th>العنوان</th><th>اليوم والوقت</th></tr></thead>
+        <tbody id="dfgScheduleBody"></tbody></table></div></div>
+      <div class="dfg-panel"><h3>الإشراف — أعداد حسب الرتبة</h3><div class="dfg-scroll"><table>
+        <thead><tr><th>الرتبة</th><th>العدد</th></tr></thead>
+        <tbody id="dfgSupBody"></tbody></table></div></div>
+    </section>
 
     <!-- academy integrated into trial clone: laws/micro/video/media studio -->
     <section id="viewAcademy" class="hidden" aria-label="أكاديمية الشرطة">
@@ -8828,7 +8874,8 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
         <div class="metric-field">
           <label for="loginRoleSelect">اختر الدور</label>
           <select id="loginRoleSelect" class="select">
-            <option value="COL1">COL1 — العقيد العام الأول (صلاحيات كاملة)</option>
+            <option value="DFG">DFG — نائب القائد العام (صلاحيات كاملة)</option>
+            <option value="COL1">COL1 — العقيد العام الأول</option>
             <option value="COL2">COL2 — العقيد العام الثاني</option>
             <option value="CMA1">CMA1 — المستشار العسكري 1</option>
             <option value="CMA2">CMA2 — المستشار العسكري 2</option>
@@ -8937,7 +8984,7 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
       <form id="codesForm" class="modal-body">
         <p class="panel-subtitle">في المنصة الجديدة، رموز الدخول هي كلمات مرور حسابات حقيقية بتسجيل دخول آمن (Firebase Auth) — لم تعد هناك رموز أو تجزئات مخزّنة داخل الموقع أو على الأجهزة.</p>
         <p class="panel-subtitle">لتغيير رمز أي دور: يغيّر مالك الموقع كلمة مرور حساب الدور من لوحة تحكّم Firebase (Authentication ← Users)، فيسري الرمز الجديد فوراً على جميع الأجهزة، ويخرج كل من كان داخلاً بذلك الدور.</p>
-        <p class="panel-subtitle">حسابات الأدوار: col1@glendale-naf.app ‏، col2@glendale-naf.app ‏، cma1@glendale-naf.app ‏، cma2@glendale-naf.app ‏، fbi1@glendale-naf.app ‏، fbi2@glendale-naf.app ‏، sof1@glendale-naf.app ‏، sof2@glendale-naf.app ‏، swat1@glendale-naf.app ‏، swat2@glendale-naf.app ‏، fto1@glendale-naf.app ‏، fto2@glendale-naf.app</p>
+        <p class="panel-subtitle">حسابات الأدوار: dfg@glendale-naf.app ‏، col1@glendale-naf.app ‏، col2@glendale-naf.app ‏، cma1@glendale-naf.app ‏، cma2@glendale-naf.app ‏، fbi1@glendale-naf.app ‏، fbi2@glendale-naf.app ‏، sof1@glendale-naf.app ‏، sof2@glendale-naf.app ‏، swat1@glendale-naf.app ‏، swat2@glendale-naf.app ‏، fto1@glendale-naf.app ‏، fto2@glendale-naf.app</p>
         <div class="modal-footer">
           <button type="submit" class="btn">إغلاق</button>
         </div>
@@ -10288,8 +10335,8 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
           const rec = {
             id: `oa_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
             ts: new Date().toISOString(),
-            user: (typeof currentRole === "string" && currentRole) ? currentRole : "VIEWER",
-            userLabel: getRoleDisplayName(currentRole),
+            user: (typeof currentRole === "string" && currentRole) ? nafRealRole() : "VIEWER",
+            userLabel: getRoleDisplayName(nafRealRole()),
             division: entry.division || "",
             type: entry.type || "edit",
             officer: entry.officer || "",
@@ -12400,7 +12447,30 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
       const SESSION_REMEMBERED_KEY = "glendale_active_remembered";
       const REMEMBER_MAX_AGE_MS = 30 * 24 * 3600 * 1000;
       const ALLOWED_ROLES = new Set(["COL1", "COL2", "CMA1", "CMA2", "FBI1", "FBI2", "SOF1", "SOF2", "SWAT1", "SWAT2", "FTO1", "FTO2"]);
-      const ALLOWED_TABS = new Set(["supervision", "teams", "schedule", "officers", "academy"]);
+      // DFG (trial 2026-12-26): real role DFG (dfg@glendale-naf.app) holds
+      // the former COL1 powers; real COL1 is exactly COL2 on every screen
+      // and button, with no direct link to COL1-private screens. One
+      // effective-role mapping applies it to client, module, drawer,
+      // complaints, visits, studio and media at once. Identity, home,
+      // re-auth and audit keep the REAL role. Server rules stay the
+      // authority; this mapping grants nothing server-side.
+      const REAL_ROLE_KEY = "naf_real_role_v1";
+      function nafEffectiveRole(real) { return real === "DFG" ? "COL1" : real === "COL1" ? "COL2" : real; }
+      function nafRealRole() {
+        try {
+          const r = sessionStorage.getItem(REAL_ROLE_KEY) || "";
+          if ((r === "DFG" || r === "COL1") && nafEffectiveRole(r) === currentRole) return r;
+        } catch (_) {}
+        return currentRole;
+      }
+      function nafIsDfg() { return nafRealRole() === "DFG"; }
+      function nafSetRealRole(real) {
+        try {
+          if (real === "DFG" || real === "COL1") sessionStorage.setItem(REAL_ROLE_KEY, real);
+          else sessionStorage.removeItem(REAL_ROLE_KEY);
+        } catch (_) {}
+      }
+      const ALLOWED_TABS = new Set(["dfg", "supervision", "teams", "schedule", "officers", "academy"]);
 
       // v16.3.8: the stored role alone is NOT trusted. A session token binds
       // the role to the role's hash + a per-session random salt, so writing a
@@ -12466,6 +12536,7 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
       }
 
       function clearSessionRole() {
+        try { sessionStorage.removeItem(REAL_ROLE_KEY); } catch (_) {}
         try {
           sessionStorage.removeItem(SESSION_ROLE_KEY);
           sessionStorage.removeItem(SESSION_UID_KEY);
@@ -12487,6 +12558,7 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
         try {
           const rec = {
             role: sessionStorage.getItem(SESSION_ROLE_KEY) || "",
+            realRole: sessionStorage.getItem(REAL_ROLE_KEY) || "",
             uid: sessionStorage.getItem(SESSION_UID_KEY) || "",
             salt: sessionStorage.getItem(SESSION_SALT_KEY) || "",
             token: sessionStorage.getItem(SESSION_TOKEN_KEY) || "",
@@ -12507,6 +12579,7 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
           if (!rec || !ALLOWED_ROLES.has(rec.role) || !rec.uid || !rec.salt || !rec.token || !rec.since) { clearRememberedSession(); return; }
           if (getSyncedTimeMs() - Number(rec.since) > REMEMBER_MAX_AGE_MS) { clearRememberedSession(); return; }
           sessionStorage.setItem(SESSION_ROLE_KEY, rec.role);
+          if (rec.realRole === "DFG" || rec.realRole === "COL1") sessionStorage.setItem(REAL_ROLE_KEY, rec.realRole);
           sessionStorage.setItem(SESSION_UID_KEY, rec.uid);
           sessionStorage.setItem(SESSION_SALT_KEY, rec.salt);
           sessionStorage.setItem(SESSION_TOKEN_KEY, rec.token);
@@ -17313,6 +17386,8 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
 
       function getRoleDisplayName(role) {
         switch (role) {
+          case "DFG":
+            return "نائب القائد العام (DFG)";
           case "COL1":
             return "العقيد العام الأول";
           case "COL2":
@@ -17366,7 +17441,8 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
       // category directly; the main "تسجيل الدخول" opens leadership.
       const LOGIN_ROLE_GROUPS = {
         leadership: [
-          { value: "COL1", label: "COL1 — العقيد العام الأول (صلاحيات كاملة)" },
+          { value: "DFG", label: "DFG — نائب القائد العام (صلاحيات كاملة)" },
+          { value: "COL1", label: "COL1 — العقيد العام الأول" },
           { value: "COL2", label: "COL2 — العقيد العام الثاني" },
           { value: "CMA1", label: "CMA1 — المستشار العسكري 1" },
           { value: "CMA2", label: "CMA2 — المستشار العسكري 2" }
@@ -17502,7 +17578,7 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
         // v2.3: the "المشاهد" (viewer) role badge is hidden — it is
         // meaningless in the display. Logged-in roles still show theirs.
         if (roleBadge) {
-          roleBadge.textContent = "الدور: " + getRoleDisplayName(currentRole);
+          roleBadge.textContent = "الدور: " + getRoleDisplayName(nafRealRole());
           // v2.3: isViewer is defined below, so use the role directly here.
           roleBadge.classList.toggle("hidden", currentRole === "VIEWER");
         }
@@ -17510,7 +17586,7 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
         // logout — visible in the admin kit only, never for the public.
         const roleChip = document.getElementById("roleChip");
         if (roleChip) {
-          roleChip.textContent = currentRole.replace(/(\d)$/, "-$1");
+          roleChip.textContent = nafRealRole().replace(/(\d)$/, "-$1");
           roleChip.classList.toggle("hidden", currentRole === "VIEWER");
         }
         const headerLogoutBtn = document.getElementById("headerLogoutBtn");
@@ -17634,9 +17710,50 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
         officers: "متابعة الضباط",
       };
 
+      // DFG cockpit home (trial): summary from existing appState only.
+      // Counts, team names and schedule titles — never evaluation
+      // values, never follow-up lists, no controls of any kind.
+      function renderDfgHome() {
+        const cards = document.getElementById("dfgCards");
+        if (!cards || !nafIsDfg()) return;
+        const sup = Array.isArray(appState.supervisors) ? appState.supervisors : [];
+        const officers = appState.officers || {};
+        const divs = ["FBI", "SOF", "SWAT", "FTO"];
+        const offCount = (d) => Array.isArray(officers[d]) ? officers[d].length : 0;
+        const totalOff = divs.reduce((a, d) => a + offCount(d), 0);
+        const sched = Array.isArray(appState.schedule) ? appState.schedule : [];
+        const pubWeek = hasPublishedResults() ? (Number(publishedSnapshot.weekNumber) || "—") : "لا نشر";
+        const stateTxt = isFrozen() ? "مجمّد" : (resultsStoppedNow() ? "النتائج موقوفة" : "يعمل");
+        const card = (v, label) => `<div class="dfg-card"><b>${escapeHtml(String(v))}</b><span>${escapeHtml(label)}</span></div>`;
+        cards.innerHTML =
+          card(Number(appState.currentWeek) || "—", "أسبوع التحرير") +
+          card(pubWeek, "الأسبوع المنشور") +
+          card(sup.length, "رتب الإشراف") +
+          card(totalOff, "الضباط") +
+          card(sched.length, "المواعيد والتدريبات") +
+          card(stateTxt, "حالة الموقع");
+        const teamNames = { FBI: "FBI — الفرقة الاستخبارتية", SOF: "SOF — القوات الخاصة", SWAT: "SWAT — التدخل السريع", FTO: "FTO — التدريب الميداني" };
+        const teamsBody = document.getElementById("dfgTeamsBody");
+        if (teamsBody) teamsBody.innerHTML = divs.map((d) => {
+          const linked = sup.filter((x) => String(x.team || "").replace(/[\[\]]/g, "") === d).length;
+          return `<tr><td>${escapeHtml(teamNames[d])}</td><td class="dfg-num">${offCount(d)}</td><td class="dfg-num">${linked}</td></tr>`;
+        }).join("");
+        const schedBody = document.getElementById("dfgScheduleBody");
+        if (schedBody) schedBody.innerHTML = sched.length
+          ? sched.map((it) => `<tr><td>${escapeHtml(String(it.title || ""))}</td><td>${escapeHtml(String(it.dayTime || ""))}</td></tr>`).join("")
+          : '<tr><td colspan="2" class="dfg-empty">لا مواعيد مسجلة.</td></tr>';
+        const byRank = {};
+        sup.forEach((x) => { const r = String(x.rank || "—"); byRank[r] = (byRank[r] || 0) + 1; });
+        const supBody = document.getElementById("dfgSupBody");
+        if (supBody) supBody.innerHTML = Object.keys(byRank).length
+          ? Object.entries(byRank).map(([r, n]) => `<tr><td>${escapeHtml(r)}</td><td class="dfg-num">${n}</td></tr>`).join("")
+          : '<tr><td colspan="2" class="dfg-empty">لا رتب إشراف مسجلة.</td></tr>';
+      }
+
       function renderTabs() {
         // v17.6: leaders see ONLY the officers tab (their division); a viewer
         // never sees it. Force the active tab into something visible.
+        if (activeTab === "dfg" && !nafIsDfg()) { activeTab = "schedule"; saveSessionTab("schedule"); }
         if (isLeaderRole(currentRole)) {
           if (activeTab !== "officers") { activeTab = "officers"; saveSessionTab("officers"); }
         } else if (currentRole === "VIEWER" && activeTab === "officers") {
@@ -17645,6 +17762,7 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
         // v6.5.0: military advisors (CMA) never see the supervision ranks
         // table — their home is the teams evaluation panel.
         const isCmaRole = typeof currentRole === "string" && currentRole.indexOf("CMA") === 0;
+        const tabDfg = document.getElementById("tabDfg");
         const tabSup = document.getElementById("tabSupervision");
         const tabTeams = document.getElementById("tabTeams");
         const tabSchedule = document.getElementById("tabSchedule");
@@ -17657,6 +17775,7 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
         const kpiSection = document.getElementById("kpiSection");
         const adminPublishAndShareSection = document.getElementById("adminPublishAndShareSection");
 
+        const isDfgTab = activeTab === "dfg" && nafIsDfg();
         const isSup = activeTab === "supervision";
         const isTeams = activeTab === "teams";
         const isSchedule = activeTab === "schedule";
@@ -17664,6 +17783,11 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
         const isAcademy = activeTab === "academy";
         const hideOtherTabs = isLeaderRole(currentRole);
 
+        if (tabDfg) {
+          tabDfg.classList.toggle("active", isDfgTab);
+          tabDfg.setAttribute("aria-selected", String(isDfgTab));
+          tabDfg.classList.toggle("hidden", !nafIsDfg());
+        }
         if (tabSup) {
           tabSup.classList.toggle("active", isSup);
           tabSup.setAttribute("aria-selected", String(isSup));
@@ -17704,7 +17828,7 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
         // v1.4.0 (QA fix): same rule for the tab items themselves — the
         // officers tab is hidden for viewers and for leaders the other
         // tabs are hidden, so their bottom-bar items hide as well.
-        const mbnTabMap = { schedule: "tabSchedule", supervision: "tabSupervision", teams: "tabTeams", officers: "tabOfficers", academy: "tabAcademy" };
+        const mbnTabMap = { dfg: "tabDfg", schedule: "tabSchedule", supervision: "tabSupervision", teams: "tabTeams", officers: "tabOfficers", academy: "tabAcademy" };
         document.querySelectorAll(".mobile-bottom-nav [data-goto-tab]").forEach((b) => {
           const tg = document.getElementById(mbnTabMap[b.getAttribute("data-goto-tab")] || "");
           b.classList.toggle("hidden", !tg || tg.classList.contains("hidden"));
@@ -17717,7 +17841,7 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
         document.querySelectorAll(".ntp-tile").forEach((b) => b.classList.toggle("active", b.getAttribute("data-tab") === activeTab));
         document.querySelectorAll('.ntp-tile[data-tab="supervision"]').forEach((b) => b.classList.toggle("hidden", isLeaderRole(currentRole)));
         const _sbc = document.getElementById("sbCurrent");
-        if (_sbc) _sbc.textContent = ({ schedule: "المواعيد والتدريبات", supervision: "رتب الإشراف", teams: "تقييم الفرق", officers: "متابعة الضباط", academy: "أكاديمية الشرطة" })[activeTab] || "";
+        if (_sbc) _sbc.textContent = ({ dfg: "قمرة DFG", schedule: "المواعيد والتدريبات", supervision: "رتب الإشراف", teams: "تقييم الفرق", officers: "متابعة الضباط", academy: "أكاديمية الشرطة" })[activeTab] || "";
         const _heroNextWrap = document.getElementById("heroNextWrap");
         if (_heroNextWrap) _heroNextWrap.classList.toggle("hidden", activeTab !== "schedule");
         const _activeTabBtn = document.querySelector(".tabs-group .tab-btn.active");
@@ -17734,6 +17858,9 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
           } catch (_) {}
         }
 
+        const viewDfg = document.getElementById("viewDfg");
+        if (viewDfg) viewDfg.classList.toggle("hidden", !isDfgTab);
+        if (isDfgTab) { try { renderDfgHome(); } catch (_) {} }
         if (viewSup) viewSup.classList.toggle("hidden", !isSup);
         if (viewTeams) viewTeams.classList.toggle("hidden", !isTeams);
         if (viewSchedule) viewSchedule.classList.toggle("hidden", !isSchedule);
@@ -17744,7 +17871,7 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
         // v2.1: the publish box is visible on every tab (incl. schedule)
         // for COL/CMA and division leaders; the week comparison stays
         // leadership-only.
-        if (adminPublishAndShareSection) adminPublishAndShareSection.classList.toggle("hidden", currentRole === "VIEWER" || activeTab === "academy");
+        if (adminPublishAndShareSection) adminPublishAndShareSection.classList.toggle("hidden", currentRole === "VIEWER" || activeTab === "academy" || activeTab === "dfg");
         const publishCompareBar2 = document.getElementById("publishCompareBar");
         const publishCompareGrid2 = document.getElementById("twoWeeksCompareContainer");
         // v2.3: the two-week comparison is for COL/CMA only, and only on
@@ -17770,7 +17897,7 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
         // v17: hero chip shows the week + active tab name.
         const heroChip = document.getElementById("heroChipText");
         if (heroChip) {
-          const tabNames = { schedule: "المواعيد والتدريبات", supervision: "رتب الإشراف", teams: "تقييم الفرق", officers: "متابعة الضباط", academy: "أكاديمية الشرطة" };
+          const tabNames = { dfg: "قمرة DFG", schedule: "المواعيد والتدريبات", supervision: "رتب الإشراف", teams: "تقييم الفرق", officers: "متابعة الضباط", academy: "أكاديمية الشرطة" };
           const wNum = getViewWeekNumber();
           heroChip.textContent = `الأسبوع ${wNum} • ${tabNames[activeTab] || tabNames.schedule}`;
         }
@@ -17961,7 +18088,8 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
         const isLeader = isLeaderRole(currentRole);
         document.querySelectorAll("#drawer [data-goto-tab]").forEach((btn) => {
           const t = btn.getAttribute("data-goto-tab");
-          if (isLeader && t !== "officers") btn.classList.add("hidden");
+          if (t === "dfg" && !nafIsDfg()) btn.classList.add("hidden");
+          else if (isLeader && t !== "officers") btn.classList.add("hidden");
           else if (t === "officers" && currentRole === "VIEWER") btn.classList.add("hidden");
           else btn.classList.remove("hidden");
         });
@@ -17984,7 +18112,7 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
         document.querySelectorAll("#drawer [data-goto-tab]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const tab = btn.getAttribute("data-goto-tab");
-            const map = { schedule: "tabSchedule", supervision: "tabSupervision", teams: "tabTeams", officers: "tabOfficers", academy: "tabAcademy" };
+            const map = { dfg: "tabDfg", schedule: "tabSchedule", supervision: "tabSupervision", teams: "tabTeams", officers: "tabOfficers", academy: "tabAcademy" };
             const target = document.getElementById(map[tab]);
             if (target) target.click();
             closeDrawer();
@@ -18164,7 +18292,7 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
           // v4.0.0: hero actions + crumb, wired to the real controls.
           document.querySelectorAll(".ntp-tile").forEach((tile) => {
             tile.addEventListener("click", () => {
-              const map = { schedule: "tabSchedule", supervision: "tabSupervision", teams: "tabTeams", officers: "tabOfficers", academy: "tabAcademy" };
+              const map = { dfg: "tabDfg", schedule: "tabSchedule", supervision: "tabSupervision", teams: "tabTeams", officers: "tabOfficers", academy: "tabAcademy" };
               const tb = document.getElementById(map[tile.getAttribute("data-tab")] || "");
               if (tb && !tb.classList.contains("hidden")) tb.click();
             });
@@ -18373,7 +18501,7 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
       }
 
       function bindMobileNav() {
-        const map = { schedule: "tabSchedule", supervision: "tabSupervision", teams: "tabTeams", officers: "tabOfficers", academy: "tabAcademy" };
+        const map = { dfg: "tabDfg", schedule: "tabSchedule", supervision: "tabSupervision", teams: "tabTeams", officers: "tabOfficers", academy: "tabAcademy" };
         document.querySelectorAll(".mobile-bottom-nav [data-goto-tab]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const target = document.getElementById(map[btn.getAttribute("data-goto-tab")]);
@@ -22163,6 +22291,13 @@ ${cmaOwnOnly ? othersHtml : `
           renderTeamVisualBarsAndSchedule();
         });
 
+        document.getElementById("tabDfg")?.addEventListener("click", () => {
+          if (!nafIsDfg()) return;
+          activeTab = "dfg";
+          saveSessionTab(activeTab);
+          renderTabs();
+        });
+
         document.getElementById("tabSchedule")?.addEventListener("click", () => {
           activeTab = "schedule";
           saveSessionTab(activeTab);
@@ -22765,8 +22900,10 @@ ${cmaOwnOnly ? othersHtml : `
           } else if (authOk) {
             clearLoginLock();
             logLoginAttempt(roleSel, true);
-            currentRole = roleSel;
+            nafSetRealRole(roleSel);
+            currentRole = nafEffectiveRole(roleSel);
             saveSessionRole(currentRole);
+            if (roleSel === "DFG") { activeTab = "dfg"; saveSessionTab("dfg"); }
             if (document.getElementById("loginRememberMe")?.checked) persistRememberedSession(); else clearRememberedSession();
             // v17.6: a division leader opens straight onto their division's table.
             if (isLeaderRole(currentRole)) {
@@ -22775,10 +22912,10 @@ ${cmaOwnOnly ? othersHtml : `
               activeTab = "officers";
               saveSessionTab("officers");
             }
-            logAudit("login", getRoleDisplayName(currentRole));
+            logAudit("login", getRoleDisplayName(nafRealRole()));
             closeModal("loginModal");
             renderAll();
-            showToast(`تم تسجيل الدخول بصلاحية: ${getRoleDisplayName(currentRole)}`);
+            showToast(`تم تسجيل الدخول بصلاحية: ${getRoleDisplayName(nafRealRole())}`);
           } else {
             const next = recordFailedLogin();
             logLoginAttempt(roleSel, false);
@@ -22841,7 +22978,9 @@ ${cmaOwnOnly ? othersHtml : `
 
         document.getElementById("logoutBtn")?.addEventListener("click", () => {
           currentRole = "VIEWER";
+          nafSetRealRole("");
           saveSessionRole("VIEWER");
+          if (activeTab === "dfg") { activeTab = "schedule"; saveSessionTab("schedule"); }
           try { if (window.__nafAuth && typeof window.__nafAuth.signOut === "function") window.__nafAuth.signOut(); } catch (_) {}
           clearRememberedSession();
           if (activeTab === "officers") { activeTab = "schedule"; saveSessionTab("schedule"); }
@@ -22863,7 +23002,7 @@ ${cmaOwnOnly ? othersHtml : `
             // current role's Firebase Auth account (a fresh sign-in).
             let reauthOk = false;
             try {
-              reauthOk = !!(window.__nafAuth && typeof window.__nafAuth.verify === "function" && await window.__nafAuth.verify(currentRole, codeVal));
+              reauthOk = !!(window.__nafAuth && typeof window.__nafAuth.verify === "function" && await window.__nafAuth.verify(nafRealRole(), codeVal));
             } catch (_) { reauthOk = false; }
             if (reauthOk) {
               lastReAuthAt = Date.now();
@@ -24038,7 +24177,7 @@ ${cmaOwnOnly ? othersHtml : `
     try { setPersistence(auth, browserLocalPersistence).catch(() => {}); } catch (_) {}
 
     const EMAIL_TO_ROLE = {
-      "col1@glendale-naf.app": "COL1", "col2@glendale-naf.app": "COL2",
+      "dfg@glendale-naf.app": "COL1", "col1@glendale-naf.app": "COL2", "col2@glendale-naf.app": "COL2",
       "cma1@glendale-naf.app": "CMA1", "cma2@glendale-naf.app": "CMA2",
       "fbi1@glendale-naf.app": "FBI1", "fbi2@glendale-naf.app": "FBI2",
       "sof1@glendale-naf.app": "SOF1", "sof2@glendale-naf.app": "SOF2",
@@ -29303,6 +29442,7 @@ var ICONS={
  week:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>',
  results:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a2 2 0 0 0 2 4h1M17 6h3a2 2 0 0 1-2 4h-1"/>',
  academy:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+ dfg:'<path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/><path d="m9 12 2 2 4-4"/>',
  more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'};
 function svg(k){return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[k]+'</svg>'}
 var TABS={home:"tabHome",week:"tabSchedule",results:"tabTeams",academy:"tabAcademy",supervision:"tabSupervision",officers:"tabOfficers"};
@@ -30077,11 +30217,12 @@ var ICONS={
  teams:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a2 2 0 0 0 2 4h1M17 6h3a2 2 0 0 1-2 4h-1"/>',
  academy:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
  officers:'<path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="m9 11.5 2 2 4-4"/>',
+ dfg:'<path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/><path d="m9 12 2 2 4-4"/>',
  more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'};
 function svg(k){return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[k]+'</svg>'}
-var TABS={home:"tabHome",week:"tabSchedule",results:"tabTeams",supervision:"tabSupervision",teams:"tabTeams",academy:"tabAcademy",officers:"tabOfficers"};
+var TABS={home:"tabHome",dfg:"tabDfg",week:"tabSchedule",results:"tabTeams",supervision:"tabSupervision",teams:"tabTeams",academy:"tabAcademy",officers:"tabOfficers"};
 var nav=document.createElement("nav");nav.className="nu-nav";nav.setAttribute("aria-label","التنقل الرئيسي");
-[["home","الرئيسية"],["week","الأسبوع"],["results","النتائج"],["supervision","رتب الإشراف"],["officers","متابعة الضباط"],["teams","تقييم الفرق"],["academy","الأكاديمية"],["more","المزيد"]].forEach(function(it){
+[["dfg","قمرة DFG"],["home","الرئيسية"],["week","الأسبوع"],["results","النتائج"],["supervision","رتب الإشراف"],["officers","متابعة الضباط"],["teams","تقييم الفرق"],["academy","الأكاديمية"],["more","المزيد"]].forEach(function(it){
  var b=document.createElement("button");b.type="button";b.className="nu-nav-item";b.dataset.nu=it[0];
  b.innerHTML=svg(it[0])+"<span>"+it[1]+"</span>";b.setAttribute("aria-label",it[1]);
  b.addEventListener("click",function(){
@@ -30209,8 +30350,8 @@ function sync(){
  var cur=document.body.classList.contains("home-mode")?"home":null;
  if(!cur){var a=$(".tab-btn.active");
   var map=split
-   ?{tabSchedule:"week",tabTeams:"teams",tabAcademy:"academy",tabSupervision:"supervision",tabOfficers:"officers",tabHome:"home"}
-   :{tabSchedule:"week",tabTeams:"results",tabAcademy:"academy",tabSupervision:"results",tabOfficers:"officers",tabHome:"home"};
+   ?{tabDfg:"dfg",tabSchedule:"week",tabTeams:"teams",tabAcademy:"academy",tabSupervision:"supervision",tabOfficers:"officers",tabHome:"home"}
+   :{tabDfg:"dfg",tabSchedule:"week",tabTeams:"results",tabAcademy:"academy",tabSupervision:"results",tabOfficers:"officers",tabHome:"home"};
   if(a&&map[a.id])cur=map[a.id]}
  $$(".nu-nav-item",nav).forEach(function(b){
   if(b.dataset.nu===cur)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");
@@ -31627,7 +31768,7 @@ html[data-theme="dark"] .cc-date,body.dark .cc-date{background:#0D2142;border-co
 </script>
 <script id="refresh-restore-saver-js">
 (function(){
- var MAP={tabHome:"home",tabSchedule:"schedule",tabSupervision:"supervision",tabTeams:"teams",tabOfficers:"officers",tabAcademy:"academy"};
+ var MAP={tabHome:"home",tabDfg:"dfg",tabSchedule:"schedule",tabSupervision:"supervision",tabTeams:"teams",tabOfficers:"officers",tabAcademy:"academy"};
  function save(p){try{localStorage.setItem("naf_page_v21",p);
    if(p!=="home")sessionStorage.setItem("glendale_active_tab",p);}catch(_){}}
  function current(){
@@ -31654,6 +31795,7 @@ html[data-theme="dark"] .cc-date,body.dark .cc-date{background:#0D2142;border-co
    var btnId=Object.keys(MAP).find(function(k){return MAP[k]===saved;});
    var tries=0;
    var enforce=setInterval(function(){
+     try{if(sessionStorage.getItem("naf_real_role_v1")==="DFG"){clearInterval(enforce);return;}}catch(_){}
      tries++;
      var btn=document.getElementById(btnId);
      if(userNav||tries>24){clearInterval(enforce);return;}
@@ -33152,6 +33294,7 @@ if(/[?&]hq_staff=0(?:&|$)/.test(location.search))return;
 function role(){try{return (window.__nafAuth&&window.__nafAuth.role&&window.__nafAuth.role())||""}catch(e){return ""}}
 function staff(){return document.body.classList.contains("staff-mode")}
 function landingId(){
+ try{if(sessionStorage.getItem("naf_real_role_v1")==="DFG")return "tabDfg";}catch(e){}
  var r=role();
  if(/^(FBI|SOF|SWAT|FTO)[12]$/.test(r))return "tabOfficers";
  if(r==="MEDIA1")return "tabAcademy";
