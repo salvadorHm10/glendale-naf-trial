@@ -1,0 +1,521 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===== Identity: UID only (owner decision 2026-12-26, staging) =====
+    // Role comes solely from roles/{uid}.role (whitelist). Email is never
+    // read: dfg@/col1@ tokens with a foreign UID get no role. Missing or
+    // malformed roles doc fails closed (''). roles writes are denied to
+    // everyone (owner Console only), so no self-promotion from clients.
+    function roleOf() {
+      let uid = request.auth != null ? request.auth.uid : '__none__';
+      let p = /databases/$(database)/documents/roles/$(uid);
+      return request.auth != null && exists(p)
+          && get(p).data.get('role', '') in ['DFG','COL1','COL2','CMA1','CMA2',
+            'FBI1','FBI2','SOF1','SOF2','SWAT1','SWAT2','FTO1','FTO2','MEDIA1']
+        ? get(p).data.role : '';
+    }
+    function divOf() {
+      let d = {'FBI1':'FBI','FBI2':'FBI','SOF1':'SOF','SOF2':'SOF',
+        'SWAT1':'SWAT','SWAT2':'SWAT','FTO1':'FTO','FTO2':'FTO'};
+      return roleOf() in d ? d[roleOf()] : '';
+    }
+    function operational() {
+      return roleOf() in ['DFG','COL1','COL2','CMA1','CMA2',
+        'FBI1','FBI2','SOF1','SOF2','SWAT1','SWAT2','FTO1','FTO2'];
+    }
+    // DFG inherits every old COL1 power (incl. membership in isCOL);
+    // COL1 is demoted to exactly COL2 level, enforced here, not by UI.
+    function isCOL() { return roleOf() in ['DFG','COL1','COL2']; }
+    function isDFG() { return roleOf() == 'DFG'; }
+    function isCMA() { return roleOf() in ['CMA1','CMA2']; }
+    function leadsDivision(div) { return divOf() != '' && divOf() == div; }
+    function frozen() {
+      // Null-safe: unfreeze writes frozenState:null (field present).
+      // .get('frozenState', {}) then returns null, and null.get() errors
+      // -> every non-DFG write was denied (FTO1 officers, 2026-12-21).
+      let d = exists(/databases/$(database)/documents/published_meta/current)
+        ? get(/databases/$(database)/documents/published_meta/current).data
+        : null;
+      return d == null
+        || (d.get('frozenState', null) is map
+            && d.frozenState.get('by', null) != null);
+    }
+    function canWrite() { return isDFG() || !frozen(); }
+    // ===== Week monotonicity guard (committee A1/A10/A21/A63, step 3) =====
+    // meta/config.currentWeek and published_meta/current.weekNumber
+    // (and publishedWeek if present) may stay or advance by exactly 1.
+    // Regression/jump/removal is denied for every role, DFG included,
+    // unless DFG consumes a pre-created correction permit in the same
+    // batch with a fresh auth_time (<=5 min). Permit: separate prior
+    // step, fromWeek/toWeek, closed-list reasonCode, <=1h expiry,
+    // single-use (unused -> used), never deletable (audit record).
+    function freshAuth() {
+      return request.auth != null
+        && 'auth_time' in request.auth.token
+        && request.auth.token.auth_time is int
+        && request.time.toMillis() - request.auth.token.auth_time * 1000 <= 300000
+        && request.auth.token.auth_time * 1000 <= request.time.toMillis() + 60000;
+    }
+    function weekPermitOk(scope, oldW, newW) {
+      let pid = request.resource.data.get('weekCorrectionPermit', '');
+      let p = /databases/$(database)/documents/week_correction_permits/$(pid);
+      let d = (pid is string && pid != '' && exists(p)) ? get(p).data : {};
+      return isDFG() && freshAuth()
+        && pid is string && pid != '' && exists(p) && existsAfter(p)
+        && d.get('scope', '') == scope
+        && d.get('fromWeek', -1) == oldW
+        && d.get('toWeek', -1) == newW
+        && d.get('status', '') == 'unused'
+        && d.get('expiresAt', request.time) > request.time
+        && getAfter(p).data.get('status', '') == 'used';
+    }
+    function weekFieldOk(scope, field) {
+      let oldW = resource.data.get(field, null);
+      let newW = request.resource.data.get(field, null);
+      return oldW == null
+        ? (newW == null || (newW is int && newW >= 1))
+        : (!(oldW is int)
+            ? (newW is int && newW >= 1)
+            : (newW is int && (newW == oldW || newW == oldW + 1
+                || weekPermitOk(scope, oldW, newW))));
+    }
+    function weekCreateOk(field) {
+      let w = request.resource.data.get(field, null);
+      return w == null || (w is int && w >= 1);
+    }
+    function validOfficer(d) {
+      return d.keys().hasAll(['name','division'])
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 80
+        && d.division in ['FBI','SOF','SWAT','FTO'];
+    }
+    function validName(d) {
+      return !('name' in d) || (d.name is string && d.name.size() >= 1 && d.name.size() <= 80);
+    }
+    function actorOk(d) { return !('actor' in d) || d.actor == roleOf(); }
+    function tombstoneOfficerId(d) {
+      return d.get('officerId', '') is string && d.get('officerId', '') != ''
+        ? d.officerId
+        : (d.get('nameKey', '') is string
+          && d.nameKey.matches('^#[A-Za-z0-9_-]+$')
+          ? d.nameKey.split('#')[1]
+          : '');
+    }
+    function atomicOfficerRevive(d) {
+      let oid = tombstoneOfficerId(d);
+      let docId = d.division + '_' + oid;
+      return oid != ''
+        && !exists(/databases/$(database)/documents/officers/$(docId))
+        && existsAfter(/databases/$(database)/documents/officers/$(docId))
+        && getAfter(/databases/$(database)/documents/officers/$(docId)).data.division == d.division
+        && getAfter(/databases/$(database)/documents/officers/$(docId)).data.get('id', '') == oid
+        && (d.get('officerNameLower', '') == ''
+          || getAfter(/databases/$(database)/documents/officers/$(docId)).data.name.lower()
+            == d.officerNameLower);
+    }
+    match /roles/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+    match /meta/{doc} {
+      allow read: if operational();
+      allow create: if isDFG()
+        && (doc != 'config' || weekCreateOk('currentWeek'));
+      allow delete: if isDFG() && doc != 'config';
+      allow update: if isCOL() && canWrite()
+        && (isDFG() || !request.resource.data.diff(resource.data)
+          .affectedKeys().hasAny(['frozenState','frozen']))
+        && (doc != 'config'
+          || weekFieldOk('meta_config_currentWeek', 'currentWeek'));
+    }
+    match /officers/{oid} {
+      allow read: if isCOL() || isCMA() || leadsDivision(resource.data.division);
+      allow create: if canWrite() && validOfficer(request.resource.data)
+        && (isCOL() || leadsDivision(request.resource.data.division));
+      allow update: if canWrite() && validOfficer(request.resource.data)
+        && (isCOL() || (leadsDivision(resource.data.division)
+          && request.resource.data.division == resource.data.division));
+      allow delete: if canWrite() && (isCOL() || leadsDivision(resource.data.division));
+    }
+    match /tombstones/{tid} {
+      allow read: if isCOL() || leadsDivision(resource.data.division);
+      allow create: if canWrite()
+        && (isCOL() || leadsDivision(request.resource.data.division))
+        && request.resource.data.keys().hasOnly(
+          ['division','nameKey','officerId','officerNameLower'])
+        && request.resource.data.division in ['FBI','SOF','SWAT','FTO']
+        && request.resource.data.nameKey is string
+        && request.resource.data.nameKey.size() >= 1
+        && request.resource.data.nameKey.size() <= 120
+        && tid == request.resource.data.division + '__' + request.resource.data.nameKey
+        && (request.resource.data.get('officerId','') == ''
+          || request.resource.data.nameKey == '#' + request.resource.data.officerId);
+      allow delete: if canWrite()
+        && (isDFG()
+          || ((isCOL() || leadsDivision(resource.data.division))
+            && atomicOfficerRevive(resource.data)));
+      allow update: if false;
+    }
+    match /supervisors/{sid} {
+      allow read: if operational();
+      allow create, update: if isCOL() && canWrite() && validName(request.resource.data);
+      allow delete: if isDFG() && canWrite();
+    }
+    match /teams/{team} {
+      allow read: if isDFG();
+      allow create, update: if isCOL() && canWrite();
+      allow delete: if isDFG();
+      match /evals/{ev} {
+        // evals/col = DFG general eval; col1/col2/cma1/cma2 each own
+        // doc only. COL1 never reads col/col2/cma (== COL2 separation).
+        allow read: if isDFG()
+          || (ev == 'col1' && roleOf() == 'COL1')
+          || (ev == 'col2' && roleOf() == 'COL2')
+          || (ev in ['cma1','cma2'] && isCMA());
+        allow create, update: if canWrite() && (isDFG()
+          || (ev == 'col1' && roleOf() == 'COL1')
+          || (ev == 'col2' && roleOf() == 'COL2')
+          || (ev == 'cma1' && roleOf() == 'CMA1')
+          || (ev == 'cma2' && roleOf() == 'CMA2'));
+        allow delete: if isDFG();
+      }
+    }
+    match /published_meta/{doc} {
+      allow read: if true;
+      allow create: if isCOL() && canWrite() && isDFG()
+        && (doc != 'current'
+          || (weekCreateOk('weekNumber') && weekCreateOk('publishedWeek')));
+      allow update: if isCOL() && canWrite()
+        && (isDFG() || !request.resource.data.diff(resource.data)
+          .affectedKeys().hasAny(['resultsStopped','frozenState','frozen']))
+        && (doc != 'current'
+          || (weekFieldOk('published_meta_current_weekNumber', 'weekNumber')
+            && weekFieldOk('published_meta_current_publishedWeek',
+                'publishedWeek')));
+      allow delete: if isDFG() && doc != 'current';
+    }
+    match /week_correction_permits/{pid} {
+      function permitTargetOk() {
+        let s = resource.data.scope;
+        let t = s == 'meta_config_currentWeek'
+          ? /databases/$(database)/documents/meta/config
+          : /databases/$(database)/documents/published_meta/current;
+        let f = s == 'meta_config_currentWeek' ? 'currentWeek'
+          : (s == 'published_meta_current_weekNumber' ? 'weekNumber'
+            : 'publishedWeek');
+        return exists(t) && existsAfter(t)
+          && get(t).data.get(f, -1) == resource.data.fromWeek
+          && getAfter(t).data.get(f, -1) == resource.data.toWeek;
+      }
+      allow read: if isDFG();
+      allow create: if isDFG() && freshAuth()
+        && request.resource.data.keys().hasOnly(['scope','fromWeek','toWeek',
+            'reasonCode','status','actor','createdAt','expiresAt'])
+        && request.resource.data.keys().hasAll(['scope','fromWeek','toWeek',
+            'reasonCode','status','actor','createdAt','expiresAt'])
+        && request.resource.data.scope in ['meta_config_currentWeek',
+            'published_meta_current_weekNumber',
+            'published_meta_current_publishedWeek']
+        && request.resource.data.fromWeek is int
+        && request.resource.data.fromWeek >= 1
+        && request.resource.data.toWeek is int
+        && request.resource.data.toWeek >= 1
+        && (request.resource.data.toWeek < request.resource.data.fromWeek
+          || request.resource.data.toWeek > request.resource.data.fromWeek + 1)
+        && request.resource.data.reasonCode in ['incident_correction',
+            'data_repair', 'owner_decision']
+        && request.resource.data.status == 'unused'
+        && request.resource.data.actor == 'DFG'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.expiresAt is timestamp
+        && request.resource.data.expiresAt > request.time
+        && request.resource.data.expiresAt
+          <= request.time + duration.value(1, 'h');
+      allow update: if isDFG() && freshAuth()
+        && resource.data.status == 'unused'
+        && resource.data.expiresAt > request.time
+        && request.resource.data.status == 'used'
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['status','consumedAt'])
+        && request.resource.data.get('consumedAt', null) == request.time
+        && permitTargetOk();
+      allow delete: if false;
+    }
+    match /published_officers/{oid} {
+      allow read: if true;
+      allow create, update: if isCOL() && canWrite()
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1
+        && request.resource.data.name.size() <= 80;
+      allow delete: if isDFG();
+    }
+    match /published_supervisors/{sid} {
+      allow read: if true;
+      allow create, update: if isCOL() && canWrite() && validName(request.resource.data);
+      allow delete: if isDFG();
+    }
+    match /published_teams/{team} {
+      allow read: if isDFG();
+      allow create, update: if isCOL() && canWrite();
+      allow delete: if isDFG();
+    }
+    match /published_teams_public/{team} {
+      allow read: if true;
+      allow create, update: if isCOL() && canWrite()
+        && request.resource.data.keys().hasOnly(
+          ['overallScore','discipline','interaction','tasks',
+          'includedCount','evaluated','generalNote','__publicAgg']);
+      allow delete: if isDFG();
+    }
+    match /archive/{week} {
+      allow read: if true;
+      allow create, update: if isCOL() && canWrite();
+      allow delete: if isDFG();
+      match /teams/{doc} {
+        allow read: if isDFG();
+        allow create, update: if isCOL() && canWrite();
+        allow delete: if isDFG();
+      }
+      match /teams_public/{doc} {
+        allow read: if true;
+        allow create, update: if isCOL() && canWrite();
+        allow delete: if isDFG();
+      }
+      match /officers/{doc} {
+        allow read: if true;
+        allow create, update: if isCOL() && canWrite() && validName(request.resource.data);
+        allow delete: if isDFG();
+      }
+      match /supervisors/{doc} {
+        allow read: if true;
+        allow create, update: if isCOL() && canWrite() && validName(request.resource.data);
+        allow delete: if isDFG();
+      }
+      match /meta_schedule/{doc} {
+        allow read: if true;
+        allow create, update: if isCOL() && canWrite();
+        allow delete: if isDFG();
+      }
+    }
+    match /officerAudit/{aid} {
+      allow read: if isCOL()
+        || (divOf() != '' && resource.data.get('division','') == divOf());
+      allow create: if operational() && actorOk(request.resource.data);
+      allow update, delete: if false;
+    }
+    match /audit/{aid} {
+      allow read: if isDFG();
+      allow create: if (operational() && actorOk(request.resource.data))
+        || (request.resource.data.keys().hasOnly(['ts','user','action','detail'])
+          && request.resource.data.action == 'login_failed'
+          && request.resource.data.user is string
+          && request.resource.data.user.size() <= 40
+          && request.resource.data.detail is string
+          && request.resource.data.detail.size() <= 120);
+      allow update, delete: if false;
+    }
+    match /backups/{bid} {
+      allow read, create, update, delete: if isDFG();
+    }
+    match /complaints/{cid} {
+      allow create: if request.resource.data.keys().hasOnly(
+          ['name','role','category','text','status','createdAt','createdAtIso'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 60
+        && request.resource.data.role is string
+        && request.resource.data.role.size() <= 20
+        && request.resource.data.category in
+          ['مشكلة تقنية','بيانات / نتائج','مواعيد وتدريبات','صلاحيات ودخول','اقتراح','أخرى']
+        && request.resource.data.text is string
+        && request.resource.data.text.size() >= 5
+        && request.resource.data.text.size() <= 1000
+        && request.resource.data.status == 'new'
+        && request.resource.data.createdAt is number
+        && request.resource.data.createdAt > request.time.toMillis() - 600000
+        && request.resource.data.createdAt < request.time.toMillis() + 600000;
+      allow read, update, delete: if isDFG();
+    }
+    match /media_clips/{cid} {
+      allow read: if true;
+      allow create, update, delete: if isDFG() && canWrite()
+        && request.resource.data.get('url','').matches('^https://.*');
+    }
+    match /ppu_counts/{doc} {
+      allow read: if isCOL() || isCMA();
+      allow create, update, delete: if isDFG() && canWrite();
+    }
+    // Visit counter + country aggregates (owner order 2026-12-20).
+    // Daily cap: counting (incl. country) stops for the day once the
+    // Algiers-day counter reaches 2000, protecting Spark write quota
+    // (4 writes/opening). Site saving is unaffected. Owner-adjustable.
+    function visitDayOk(day) {
+      // The day counter must itself increment by exactly 1 in this
+      // same batch (or be created at 1), and stay within the cap:
+      // a geo-only write can never inflate country counts alone.
+      return getAfter(/databases/$(database)/documents/site_visits/$(day))
+          .data.count <= 2000
+        && ((!exists(/databases/$(database)/documents/site_visits/$(day))
+              && getAfter(/databases/$(database)/documents/site_visits/$(day)).data.count == 1)
+          || getAfter(/databases/$(database)/documents/site_visits/$(day)).data.count
+              == get(/databases/$(database)/documents/site_visits/$(day)).data.count + 1);
+    }
+    match /site_visits/{doc} {
+      allow read: if isDFG();
+      allow create: if (doc == 'counter' || doc.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'))
+        && request.resource.data.keys().hasOnly(['count','updatedAt'])
+        && request.resource.data.count == 1
+        && request.resource.data.updatedAt is number
+        && (doc == 'counter' || visitDayOk(doc));
+      allow update: if (doc == 'counter' || doc.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'))
+        && request.resource.data.keys().hasOnly(['count','updatedAt'])
+        && request.resource.data.count == resource.data.count + 1
+        && request.resource.data.updatedAt is number
+        && (doc == 'counter' || visitDayOk(doc));
+      allow delete: if false;
+    }
+    // Country aggregates only: one doc per country (all-time + today),
+    // approximate country from device time zone. No IP, no identifier.
+    // Write only inside the same batch as the day counter (cap check
+    // via getAfter), exactly +1, whitelisted country codes, DFG read.
+    match /site_visits_geo/{doc} {
+      allow read: if isDFG();
+      allow create: if request.resource.data.keys().hasOnly(['scope','cc','day','count','updatedAt'])
+        && request.resource.data.cc in ['DZ','TN','MA','LY','EG','SD','MR','NG','GH','SN','CI','ML','SA','AE','QA','KW','OM','BH','IQ','LB','SY','JO','PS','YE','TR','IR','PK','IN','BD','ID','MY','SG','CN','JP','KR','FR','BE','ES','IT','DE','NL','GB','IE','PT','CH','AT','SE','NO','DK','FI','PL','CZ','HU','RO','BG','GR','RU','UA','US','CA','MX','CO','PE','CL','AR','BR','AU','NZ','ZA','ZZ']
+        && request.resource.data.day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && ((request.resource.data.scope == 'all' && doc == 'all_' + request.resource.data.cc)
+          || (request.resource.data.scope == 'day' && doc == request.resource.data.day + '_' + request.resource.data.cc))
+        && request.resource.data.count == 1
+        && request.resource.data.updatedAt is number
+        && visitDayOk(request.resource.data.day);
+      allow update: if request.resource.data.keys().hasOnly(['scope','cc','day','count','updatedAt'])
+        && request.resource.data.scope == resource.data.scope
+        && request.resource.data.cc == resource.data.cc
+        && request.resource.data.count == resource.data.count + 1
+        && request.resource.data.updatedAt is number
+        && request.resource.data.day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && visitDayOk(request.resource.data.day);
+      allow delete: if false;
+    }
+    match /ops/{opId} {
+      allow read: if isDFG();
+      allow create: if isDFG()
+        && request.resource.data.keys().hasOnly(
+          ['kind','weekId','nextWeek','actor','createdAt','build'])
+        && request.resource.data.keys().hasAll(
+          ['kind','weekId','nextWeek','actor','createdAt','build'])
+        && request.resource.data.kind == 'reset'
+        && request.resource.data.weekId is int
+        && request.resource.data.weekId >= 1
+        && request.resource.data.nextWeek is int
+        && request.resource.data.nextWeek == request.resource.data.weekId + 1
+        && opId == 'reset_' + string(request.resource.data.weekId)
+        && request.resource.data.actor == 'DFG'
+        && request.resource.data.createdAt == request.time
+        && ((request.resource.data.build is string
+          && request.resource.data.build.size() >= 1
+          && request.resource.data.build.size() <= 64)
+          || request.resource.data.build is int);
+      allow update, delete: if false;
+    }
+    match /videos/{vid} {
+      function isMedia1() { return roleOf() == 'MEDIA1'; }
+      function vStr(v, lo, hi) {
+        return v is string && v.size() >= lo && v.size() <= hi;
+      }
+      function vUrl(d) {
+        let u = d.get('url','');
+        return u is string && u.size() <= 500
+          && (u.matches('^https://(www\\.|m\\.|music\\.)?youtube\\.com/(watch\\?|shorts/|embed/|live/).+')
+            || u.matches('^https://www\\.youtube-nocookie\\.com/embed/.+')
+            || u.matches('^https://youtu\\.be/.+')
+            || u.matches('^https://(www\\.)?streamable\\.com/(e/)?.+')
+            || u.matches('^https://res\\.cloudinary\\.com/[^/]+/video/upload/(v[0-9]+/)?academy/.+\\.(mp4|webm|mov)(\\?.*)?$'));
+      }
+      function vThumb(d) {
+        let t = d.get('thumb','');
+        return t == ''
+          || (t is string && t.size() <= 500
+            && (t.matches('^https://res\\.cloudinary\\.com/[^/]+/image/upload/(v[0-9]+/)?academy/.+\\.(jpg|jpeg|png|webp)(\\?.*)?$')
+              || t.matches('^https://i\\.ytimg\\.com/.+')));
+      }
+      function vSource(d) {
+        let s = d.get('source','embed');
+        let p = d.get('storagePath','');
+        return (s == 'embed' && p == '')
+          || (s == 'upload' && p is string && p.size() <= 200
+            && (p.matches('^media/academy/[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*\\.(mp4|webm|mov)$')
+              || p.matches('^academy/[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*\\.(mp4|webm|mov)$')));
+      }
+      function validVideo(d) {
+        return d.keys().hasOnly(['title','description','category','tags',
+            'source','url','storagePath','thumb','status','pinned',
+            'createdAt','createdBy','updatedAt','deletedAt',
+            'approvedBy','approvedAt','reviewNote'])
+          && d.keys().hasAll(['title','description','category','url',
+            'status','pinned','createdAt','createdBy'])
+          && vStr(d.title, 1, 120)
+          && vStr(d.description, 0, 1000)
+          && d.category in ['laws','interviews','scenarios','general',
+            'تدريبات','لقطات','إعلانات','أحداث']
+          && (!('tags' in d) || (d.tags is list && d.tags.size() <= 10))
+          && vUrl(d) && vThumb(d) && vSource(d)
+          && d.status in ['draft','pending','published','hidden','deleted']
+          && d.pinned is bool
+          && d.createdAt is timestamp
+          && vStr(d.createdBy, 1, 128)
+          && (!('updatedAt' in d) || d.updatedAt is timestamp)
+          && (!('deletedAt' in d) || d.deletedAt is timestamp
+            || d.deletedAt == null)
+          && (!('approvedBy' in d) || vStr(d.approvedBy, 0, 128))
+          && (!('approvedAt' in d) || d.approvedAt is timestamp
+            || d.approvedAt == null)
+          && (!('reviewNote' in d) || vStr(d.reviewNote, 0, 300));
+      }
+      function mediaClean(d) {
+        return d.pinned == false
+          && d.get('approvedBy', '') == ''
+          && d.get('approvedAt', null) == null
+          && d.get('reviewNote', '') == '';
+      }
+      allow read: if resource.data.get('status','') == 'published'
+        || isDFG()
+        || (isMedia1()
+          && resource.data.get('createdBy','') == request.auth.uid);
+      allow create: if canWrite()
+        && validVideo(request.resource.data)
+        && request.resource.data.createdAt
+          <= request.time + duration.value(5, 'm')
+        && request.resource.data.createdAt
+          >= request.time - duration.value(1, 'd')
+        && (isDFG()
+          || (isMedia1()
+            && request.resource.data.status in ['draft','pending']
+            && mediaClean(request.resource.data)
+            && request.resource.data.get('deletedAt', null) == null));
+      allow update: if canWrite()
+        && validVideo(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.createdBy == resource.data.createdBy
+        && (isDFG()
+          || (isMedia1()
+            && resource.data.createdBy == request.auth.uid
+            && resource.data.status in ['draft','pending']
+            && request.resource.data.status
+              in ['draft','pending','deleted']
+            && request.resource.data.pinned == false
+            && (request.resource.data.status == 'deleted'
+              ? request.resource.data.get('deletedAt', null)
+                is timestamp
+              : request.resource.data.get('deletedAt', null)
+                == null)
+            && request.resource.data.get('approvedBy', '')
+              == resource.data.get('approvedBy', '')
+            && request.resource.data.get('approvedAt', null)
+              == resource.data.get('approvedAt', null)
+            && request.resource.data.get('reviewNote', '')
+              == resource.data.get('reviewNote', '')));
+      allow delete: if isDFG() && canWrite();
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
+
