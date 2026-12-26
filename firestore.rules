@@ -23,8 +23,12 @@ service cloud.firestore {
       return roleOf() in ['DFG','COL1','COL2','CMA1','CMA2',
         'FBI1','FBI2','SOF1','SOF2','SWAT1','SWAT2','FTO1','FTO2'];
     }
-    // DFG inherits every old COL1 power (incl. membership in isCOL);
-    // COL1 is demoted to exactly COL2 level, enforced here, not by UI.
+    // DFG v2 (staging candidate): DFG is a READ-ONLY cockpit observer.
+    // isCOL() still includes DFG so existing read rules keep working;
+    // every write rule below additionally requires !isDFG(). COL1 stays
+    // exactly COL2. Sensitive COL1-old operations (delete/freeze/permits/
+    // complaints/backups/video approval) are orphaned until the owner
+    // decides model (a) observer+restore COL1 vs (b) DFG heir of COL1.
     function isCOL() { return roleOf() in ['DFG','COL1','COL2']; }
     function isDFG() { return roleOf() == 'DFG'; }
     function isCMA() { return roleOf() in ['CMA1','CMA2']; }
@@ -40,7 +44,7 @@ service cloud.firestore {
         || (d.get('frozenState', null) is map
             && d.frozenState.get('by', null) != null);
     }
-    function canWrite() { return isDFG() || !frozen(); }
+    function canWrite() { return !isDFG() && !frozen(); }
     // ===== Week monotonicity guard (committee A1/A10/A21/A63, step 3) =====
     // meta/config.currentWeek and published_meta/current.weekNumber
     // (and publishedWeek if present) may stay or advance by exactly 1.
@@ -60,7 +64,7 @@ service cloud.firestore {
       let pid = request.resource.data.get('weekCorrectionPermit', '');
       let p = /databases/$(database)/documents/week_correction_permits/$(pid);
       let d = (pid is string && pid != '' && exists(p)) ? get(p).data : {};
-      return isDFG() && freshAuth()
+      return false && freshAuth()
         && pid is string && pid != '' && exists(p) && existsAfter(p)
         && d.get('scope', '') == scope
         && d.get('fromWeek', -1) == oldW
@@ -118,12 +122,11 @@ service cloud.firestore {
     }
     match /meta/{doc} {
       allow read: if operational();
-      allow create: if isDFG()
-        && (doc != 'config' || weekCreateOk('currentWeek'));
-      allow delete: if isDFG() && doc != 'config';
+      allow create: if false;
+      allow delete: if false;
       allow update: if isCOL() && canWrite()
-        && (isDFG() || !request.resource.data.diff(resource.data)
-          .affectedKeys().hasAny(['frozenState','frozen']))
+        && !request.resource.data.diff(resource.data)
+          .affectedKeys().hasAny(['frozenState','frozen'])
         && (doc != 'config'
           || weekFieldOk('meta_config_currentWeek', 'currentWeek'));
     }
@@ -150,20 +153,19 @@ service cloud.firestore {
         && (request.resource.data.get('officerId','') == ''
           || request.resource.data.nameKey == '#' + request.resource.data.officerId);
       allow delete: if canWrite()
-        && (isDFG()
-          || ((isCOL() || leadsDivision(resource.data.division))
-            && atomicOfficerRevive(resource.data)));
+        && ((isCOL() || leadsDivision(resource.data.division))
+            && atomicOfficerRevive(resource.data));
       allow update: if false;
     }
     match /supervisors/{sid} {
       allow read: if operational();
       allow create, update: if isCOL() && canWrite() && validName(request.resource.data);
-      allow delete: if isDFG() && canWrite();
+      allow delete: if false;
     }
     match /teams/{team} {
       allow read: if isDFG();
       allow create, update: if isCOL() && canWrite();
-      allow delete: if isDFG();
+      allow delete: if false;
       match /evals/{ev} {
         // evals/col = DFG general eval; col1/col2/cma1/cma2 each own
         // doc only. COL1 never reads col/col2/cma (== COL2 separation).
@@ -171,27 +173,26 @@ service cloud.firestore {
           || (ev == 'col1' && roleOf() == 'COL1')
           || (ev == 'col2' && roleOf() == 'COL2')
           || (ev in ['cma1','cma2'] && isCMA());
-        allow create, update: if canWrite() && (isDFG()
-          || (ev == 'col1' && roleOf() == 'COL1')
+        allow create, update: if canWrite() && ((ev == 'col1' && roleOf() == 'COL1')
           || (ev == 'col2' && roleOf() == 'COL2')
           || (ev == 'cma1' && roleOf() == 'CMA1')
           || (ev == 'cma2' && roleOf() == 'CMA2'));
-        allow delete: if isDFG();
+        allow delete: if false;
       }
     }
     match /published_meta/{doc} {
       allow read: if true;
-      allow create: if isCOL() && canWrite() && isDFG()
+      allow create: if false && isCOL() && canWrite()
         && (doc != 'current'
           || (weekCreateOk('weekNumber') && weekCreateOk('publishedWeek')));
       allow update: if isCOL() && canWrite()
-        && (isDFG() || !request.resource.data.diff(resource.data)
-          .affectedKeys().hasAny(['resultsStopped','frozenState','frozen']))
+        && !request.resource.data.diff(resource.data)
+          .affectedKeys().hasAny(['resultsStopped','frozenState','frozen'])
         && (doc != 'current'
           || (weekFieldOk('published_meta_current_weekNumber', 'weekNumber')
             && weekFieldOk('published_meta_current_publishedWeek',
                 'publishedWeek')));
-      allow delete: if isDFG() && doc != 'current';
+      allow delete: if false;
     }
     match /week_correction_permits/{pid} {
       function permitTargetOk() {
@@ -206,8 +207,8 @@ service cloud.firestore {
           && get(t).data.get(f, -1) == resource.data.fromWeek
           && getAfter(t).data.get(f, -1) == resource.data.toWeek;
       }
-      allow read: if isDFG();
-      allow create: if isDFG() && freshAuth()
+      allow read: if false;
+      allow create: if false && freshAuth()
         && request.resource.data.keys().hasOnly(['scope','fromWeek','toWeek',
             'reasonCode','status','actor','createdAt','expiresAt'])
         && request.resource.data.keys().hasAll(['scope','fromWeek','toWeek',
@@ -230,7 +231,7 @@ service cloud.firestore {
         && request.resource.data.expiresAt > request.time
         && request.resource.data.expiresAt
           <= request.time + duration.value(1, 'h');
-      allow update: if isDFG() && freshAuth()
+      allow update: if false && freshAuth()
         && resource.data.status == 'unused'
         && resource.data.expiresAt > request.time
         && request.resource.data.status == 'used'
@@ -246,17 +247,17 @@ service cloud.firestore {
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 1
         && request.resource.data.name.size() <= 80;
-      allow delete: if isDFG();
+      allow delete: if false;
     }
     match /published_supervisors/{sid} {
       allow read: if true;
       allow create, update: if isCOL() && canWrite() && validName(request.resource.data);
-      allow delete: if isDFG();
+      allow delete: if false;
     }
     match /published_teams/{team} {
       allow read: if isDFG();
       allow create, update: if isCOL() && canWrite();
-      allow delete: if isDFG();
+      allow delete: if false;
     }
     match /published_teams_public/{team} {
       allow read: if true;
@@ -264,60 +265,60 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(
           ['overallScore','discipline','interaction','tasks',
           'includedCount','evaluated','generalNote','__publicAgg']);
-      allow delete: if isDFG();
+      allow delete: if false;
     }
     match /archive/{week} {
       allow read: if true;
       allow create, update: if isCOL() && canWrite();
-      allow delete: if isDFG();
+      allow delete: if false;
       match /teams/{doc} {
         allow read: if isDFG();
         allow create, update: if isCOL() && canWrite();
-        allow delete: if isDFG();
+        allow delete: if false;
       }
       match /teams_public/{doc} {
         allow read: if true;
         allow create, update: if isCOL() && canWrite();
-        allow delete: if isDFG();
+        allow delete: if false;
       }
       match /officers/{doc} {
         allow read: if true;
         allow create, update: if isCOL() && canWrite() && validName(request.resource.data);
-        allow delete: if isDFG();
+        allow delete: if false;
       }
       match /supervisors/{doc} {
         allow read: if true;
         allow create, update: if isCOL() && canWrite() && validName(request.resource.data);
-        allow delete: if isDFG();
+        allow delete: if false;
       }
       match /meta_schedule/{doc} {
         allow read: if true;
         allow create, update: if isCOL() && canWrite();
-        allow delete: if isDFG();
+        allow delete: if false;
       }
     }
     match /officerAudit/{aid} {
       allow read: if isCOL()
         || (divOf() != '' && resource.data.get('division','') == divOf());
-      allow create: if operational() && actorOk(request.resource.data);
+      allow create: if operational() && !isDFG() && actorOk(request.resource.data);
       allow update, delete: if false;
     }
     match /audit/{aid} {
-      allow read: if isDFG();
-      allow create: if (operational() && actorOk(request.resource.data))
+      allow read: if false;
+      allow create: if (operational() && !isDFG() && actorOk(request.resource.data))
         || (request.resource.data.keys().hasOnly(['ts','user','action','detail'])
           && request.resource.data.action == 'login_failed'
           && request.resource.data.user is string
           && request.resource.data.user.size() <= 40
           && request.resource.data.detail is string
-          && request.resource.data.detail.size() <= 120);
+          && request.resource.data.detail.size() <= 120 && !isDFG());
       allow update, delete: if false;
     }
     match /backups/{bid} {
-      allow read, create, update, delete: if isDFG();
+      allow read, create, update, delete: if false;
     }
     match /complaints/{cid} {
-      allow create: if request.resource.data.keys().hasOnly(
+      allow create: if !isDFG() && request.resource.data.keys().hasOnly(
           ['name','role','category','text','status','createdAt','createdAtIso'])
         && request.resource.data.name is string
         && request.resource.data.name.size() <= 60
@@ -332,16 +333,15 @@ service cloud.firestore {
         && request.resource.data.createdAt is number
         && request.resource.data.createdAt > request.time.toMillis() - 600000
         && request.resource.data.createdAt < request.time.toMillis() + 600000;
-      allow read, update, delete: if isDFG();
+      allow read, update, delete: if false;
     }
     match /media_clips/{cid} {
       allow read: if true;
-      allow create, update, delete: if isDFG() && canWrite()
-        && request.resource.data.get('url','').matches('^https://.*');
+      allow create, update, delete: if false;
     }
     match /ppu_counts/{doc} {
       allow read: if isCOL() || isCMA();
-      allow create, update, delete: if isDFG() && canWrite();
+      allow create, update, delete: if false;
     }
     // Visit counter + country aggregates (owner order 2026-12-20).
     // Daily cap: counting (incl. country) stops for the day once the
@@ -359,13 +359,13 @@ service cloud.firestore {
               == get(/databases/$(database)/documents/site_visits/$(day)).data.count + 1);
     }
     match /site_visits/{doc} {
-      allow read: if isDFG();
-      allow create: if (doc == 'counter' || doc.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'))
+      allow read: if false;
+      allow create: if !isDFG() && (doc == 'counter' || doc.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'))
         && request.resource.data.keys().hasOnly(['count','updatedAt'])
         && request.resource.data.count == 1
         && request.resource.data.updatedAt is number
         && (doc == 'counter' || visitDayOk(doc));
-      allow update: if (doc == 'counter' || doc.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'))
+      allow update: if !isDFG() && (doc == 'counter' || doc.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'))
         && request.resource.data.keys().hasOnly(['count','updatedAt'])
         && request.resource.data.count == resource.data.count + 1
         && request.resource.data.updatedAt is number
@@ -377,8 +377,8 @@ service cloud.firestore {
     // Write only inside the same batch as the day counter (cap check
     // via getAfter), exactly +1, whitelisted country codes, DFG read.
     match /site_visits_geo/{doc} {
-      allow read: if isDFG();
-      allow create: if request.resource.data.keys().hasOnly(['scope','cc','day','count','updatedAt'])
+      allow read: if false;
+      allow create: if !isDFG() && request.resource.data.keys().hasOnly(['scope','cc','day','count','updatedAt'])
         && request.resource.data.cc in ['DZ','TN','MA','LY','EG','SD','MR','NG','GH','SN','CI','ML','SA','AE','QA','KW','OM','BH','IQ','LB','SY','JO','PS','YE','TR','IR','PK','IN','BD','ID','MY','SG','CN','JP','KR','FR','BE','ES','IT','DE','NL','GB','IE','PT','CH','AT','SE','NO','DK','FI','PL','CZ','HU','RO','BG','GR','RU','UA','US','CA','MX','CO','PE','CL','AR','BR','AU','NZ','ZA','ZZ']
         && request.resource.data.day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
         && ((request.resource.data.scope == 'all' && doc == 'all_' + request.resource.data.cc)
@@ -386,7 +386,7 @@ service cloud.firestore {
         && request.resource.data.count == 1
         && request.resource.data.updatedAt is number
         && visitDayOk(request.resource.data.day);
-      allow update: if request.resource.data.keys().hasOnly(['scope','cc','day','count','updatedAt'])
+      allow update: if !isDFG() && request.resource.data.keys().hasOnly(['scope','cc','day','count','updatedAt'])
         && request.resource.data.scope == resource.data.scope
         && request.resource.data.cc == resource.data.cc
         && request.resource.data.count == resource.data.count + 1
@@ -396,8 +396,8 @@ service cloud.firestore {
       allow delete: if false;
     }
     match /ops/{opId} {
-      allow read: if isDFG();
-      allow create: if isDFG()
+      allow read: if false;
+      allow create: if false
         && request.resource.data.keys().hasOnly(
           ['kind','weekId','nextWeek','actor','createdAt','build'])
         && request.resource.data.keys().hasAll(
@@ -477,7 +477,6 @@ service cloud.firestore {
           && d.get('reviewNote', '') == '';
       }
       allow read: if resource.data.get('status','') == 'published'
-        || isDFG()
         || (isMedia1()
           && resource.data.get('createdBy','') == request.auth.uid);
       allow create: if canWrite()
@@ -486,8 +485,7 @@ service cloud.firestore {
           <= request.time + duration.value(5, 'm')
         && request.resource.data.createdAt
           >= request.time - duration.value(1, 'd')
-        && (isDFG()
-          || (isMedia1()
+        && ((isMedia1()
             && request.resource.data.status in ['draft','pending']
             && mediaClean(request.resource.data)
             && request.resource.data.get('deletedAt', null) == null));
@@ -495,8 +493,7 @@ service cloud.firestore {
         && validVideo(request.resource.data)
         && request.resource.data.createdAt == resource.data.createdAt
         && request.resource.data.createdBy == resource.data.createdBy
-        && (isDFG()
-          || (isMedia1()
+        && ((isMedia1()
             && resource.data.createdBy == request.auth.uid
             && resource.data.status in ['draft','pending']
             && request.resource.data.status
@@ -513,7 +510,7 @@ service cloud.firestore {
               == resource.data.get('approvedAt', null)
             && request.resource.data.get('reviewNote', '')
               == resource.data.get('reviewNote', '')));
-      allow delete: if isDFG() && canWrite();
+      allow delete: if false;
     }
     match /{document=**} { allow read, write: if false; }
   }

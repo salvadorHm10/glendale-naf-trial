@@ -8041,6 +8041,48 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
 #viewDfg .dfg-num{font-variant-numeric:tabular-nums;font-weight:800;color:var(--dfg-gold)}
 #viewDfg .dfg-empty{color:var(--dfg-mut);padding:8px 2px}
 @media(max-width:480px){#viewDfg .dfg-hero{padding:16px}#viewDfg .dfg-panel{padding:13px 10px}#viewDfg th,#viewDfg td{padding:9px 8px;font-size:.88rem}}
+
+/* DFG cockpit v2 (trial): 3 pages inside dfg tab, hide rest for DFG only. */
+body.dfg-only #tabSchedule,body.dfg-only #tabSupervision,body.dfg-only #tabTeams,
+body.dfg-only #tabOfficers,body.dfg-only #tabAcademy,body.dfg-only #tabHome,
+body.dfg-only #viewSchedule,body.dfg-only #viewSupervision,body.dfg-only #viewTeams,
+body.dfg-only #viewOfficers,body.dfg-only #viewAcademy,body.dfg-only #viewHome,
+body.dfg-only #heroSearchWrap,body.dfg-only #cmdkBtn,body.dfg-only #nafShareBtn,
+body.dfg-only #nafComplaintFab,body.dfg-only #nafComplaintFabV2,body.dfg-only #nafInboxFab,
+body.dfg-only .ntp-tiles,body.dfg-only #adminPublishAndShareSection,body.dfg-only #kpiSection,
+body.dfg-only .nu-nav-item:not([data-nu="dfg"]):not([data-nu="more"]),
+body.dfg-only .mobile-bottom-nav [data-goto-tab]:not([data-goto-tab="dfg"]),
+body.dfg-only .mobile-bottom-nav [data-mirror],
+body.dfg-only #drawer .drawer-item:not([data-goto-tab="dfg"]):not([data-mirror="logoutBtn"]):not(#desktopModeBtn),
+body.dfg-only #drawerAdvToggle,body.dfg-only .hero-crumb{display:none!important}
+#viewDfg .dfg-seg{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+#viewDfg .dfg-seg button{flex:1 1 30%;min-height:48px;border-radius:14px;border:1px solid var(--dfg-line);
+ background:var(--dfg-card);color:var(--dfg-mut);font:inherit;font-weight:800;cursor:pointer;padding:10px 6px}
+#viewDfg .dfg-seg button.on{background:linear-gradient(135deg,#12305c,#0d1b33);color:#fff;border-color:var(--dfg-gold)}
+#viewDfg .dfg-note{color:var(--dfg-mut);line-height:1.8;font-size:.9rem;margin:0 0 12px}
+#viewDfg .dfg-search{width:100%;box-sizing:border-box;min-height:52px;border-radius:14px;font-size:16px;
+ border:1px solid var(--dfg-line);background:#0b1626;color:var(--dfg-txt);padding:12px 14px}
+#viewDfg .dfg-results{display:grid;gap:8px;margin-top:12px}
+#viewDfg .dfg-result{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;
+ min-height:52px;text-align:right;border:1px solid var(--dfg-line);border-radius:14px;cursor:pointer;
+ background:var(--dfg-card2);color:var(--dfg-txt);font:inherit;padding:10px 14px}
+#viewDfg .dfg-result small{color:var(--dfg-mut);font-weight:700;white-space:nowrap}
+#viewDfg .dfg-chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+#viewDfg .dfg-chip{border:1px solid var(--dfg-line);border-radius:999px;padding:6px 12px;font-size:.85rem;color:var(--dfg-mut)}
+#viewDfg .dfg-chip b{color:var(--dfg-txt)}
+#viewDfg .dfg-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#viewDfg .dfg-actions button{flex:1 1 42%;min-height:48px;border-radius:14px;cursor:pointer;font:inherit;
+ font-weight:800;border:1px solid var(--dfg-gold);background:#12305c;color:#fff;padding:10px}
+#viewDfg .dfg-actions button:disabled{opacity:.45;cursor:not-allowed}
+#viewDfg .dfg-summary{white-space:pre-wrap;word-break:break-word;background:#0b1626;border:1px solid var(--dfg-line);
+ border-radius:14px;padding:14px;line-height:1.9;font-size:.92rem;max-height:55vh;overflow:auto}
+#viewDfg details{margin-bottom:14px}#viewDfg summary{cursor:pointer;font-weight:800;min-height:44px;padding:10px 2px}
+#dfgPrintArea{display:none}
+@media print{
+ body.printing-dfg>*{display:none!important}
+ body.printing-dfg #dfgPrintArea{display:block!important;color:#000;background:#fff;
+  white-space:pre-wrap;word-break:break-word;font-size:13pt;line-height:1.9;padding:16px}
+}
 </style>
 </head>
 <body>
@@ -8280,26 +8322,65 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
 
 
 
-    <!-- DFG cockpit home (trial 2026-12-26): summary cards + read-only
-         tables from existing state only. No edit/delete/eval controls,
-         no evaluation values, no follow-up lists, no new data. -->
+    <!-- DFG cockpit v2 (trial 2026-12-26): whole faction, 3 pages inside
+         the dfg tab (faction / search+record / archive+summaries).
+         Read-only: no edit/delete/eval controls, DFG never listed. -->
     <section id="viewDfg" class="hidden" aria-label="قمرة DFG">
       <div class="dfg-hero">
-        <h2>قمرة DFG</h2>
-        <p>ملخص قيادي مختصر للعرض فقط. الشاشات الأخرى تُفتح من التنقل بصلاحياتك كاملة.</p>
+        <h2>قمرة DFG — فصيل Police Glendale NAF</h2>
+        <p>كل الفصيل للعرض فقط: الفرق والضباط والإشراف والتقييمات والحضور والمواعيد والأرشيف. لا تعديل ولا حذف ولا تقييم من هنا.</p>
       </div>
-      <div class="dfg-cards" id="dfgCards"></div>
-      <div class="dfg-panel"><h3>الفرق — أعداد فقط</h3><div class="dfg-scroll"><table>
-        <thead><tr><th>الفرقة</th><th>الضباط</th><th>الإشراف المرتبط</th></tr></thead>
-        <tbody id="dfgTeamsBody"></tbody></table></div></div>
-      <div class="dfg-panel"><h3>المواعيد والتدريبات</h3><div class="dfg-scroll"><table>
-        <thead><tr><th>العنوان</th><th>اليوم والوقت</th></tr></thead>
-        <tbody id="dfgScheduleBody"></tbody></table></div></div>
-      <div class="dfg-panel"><h3>الإشراف — أعداد حسب الرتبة</h3><div class="dfg-scroll"><table>
-        <thead><tr><th>الرتبة</th><th>العدد</th></tr></thead>
-        <tbody id="dfgSupBody"></tbody></table></div></div>
+      <div class="dfg-seg" role="tablist" aria-label="صفحات القمرة">
+        <button type="button" data-dfg-page-btn="faction" class="on">الفصيل</button>
+        <button type="button" data-dfg-page-btn="search">بحث وسجل</button>
+        <button type="button" data-dfg-page-btn="archive">الأرشيف والملخصات</button>
+      </div>
+      <div data-dfg-page="faction">
+        <p class="dfg-note" id="dfgSyncNote"></p>
+        <div class="dfg-cards" id="dfgCards"></div>
+        <div class="dfg-panel"><h3>فرق الضباط — العدد ومتوسط الحضور والغياب (الأسبوع الحالي)</h3><div class="dfg-scroll"><table>
+          <thead><tr><th>الفرقة</th><th>الضباط</th><th>متوسط الحضور</th><th>غياب مسجل</th></tr></thead>
+          <tbody id="dfgDivBody"></tbody></table></div></div>
+        <div class="dfg-panel"><h3>الفرق المقيَّمة — التقييم العام الحالي ومن دخل الحساب</h3><div class="dfg-scroll"><table>
+          <thead><tr><th>الفرقة</th><th>التقييم العام</th><th>المقيّمون الداخلون</th></tr></thead>
+          <tbody id="dfgEvalBody"></tbody></table></div></div>
+        <div class="dfg-panel"><h3>إشراف كل فرق الورقة — العدد والمتوسط والغياب</h3><div class="dfg-scroll"><table>
+          <thead><tr><th>الفرقة</th><th>الإشراف</th><th>متوسط الأداء</th><th>غياب مسجل</th></tr></thead>
+          <tbody id="dfgSupTeamsBody"></tbody></table></div></div>
+        <div class="dfg-panel"><h3>المواعيد والتدريبات الحالية</h3><div class="dfg-scroll"><table>
+          <thead><tr><th>العنوان</th><th>اليوم والوقت</th></tr></thead>
+          <tbody id="dfgScheduleBody"></tbody></table></div></div>
+        <details class="dfg-panel"><summary>اتجاه الأرشيف — كل أسبوع متاح</summary><div class="dfg-scroll"><table>
+          <thead><tr><th>الأسبوع</th><th>ضباط: عدد / متوسط</th><th>إشراف: عدد / متوسط</th><th>متوسط الفرق المقيَّمة</th></tr></thead>
+          <tbody id="dfgTrendBody"></tbody></table></div></details>
+      </div>
+      <div data-dfg-page="search" class="hidden">
+        <div class="dfg-panel"><h3>بحث في كل الفصيل والأرشيف</h3>
+          <p class="dfg-note">ابحث باسم ضابط أو مشرف أو فرقة. البحث من البيانات المحمّلة في جلستك فقط — بلا أي قراءة أو كتابة إضافية في القاعدة.</p>
+          <input id="dfgSearchInput" class="dfg-search" type="search" autocomplete="off"
+            placeholder="اكتب الاسم…" aria-label="بحث ضابط أو مشرف أو فرقة" />
+          <div class="dfg-results" id="dfgSearchResults"></div>
+        </div>
+        <div id="dfgRecord"></div>
+      </div>
+      <div data-dfg-page="archive" class="hidden">
+        <div class="dfg-panel"><h3>أسابيع الأرشيف المتاحة</h3><div class="dfg-scroll"><table>
+          <thead><tr><th>الأسبوع</th><th>ضباط</th><th>إشراف</th><th>فرق مقيَّمة</th><th>مواعيد</th></tr></thead>
+          <tbody id="dfgArchiveBody"></tbody></table></div></div>
+        <div class="dfg-panel"><h3>ملخصات نصية — نسخ وطباعة</h3>
+          <p class="dfg-note">تُولَّد محلياً من البيانات المحمّلة، بلا كتابة في القاعدة وبلا آراء مقيّمين في النص المنسوخ. اختر ضابطاً أو مشرفاً أو فرقة من «بحث وسجل» لتفعيل ملخصه.</p>
+          <div class="dfg-actions">
+            <button type="button" id="dfgCopyFactionBtn">نسخ ملخص الفصيل كاملاً</button>
+            <button type="button" id="dfgPrintFactionBtn">طباعة ملخص الفصيل</button>
+            <button type="button" id="dfgCopySelectedBtn" disabled>نسخ ملخص المختار</button>
+            <button type="button" id="dfgPrintSelectedBtn" disabled>طباعة ملخص المختار</button>
+          </div>
+          <div class="dfg-summary" id="dfgSummaryPreview">اضغط نسخ أو طباعة لعرض الملخص هنا أولاً.</div>
+        </div>
+      </div>
     </section>
 
+    <div id="dfgPrintArea" aria-hidden="true"></div>
     <!-- academy integrated into trial clone: laws/micro/video/media studio -->
     <section id="viewAcademy" class="hidden" aria-label="أكاديمية الشرطة">
 <style>/* academy integrated (trial) */
@@ -11753,6 +11834,7 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
       }
 
       function logAudit(action, detail, oldVal, newVal) {
+        if (nafDfgV2()) return; // DFG v2: view-only, zero writes
         try {
           const entry = {
             ts: new Date().toISOString(),
@@ -12464,6 +12546,9 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
         return currentRole;
       }
       function nafIsDfg() { return nafRealRole() === "DFG"; }
+      // DFG cockpit v2 (trial): read-only 3-page cockpit; ?dfg_v2=0
+      // is the instant rollback to the v1 cockpit + all pages.
+      function nafDfgV2() { return nafIsDfg() && !/[?&]dfg_v2=0(?:&|$)/.test(location.search); }
       function nafSetRealRole(real) {
         try {
           if (real === "DFG" || real === "COL1") sessionStorage.setItem(REAL_ROLE_KEY, real);
@@ -13003,6 +13088,7 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
         } catch (_) {}
       };
       function scheduleFirebasePush(immediate) {
+        if (nafDfgV2()) return; // DFG v2: never push a diff
         if (typeof window.__nafCloud?.pushDiff !== "function") return;
         if (immediate) {
           if (pendingFirebasePush) { clearTimeout(pendingFirebasePush); pendingFirebasePush = null; }
@@ -13169,6 +13255,7 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
       }
 
       function saveState(showToastMsg = true) {
+        if (nafDfgV2()) return; // DFG v2: view-only, zero writes
         try { if (window.__nafAutosaveTimer) { clearTimeout(window.__nafAutosaveTimer); window.__nafAutosaveTimer = null; } } catch (_) {}
         if (stateCorruptionDetected) { showToast("تم اكتشاف تلف في البيانات المحلية — الحفظ متوقف لحمايتها. استرجع نسخة احتياطية أو استورد ملفاً أو أعد الضبط لاستعادة العمل."); return; }
         // v1.3.9 (Phase 2): freeze blocks a save entirely — not even a
@@ -17687,6 +17774,17 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
           }
         }
 
+        // DFG v2: body gate for late nav layers + no action buttons.
+        document.body.classList.toggle("dfg-only", nafDfgV2());
+        if (nafDfgV2()) {
+          ["publishResultsBtn","hideResultsBtn","stopResultsBtn","saveWeekArchiveBtn",
+           "archiveBtn","exportBtn","importBtn","codesBtn","resetBtn","saveBtn",
+           "drawerFreezeBtn","drawerMonitorBtn","drawerAuditLogBtn","drawerBackupsBtn",
+           "heroSearchWrap","cmdkBtn","nafShareBtn","quickAddSupervisorBar",
+           "adminPublishAndShareSection"].forEach((id) => {
+            const el = document.getElementById(id); if (el) el.classList.add("hidden");
+          });
+        }
         if (teamsScopeNote) {
           teamsScopeNote.textContent = "التقييم العام للفرقة والتقييم والملاحظات التلقائية يُحسبان تلقائياً من النسبة.";
         }
@@ -17710,20 +17808,85 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
         officers: "متابعة الضباط",
       };
 
-      // DFG cockpit home (trial): summary from existing appState only.
-      // Counts, team names and schedule titles — never evaluation
-      // values, never follow-up lists, no controls of any kind.
+      // ===== DFG cockpit v2 (trial): whole faction, 3 pages, read-only.
+      // Data = already-loaded session state + local archive only.
+      // No saveState/logAudit/push, no new listeners or queries.
+      let dfgPage = "faction";
+      let dfgSelected = null; // {kind:"officer"|"supervisor"|"team", key, label}
+      let dfgBound = false;
+      const DFG_DIV_NAMES = { FBI: "FBI — الفرقة الاستخبارتية", SOF: "SOF — القوات الخاصة",
+        SWAT: "SWAT — التدخل السريع", FTO: "FTO — التدريب الميداني" };
+      function dfgArchiveList() {
+        try { return (loadWeeklyArchive() || []).slice()
+          .sort((a, b) => Number(a.weekNumber) - Number(b.weekNumber)); }
+        catch (_) { return []; }
+      }
+      function dfgAvg(nums) {
+        const v = nums.filter((x) => x !== null && x !== undefined && isFinite(x));
+        return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null;
+      }
+      function dfgPct(v) { return v === null || v === undefined ? "غير مسجل" : v + "%"; }
+      function dfgOfficerAbsence(o, div) {
+        let abs = 0, partials = 0;
+        OFFICER_DAYS.forEach((d) => (OFFICER_DAY_ELEMENTS[div] || []).forEach((el) => {
+          const v = o && o.attendance && o.attendance[d.key] ? o.attendance[d.key][el] : "";
+          if (v === "×") abs += 1; else if (v === "ت" || v === "غ") partials += 1;
+        }));
+        if (o && o.meeting === "×") abs += 1;
+        return abs + Math.floor(partials / 3);
+      }
+      function dfgDivStats(officers, meetingDays) {
+        return OFFICER_DIVISIONS.map((div) => {
+          const list = Array.isArray(officers && officers[div]) ? officers[div] : [];
+          const pcts = list.map((o) => calcOfficerEval(o, div, meetingDays || {}).pct);
+          return { div, count: list.length, avg: dfgAvg(pcts),
+            absence: list.reduce((a, o) => a + dfgOfficerAbsence(o, div), 0) };
+        });
+      }
+      function dfgSupTeamStats(supervisors) {
+        const sup = Array.isArray(supervisors) ? supervisors : [];
+        return ALL_TEAMS_IN_SHEET.map((team) => {
+          const list = sup.filter((x) => String(x.team || "") === team);
+          const ms = list.map((x) => calcSupervisorMetrics(x));
+          return { team, count: list.length, avg: dfgAvg(ms.map((m) => m.pct)),
+            absence: ms.reduce((a, m) => a + m.totalAbs, 0) };
+        });
+      }
+      function dfgEvaluatorsIn(teamData) {
+        const t = teamData || {}; const out = ["القيادة"];
+        if (t.col2 && t.col2.included === true) out.push("COL2");
+        ["CMA1", "CMA2"].forEach((k) => {
+          const adv = t.advisors && t.advisors[k];
+          if (adv && adv.included !== false) out.push(k);
+        });
+        return out;
+      }
+      function dfgTeamStats(teamEvaluations) {
+        const te = teamEvaluations || {};
+        return EVALUATED_TEAMS.map((team) => ({
+          team, overall: te[team] ? calcTeamOverallScore(te[team]) : null,
+          evaluators: dfgEvaluatorsIn(te[team]) }));
+      }
+      function dfgSyncNoteText() {
+        if (window.__nafCloudReady === false || (window.__nafSyncAlert && window.__nafSyncAlert.active))
+          return "تنبيه: المزامنة غير مكتملة — الأرقام أدناه من البيانات المحمّلة حتى الآن وقد لا تكون كاملة. انتظر اكتمال المزامنة قبل الاعتماد عليها.";
+        return "الأرقام من أسبوع التحرير الحالي والأرشيف المحمّل في جلستك. الأسبوع المنشور مذكور في البطاقات للمقارنة.";
+      }
       function renderDfgHome() {
         const cards = document.getElementById("dfgCards");
         if (!cards || !nafIsDfg()) return;
+        bindDfgCockpit();
         const sup = Array.isArray(appState.supervisors) ? appState.supervisors : [];
         const officers = appState.officers || {};
-        const divs = ["FBI", "SOF", "SWAT", "FTO"];
-        const offCount = (d) => Array.isArray(officers[d]) ? officers[d].length : 0;
-        const totalOff = divs.reduce((a, d) => a + offCount(d), 0);
+        const divStats = dfgDivStats(officers, appState.officerMeetingDays);
+        const totalOff = divStats.reduce((a, x) => a + x.count, 0);
         const sched = Array.isArray(appState.schedule) ? appState.schedule : [];
+        const archive = dfgArchiveList();
         const pubWeek = hasPublishedResults() ? (Number(publishedSnapshot.weekNumber) || "—") : "لا نشر";
         const stateTxt = isFrozen() ? "مجمّد" : (resultsStoppedNow() ? "النتائج موقوفة" : "يعمل");
+        const archTxt = archive.length
+          ? archive.length + " (أسبوع " + Number(archive[0].weekNumber) + "–" + Number(archive[archive.length - 1].weekNumber) + ")"
+          : "لا أرشيف محمّل";
         const card = (v, label) => `<div class="dfg-card"><b>${escapeHtml(String(v))}</b><span>${escapeHtml(label)}</span></div>`;
         cards.innerHTML =
           card(Number(appState.currentWeek) || "—", "أسبوع التحرير") +
@@ -17731,29 +17894,386 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
           card(sup.length, "رتب الإشراف") +
           card(totalOff, "الضباط") +
           card(sched.length, "المواعيد والتدريبات") +
+          card(archTxt, "أسابيع الأرشيف") +
           card(stateTxt, "حالة الموقع");
-        const teamNames = { FBI: "FBI — الفرقة الاستخبارتية", SOF: "SOF — القوات الخاصة", SWAT: "SWAT — التدخل السريع", FTO: "FTO — التدريب الميداني" };
+        const note = document.getElementById("dfgSyncNote");
+        if (note) note.textContent = dfgSyncNoteText();
+        const setBody = (id, rows, cols) => {
+          const el = document.getElementById(id);
+          if (el) el.innerHTML = rows.length ? rows.join("")
+            : `<tr><td colspan="${cols}" class="dfg-empty">لا بيانات مسجلة.</td></tr>`;
+        };
+        setBody("dfgDivBody", divStats.map((x) =>
+          `<tr><td>${escapeHtml(DFG_DIV_NAMES[x.div])}</td><td class="dfg-num">${x.count}</td><td class="dfg-num">${escapeHtml(dfgPct(x.avg))}</td><td class="dfg-num">${x.absence}</td></tr>`), 4);
+        setBody("dfgEvalBody", dfgTeamStats(appState.teamEvaluations).map((x) =>
+          `<tr><td>${escapeHtml(x.team)}</td><td class="dfg-num">${escapeHtml(dfgPct(x.overall))}</td><td>${escapeHtml(x.evaluators.join("، "))}</td></tr>`), 3);
+        setBody("dfgSupTeamsBody", dfgSupTeamStats(sup).map((x) =>
+          `<tr><td>${escapeHtml(x.team)}</td><td class="dfg-num">${x.count}</td><td class="dfg-num">${escapeHtml(dfgPct(x.avg))}</td><td class="dfg-num">${x.absence}</td></tr>`), 4);
+        setBody("dfgScheduleBody", sched.map((it) =>
+          `<tr><td>${escapeHtml(String(it.title || ""))}</td><td>${escapeHtml(String(it.dayTime || ""))}</td></tr>`), 2);
+        setBody("dfgTrendBody", archive.map((e) => {
+          const ds = dfgDivStats(e.officers || {}, e.officerMeetingDays);
+          const offN = ds.reduce((a, x) => a + x.count, 0);
+          const offAvg = dfgAvg(ds.map((x) => x.avg));
+          const ss = Array.isArray(e.supervisors) ? e.supervisors : [];
+          const supAvg = dfgAvg(ss.map((x) => calcSupervisorMetrics(x).pct));
+          const teamAvg = dfgAvg(dfgTeamStats(e.teamEvaluations).map((x) => x.overall));
+          return `<tr><td>الأسبوع ${Number(e.weekNumber)}</td><td class="dfg-num">${offN} / ${escapeHtml(offN ? dfgPct(offAvg) : "حضور ضباط غير مسجل")}</td><td class="dfg-num">${ss.length} / ${escapeHtml(dfgPct(supAvg))}</td><td class="dfg-num">${escapeHtml(dfgPct(teamAvg))}</td></tr>`;
+        }), 4);
+        setBody("dfgArchiveBody", archive.map((e) => {
+          const offN = OFFICER_DIVISIONS.reduce((a, d) =>
+            a + (Array.isArray(e.officers && e.officers[d]) ? e.officers[d].length : 0), 0);
+          return `<tr><td>الأسبوع ${Number(e.weekNumber)}</td><td class="dfg-num">${offN}</td><td class="dfg-num">${Array.isArray(e.supervisors) ? e.supervisors.length : 0}</td><td class="dfg-num">${dfgTeamStats(e.teamEvaluations).filter((x) => x.overall !== null).length}</td><td class="dfg-num">${Array.isArray(e.schedule) ? e.schedule.length : 0}</td></tr>`;
+        }), 5);
+        // keep legacy ids filled for any other reader
         const teamsBody = document.getElementById("dfgTeamsBody");
-        if (teamsBody) teamsBody.innerHTML = divs.map((d) => {
-          const linked = sup.filter((x) => String(x.team || "").replace(/[\[\]]/g, "") === d).length;
-          return `<tr><td>${escapeHtml(teamNames[d])}</td><td class="dfg-num">${offCount(d)}</td><td class="dfg-num">${linked}</td></tr>`;
-        }).join("");
-        const schedBody = document.getElementById("dfgScheduleBody");
-        if (schedBody) schedBody.innerHTML = sched.length
-          ? sched.map((it) => `<tr><td>${escapeHtml(String(it.title || ""))}</td><td>${escapeHtml(String(it.dayTime || ""))}</td></tr>`).join("")
-          : '<tr><td colspan="2" class="dfg-empty">لا مواعيد مسجلة.</td></tr>';
-        const byRank = {};
-        sup.forEach((x) => { const r = String(x.rank || "—"); byRank[r] = (byRank[r] || 0) + 1; });
-        const supBody = document.getElementById("dfgSupBody");
-        if (supBody) supBody.innerHTML = Object.keys(byRank).length
-          ? Object.entries(byRank).map(([r, n]) => `<tr><td>${escapeHtml(r)}</td><td class="dfg-num">${n}</td></tr>`).join("")
-          : '<tr><td colspan="2" class="dfg-empty">لا رتب إشراف مسجلة.</td></tr>';
+        if (teamsBody) teamsBody.innerHTML = "";
+      }
+      // --- search index: current + archive, identity by id first ---
+      function dfgBuildIndex() {
+        const idx = new Map();
+        const add = (kind, key, label, sub) => {
+          const k = kind + ":" + key;
+          if (!idx.has(k)) idx.set(k, { kind, key, label, sub,
+            norm: normalizeSearchText(label + " " + sub) });
+        };
+        const officers = appState.officers || {};
+        OFFICER_DIVISIONS.forEach((div) => (officers[div] || []).forEach((o) => {
+          if (!o || !o.name || normalizeSearchText(o.name) === "dfg") return;
+          add("officer", o.id ? "id:" + o.id : "name:" + normalizeSearchText(o.name) + "|" + div,
+            o.name, "ضابط — " + div + (o.id ? "" : " — مطابقة بالاسم"));
+        }));
+        (appState.supervisors || []).forEach((x) => {
+          if (!x || !x.name || normalizeSearchText(x.name) === "dfg") return;
+          add("supervisor", x.id ? "id:" + x.id : "name:" + normalizeSearchText(x.name) + "|" + (x.team || ""),
+            x.name, "إشراف — " + (x.rank || "") + " — " + (x.team || "") + (x.id ? "" : " — مطابقة بالاسم"));
+        });
+        dfgArchiveList().forEach((e) => {
+          OFFICER_DIVISIONS.forEach((div) => ((e.officers && e.officers[div]) || []).forEach((o) => {
+            if (!o || !o.name || normalizeSearchText(o.name) === "dfg") return;
+            add("officer", o.id ? "id:" + o.id : "name:" + normalizeSearchText(o.name) + "|" + div,
+              o.name, "ضابط — " + div + " — أرشيف فقط" + (o.id ? "" : " — مطابقة بالاسم"));
+          }));
+          (e.supervisors || []).forEach((x) => {
+            if (!x || !x.name || normalizeSearchText(x.name) === "dfg") return;
+            add("supervisor", x.id ? "id:" + x.id : "name:" + normalizeSearchText(x.name) + "|" + (x.team || ""),
+              x.name, "إشراف — " + (x.rank || "") + " — " + (x.team || "") + " — أرشيف فقط" + (x.id ? "" : " — مطابقة بالاسم"));
+          });
+        });
+        ALL_TEAMS_IN_SHEET.forEach((team) =>
+          add("team", team, team, EVALUATED_TEAMS.includes(team) ? "فرقة مقيَّمة" : "فرقة إشراف"));
+        return [...idx.values()];
+      }
+      function dfgMatchOfficer(o, div, key) {
+        if (!o) return false;
+        if (key.startsWith("id:")) return String(o.id || "") === key.slice(3);
+        const parts = key.slice(5).split("|");
+        return normalizeSearchText(o.name) === parts[0] && div === parts[1];
+      }
+      function dfgMatchSupervisor(x, key) {
+        if (!x) return false;
+        if (key.startsWith("id:")) return String(x.id || "") === key.slice(3);
+        const parts = key.slice(5).split("|");
+        return normalizeSearchText(x.name) === parts[0] && String(x.team || "") === parts[1];
+      }
+      function dfgOfficerRecord(key) {
+        const rows = [];
+        let cur = null, curDiv = "";
+        OFFICER_DIVISIONS.forEach((div) => ((appState.officers && appState.officers[div]) || [])
+          .forEach((o) => { if (dfgMatchOfficer(o, div, key)) { cur = o; curDiv = div; } }));
+        const wNum = Number(appState.currentWeek) || 6;
+        if (cur) {
+          const st = officerRecordStats(cur, curDiv, appState.officerMeetingDays || {});
+          rows.push({ week: wNum, div: curDiv, pct: st.pct, recorded: st.recorded,
+            checks: st.checks, absence: dfgOfficerAbsence(cur, curDiv), current: true, officer: cur });
+        }
+        dfgArchiveList().slice().reverse().forEach((e) => {
+          OFFICER_DIVISIONS.forEach((div) => ((e.officers && e.officers[div]) || []).forEach((o) => {
+            if (!dfgMatchOfficer(o, div, key)) return;
+            const st = officerRecordStats(o, div, e.officerMeetingDays || {});
+            rows.push({ week: Number(e.weekNumber), div, pct: st.pct, recorded: st.recorded,
+              checks: st.checks, absence: dfgOfficerAbsence(o, div), current: false, officer: o });
+          }));
+        });
+        const name = (rows[0] && rows[0].officer.name) || "";
+        const moves = (appState.officerAudit || [])
+          .filter((e) => e && normalizeSearchText(e.officer) === normalizeSearchText(name)
+            && ["add", "nominate", "demote", "transfer", "delete"].includes(e.type));
+        return { name, cur, curDiv, rows, moves };
+      }
+      function dfgSupervisorRecord(key) {
+        const rows = []; let cur = null;
+        (appState.supervisors || []).forEach((x) => { if (dfgMatchSupervisor(x, key)) cur = x; });
+        const wNum = Number(appState.currentWeek) || 6;
+        const push = (x, week, current) => {
+          const m = calcSupervisorMetrics(x);
+          rows.push({ week, current, rank: x.rank || "", team: x.team || "", pct: m.pct,
+            absence: m.totalAbs, periods: Array.isArray(x.periods) ? x.periods : [],
+            dailyReports: x.dailyReports, taskPerf: x.taskPerf, weeklyReport: x.weeklyReport || "" });
+        };
+        if (cur) push(cur, wNum, true);
+        dfgArchiveList().slice().reverse().forEach((e) =>
+          (e.supervisors || []).forEach((x) => { if (dfgMatchSupervisor(x, key)) push(x, Number(e.weekNumber), false); }));
+        return { name: cur ? cur.name : "", cur, rows };
+      }
+      function dfgTeamRecord(team) {
+        const rows = [];
+        const wNum = Number(appState.currentWeek) || 6;
+        const cur = dfgTeamStats(appState.teamEvaluations).find((x) => x.team === team);
+        if (cur) rows.push({ week: wNum, current: true, overall: cur.overall, evaluators: cur.evaluators });
+        dfgArchiveList().slice().reverse().forEach((e) => {
+          const t = dfgTeamStats(e.teamEvaluations).find((x) => x.team === team);
+          if (t) rows.push({ week: Number(e.weekNumber), current: false, overall: t.overall, evaluators: t.evaluators });
+        });
+        const div = team.replace(/[\[\]]/g, "");
+        const offN = OFFICER_DIVISIONS.includes(div) && Array.isArray(appState.officers && appState.officers[div])
+          ? appState.officers[div].length : null;
+        const supN = (appState.supervisors || []).filter((x) => String(x.team || "") === team).length;
+        return { team, rows, offN, supN };
+      }
+      function dfgRenderRecord() {
+        const box = document.getElementById("dfgRecord");
+        if (!box) return;
+        if (!dfgSelected) { box.innerHTML = ""; return; }
+        const { kind, key, label } = dfgSelected;
+        let head = "", chips = "", table = "";
+        if (kind === "officer") {
+          const r = dfgOfficerRecord(key);
+          head = r.name || label;
+          chips = `<span class="dfg-chip"><b>الحالة</b> ${r.cur ? "في الجداول الحالية — " + escapeHtml(r.curDiv) : "أرشيف فقط — ليس في الجداول الحالية"}</span>`
+            + (r.cur && r.cur.joinedAt ? `<span class="dfg-chip"><b>الانضمام</b> ${escapeHtml(formatJoinedAt(r.cur.joinedAt))}</span>` : "")
+            + (r.cur ? `<span class="dfg-chip"><b>اجتماع الفرقة</b> ${escapeHtml(r.cur.meeting || "غير مسجل")}</span>`
+              + `<span class="dfg-chip"><b>الترشيح</b> ${r.cur.nominatedTo ? "مرشح إلى " + escapeHtml(r.cur.nominatedTo) : "لا ترشيح حالي"}</span>` : "")
+            + `<span class="dfg-chip"><b>حركات مسجلة</b> ${r.moves.length} (سجل الحركات محدود بسقفه القائم)</span>`;
+          table = r.rows.map((x) => `<tr><td>${x.current ? "الحالي " : ""}الأسبوع ${x.week}</td><td>${escapeHtml(x.div)}</td><td class="dfg-num">${escapeHtml(dfgPct(x.pct))}</td><td class="dfg-num">${x.recorded} خلية — ✓ ${x.checks}</td><td class="dfg-num">${x.absence}</td></tr>`).join("");
+          table = `<div class="dfg-scroll"><table><thead><tr><th>الأسبوع</th><th>الفرقة</th><th>الحضور</th><th>المسجل</th><th>الغياب</th></tr></thead><tbody>${table || '<tr><td colspan="5" class="dfg-empty">لا سجل متاح.</td></tr>'}</tbody></table></div>`
+            + (r.cur ? `<p class="dfg-note">خلايا الأسبوع الحالي: ${OFFICER_DAYS.map((d) =>
+                escapeHtml(d.label) + " [" + (OFFICER_DAY_ELEMENTS[r.curDiv] || []).map((el) =>
+                  OFFICER_ELEMENT_LABELS[el] + " " + ((r.cur.attendance && r.cur.attendance[d.key] && r.cur.attendance[d.key][el]) || "·")).join("  ") + "]").join(" — ")}</p>` : "");
+        } else if (kind === "supervisor") {
+          const r = dfgSupervisorRecord(key);
+          head = r.name || label;
+          chips = `<span class="dfg-chip"><b>الحالة</b> ${r.cur ? "في الإشراف الحالي — " + escapeHtml(r.cur.rank || "") + " — " + escapeHtml(r.cur.team || "") : "أرشيف فقط"}</span>`
+            + (r.cur && r.cur.rankDate ? `<span class="dfg-chip"><b>تاريخ الرتبة</b> ${escapeHtml(String(r.cur.rankDate))}</span>` : "");
+          table = `<div class="dfg-scroll"><table><thead><tr><th>الأسبوع</th><th>الرتبة / الفرقة</th><th>الأداء</th><th>الغياب</th><th>فترات / تقارير</th></tr></thead><tbody>`
+            + (r.rows.map((x) => `<tr><td>${x.current ? "الحالي " : ""}الأسبوع ${x.week}</td><td>${escapeHtml(x.rank)} — ${escapeHtml(x.team)}</td><td class="dfg-num">${escapeHtml(dfgPct(x.pct))}</td><td class="dfg-num">${x.absence}</td><td>${escapeHtml(x.periods.map((v) => v || "·").join(" "))} | يومي ${escapeHtml(String(x.dailyReports ?? "—"))} | مهام ${escapeHtml(String(x.taskPerf ?? "—"))} | أسبوعي ${escapeHtml(x.weeklyReport || "—")}</td></tr>`).join("")
+              || '<tr><td colspan="5" class="dfg-empty">لا سجل متاح.</td></tr>') + `</tbody></table></div>`;
+        } else {
+          const r = dfgTeamRecord(key);
+          head = r.team;
+          chips = `<span class="dfg-chip"><b>إشراف مرتبط حالياً</b> ${r.supN}</span>`
+            + (r.offN !== null ? `<span class="dfg-chip"><b>ضباط حالياً</b> ${r.offN}</span>` : "");
+          table = `<div class="dfg-scroll"><table><thead><tr><th>الأسبوع</th><th>التقييم العام</th><th>المقيّمون الداخلون</th></tr></thead><tbody>`
+            + (r.rows.map((x) => `<tr><td>${x.current ? "الحالي " : ""}الأسبوع ${x.week}</td><td class="dfg-num">${escapeHtml(dfgPct(x.overall))}</td><td>${escapeHtml(x.evaluators.join("، "))}</td></tr>`).join("")
+              || '<tr><td colspan="3" class="dfg-empty">فرقة إشراف بلا تقييم عام.</td></tr>') + `</tbody></table></div>`;
+        }
+        box.innerHTML = `<div class="dfg-panel"><h3>${escapeHtml(head)}</h3>`
+          + `<div class="dfg-chips">${chips}</div>${table}`
+          + `<div class="dfg-actions"><button type="button" id="dfgCopyRecordBtn">نسخ ملخص هذا السجل</button>`
+          + `<button type="button" id="dfgPrintRecordBtn">طباعة ملخص هذا السجل</button></div></div>`;
+        const cp = document.getElementById("dfgCopyRecordBtn");
+        if (cp) cp.addEventListener("click", () => dfgCopySummary(dfgSelectedSummary()));
+        const pr = document.getElementById("dfgPrintRecordBtn");
+        if (pr) pr.addEventListener("click", () => dfgPrintSummary(dfgSelectedSummary()));
+        ["dfgCopySelectedBtn", "dfgPrintSelectedBtn"].forEach((id) => {
+          const b = document.getElementById(id); if (b) b.disabled = false;
+        });
+      }
+      // --- text summaries: pure local generation, no opinions, no writes ---
+      function dfgSummaryHeader(title) {
+        const archive = dfgArchiveList();
+        const range = archive.length
+          ? "الأرشيف المتاح: الأسبوع " + Number(archive[0].weekNumber) + "–" + Number(archive[archive.length - 1].weekNumber)
+          : "لا أرشيف محمّل";
+        return [title, "Police Glendale NAF — قمرة DFG (عرض فقط)",
+          "أسبوع التحرير: " + (Number(appState.currentWeek) || "—")
+            + " | المنشور: " + (hasPublishedResults() ? Number(publishedSnapshot.weekNumber) : "لا نشر")
+            + " | " + range,
+          "المصدر: البيانات المحمّلة في الجلسة لحظة التوليد — " + new Date().toLocaleString("ar"),
+          dfgSyncNoteText(), "━━━━━━━━━━━━━━━━━━━━━"];
+      }
+      function buildDfgFactionSummary() {
+        const L = dfgSummaryHeader("ملخص الفصيل كاملاً");
+        const sup = Array.isArray(appState.supervisors) ? appState.supervisors : [];
+        const divStats = dfgDivStats(appState.officers || {}, appState.officerMeetingDays);
+        L.push("الضباط: " + divStats.reduce((a, x) => a + x.count, 0)
+          + " | الإشراف: " + sup.length
+          + " | المواعيد: " + (Array.isArray(appState.schedule) ? appState.schedule.length : 0), "",
+          "فرق الضباط (الأسبوع الحالي):");
+        divStats.forEach((x) => L.push("- " + DFG_DIV_NAMES[x.div] + ": " + x.count
+          + " ضابطاً، متوسط حضور " + dfgPct(x.avg) + "، غياب مسجل " + x.absence));
+        L.push("", "الفرق المقيَّمة (التقييم العام الحالي):");
+        dfgTeamStats(appState.teamEvaluations).forEach((x) => L.push("- " + x.team + ": "
+          + dfgPct(x.overall) + " (المقيّمون: " + x.evaluators.join("، ") + ")"));
+        L.push("", "إشراف كل فرق الورقة:");
+        dfgSupTeamStats(sup).forEach((x) => L.push("- " + x.team + ": " + x.count
+          + "، متوسط أداء " + dfgPct(x.avg) + "، غياب مسجل " + x.absence));
+        L.push("", "المواعيد والتدريبات الحالية:");
+        (appState.schedule || []).forEach((it) =>
+          L.push("- " + String(it.title || "") + " — " + String(it.dayTime || "")));
+        const archive = dfgArchiveList();
+        if (archive.length) {
+          L.push("", "اتجاه الأرشيف:");
+          archive.forEach((e) => {
+            const ds = dfgDivStats(e.officers || {}, e.officerMeetingDays);
+            const offN = ds.reduce((a, x) => a + x.count, 0);
+            const ss = Array.isArray(e.supervisors) ? e.supervisors : [];
+            L.push("- الأسبوع " + Number(e.weekNumber) + ": ضباط " + offN + " / "
+              + (offN ? dfgPct(dfgAvg(ds.map((x) => x.avg))) : "حضور ضباط غير مسجل")
+              + "، إشراف " + ss.length + " / " + dfgPct(dfgAvg(ss.map((x) => calcSupervisorMetrics(x).pct)))
+              + "، متوسط الفرق المقيَّمة " + dfgPct(dfgAvg(dfgTeamStats(e.teamEvaluations).map((x) => x.overall))));
+          });
+        }
+        return L.join("\n");
+      }
+      function dfgSelectedSummary() {
+        if (!dfgSelected) return "";
+        const { kind, key, label } = dfgSelected;
+        const L = dfgSummaryHeader("ملخص " + label);
+        if (kind === "officer") {
+          const r = dfgOfficerRecord(key);
+          L.push("ضابط: " + (r.name || label),
+            "الحالة: " + (r.cur ? "في الجداول الحالية — " + r.curDiv : "أرشيف فقط"));
+          if (r.cur && r.cur.joinedAt) L.push("الانضمام: " + formatJoinedAt(r.cur.joinedAt));
+          r.rows.forEach((x) => L.push("- " + (x.current ? "الحالي " : "") + "الأسبوع " + x.week
+            + " (" + x.div + "): حضور " + dfgPct(x.pct) + "، مسجل " + x.recorded
+            + " خلية (✓ " + x.checks + ")، غياب " + x.absence));
+          L.push("حركات مسجلة: " + r.moves.length + " (سجل الحركات محدود بسقفه القائم)");
+        } else if (kind === "supervisor") {
+          const r = dfgSupervisorRecord(key);
+          L.push("مشرف: " + (r.name || label),
+            "الحالة: " + (r.cur ? "في الإشراف الحالي — " + (r.cur.rank || "") + " — " + (r.cur.team || "") : "أرشيف فقط"));
+          r.rows.forEach((x) => L.push("- " + (x.current ? "الحالي " : "") + "الأسبوع " + x.week
+            + " (" + x.rank + " — " + x.team + "): أداء " + dfgPct(x.pct) + "، غياب " + x.absence
+            + "، فترات [" + x.periods.map((v) => v || "·").join(" ") + "]"));
+        } else {
+          const r = dfgTeamRecord(key);
+          L.push("فرقة: " + r.team, "إشراف مرتبط حالياً: " + r.supN
+            + (r.offN !== null ? " | ضباط حالياً: " + r.offN : ""));
+          r.rows.forEach((x) => L.push("- " + (x.current ? "الحالي " : "") + "الأسبوع " + x.week
+            + ": تقييم عام " + dfgPct(x.overall) + " (المقيّمون: " + x.evaluators.join("، ") + ")"));
+        }
+        return L.join("\n");
+      }
+      async function dfgCopyText(text) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text); return true;
+          }
+        } catch (_) { /* fall through */ }
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text; ta.setAttribute("readonly", "");
+          ta.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;";
+          document.body.appendChild(ta); ta.focus(); ta.select();
+          const ok = document.execCommand("copy"); ta.remove(); return !!ok;
+        } catch (_) { return false; }
+      }
+      async function dfgCopySummary(text) {
+        const prev = document.getElementById("dfgSummaryPreview");
+        if (prev) prev.textContent = text;
+        const ok = await dfgCopyText(text);
+        showToast(ok ? "تم نسخ الملخص إلى الحافظة."
+          : "تعذّر النسخ التلقائي — الملخص معروض في صفحة الأرشيف والملخصات للنسخ اليدوي.");
+      }
+      function dfgPrintSummary(text) {
+        const prev = document.getElementById("dfgSummaryPreview");
+        if (prev) prev.textContent = text;
+        const area = document.getElementById("dfgPrintArea");
+        if (area) area.textContent = text;
+        document.body.classList.add("printing-dfg");
+        const done = () => document.body.classList.remove("printing-dfg");
+        window.addEventListener("afterprint", done, { once: true });
+        setTimeout(done, 4000);
+        window.print();
+      }
+      function bindDfgCockpit() {
+        if (dfgBound) return; dfgBound = true;
+        document.querySelectorAll("[data-dfg-page-btn]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            dfgPage = btn.getAttribute("data-dfg-page-btn");
+            document.querySelectorAll("[data-dfg-page-btn]").forEach((b) =>
+              b.classList.toggle("on", b === btn));
+            document.querySelectorAll("[data-dfg-page]").forEach((pg) =>
+              pg.classList.toggle("hidden", pg.getAttribute("data-dfg-page") !== dfgPage));
+          });
+        });
+        const inp = document.getElementById("dfgSearchInput");
+        const box = document.getElementById("dfgSearchResults");
+        let timer = null;
+        if (inp && box) inp.addEventListener("input", () => {
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            const q = normalizeSearchText(inp.value);
+            if (q.length < 2) {
+              box.innerHTML = q ? '<p class="dfg-note">اكتب حرفين على الأقل.</p>' : "";
+              return;
+            }
+            if (window.__nafCloudReady === false) {
+              box.innerHTML = '<p class="dfg-note">بيانات غير مكتملة — انتظر المزامنة ثم ابحث.</p>';
+              return;
+            }
+            const t0 = performance.now();
+            const hits = dfgBuildIndex()
+              .filter((x) => x.norm.includes(q))
+              .sort((a, b) => (normalizeSearchText(a.label).startsWith(q) ? 0 : 1)
+                - (normalizeSearchText(b.label).startsWith(q) ? 0 : 1)
+                || a.label.localeCompare(b.label, "ar"))
+              .slice(0, 30);
+            box.dataset.searchMs = String(Math.round(performance.now() - t0));
+            box.innerHTML = hits.length ? hits.map((x, i) =>
+              `<button type="button" class="dfg-result" data-dfg-hit="${i}"><span>${escapeHtml(x.label)}</span><small>${escapeHtml(x.sub)}</small></button>`).join("")
+              : '<p class="dfg-note">لا نتائج مطابقة في الفصيل والأرشيف المحمّل.</p>';
+            box.querySelectorAll("[data-dfg-hit]").forEach((btn) =>
+              btn.addEventListener("click", () => {
+                const hit = hits[Number(btn.getAttribute("data-dfg-hit"))];
+                dfgSelected = { kind: hit.kind, key: hit.key, label: hit.label };
+                dfgRenderRecord();
+                const rec = document.getElementById("dfgRecord");
+                if (rec) rec.scrollIntoView({ block: "start" });
+              }));
+          }, 120);
+        });
+        const bindBtn = (id, fn) => { const b = document.getElementById(id); if (b) b.addEventListener("click", fn); };
+        bindBtn("dfgCopyFactionBtn", () => dfgCopySummary(buildDfgFactionSummary()));
+        bindBtn("dfgPrintFactionBtn", () => dfgPrintSummary(buildDfgFactionSummary()));
+        bindBtn("dfgCopySelectedBtn", () => dfgCopySummary(dfgSelectedSummary()));
+        bindBtn("dfgPrintSelectedBtn", () => dfgPrintSummary(dfgSelectedSummary()));
+        // Late layers inject drawer items (visits/complaints) after
+        // syncDrawerItems: keep them hidden for DFG so the «المزيد»
+        // sheet (built from drawer items) cannot leak them either.
+        const drawer = document.getElementById("drawer");
+        if (drawer && window.MutationObserver) {
+          new MutationObserver(() => {
+            if (!nafDfgV2()) return;
+            drawer.querySelectorAll(".drawer-item").forEach((el) => {
+              const keep = el.getAttribute("data-goto-tab") === "dfg"
+                || el.getAttribute("data-mirror") === "logoutBtn"
+                || el.id === "desktopModeBtn";
+              if (!keep) el.classList.add("hidden");
+            });
+          }).observe(drawer, { childList: true, subtree: true });
+        }
+        // Programmatic-click guard for floating/command surfaces.
+        document.addEventListener("click", (e) => {
+          if (!nafDfgV2()) return;
+          const t = e.target && e.target.closest
+            ? e.target.closest("#nafComplaintFab,#nafComplaintFabV2,#nafInboxFab,#cmdkBtn,#heroSearchWrap,#nafShareBtn,#drawerVisitsBtn,#drawerComplaintsBtnV2")
+            : null;
+          if (t) { e.preventDefault(); e.stopPropagation(); }
+        }, true);
+        document.addEventListener("keydown", (e) => {
+          if (nafDfgV2() && (e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) {
+            e.preventDefault(); e.stopPropagation();
+          }
+        }, true);
       }
 
       function renderTabs() {
         // v17.6: leaders see ONLY the officers tab (their division); a viewer
         // never sees it. Force the active tab into something visible.
         if (activeTab === "dfg" && !nafIsDfg()) { activeTab = "schedule"; saveSessionTab("schedule"); }
+        if (nafDfgV2() && activeTab !== "dfg") { activeTab = "dfg"; saveSessionTab("dfg"); }
         if (isLeaderRole(currentRole)) {
           if (activeTab !== "officers") { activeTab = "officers"; saveSessionTab("officers"); }
         } else if (currentRole === "VIEWER" && activeTab === "officers") {
@@ -17781,7 +18301,7 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
         const isSchedule = activeTab === "schedule";
         const isOfficers = activeTab === "officers";
         const isAcademy = activeTab === "academy";
-        const hideOtherTabs = isLeaderRole(currentRole);
+        const hideOtherTabs = isLeaderRole(currentRole) || nafDfgV2();
 
         if (tabDfg) {
           tabDfg.classList.toggle("active", isDfgTab);
@@ -17806,7 +18326,7 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
         if (tabOfficers) {
           tabOfficers.classList.toggle("active", isOfficers);
           tabOfficers.setAttribute("aria-selected", String(isOfficers));
-          tabOfficers.classList.toggle("hidden", currentRole === "VIEWER");
+          tabOfficers.classList.toggle("hidden", currentRole === "VIEWER" || nafDfgV2());
         }
         if (tabAcademy) {
           tabAcademy.classList.toggle("active", isAcademy);
@@ -18095,6 +18615,28 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
         });
         const leaderLoginBtn = document.getElementById("drawerLeaderLoginBtn");
         if (leaderLoginBtn) leaderLoginBtn.classList.toggle("hidden", currentRole !== "VIEWER");
+        if (nafDfgV2()) {
+          document.querySelectorAll("#drawer .drawer-item").forEach((el) => {
+            const keep = el.getAttribute("data-goto-tab") === "dfg"
+              || el.getAttribute("data-mirror") === "logoutBtn"
+              || el.id === "desktopModeBtn";
+            el.classList.toggle("hidden", !keep);
+          });
+          const adv = document.getElementById("drawerAdvToggle");
+          if (adv) adv.classList.add("hidden");
+          document.querySelectorAll("#drawer .drawer-group-label").forEach((label) => {
+            if (label.id === "drawerAdvToggle") return;
+            let vis = false; let n = label.nextElementSibling;
+            while (n && !n.classList.contains("drawer-group-label")) {
+              if ((n.classList.contains("drawer-item") && !n.classList.contains("hidden"))
+                  || n.querySelector(".drawer-item:not(.hidden)")) { vis = true; break; }
+              n = n.nextElementSibling;
+            }
+            label.classList.toggle("hidden", !vis);
+            const sep = label.previousElementSibling;
+            if (sep && sep.classList.contains("drawer-sep")) sep.classList.toggle("hidden", !vis);
+          });
+        }
       }
 
       function bindDrawer() {
@@ -22272,6 +22814,7 @@ ${cmaOwnOnly ? othersHtml : `
         }));
 
         document.getElementById("tabSupervision")?.addEventListener("click", () => {
+          if (nafDfgV2()) return;
           activeTab = "supervision";
           saveSessionTab(activeTab);
           renderTabs();
@@ -22282,6 +22825,7 @@ ${cmaOwnOnly ? othersHtml : `
         });
 
         document.getElementById("tabTeams")?.addEventListener("click", () => {
+          if (nafDfgV2()) return;
           activeTab = "teams";
           saveSessionTab(activeTab);
           renderTabs();
@@ -22299,6 +22843,7 @@ ${cmaOwnOnly ? othersHtml : `
         });
 
         document.getElementById("tabSchedule")?.addEventListener("click", () => {
+          if (nafDfgV2()) return;
           activeTab = "schedule";
           saveSessionTab(activeTab);
           renderTabs();
@@ -22310,7 +22855,7 @@ ${cmaOwnOnly ? othersHtml : `
 
         // v17.6: officers tab — viewers never reach it (the button is hidden).
         document.getElementById("tabOfficers")?.addEventListener("click", () => {
-          if (currentRole === "VIEWER") return;
+          if (currentRole === "VIEWER" || nafDfgV2()) return;
           activeTab = "officers";
           saveSessionTab(activeTab);
           renderTabs();
@@ -22319,6 +22864,7 @@ ${cmaOwnOnly ? othersHtml : `
         });
 
         document.getElementById("tabAcademy")?.addEventListener("click", () => {
+          if (nafDfgV2()) return;
           activeTab = "academy";
           saveSessionTab(activeTab);
           renderTabs();
@@ -28222,7 +28768,7 @@ window.__stage82ComplaintRebuild=true;
         wrap.setAttribute('aria-hidden','true');document.body.appendChild(wrap);}
       wrap.appendChild(oldDrawerBtn);
     }
-    var r=role(), col1=(r==='COL1'), ready=roleSettled();
+    var r=role(), col1=(r==='COL1' && !(function(){try{return sessionStorage.getItem('naf_real_role_v1')==='DFG' && !/[?&]dfg_v2=0(?:&|$)/.test(location.search)}catch(e){return false}})()), ready=roleSettled();
     document.documentElement.classList.toggle('s82-overlay-open',overlayOpen());
     var fab=ensureFab();
     var showFab=ready&&!col1;
@@ -28346,6 +28892,8 @@ window.__stage87VisitCounter = true;
   async function countVisit() {
     if (counted) return; counted = true;
     if (location.hostname !== 'police-naf.github.io') return;
+    try { if (sessionStorage.getItem('naf_real_role_v1') === 'DFG'
+      && !/[?&]dfg_v2=0(?:&|$)/.test(location.search)) return; } catch (e) {}
     try {
       var c = await cloud(), fs = c.fs, now = Date.now();
       var batch = fs.writeBatch(c.db);
@@ -28404,7 +28952,7 @@ window.__stage87VisitCounter = true;
   }
 
   function sync() {
-    var col1 = role() === 'COL1';
+    var col1 = role() === 'COL1' && !(function(){try{return sessionStorage.getItem('naf_real_role_v1')==='DFG' && !/[?&]dfg_v2=0(?:&|$)/.test(location.search)}catch(e){return false}})();
     var btn = ensureBtn();
     if (btn) {
       btn.classList.toggle('hidden', !col1);
