@@ -16966,8 +16966,10 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
       // (names, ranks, join dates and nominations are kept) and the
       // next week begins. The shared guards are still stamped, so a
       // device running an older build cannot re-roll the same week.
+      let rolloverInProgress = false;
       function manualWeeklyRollover() {
         if (!isCol1Role(currentRole)) return;
+        if (rolloverInProgress) { showToast("التصفير جارٍ الآن — انتظر اكتماله."); return; }
         if (isFrozen()) { showToast("الموقع مجمّد — التصفير متوقف مؤقتاً."); return; }
         const endingWeek = Number(appState.currentWeek) || 6;
         const nextWeek = endingWeek + 1;
@@ -16986,6 +16988,7 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
           return;
         }
         window.__nafBulkIntentAt = Date.now();
+        rolloverInProgress = true; setTimeout(() => { rolloverInProgress = false; }, 120000);
         openConfirm("تصفير وبدء أسبوع جديد", `سيُؤرشف الأسبوع ${endingWeek} بكل بياناته أولاً، ثم تُصفّر جداول الإشراف والتقييمات وحضور الضباط ويبدأ الأسبوع ${nextWeek}. هل أنت متأكد؟`, async () => {
           // AUDIT92-24r2: re-check the server guard at confirm time.
           const _rg2 = (window.__nafCloud && typeof window.__nafCloud.rolloverGuard === "function") ? window.__nafCloud.rolloverGuard() : null;
@@ -17025,6 +17028,25 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
             showToast("تعذّرت أرشفة الأسبوع الحالي (التخزين ممتلئ غالباً) — أُلغي التصفير حتى لا تضيع البيانات.");
             return;
           }
+          // Week-reset fix 2026-12-27: push the archive ALONE and confirm
+          // it landed before claim/zeroing. Failure aborts with tables
+          // untouched; pressing again resumes (archive push is idempotent).
+          try {
+            if (window.__nafCloud && typeof window.__nafCloud.pushDiff === "function") {
+              const _archPayload = buildPortalPayload();
+              delete _archPayload.state; delete _archPayload.published;
+              delete _archPayload.publishedSchedule; delete _archPayload.frozen;
+              delete _archPayload.__bulkIntent;
+              const _archOk = (await window.__nafCloud.pushDiff(_archPayload)) !== false;
+              if (!_archOk) throw new Error("archive push refused");
+            }
+          } catch (_archErr) {
+            appState.lastRolloverWeek = prevRolloverWeek;
+            appState.lastRolloverDayKey = prevRolloverDayKey;
+            try { logAudit("rollover_archive_unconfirmed", `الأسبوع ${endingWeek}`); } catch (_) {}
+            showToast(`لم يتأكد حفظ أرشيف الأسبوع ${endingWeek} في السحابة — أُلغي التصفير دون لمس الجداول. تحقق من المزامنة ثم اضغط مجدداً للاستئناف.`);
+            return;
+          }
           // AUDIT92-24: with the atomicReset flag ON, claim this week's
           // reset on the server BEFORE any destructive zeroing (archive
           // + backup above are already done and are harmless/idempotent
@@ -17038,6 +17060,10 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
                 throw Object.assign(new Error("claimReset unavailable"), { code: "naf/no-claim" });
               await window.__nafCloud.claimReset(endingWeek, nextWeek);
             } catch (claimErr) {
+              if (claimErr && claimErr.code === "naf/reset-already-claimed") {
+                // Archive already verified above: resume instead of dead-end.
+                try { logAudit("rollover_claim_resumed", `الأسبوع ${endingWeek}`); } catch (_) {}
+              } else {
               appState.lastRolloverWeek = prevRolloverWeek;
               appState.lastRolloverDayKey = prevRolloverDayKey;
               const already = claimErr && claimErr.code === "naf/reset-already-claimed";
@@ -17046,6 +17072,7 @@ html.naf-desktop-mode table.sup-table thead tr:nth-child(2) th,html.naf-desktop-
                 ? `تصفير الأسبوع ${endingWeek} مُطالب به أصلاً من جهاز آخر — أُلغي تصفير هذا الجهاز دون لمس الجداول. حدّث الصفحة ثم تحقق.`
                 : `تعذّرت مطالبة التصفير الذرّية للأسبوع ${endingWeek} — أُلغي التصفير دون تصفير أي جدول. تحقق من الاتصال ثم أعد المحاولة.`);
               return;
+              }
             }
           }
           appState.supervisors.forEach((sup) => {
