@@ -25183,9 +25183,18 @@ ${cmaOwnOnly ? othersHtml : `
         if (!completeDelivered) {
           if (!baseComplete()) return; // hold partial assemblies back
           completeDelivered = true;
+          flushCompletenessWaiters();
+        }
+        // Recovery latch fix 2026-12-28: a listener error after the
+        // first complete delivery set __nafCloudReady=false forever
+        // (attach error handler), so archive/rollover stayed refused
+        // even after the listener reattached and sync recovered.
+        // Restore readiness whenever the assembly is complete again;
+        // the write gate still independently requires every required
+        // section server-confirmed with no pending writes.
+        if (baseComplete()) {
           clearSyncAlert("listener", "__incomplete__");
           window.__nafCloudReady = true;
-          flushCompletenessWaiters();
         }
         maybeBackfillScheduleMirror();
         maybeBackfillPublicAgg();
