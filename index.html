@@ -25112,6 +25112,22 @@ ${cmaOwnOnly ? othersHtml : `
       if ((authRole === "COL1" || authRole === "COL2" || DIVISIONS.some((d) => authRole.indexOf(d) === 0)) && !readyOnce.has("officerAudit")) return false;
       return true;
     }
+    // Save-refusal fix 2026-12-29: editing readiness = today's sections
+    // only (see official); archive/audit diff stripped until full base.
+    function coreComplete() {
+      if (!signedIn) return baseComplete();
+      const priv = ["officers", "config", "scheduleDoc", "supervisors", "teams"];
+      if (authRole !== "CMA1" && authRole !== "CMA2") priv.push("tombstones");
+      for (const n of priv) if (!readyOnce.has(n)) return false;
+      if (authRole === "COL1") {
+        if (!store.teams.size) return false;
+        for (const bare of store.teams.keys()) if (!readyOnce.has("evals:" + bare)) return false;
+      } else {
+        for (const bare of ALL_TEAMS) for (const ev of evalDocsForRole())
+          if (!readyOnce.has("evals:" + bare + ":" + ev)) return false;
+      }
+      return true;
+    }
     function refreshBase(assembled) {
       const next = payloadShapeOf(assembled);
       if (lastLocal) {
@@ -25134,7 +25150,8 @@ ${cmaOwnOnly ? othersHtml : `
       // next push diff the stale local payload against other people's
       // newer edits and revert them (the historic stripping bug).
       try { if (typeof window.__nafAppDirty === "function" && window.__nafAppDirty()) return; } catch (_) {}
-      if (!baseComplete()) return; // never seed/refresh from a partial assembly
+      if (!coreComplete()) return;
+      if (!baseComplete() && lastLocal) assembled = { ...assembled, archive: lastLocal.archive, published: lastLocal.published, audit: lastLocal.audit };
       if (!signedIn && lastLocal) return; // signed-out assemblies are published-shaped
       refreshBase(assembled);
     }
@@ -25181,7 +25198,7 @@ ${cmaOwnOnly ? othersHtml : `
         const c = canon(assembled);
         maybeRefreshBase(assembled);
         if (!completeDelivered) {
-          if (!baseComplete()) return; // hold partial assemblies back
+          if (!coreComplete()) return; // hold partial core assemblies back
           completeDelivered = true;
           flushCompletenessWaiters();
         }
@@ -25192,10 +25209,10 @@ ${cmaOwnOnly ? othersHtml : `
         // Restore readiness whenever the assembly is complete again;
         // the write gate still independently requires every required
         // section server-confirmed with no pending writes.
-        if (baseComplete()) {
+        if (coreComplete()) {
           clearSyncAlert("listener", "__incomplete__");
           window.__nafCloudReady = true;
-        }
+        } else window.__nafCloudReady = false;
         maybeBackfillScheduleMirror();
         maybeBackfillPublicAgg();
         if (!force && c === lastDeliveredCanon) return;
@@ -25294,11 +25311,12 @@ ${cmaOwnOnly ? othersHtml : `
           || name.indexOf("evals:") === 0) return signedIn && !!authRole;
       return true; // public listeners
     }
+    const listenerRetry = new Map();
     function attach(name, ref, onNext) {
       if (!db || unsubs.has(name)) return;
       try {
-        const un = onSnapshot(ref, (snap) => { readyOnce.add(name); clearSyncAlert("listener", name); try { onNext(snap); } catch (_) {} scheduleDeliver(false); },
-          (err) => { detach(name); readyOnce.delete(name); if (!listenerStillInScope(name)) return; window.__nafCloudReady = false; /* AUDIT92-14: dead listener invalidates completeness and reattaches */ setTimeout(() => { if (listenerStillInScope(name)) attach(name, ref, onNext); }, 5000); const rawRedundant = (name === "pubTeamsRaw" && store.pubTeamsPublic.size) || (name.indexOf("archTeamsRaw:") === 0 && archiveSlot(name.slice(13)).teamsPublic.size); if (!rawRedundant) showSyncAlert("listener", name); try { console.error("[naf-cloud] listener failed:", name, String((err && (err.code || err.message)) || err).slice(0, 160)); } catch (_) {} try { if (typeof window.__reportPullFailure === "function") window.__reportPullFailure(); } catch (_) {} });
+        const un = onSnapshot(ref, (snap) => { listenerRetry.delete(name); readyOnce.add(name); clearSyncAlert("listener", name); try { onNext(snap); } catch (_) {} scheduleDeliver(false); },
+          (err) => { detach(name); readyOnce.delete(name); if (!listenerStillInScope(name)) return; window.__nafCloudReady = coreComplete(); const _code = String((err && err.code) || ""); const _try = (listenerRetry.get(name) || 0) + 1; listenerRetry.set(name, _try); const _delay = _code.indexOf("resource-exhausted") >= 0 ? 300000 : Math.min(120000, 5000 * Math.pow(3, _try - 1)); setTimeout(() => { if (listenerStillInScope(name)) attach(name, ref, onNext); }, _delay); const rawRedundant = (name === "pubTeamsRaw" && store.pubTeamsPublic.size) || (name.indexOf("archTeamsRaw:") === 0 && archiveSlot(name.slice(13)).teamsPublic.size); if (!rawRedundant) showSyncAlert("listener", name); try { console.error("[naf-cloud] listener failed:", name, String((err && (err.code || err.message)) || err).slice(0, 160)); } catch (_) {} try { if (typeof window.__reportPullFailure === "function") window.__reportPullFailure(); } catch (_) {} });
         unsubs.set(name, un);
       } catch (_) { showSyncAlert("listener", name); }
     }
@@ -26190,6 +26208,15 @@ ${cmaOwnOnly ? othersHtml : `
           return false;
         }
         let P = clone(payload) || {};
+        if (!P.__bulkIntent && !baseComplete()) {
+          const archReady = readyOnce.has("archive") && Array.from(store.archive.keys()).every((w) =>
+            readyOnce.has("archSup:" + w) && readyOnce.has("archTeams:" + w) && readyOnce.has("archSched:" + w) && readyOnce.has("archOfficers:" + w)
+            && (authRole !== "COL1" || readyOnce.has("archTeamsRaw:" + w)));
+          if (!archReady) delete P.archive;
+          if (authRole === "COL1" && !readyOnce.has("audit")) delete P.audit;
+          if (!(readyOnce.has("pubMeta") && readyOnce.has("pubSupervisors") && readyOnce.has("pubOfficers")
+              && (authRole !== "COL1" || readyOnce.has("pubTeamsRaw")))) delete P.published;
+        }
         if (arrivedBeforeComplete && completeDelivered && !P.__bulkIntent && ("state" in P) && typeof window.getCurrentPortalPayload === "function") { // AUDIT92-16: pinned bulk payload is never swapped for current
           try {
             const fresh = window.getCurrentPortalPayload();
